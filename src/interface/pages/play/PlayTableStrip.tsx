@@ -80,7 +80,7 @@ export function PlayTableStrip(props: {
           <For each={props.issued()}>
             {(entry) => (
               <li class="border-border rounded-md border px-2 py-1">
-                <span class="font-medium">{entry.player}</span>:{' '}
+                <span class="font-medium">{entry.playerLabel}</span>:{' '}
                 {entry.commandLabel} → {entry.unitLabels.join(', ')}
               </li>
             )}

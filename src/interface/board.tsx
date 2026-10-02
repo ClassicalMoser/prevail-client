@@ -1,3 +1,4 @@
+import { commandersClusterLabel } from '@application';
 import type {
   Board,
   PlayerSide,
@@ -85,7 +86,7 @@ const BoardCellBody = (props: {
           <Show when={view().commanders.length > 0}>
             <div
               class="board-cell-commanders"
-              aria-label={`${view().commanders.join(' and ')} commander${view().commanders.length > 1 ? 's' : ''}`}
+              aria-label={commandersClusterLabel(view().commanders)}
             >
               <For each={view().commanders}>
                 {(side) => (

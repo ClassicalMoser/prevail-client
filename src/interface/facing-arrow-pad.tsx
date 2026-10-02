@@ -1,3 +1,4 @@
+import { unitFacingLabel } from '@application';
 import { unitFacings } from '@classicalmoser/prevail-rules/domain';
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import { cx } from './lib';
@@ -71,7 +72,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
               disabled={props.disabled}
-              aria-label={`Face ${facing}`}
+              aria-label={`Face ${unitFacingLabel(facing)}`}
               aria-pressed={isSelected()}
               onClick={(event) => {
                 event.stopPropagation();

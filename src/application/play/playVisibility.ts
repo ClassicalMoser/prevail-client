@@ -7,7 +7,7 @@ import type {
   IssueCommandEvent,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
-import { unitInstanceLabel } from '@application/gameState';
+import { playerSideLabel, unitInstanceLabel } from '@application/gameState';
 
 type PlayCardSlotView =
   | { kind: 'empty'; label: string }
@@ -17,6 +17,7 @@ type PlayCardSlotView =
 interface IssuedCommandView {
   id: string;
   player: PlayerSide;
+  playerLabel: string;
   commandLabel: string;
   unitLabels: string[];
 }
@@ -171,6 +172,7 @@ function issuedCommandsFromState(
       const view: IssuedCommandView = {
         id: `issue-${event.eventNumber}-${index}`,
         player: event.player,
+        playerLabel: playerSideLabel(event.player),
         commandLabel: formatCommandLabel(event.command),
         unitLabels: event.units.map((unit) => unitInstanceLabel(unit)),
       };

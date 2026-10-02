@@ -18,6 +18,8 @@ import { playerSideLabel } from './playerSideLabel';
 import { createGameStateProjections } from './projections';
 import type { GameStateProjections } from './projections';
 import { resolveUnitArtSrc } from './unitArt';
+import { unitFacingLabel } from './unitFacingLabel';
+import { commandersClusterLabel } from './commandersClusterLabel';
 
 export {
   type BoardCellView,
@@ -38,5 +40,7 @@ export {
   createGameStateProjections,
   phaseLabel,
   playerSideLabel,
+  unitFacingLabel,
+  commandersClusterLabel,
   resolveUnitArtSrc,
 };
