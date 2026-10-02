@@ -99,6 +99,8 @@ import {
 } from './hints';
 import { formatPressureChip } from './formatPressureChip';
 import { connectionStatusLabel } from './connectionStatusLabel';
+import { armyLobbyOptionLabel } from './armyLobbyOptionLabel';
+import { cardStackAriaLabel, opponentHandLabel } from './playPileLabels';
 
 export {
   buildAssignUnitSupportSubmit,
@@ -183,4 +185,7 @@ export {
   waitHint,
   formatPressureChip,
   connectionStatusLabel,
+  armyLobbyOptionLabel,
+  cardStackAriaLabel,
+  opponentHandLabel,
 };

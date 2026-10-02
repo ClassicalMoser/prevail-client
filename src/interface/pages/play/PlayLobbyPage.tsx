@@ -1,4 +1,6 @@
 import {
+  armyLobbyOptionLabel,
+  gameModeLabel,
   useCreateVsBotGameMutation,
   useOwnedArmiesQuery,
   validateArmyForMode,
@@ -19,12 +21,6 @@ import type { JSX } from 'solid-js';
 
 const PLAY_MODE = 'mini' as const;
 
-function armyOptionLabel(army: Army): string {
-  const units = army.units.length;
-  const cards = army.commandCards.length;
-  return `${army.id.slice(0, 8)}… (${units} units, ${cards} cards)`;
-}
-
 function softArmyWarnings(army: Army | undefined): string[] {
   if (army === undefined) {
     return ['Select an army.'];
@@ -35,9 +31,9 @@ function softArmyWarnings(army: Army | undefined): string[] {
   }
   const modeCheck = validateArmyForMode(army, PLAY_MODE);
   if (!modeCheck.success) {
-    messages.push(
-      `May not satisfy mini composition: ${modeCheck.messages[0] ?? 'invalid'}`,
-    );
+    const mode = gameModeLabel(PLAY_MODE);
+    const detail = modeCheck.messages[0] ?? 'invalid';
+    messages.push(`May not satisfy ${mode} composition: ${detail}`);
   }
   return messages;
 }
@@ -155,7 +151,7 @@ export function PlayLobbyPage(): JSX.Element {
                     <option value="">Select army…</option>
                     <For each={armies()}>
                       {(army) => (
-                        <option value={army.id}>{armyOptionLabel(army)}</option>
+                        <option value={army.id}>{armyLobbyOptionLabel(army)}</option>
                       )}
                     </For>
                   </select>
@@ -178,7 +174,7 @@ export function PlayLobbyPage(): JSX.Element {
                     <option value="">Select army…</option>
                     <For each={armies()}>
                       {(army) => (
-                        <option value={army.id}>{armyOptionLabel(army)}</option>
+                        <option value={army.id}>{armyLobbyOptionLabel(army)}</option>
                       )}
                     </For>
                   </select>
