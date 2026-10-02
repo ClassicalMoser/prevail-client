@@ -7,7 +7,8 @@ describe('army lobby option labels', () => {
   it('names the army from its lead unit type, not the id', () => {
     expect.hasAssertions();
     const label = armyLobbyOptionLabel(whiteTinyStarterArmy);
-    const lead = whiteTinyStarterArmy.units[0]?.unitType.name ?? 'Empty army';
+    // Starter army always has at least one unit type in the rules package.
+    const lead = whiteTinyStarterArmy.units[0]!.unitType.name; // non-null: fixture guarantee
 
     expect(label).toContain(lead);
     expect(label).not.toContain(whiteTinyStarterArmy.id.slice(0, 8));

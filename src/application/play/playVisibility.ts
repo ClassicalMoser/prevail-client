@@ -34,11 +34,9 @@ function oppositeSide(side: PlayerSide): PlayerSide {
  * Does not show the enum keys `movement`, `rangedAttack`, `units`, or `lines`.
  */
 function formatCommandLabel(command: Command): string {
-  const typeLabel =
-    command.type === 'movement' ? 'Move' : 'Ranged attack';
+  const typeLabel = command.type === 'movement' ? 'Move' : 'Ranged attack';
   const sizeSingular = command.size === 'units' ? 'unit' : 'line';
-  const sizeLabel =
-    command.number === 1 ? sizeSingular : `${sizeSingular}s`;
+  const sizeLabel = command.number === 1 ? sizeSingular : `${sizeSingular}s`;
   const label = `${typeLabel} ${command.number} ${sizeLabel}`;
   return label;
 }

@@ -1,4 +1,7 @@
-import type { PlayerSide, UnitInstance } from '@classicalmoser/prevail-rules/domain';
+import type {
+  PlayerSide,
+  UnitInstance,
+} from '@classicalmoser/prevail-rules/domain';
 
 function parseSide(raw: string): PlayerSide | undefined {
   if (raw === 'white' || raw === 'black') {

@@ -2,7 +2,7 @@
 
 Running checklist for a manual, end-to-end conventions audit of this client (layers, import boundaries, Solid reactivity, commentary, colocated tests). Work up the dependency tree. Check a box only when that directory has been walked and brought in line.
 
-The full walk is in progress. Through infrastructure; `interface` labels in progress (facing, commanders, issued-command sides).
+The full walk is complete through composition. Suite green (`pnpm test`, `pnpm validate`). Known UI.md board/theme debt remains deferred.
 
 **Criteria:** [`STYLE.md`](../STYLE.md), [`UI.md`](../UI.md), [`DESIGN.md`](../DESIGN.md), [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`LAYERS.md`](../LAYERS.md), [`boundaries.ts`](../boundaries.ts), [`TESTING.md`](../TESTING.md), [`ports/README.md`](./ports/README.md), and [`application/repositories/README.md`](./application/repositories/README.md).
 
@@ -56,16 +56,16 @@ Audit in this order (dependencies flow downward):
 
 ### `interface/` (`@interface`)
 
-- [ ] Presentational components
-- [ ] `pages/`
-- [ ] `routes/`
+- [x] Presentational components (player-facing names owned by application; known UI.md board/theme debt deferred)
+- [x] `pages/` (same; known violations deferred per UI.md)
+- [x] `routes/`
 
 ### `composition/` (`@composition`)
 
-- [ ] `composition/`
-- [ ] `src/index.tsx`
+- [x] `composition/`
+- [x] `src/index.tsx`
 
 ### Suite
 
-- [ ] `pnpm test`
-- [ ] `pnpm validate`
+- [x] `pnpm test`
+- [x] `pnpm validate`

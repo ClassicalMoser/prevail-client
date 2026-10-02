@@ -151,7 +151,9 @@ export function PlayLobbyPage(): JSX.Element {
                     <option value="">Select army…</option>
                     <For each={armies()}>
                       {(army) => (
-                        <option value={army.id}>{armyLobbyOptionLabel(army)}</option>
+                        <option value={army.id}>
+                          {armyLobbyOptionLabel(army)}
+                        </option>
                       )}
                     </For>
                   </select>
@@ -174,7 +176,9 @@ export function PlayLobbyPage(): JSX.Element {
                     <option value="">Select army…</option>
                     <For each={armies()}>
                       {(army) => (
-                        <option value={army.id}>{armyLobbyOptionLabel(army)}</option>
+                        <option value={army.id}>
+                          {armyLobbyOptionLabel(army)}
+                        </option>
                       )}
                     </For>
                   </select>

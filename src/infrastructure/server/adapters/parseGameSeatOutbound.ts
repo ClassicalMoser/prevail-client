@@ -10,9 +10,7 @@ type GameSnapshotPayload = Extract<
   { type: 'gameSnapshot' }
 >['payload'];
 
-type SideContract =
-  | typeof whiteInGameWsContract
-  | typeof blackInGameWsContract;
+type SideContract = typeof whiteInGameWsContract | typeof blackInGameWsContract;
 
 function contractForSide(side: PlayerSide): SideContract {
   if (side === 'white') {
