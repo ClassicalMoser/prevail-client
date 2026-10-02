@@ -1,4 +1,5 @@
 import {
+  gameModeLabel,
   isGameModeName,
   useArmyEditor,
   useCurrentCommandCardsQuery,
@@ -44,7 +45,7 @@ export function ArmyEditorPage(): JSX.Element {
           <Card>
             <CardContent class="py-6">
               <p class="text-destructive text-sm">
-                Unknown game mode “{params().gameMode}”.
+                That game mode is not supported.
               </p>
             </CardContent>
           </Card>
@@ -77,9 +78,13 @@ export function ArmyEditorPage(): JSX.Element {
               <>
                 <EditorToolbar
                   title={() => army().units[0]?.unitType.name ?? 'Empty army'}
-                  subtitle={() =>
-                    `Editing under ${editor.gameMode() ?? '—'} rules · Save stores army shape only`
-                  }
+                  subtitle={() => {
+                    const mode = editor.gameMode();
+                    if (mode === undefined) {
+                      return 'Editing · Save stores army shape only';
+                    }
+                    return `Editing under ${gameModeLabel(mode)} rules · Save stores army shape only`;
+                  }}
                   isSaving={() => editor.update.isPending}
                   saveLabel={() => 'Save'}
                   savingLabel={() => 'Saving…'}

@@ -7,8 +7,26 @@ interface SetupUnitTypeGroup {
   name: string;
   remaining: number;
   total: number;
+  /** Accessible name for the remaining-count badge. */
+  countLabel: string;
+  /** Accessible name for the select control. */
+  selectLabel: string;
   /** Next instance to select: first unplaced, else first of type (reposition). */
   pick: UnitInstance;
+}
+
+function setupGroupLabels(
+  name: string,
+  remaining: number,
+  total: number,
+): { countLabel: string; selectLabel: string } {
+  const countLabel = `${remaining} of ${total} remaining`;
+  if (total > 1) {
+    const selectLabel = `${name}, ${remaining} remaining`;
+    return { countLabel, selectLabel };
+  }
+  const selectLabel = name;
+  return { countLabel, selectLabel };
 }
 
 /**
@@ -21,13 +39,15 @@ function recordAnotherUnitOfType(
 ): void {
   group.total += 1;
   const placed = placedKeys.has(unitKey(unit));
-  if (placed) {
-    return;
+  if (!placed) {
+    group.remaining += 1;
+    if (placedKeys.has(unitKey(group.pick))) {
+      group.pick = unit;
+    }
   }
-  group.remaining += 1;
-  if (placedKeys.has(unitKey(group.pick))) {
-    group.pick = unit;
-  }
+  const labels = setupGroupLabels(group.name, group.remaining, group.total);
+  group.countLabel = labels.countLabel;
+  group.selectLabel = labels.selectLabel;
 }
 
 function setupUnitsByType(
@@ -43,12 +63,16 @@ function setupUnitsByType(
     const existing = indexByType.get(typeId);
     if (existing === undefined) {
       indexByType.set(typeId, groups.length);
+      const remaining = placedKeys.has(unitKey(unit)) ? 0 : 1;
+      const labels = setupGroupLabels(unit.unitType.name, remaining, 1);
       groups.push({
         typeId,
         version: unit.unitType.version,
         name: unit.unitType.name,
-        remaining: placedKeys.has(unitKey(unit)) ? 0 : 1,
+        remaining,
         total: 1,
+        countLabel: labels.countLabel,
+        selectLabel: labels.selectLabel,
         pick: unit,
       });
     } else {

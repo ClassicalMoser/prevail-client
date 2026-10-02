@@ -61,7 +61,7 @@ export function PlaySetupUnitStrip(props: {
                     <Show when={group.total > 1}>
                       <span
                         class="play-hand__count"
-                        aria-label={`${group.remaining} of ${group.total} remaining`}
+                        aria-label={group.countLabel}
                       >
                         {group.remaining}
                       </span>
@@ -70,11 +70,7 @@ export function PlaySetupUnitStrip(props: {
                   <button
                     type="button"
                     class="play-hand__hit"
-                    aria-label={
-                      group.total > 1
-                        ? `${group.name}, ${group.remaining} remaining`
-                        : group.name
-                    }
+                    aria-label={group.selectLabel}
                     aria-pressed={selected()}
                     disabled={props.choicePending()}
                     onClick={() => props.onSelectSetupUnit(group.pick)}

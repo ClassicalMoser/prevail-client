@@ -3,6 +3,7 @@ import { validateCommandCardDraft } from './validateCommandCardDraft';
 import { useCommandCardEditor } from './useCommandCardEditor';
 import { useUnitCardEditor } from './useUnitCardEditor';
 import { unitArtworkUrlFromInput } from './cardDraftDefaults';
+import { gameModeLabel } from './gameModeLabel';
 import {
   isGameModeName,
   useArmyEditor,
@@ -22,6 +23,7 @@ export {
   useCommandCardEditor,
   useUnitCardEditor,
   unitArtworkUrlFromInput,
+  gameModeLabel,
   type ArmyBudgetProjection,
   type ArmyDraft,
   type ArmyDraftValidationResult,

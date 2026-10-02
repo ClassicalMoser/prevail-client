@@ -1,4 +1,8 @@
-import { useArchiveOwnedArmyMutation, useOwnedArmiesQuery } from '@application';
+import {
+  gameModeLabel,
+  useArchiveOwnedArmyMutation,
+  useOwnedArmiesQuery,
+} from '@application';
 import { gameModeNames } from '@classicalmoser/prevail-rules/domain';
 import {
   Button,
@@ -43,7 +47,7 @@ export function ArmiesPage(): JSX.Element {
                 params={{ gameMode: mode }}
                 class={buttonVariants()}
               >
-                New {mode} army
+                New {gameModeLabel(mode)} army
               </Link>
             )}
           </For>
@@ -121,7 +125,7 @@ export function ArmiesPage(): JSX.Element {
                                   size: 'sm',
                                 })}
                               >
-                                Edit as {mode}
+                                Edit as {gameModeLabel(mode)}
                               </Link>
                             )}
                           </For>

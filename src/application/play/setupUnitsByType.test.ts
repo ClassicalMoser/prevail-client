@@ -26,6 +26,18 @@ describe('setup roster grouped by unit type', () => {
     expect(groups[1]?.remaining).toBe(1);
   }, 1000);
 
+  it('names the select control with remaining when a type has copies', () => {
+    expect.hasAssertions();
+    const units = [equites(1), equites(2), velites(1)];
+    const groups = setupUnitsByType(units, []);
+
+    expect(groups[0]?.selectLabel).toBe(
+      `${equites(1).unitType.name}, 2 remaining`,
+    );
+    expect(groups[0]?.countLabel).toBe('2 of 2 remaining');
+    expect(groups[1]?.selectLabel).toBe(velites(1).unitType.name);
+  }, 1000);
+
   it('subtracts placed instances from remaining', () => {
     expect.hasAssertions();
     const units = [equites(1), equites(2), velites(1)];

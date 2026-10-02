@@ -1,3 +1,4 @@
+import { gameModeLabel } from '@application';
 import type { ArmyBudgetProjection } from '@application';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -22,12 +23,14 @@ export const ArmyCompositionHeader = (props: {
     <CardHeader>
       <CardTitle>Composition</CardTitle>
       <CardDescription>
-        Checking against mode{' '}
+        Checking against{' '}
         <span class="font-medium text-foreground">
-          {props.gameMode() ?? '—'}
-        </span>
-        . Mode legality is authoring feedback only — it is not saved with the
-        army.
+          <Show when={props.gameMode()} fallback="—">
+            {(mode) => gameModeLabel(mode())}
+          </Show>
+        </span>{' '}
+        rules. Mode legality is authoring feedback only — it is not saved with
+        the army.
       </CardDescription>
     </CardHeader>
     <CardContent>
