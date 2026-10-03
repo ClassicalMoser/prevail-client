@@ -1,5 +1,5 @@
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { unitFacingLabel } from './unitFacingLabel';
 
 describe('unit facing labels', () => {

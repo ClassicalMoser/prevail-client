@@ -5,7 +5,7 @@ interface SchemaParseIssue {
 }
 
 interface SafeParseSchema {
-  safeParse(input: unknown): {
+  safeParse: (input: unknown) => {
     success: boolean;
     error?: { issues: SchemaParseIssue[] };
   };

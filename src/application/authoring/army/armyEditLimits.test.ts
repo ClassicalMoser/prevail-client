@@ -4,7 +4,7 @@ import {
   whiteTinyStarterArmy,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import {
   canAddCommandCard,
   canAddUnitType,

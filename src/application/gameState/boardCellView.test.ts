@@ -5,7 +5,7 @@ import {
   tempUnits,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Board, Coordinate } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { projectBoardCells } from './boardCellView';
 
 function firstCoordinate(board: Board): Coordinate {

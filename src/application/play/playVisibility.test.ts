@@ -1,5 +1,5 @@
 import type { Command } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { formatCommandLabel } from './playVisibility';
 
 function command(

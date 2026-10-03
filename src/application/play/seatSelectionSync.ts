@@ -37,7 +37,7 @@ function needsDraft(options: LegalPlayerChoiceOptions): boolean {
 }
 
 /** Keep local seat draft in sync when legal options identity / kind drifts. */
-export function bindSeatSelectionSync(args: {
+export function bindSeatSelection(args: {
   legalOptions: Accessor<LegalPlayerChoiceOptions | undefined>;
   selection: Accessor<SeatSelection>;
   setSelection: Setter<SeatSelection>;

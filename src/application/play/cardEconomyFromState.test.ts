@@ -7,7 +7,7 @@ import type {
   CardState,
   GameState,
 } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import {
   cardEconomyFromState,
   formatCardEconomyMeter,

@@ -30,15 +30,21 @@ import type {
  * Wires contract constants to the matching caller; still returns HTTP envelopes.
  */
 interface UnitCardResources {
-  getAllUnitCards(): Promise<GetResponse<CardListItem[]>>;
-  getUnitCardById(params: GetByIdParams): Promise<GetResponse<UnitType>>;
-  getUnitCardsByIds(body: QueryByIdsBody): Promise<PostResponse<UnitType[]>>;
-  getCurrentUnitCards(): Promise<GetResponse<UnitType[]>>;
-  createEmptyUnitCard(): Promise<CreatedPostResponse<string>>;
-  createUnitCardVersion(card: UnitType): Promise<CreatedPostResponse<UnitType>>;
-  updateUnitCardCertifications(): Promise<PostResponse<CertificationResults>>;
-  deleteEmptyUnitCards(): Promise<ErrorResponse | undefined>;
-  previewUnitCard(card: UnitType): Promise<MediaPostResponse<string>>;
+  getAllUnitCards: () => Promise<GetResponse<CardListItem[]>>;
+  getUnitCardById: (params: GetByIdParams) => Promise<GetResponse<UnitType>>;
+  getUnitCardsByIds: (
+    body: QueryByIdsBody,
+  ) => Promise<PostResponse<UnitType[]>>;
+  getCurrentUnitCards: () => Promise<GetResponse<UnitType[]>>;
+  createEmptyUnitCard: () => Promise<CreatedPostResponse<string>>;
+  createUnitCardVersion: (
+    card: UnitType,
+  ) => Promise<CreatedPostResponse<UnitType>>;
+  updateUnitCardCertifications: () => Promise<
+    PostResponse<CertificationResults>
+  >;
+  deleteEmptyUnitCards: () => Promise<ErrorResponse | undefined>;
+  previewUnitCard: (card: UnitType) => Promise<MediaPostResponse<string>>;
 }
 
 function createUnitCardResources({

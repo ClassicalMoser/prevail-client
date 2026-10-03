@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { choiceInstruction } from './choiceInstruction';
 
 describe('choice instructions', () => {
@@ -16,11 +16,22 @@ describe('choice instructions', () => {
     );
   }, 1000);
 
-  it('returns nothing when the choice has no static instruction', () => {
+  it('instructs unit move to use facing arrows on destination cells', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
     const options = {
       choiceType: 'moveUnit',
+    } as LegalPlayerChoiceOptions;
+    const instruction = choiceInstruction(options);
+
+    expect(instruction).toContain('facing arrow');
+  }, 1000);
+
+  it('returns nothing when the choice has no static instruction', () => {
+    expect.hasAssertions();
+    // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
+    const options = {
+      choiceType: 'performRangedAttack',
     } as LegalPlayerChoiceOptions;
     const instruction = choiceInstruction(options);
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+
 import { gameModeLabel } from './gameModeLabel';
 
 describe('game mode labels', () => {

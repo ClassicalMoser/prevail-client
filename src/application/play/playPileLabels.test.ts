@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+
 import { cardStackAriaLabel, opponentHandLabel } from './playPileLabels';
 
 describe('play pile labels', () => {

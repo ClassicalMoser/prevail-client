@@ -3,6 +3,10 @@ import { facingsForCoordinate } from '@application/play/selection/core';
 import type { SeatSelection } from '@application/play/selection/core/types';
 import type { HighlightDraft } from '@application/play/selection/core/highlightDraft';
 
+/**
+ * Unit move highlights: selected unit only.
+ * Legal destinations show facing arrows (not cell chrome) — the arrows are the choice.
+ */
 export function applyMoveUnitHighlights(
   draft: HighlightDraft,
   options: Extract<LegalPlayerChoiceOptions, { choiceType: 'moveUnit' }>,
@@ -11,17 +15,17 @@ export function applyMoveUnitHighlights(
   const { cells, facingPickerCells, facingPickerFacings } = draft;
   if (selection.kind === 'moveUnit' && selection.unit !== undefined) {
     cells[selection.unit.placement.coordinate] = 'selected';
+    const seen = new Set<string>();
     for (const destination of selection.destinations) {
-      cells[destination.coordinate] = 'legal';
-    }
-    const pending = selection.pendingDestination;
-    if (pending !== undefined) {
-      cells[pending] = 'selected';
-      facingPickerCells.add(pending);
-      facingPickerFacings[pending] = facingsForCoordinate(
-        selection.destinations,
-        pending,
-      );
+      const coordinate = destination.coordinate;
+      if (!seen.has(coordinate)) {
+        seen.add(coordinate);
+        facingPickerCells.add(coordinate);
+        facingPickerFacings[coordinate] = facingsForCoordinate(
+          selection.destinations,
+          coordinate,
+        );
+      }
     }
     return;
   }

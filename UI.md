@@ -83,7 +83,6 @@ Use the primitives in `src/interface/components` first.
 
 These exist in the code now. Do not copy them. Fix one only when your task already touches that file. Do not start a sweep.
 
-- Board cells are named by raw coordinate (`board.tsx`)
 - The facing-picker cell is a `<div>` with `aria-label` (`board.tsx`)
 - Unit and card previews are hover-only (`board.tsx`, `published-card-thumb.tsx`)
 - Hand cards use `aria-pressed` for "legal" (`PlayHandStrip.tsx`)

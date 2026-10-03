@@ -58,7 +58,7 @@ function boardProgressHint(selection: SeatSelection): string | undefined {
     if (selection.destinations.length === 0) {
       return 'No legal destinations for that unit — pick another';
     }
-    return 'Click a highlighted destination';
+    return 'Choose a facing on a destination cell';
   }
   if (selection.kind === 'performRangedAttack') {
     if (selection.attacker === undefined) {

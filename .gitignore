@@ -9,6 +9,7 @@ lerna-debug.log*
 
 .vscode
 node_modules
+.pnpm-store
 dist
 dist-ssr
 tsconfig.tsbuildinfo

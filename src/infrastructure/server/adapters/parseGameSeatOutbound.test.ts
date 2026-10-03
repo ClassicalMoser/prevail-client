@@ -1,5 +1,5 @@
 import type { GameSeatOutbound } from '@ports';
-import { describe, expect, it } from 'vite-plus/test';
+
 import {
   parseGameSeatOutbound,
   structuralGameSnapshot,

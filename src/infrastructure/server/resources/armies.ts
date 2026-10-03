@@ -24,14 +24,16 @@ import type {
  * Wires contract constants to the matching caller; still returns HTTP envelopes.
  */
 interface ArmyResources {
-  getOwnedArmies(): Promise<GetResponse<Army[]>>;
-  getOwnedArmyById(params: GetByIdParams): Promise<GetResponse<Army>>;
-  createOwnedArmy(): Promise<CreatedPostResponse<string>>;
-  updateOwnedArmy(
+  getOwnedArmies: () => Promise<GetResponse<Army[]>>;
+  getOwnedArmyById: (params: GetByIdParams) => Promise<GetResponse<Army>>;
+  createOwnedArmy: () => Promise<CreatedPostResponse<string>>;
+  updateOwnedArmy: (
     params: GetByIdParams,
     body: ArmyWriteBody,
-  ): Promise<PutResponse<EmptyObject>>;
-  archiveOwnedArmy(params: GetByIdParams): Promise<ErrorResponse | undefined>;
+  ) => Promise<PutResponse<EmptyObject>>;
+  archiveOwnedArmy: (
+    params: GetByIdParams,
+  ) => Promise<ErrorResponse | undefined>;
 }
 
 function createArmyResources({

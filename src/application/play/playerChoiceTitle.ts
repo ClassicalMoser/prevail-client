@@ -22,7 +22,7 @@ const CHOICE_TITLES: Record<string, string> = {
 };
 
 function titleCaseCamel(value: string): string {
-  const spaced = value.replaceAll(/([A-Z])/gu, ' $1');
+  const spaced = value.replaceAll(/(?<capital>[A-Z])/gu, ' $<capital>');
   const titled = spaced.replace(/^./u, (character) => character.toUpperCase());
   return titled;
 }

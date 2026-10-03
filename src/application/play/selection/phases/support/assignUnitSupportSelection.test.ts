@@ -12,7 +12,7 @@ import type {
   UnitInstance,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { emptyHighlightDraft } from '@application/play/selection/core/highlightDraft';
 import type { SeatSelection } from '@application/play/selection/core/types';
 import { applySupportHighlights } from './applySupportHighlights';

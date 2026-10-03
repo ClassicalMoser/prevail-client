@@ -98,6 +98,57 @@ async function parseMediaPayload<TContentType extends MediaContentType>(
   return payload;
 }
 
+async function parseRouteEnvelope200<
+  TData,
+  TParams extends Record<string, unknown>,
+  TQuery extends Record<string, unknown>,
+>(
+  response: Response,
+  route:
+    | GetRoute<TParams, TQuery, TData>
+    | PostRoute<TParams, TQuery, unknown, TData>
+    | PutRoute<TParams, TQuery, unknown, TData>
+    | PatchRoute<TParams, TQuery, unknown, TData>,
+): Promise<SuccessResponse200<TData> | ErrorResponse> {
+  if (response.ok) {
+    const json: unknown = await response.json();
+    const parseResult = route.validators.data.safeParse(json);
+    if (!parseResult.success) {
+      logSchemaParseFailure(route.path, route.validators.data, json);
+      throw parseResult.error;
+    }
+
+    return { data: parseResult.data, statusCode: 200 };
+  }
+
+  // Non-2xx responses share a message envelope across route types.
+  const json: unknown = await response.json();
+  return { message: parseErrorMessage(json), statusCode: response.status };
+}
+
+async function parseRouteEnvelope201<
+  TData,
+  TParams extends Record<string, unknown>,
+  TQuery extends Record<string, unknown>,
+>(
+  response: Response,
+  route: CreatedPostRoute<TParams, TQuery, unknown, TData>,
+): Promise<SuccessResponse201<TData> | ErrorResponse> {
+  if (response.ok) {
+    const json: unknown = await response.json();
+    const parseResult = route.validators.data.safeParse(json);
+    if (!parseResult.success) {
+      logSchemaParseFailure(route.path, route.validators.data, json);
+      throw parseResult.error;
+    }
+
+    return { data: parseResult.data, statusCode: 201 };
+  }
+
+  const json: unknown = await response.json();
+  return { message: parseErrorMessage(json), statusCode: response.status };
+}
+
 /**
  * HTTP client for prevail-contracts routes.
  *
@@ -126,57 +177,6 @@ function createRouteFetch(getAccessToken: AccessTokenGetter): RouteFetch {
     requestInit.headers = headers;
 
     return fetch(url, requestInit);
-  }
-
-  async function parseRouteEnvelope200<
-    TData,
-    TParams extends Record<string, unknown>,
-    TQuery extends Record<string, unknown>,
-  >(
-    response: Response,
-    route:
-      | GetRoute<TParams, TQuery, TData>
-      | PostRoute<TParams, TQuery, unknown, TData>
-      | PutRoute<TParams, TQuery, unknown, TData>
-      | PatchRoute<TParams, TQuery, unknown, TData>,
-  ): Promise<SuccessResponse200<TData> | ErrorResponse> {
-    if (response.ok) {
-      const json: unknown = await response.json();
-      const parseResult = route.validators.data.safeParse(json);
-      if (!parseResult.success) {
-        logSchemaParseFailure(route.path, route.validators.data, json);
-        throw parseResult.error;
-      }
-
-      return { data: parseResult.data, statusCode: 200 };
-    }
-
-    // Non-2xx responses share a message envelope across route types.
-    const json: unknown = await response.json();
-    return { message: parseErrorMessage(json), statusCode: response.status };
-  }
-
-  async function parseRouteEnvelope201<
-    TData,
-    TParams extends Record<string, unknown>,
-    TQuery extends Record<string, unknown>,
-  >(
-    response: Response,
-    route: CreatedPostRoute<TParams, TQuery, unknown, TData>,
-  ): Promise<SuccessResponse201<TData> | ErrorResponse> {
-    if (response.ok) {
-      const json: unknown = await response.json();
-      const parseResult = route.validators.data.safeParse(json);
-      if (!parseResult.success) {
-        logSchemaParseFailure(route.path, route.validators.data, json);
-        throw parseResult.error;
-      }
-
-      return { data: parseResult.data, statusCode: 201 };
-    }
-
-    const json: unknown = await response.json();
-    return { message: parseErrorMessage(json), statusCode: response.status };
   }
 
   async function fetchGetResponse<

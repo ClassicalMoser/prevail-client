@@ -11,9 +11,6 @@ export function MoveUnitChoice(props: {
 }): JSX.Element {
   return (
     <>
-      <p class="text-muted-foreground text-xs">
-        Move a commanded unit: click the unit, then a highlighted destination.
-      </p>
       <Show when={props.progress()}>
         {(progress) => (
           <p class="text-muted-foreground text-xs">{progress()}</p>

@@ -34,7 +34,7 @@ import type { IssuedCommandView, PlayCardSlotView } from './playVisibility';
 import { createSeatPlayActions } from './seatPlayActions';
 import type { SeatPlayActions } from './seatPlayActions';
 import { createSeatPlayViewMemos } from './seatPlayViewMemos';
-import { bindSeatSelectionSync } from './seatSelectionSync';
+import { bindSeatSelection } from './seatSelectionSync';
 import { createSeatStreamSession } from './seatStreamSession';
 import { legalOptionsForSeat, resetStagedSelection } from './selection';
 import type { CellHighlight, ChoiceListItem, SeatSelection } from './selection';
@@ -109,7 +109,7 @@ function useSeatPlaySession(
     legalOptionsForSeat(core.game.state(), side()),
   );
 
-  bindSeatSelectionSync({
+  bindSeatSelection({
     legalOptions,
     selection,
     setSelection,

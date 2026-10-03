@@ -9,63 +9,107 @@ import type {
   UnitPlacement,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import type { SeatSelection } from '@application/play/selection/core/types';
 import { handleMoveUnitCellClick } from './handleMoveUnitCellClick';
-
-function stagedMoveUnit(
-  selection: SeatSelection,
-): UnitWithPlacement | undefined {
-  if (selection.kind !== 'moveUnit') {
-    return undefined;
-  }
-  return selection.unit;
-}
+import { handleMoveUnitFacingClick } from './handleMoveUnitFacingClick';
+import { emptyHighlightDraft } from '@application/play/selection/core/highlightDraft';
+import { applyMoveUnitHighlights } from './applyMoveUnitHighlights';
 
 const blackEquites = (coordinate: Coordinate): UnitWithPlacement => ({
   unit: createUnitInstance('black', tempUnits[0], 1),
   placement: { coordinate, facing: 'north' },
 });
 
-describe('staging a move when the selected unit is clicked again', () => {
-  it('stages the origin when re-clicking the selected unit (stay / rotate in place)', () => {
+function moveOptions(
+  units: UnitWithPlacement[],
+): Extract<LegalPlayerChoiceOptions, { choiceType: 'moveUnit' }> {
+  return {
+    choiceType: 'moveUnit',
+    expectedEventNumber: 1,
+    playerSource: 'black',
+    moveUnits: {
+      player: 'black',
+      units,
+    },
+  };
+}
+
+describe('unit move presentation', () => {
+  it('shows facing arrows on every destination without legal cell chrome', () => {
     expect.hasAssertions();
     const origin: Coordinate = 'E-5';
     const unit = blackEquites(origin);
-    const options = {
-      choiceType: 'moveUnit' as const,
-      expectedEventNumber: 1,
-      playerSource: 'black' as const,
-      moveUnits: {
-        player: 'black' as const,
-        units: [unit],
-      },
-    } satisfies Extract<LegalPlayerChoiceOptions, { choiceType: 'moveUnit' }>;
-
-    const state = createEmptyGameState('mini');
     const destinations: UnitPlacement[] = [
       { coordinate: origin, facing: 'north' },
       { coordinate: origin, facing: 'northEast' },
       { coordinate: 'E-4', facing: 'north' },
     ];
-    const selected: SeatSelection = {
+    const selection: SeatSelection = {
       kind: 'moveUnit',
       unit,
       destinations,
-      pendingDestination: undefined,
     };
+    const draft = emptyHighlightDraft();
+    applyMoveUnitHighlights(draft, moveOptions([unit]), selection);
 
+    expect(draft.cells[origin]).toBe('selected');
+    expect(draft.cells['E-4']).toBeUndefined();
+    expect(draft.facingPickerCells.has(origin)).toBe(true);
+    expect(draft.facingPickerCells.has('E-4')).toBe(true);
+    expect(draft.facingPickerFacings[origin]).toStrictEqual([
+      'north',
+      'northEast',
+    ]);
+  }, 1000);
+
+  it('clears the selected unit when its cell is clicked again', () => {
+    expect.hasAssertions();
+    const origin: Coordinate = 'E-5';
+    const unit = blackEquites(origin);
+    const selection: SeatSelection = {
+      kind: 'moveUnit',
+      unit,
+      destinations: [{ coordinate: origin, facing: 'north' }],
+    };
     const result = handleMoveUnitCellClick({
       coordinate: origin,
-      options,
-      selection: selected,
-      state,
+      options: moveOptions([unit]),
+      selection,
+      state: createEmptyGameState('mini'),
     });
 
     expect(result.selection).toMatchObject({
       kind: 'moveUnit',
-      pendingDestination: origin,
+      unit: undefined,
+      destinations: [],
     });
-    expect(stagedMoveUnit(result.selection)).toBe(unit);
+  }, 1000);
+
+  it('submits when a facing is chosen on a legal destination', () => {
+    expect.hasAssertions();
+    const origin: Coordinate = 'E-5';
+    const dest: Coordinate = 'E-4';
+    const unit = blackEquites(origin);
+    const selection: SeatSelection = {
+      kind: 'moveUnit',
+      unit,
+      destinations: [
+        { coordinate: origin, facing: 'north' },
+        { coordinate: dest, facing: 'north' },
+      ],
+    };
+    const result = handleMoveUnitFacingClick({
+      coordinate: dest,
+      facing: 'north',
+      options: moveOptions([unit]),
+      selection,
+    });
+
+    expect(result.submit).toMatchObject({
+      choiceType: 'moveUnit',
+      to: { coordinate: dest, facing: 'north' },
+      moveCommander: false,
+    });
   }, 1000);
 });

@@ -58,13 +58,10 @@ const boardSpaceToCellView = (
   if (hasSingleUnit(presence)) {
     units.push(toUnitView(presence.unit, presence.facing));
   } else if (hasEngagedUnits(presence)) {
-    units.push(toUnitView(presence.primaryUnit, presence.primaryFacing));
-    units.push(
-      toUnitView(
+    units.push(toUnitView(presence.primaryUnit, presence.primaryFacing), toUnitView(
         presence.secondaryUnit,
         getOppositeFacing(presence.primaryFacing),
-      ),
-    );
+      ));
   }
 
   return {

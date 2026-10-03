@@ -11,6 +11,10 @@ import type {
   SeatSelection,
 } from '@application/play/selection/core/types';
 
+/**
+ * Commit a unit move by choosing a facing on a legal destination cell.
+ * Arrows are shown on every destination at once; no prior cell-staging step.
+ */
 export function handleMoveUnitFacingClick(args: {
   coordinate: Coordinate;
   facing: UnitFacing;
@@ -19,9 +23,6 @@ export function handleMoveUnitFacingClick(args: {
 }): CellClickResult {
   const { coordinate, facing, options, selection } = args;
   if (selection.kind !== 'moveUnit' || selection.unit === undefined) {
-    return { selection };
-  }
-  if (selection.pendingDestination !== coordinate) {
     return { selection };
   }
   const to = placementForCoordinateAndFacing(

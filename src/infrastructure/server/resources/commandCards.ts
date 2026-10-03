@@ -30,21 +30,23 @@ import type {
  * Wires contract constants to the matching caller; still returns HTTP envelopes.
  */
 interface CommandCardResources {
-  getAllCommandCards(): Promise<GetResponse<CardListItem[]>>;
-  getCommandCardById(params: GetByIdParams): Promise<GetResponse<CommandCard>>;
-  getCommandCardsByIds(
+  getAllCommandCards: () => Promise<GetResponse<CardListItem[]>>;
+  getCommandCardById: (
+    params: GetByIdParams,
+  ) => Promise<GetResponse<CommandCard>>;
+  getCommandCardsByIds: (
     body: QueryByIdsBody,
-  ): Promise<PostResponse<CommandCard[]>>;
-  getCurrentCommandCards(): Promise<GetResponse<CommandCard[]>>;
-  createEmptyCommandCard(): Promise<CreatedPostResponse<string>>;
-  createCommandCardVersion(
+  ) => Promise<PostResponse<CommandCard[]>>;
+  getCurrentCommandCards: () => Promise<GetResponse<CommandCard[]>>;
+  createEmptyCommandCard: () => Promise<CreatedPostResponse<string>>;
+  createCommandCardVersion: (
     card: CommandCard,
-  ): Promise<CreatedPostResponse<CommandCard>>;
-  updateCommandCardCertifications(): Promise<
+  ) => Promise<CreatedPostResponse<CommandCard>>;
+  updateCommandCardCertifications: () => Promise<
     PostResponse<CertificationResults>
   >;
-  deleteEmptyCommandCards(): Promise<ErrorResponse | undefined>;
-  previewCommandCard(card: CommandCard): Promise<MediaPostResponse<string>>;
+  deleteEmptyCommandCards: () => Promise<ErrorResponse | undefined>;
+  previewCommandCard: (card: CommandCard) => Promise<MediaPostResponse<string>>;
 }
 
 function createCommandCardResources({

@@ -4,6 +4,8 @@ const INSTRUCTIONS: Partial<Record<string, string>> = {
   chooseCard: 'Select a highlighted command card from your hand.',
   doneIssuingCommands:
     'No remaining command can be issued (for example ranged slots with no eligible units). End the issue step to continue.',
+  moveUnit:
+    'Move a commanded unit: click the unit, then a facing arrow on a destination cell.',
 };
 
 /**

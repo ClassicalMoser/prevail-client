@@ -2,7 +2,8 @@
 
 import type { JSX } from 'solid-js';
 
-const extractCSSregex = /((?:--)?\w+(?:-\w+)*)\s*:\s*([^;]*)/gu;
+const extractCSSregex =
+  /(?<property>(?:--)?\w+(?:-\w+)*)\s*:\s*(?<value>[^;]*)/gu;
 
 function stringStyleToObject(style: string): JSX.CSSProperties {
   const object: Record<string, string> = {};

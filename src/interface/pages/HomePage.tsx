@@ -9,20 +9,21 @@ export function HomePage(): JSX.Element {
   const core = useCore();
   const [starting, setStarting] = createSignal(false);
 
+  const run = async (): Promise<void> => {
+    setStarting(true);
+    try {
+      await core.startNewGame('tutorial');
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setStarting(false);
+    }
+  };
+
   const onStartTutorial = (): void => {
     if (starting()) {
       return;
     }
-    const run = async (): Promise<void> => {
-      setStarting(true);
-      try {
-        await core.startNewGame('tutorial');
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setStarting(false);
-      }
-    };
     // Fire-and-forget from a sync click handler.
     // eslint-disable-next-line @typescript-eslint/no-floating-promises -- click handler
     run();

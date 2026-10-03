@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+
 import { phaseLabel } from './phaseSummary';
 import type { PhaseSummary } from './phaseSummary';
 

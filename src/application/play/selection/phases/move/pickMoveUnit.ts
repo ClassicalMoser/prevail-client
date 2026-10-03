@@ -29,7 +29,6 @@ export function pickMoveUnit(args: {
       kind: 'moveUnit',
       unit,
       destinations: legalDestinationsForUnit(unit, state),
-      pendingDestination: undefined,
     },
   };
 }

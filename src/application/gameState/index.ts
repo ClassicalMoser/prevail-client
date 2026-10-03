@@ -20,6 +20,10 @@ import type { GameStateProjections } from './projections';
 import { resolveUnitArtSrc } from './unitArt';
 import { unitFacingLabel } from './unitFacingLabel';
 import { commandersClusterLabel } from './commandersClusterLabel';
+import {
+  boardCellAccessibleName,
+  boardCoordinateLabel,
+} from './boardCellAccessibleName';
 
 export {
   type BoardCellView,
@@ -42,5 +46,7 @@ export {
   playerSideLabel,
   unitFacingLabel,
   commandersClusterLabel,
+  boardCellAccessibleName,
+  boardCoordinateLabel,
   resolveUnitArtSrc,
 };

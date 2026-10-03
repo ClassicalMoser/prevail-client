@@ -1,4 +1,4 @@
-import { commandersClusterLabel } from '@application';
+import { boardCellAccessibleName, commandersClusterLabel } from '@application';
 import type {
   Board,
   PlayerSide,
@@ -38,6 +38,8 @@ interface BoardCellViewProps {
   facingPicker?: boolean;
   /** Facings enabled on the picker; omit for all eight. */
   enabledFacings?: readonly UnitFacing[];
+  /** Screen-reader name from application; required for play cells. */
+  accessibleName?: string;
 }
 
 interface UnitHoverPreview {
@@ -57,6 +59,16 @@ function parseCellCoordinate(cellCoordinate: string): {
   }
 
   return { row, column };
+}
+
+function coordinateRow(cellCoordinate: string): string {
+  const row = parseCellCoordinate(cellCoordinate).row;
+  return row;
+}
+
+function coordinateColumn(cellCoordinate: string): string {
+  const column = parseCellCoordinate(cellCoordinate).column;
+  return column;
 }
 
 function cellHighlightClass(
@@ -184,30 +196,23 @@ const BoardComponent = (props: {
     }
     const cellCoordinates = Object.keys(boardMap);
 
-    const getCoordinateRow = (cellCoordinate: string): string =>
-      parseCellCoordinate(cellCoordinate).row;
-    const getCoordinateColumn = (cellCoordinate: string): string =>
-      parseCellCoordinate(cellCoordinate).column;
-
     const sorted = cellCoordinates.toSorted((cellA, cellB) => {
-      const rowA = getCoordinateRow(cellA);
-      const rowB = getCoordinateRow(cellB);
+      const rowA = coordinateRow(cellA);
+      const rowB = coordinateRow(cellB);
       if (rowA !== rowB) {
         return rowA.localeCompare(rowB);
       }
-      return (
-        Number(getCoordinateColumn(cellA)) - Number(getCoordinateColumn(cellB))
-      );
+      return Number(coordinateColumn(cellA)) - Number(coordinateColumn(cellB));
     });
 
     const rows = sorted.reduce<string[][]>((acc, coord) => {
-      const row = getCoordinateRow(coord);
+      const row = coordinateRow(coord);
       const last = acc.at(-1);
       const firstInLast = last?.[0];
       if (
         last === undefined ||
         firstInLast === undefined ||
-        getCoordinateRow(firstInLast) !== row
+        coordinateRow(firstInLast) !== row
       ) {
         acc.push([coord]);
       } else {
@@ -250,6 +255,20 @@ const BoardComponent = (props: {
                           props.cells()[cell];
                         const cellClass = (): string =>
                           `board-cell ${cellHighlightClass(cellView()?.highlight)} ${cellView()?.facingPicker === true ? 'board-cell--facing' : ''}`;
+                        const cellName = (): string => {
+                          const view = cellView();
+                          if (view?.accessibleName !== undefined) {
+                            return view.accessibleName;
+                          }
+                          const fallback = boardCellAccessibleName({
+                            coordinate: cell,
+                            units: view?.units ?? [],
+                            commanders: view?.commanders,
+                            highlight: view?.highlight,
+                            facingPicker: view?.facingPicker,
+                          });
+                          return fallback;
+                        };
                         return (
                           <Show
                             when={cellView()?.facingPicker === true}
@@ -257,7 +276,7 @@ const BoardComponent = (props: {
                               <button
                                 type="button"
                                 class={cellClass()}
-                                aria-label={cell}
+                                aria-label={cellName()}
                                 onClick={() => props.onCellClick?.(cell)}
                               >
                                 <BoardCellBody
@@ -271,7 +290,7 @@ const BoardComponent = (props: {
                             }
                           >
                             {/* Nested facing buttons cannot live inside a <button>. */}
-                            <div class={cellClass()} aria-label={cell}>
+                            <div class={cellClass()} aria-label={cellName()}>
                               <BoardCellBody
                                 cell={cell}
                                 view={cellView}

@@ -3,7 +3,7 @@ import {
   tempUnits,
 } from '@classicalmoser/prevail-rules/domain';
 import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { setupUnitsByType } from './setupUnitsByType';
 
 const equites = (n: number): UnitInstance =>

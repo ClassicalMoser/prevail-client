@@ -3,7 +3,7 @@ import {
   GAME_OVER_EFFECT_TYPE,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Event } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { createEventStreamStorage } from './eventStreamStorage';
 
 function gameOver(eventNumber: number): Event {

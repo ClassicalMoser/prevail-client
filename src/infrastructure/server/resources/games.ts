@@ -4,9 +4,9 @@ import type { Callers } from '../callers';
 import type { CreatedPostResponse } from '../http';
 
 interface GameResources {
-  createVsBotGame(
+  createVsBotGame: (
     body: CreateVsBotGameBody,
-  ): Promise<CreatedPostResponse<string>>;
+  ) => Promise<CreatedPostResponse<string>>;
 }
 
 function createGameResources({

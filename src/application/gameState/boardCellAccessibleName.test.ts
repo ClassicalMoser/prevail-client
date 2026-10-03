@@ -1,0 +1,77 @@
+import type { PlayerSide, UnitFacing } from '@classicalmoser/prevail-rules/domain';
+
+import { boardCellAccessibleName } from './boardCellAccessibleName';
+
+describe('board cell accessible names', () => {
+  it('names an empty cell by its board coordinate without the hyphen', () => {
+    expect.hasAssertions();
+    const name = boardCellAccessibleName({
+      coordinate: 'E-5',
+      units: [],
+    });
+
+    expect(name).toBe('E5');
+  }, 1000);
+
+  it('names a unit cell with facing and legal-move state', () => {
+    expect.hasAssertions();
+    const facing: UnitFacing = 'north';
+    const name = boardCellAccessibleName({
+      coordinate: 'C-4',
+      units: [{ label: 'White Velites', facing }],
+      highlight: 'legal',
+    });
+
+    expect(name).toBe('C4, White Velites facing north, legal move');
+  }, 1000);
+
+  it('names a compound facing without the camelCase key', () => {
+    expect.hasAssertions();
+    const facing: UnitFacing = 'northEast';
+    const name = boardCellAccessibleName({
+      coordinate: 'A-1',
+      units: [{ label: 'Black Equites', facing }],
+    });
+
+    expect(name).toBe('A1, Black Equites facing northeast');
+  }, 1000);
+
+  it('names an engaged pair and selected state', () => {
+    expect.hasAssertions();
+    const name = boardCellAccessibleName({
+      coordinate: 'D-3',
+      units: [
+        { label: 'White Velites', facing: 'north' },
+        { label: 'Black Hastati', facing: 'south' },
+      ],
+      highlight: 'selected',
+    });
+
+    expect(name).toBe(
+      'D3, White Velites facing north and Black Hastati facing south, selected',
+    );
+  }, 1000);
+
+  it('names a facing-picker cell so the player hears choose facing', () => {
+    expect.hasAssertions();
+    const name = boardCellAccessibleName({
+      coordinate: 'B-2',
+      units: [{ label: 'White Velites', facing: 'south' }],
+      facingPicker: true,
+    });
+
+    expect(name).toBe('B2, White Velites facing south, choose facing');
+  }, 1000);
+
+  it('names a commander-only cell by side word', () => {
+    expect.hasAssertions();
+    const commanders: PlayerSide[] = ['white'];
+    const name = boardCellAccessibleName({
+      coordinate: 'F-6',
+      units: [],
+      commanders,
+    });
+
+    expect(name).toBe('F6, White commander');
+  }, 1000);
+});

@@ -1,5 +1,5 @@
 import type { GameSeatConnectionStatus } from '@ports';
-import { describe, expect, it } from 'vite-plus/test';
+
 import { connectionStatusLabel } from './connectionStatusLabel';
 
 describe('connection status labels', () => {

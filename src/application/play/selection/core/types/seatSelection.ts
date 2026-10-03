@@ -21,8 +21,6 @@ export type SeatSelection =
       kind: 'moveUnit';
       unit: UnitWithPlacement | undefined;
       destinations: UnitPlacement[];
-      /** Destination hex awaiting facing arrow confirm. */
-      pendingDestination: Coordinate | undefined;
     }
   | {
       kind: 'issueCommand';

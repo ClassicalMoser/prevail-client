@@ -11,7 +11,7 @@ import type {
   GameState,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import {
   combatContextFromState,
   engagementLabelAtCoordinate,

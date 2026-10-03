@@ -27,14 +27,14 @@ type AccessTokenGetter = (
 /** Outbound port for authentication and access tokens. */
 interface AuthPort {
   /** Read the current session. Does not subscribe. */
-  getState(): AuthState;
+  getState: () => AuthState;
   /** Listen for session changes. The return value unsubscribes. */
-  subscribe(onStoreChange: () => void): () => void;
+  subscribe: (onStoreChange: () => void) => () => void;
   getAccessToken: AccessTokenGetter;
   /** Start the interactive login. */
-  login(): void;
+  login: () => void;
   /** End the session. */
-  logout(): void;
+  logout: () => void;
 }
 
 export type { AuthUser, AuthState, AccessTokenGetter, AuthPort };

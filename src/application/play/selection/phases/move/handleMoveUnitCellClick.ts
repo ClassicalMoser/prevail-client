@@ -8,9 +8,12 @@ import type {
   SeatSelection,
 } from '@application/play/selection/core/types';
 import { pickMoveUnit } from './pickMoveUnit';
-import { stageMoveDestination } from './stageMoveDestination';
 import { switchOrClearMoveUnit } from './switchOrClearMoveUnit';
 
+/**
+ * Cell clicks only pick or switch the moving unit.
+ * Destination + facing is chosen via facing arrows on legal cells.
+ */
 export function handleMoveUnitCellClick(args: {
   coordinate: Coordinate;
   options: Extract<LegalPlayerChoiceOptions, { choiceType: 'moveUnit' }>;
@@ -25,7 +28,6 @@ export function handleMoveUnitCellClick(args: {
           kind: 'moveUnit',
           unit: undefined,
           destinations: [],
-          pendingDestination: undefined,
         };
 
   if (moveSelection.unit === undefined) {
@@ -40,5 +42,5 @@ export function handleMoveUnitCellClick(args: {
   if (switched !== undefined) {
     return switched;
   }
-  return stageMoveDestination(moveSelection, coordinate);
+  return { selection: moveSelection };
 }

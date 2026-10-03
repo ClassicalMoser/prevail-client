@@ -1,6 +1,6 @@
 import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
 import type { GameState } from '@classicalmoser/prevail-rules/domain';
-import { describe, expect, it } from 'vite-plus/test';
+
 import {
   gameOutcomeDetail,
   gameOutcomeFromState,

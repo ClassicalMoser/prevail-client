@@ -41,7 +41,7 @@ interface GameSeatConnectArgs {
 
 /** Outbound port for in-game seat WebSocket sessions. */
 interface GameSeat {
-  connect(args: GameSeatConnectArgs): Promise<GameSeatConnection>;
+  connect: (args: GameSeatConnectArgs) => Promise<GameSeatConnection>;
 }
 
 export type {
