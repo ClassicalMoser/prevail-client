@@ -11,17 +11,23 @@ import type {
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import { playerSideLabel } from './playerSideLabel';
-import { resolveUnitArtSrc } from './unitArt';
+import { unitMarkTemplate } from './unitMarkTemplate';
+import type { UnitMarkTemplate } from './unitMarkTemplate';
 
 interface BoardUnitView {
   label: string;
   facing: UnitFacing;
-  imageSrc: string | undefined;
+  /** Frame and name plate. Artwork is a separate slot in the banner. */
+  template: UnitMarkTemplate;
+  /** Banner illustration. The unit type's image URL, or null when it has none. */
+  imageUrl: string | null;
   playerSide: PlayerSide;
   /** Published unit card identity for hover stat preview. */
   unitTypeId: string;
   unitTypeVersion: string;
   unitTypeName: string;
+  /** Half of an engaged pair. The two tokens share one octagon. */
+  engaged: boolean;
 }
 
 interface BoardCellView {
@@ -38,15 +44,27 @@ function unitInstanceLabel(unit: UnitInstance): string {
   return label;
 }
 
-const toUnitView = (unit: UnitInstance, facing: UnitFacing): BoardUnitView => ({
-  label: unitInstanceLabel(unit),
-  facing,
-  imageSrc: resolveUnitArtSrc(unit.unitType.name),
-  playerSide: unit.playerSide,
-  unitTypeId: unit.unitType.id,
-  unitTypeVersion: unit.unitType.version,
-  unitTypeName: unit.unitType.name,
-});
+/** One token: label, facing, printed template, and the banner illustration. */
+function boardUnitView(
+  unit: UnitInstance,
+  facing: UnitFacing,
+  engaged: boolean,
+): BoardUnitView {
+  const template = unitMarkTemplate(unit.playerSide);
+  const imageUrl = unit.unitType.imageUrl;
+  const view: BoardUnitView = {
+    label: unitInstanceLabel(unit),
+    facing,
+    template,
+    imageUrl,
+    playerSide: unit.playerSide,
+    unitTypeId: unit.unitType.id,
+    unitTypeVersion: unit.unitType.version,
+    unitTypeName: unit.unitType.name,
+    engaged,
+  };
+  return view;
+}
 
 const boardSpaceToCellView = (
   coordinate: string,
@@ -56,12 +74,13 @@ const boardSpaceToCellView = (
   const presence = space.unitPresence;
 
   if (hasSingleUnit(presence)) {
-    units.push(toUnitView(presence.unit, presence.facing));
+    units.push(boardUnitView(presence.unit, presence.facing, false));
   } else if (hasEngagedUnits(presence)) {
-    units.push(toUnitView(presence.primaryUnit, presence.primaryFacing), toUnitView(
-        presence.secondaryUnit,
-        getOppositeFacing(presence.primaryFacing),
-      ));
+    const secondaryFacing = getOppositeFacing(presence.primaryFacing);
+    units.push(
+      boardUnitView(presence.primaryUnit, presence.primaryFacing, true),
+      boardUnitView(presence.secondaryUnit, secondaryFacing, true),
+    );
   }
 
   return {
@@ -94,6 +113,7 @@ const projectBoardCells = (
 export {
   type BoardUnitView,
   type BoardCellView,
+  boardUnitView,
   boardSpaceToCellView,
   projectBoardCells,
   unitInstanceLabel,

@@ -5,7 +5,7 @@ import { mergeProps, splitProps } from 'solid-js';
 import type { ComponentProps, JSX, ValidComponent } from 'solid-js';
 import { cx } from '@interface/lib';
 
-/** Zaidan vega — https://zaidan.carere.dev/r/kobalte/separator.json */
+/** Kobalte separator. Visuals are Tailwind. */
 type SeparatorProps<T extends ValidComponent = 'hr'> = PolymorphicProps<
   T,
   SeparatorRootProps<T>

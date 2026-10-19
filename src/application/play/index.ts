@@ -37,6 +37,8 @@ import type {
   PlayHighlights,
   SeatSelection,
 } from './selection';
+import { boardOrientationForSeat } from './boardOrientation';
+import type { BoardOrientation } from './boardOrientation';
 import {
   formatCommandLabel,
   issuedCommandsFromState,
@@ -72,11 +74,11 @@ import type {
   GameStateIngestChange,
   GameStateIngestPorts,
 } from './gameStateIngest';
+import type { PlayBoardCellView } from '@ports';
 import { projectPlayBoardCells } from './playBoardProjection';
-import type {
-  PlayBoardCellView,
-  PlayBoardUnitView,
-} from './playBoardProjection';
+import { handStripControl } from './handStripControl';
+import type { HandStripControl } from './handStripControl';
+import { presentPlayChoice } from './presentPlayChoice';
 import { createSeatPlayActions } from './seatPlayActions';
 import type { SeatPlayActions, SeatPlayActionsDeps } from './seatPlayActions';
 import { createSeatStreamSession } from './seatStreamSession';
@@ -99,7 +101,7 @@ import {
 } from './hints';
 import { formatPressureChip } from './formatPressureChip';
 import { connectionStatusLabel } from './connectionStatusLabel';
-import { armyLobbyOptionLabel } from './armyLobbyOptionLabel';
+import { armyDisplayName, armyLobbyOptionLabel } from './armyLobbyOptionLabel';
 import { cardStackAriaLabel, opponentHandLabel } from './playPileLabels';
 
 export {
@@ -164,8 +166,10 @@ export {
   type GameStateIngestChange,
   type GameStateIngestPorts,
   type PlayBoardCellView,
-  type PlayBoardUnitView,
   projectPlayBoardCells,
+  presentPlayChoice,
+  handStripControl,
+  type HandStripControl,
   createSeatPlayActions,
   type SeatPlayActions,
   type SeatPlayActionsDeps,
@@ -185,7 +189,10 @@ export {
   waitHint,
   formatPressureChip,
   connectionStatusLabel,
+  armyDisplayName,
   armyLobbyOptionLabel,
+  boardOrientationForSeat,
+  type BoardOrientation,
   cardStackAriaLabel,
   opponentHandLabel,
 };

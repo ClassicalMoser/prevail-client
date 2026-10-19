@@ -32,6 +32,9 @@ import type {
 interface UnitCardResources {
   getAllUnitCards: () => Promise<GetResponse<CardListItem[]>>;
   getUnitCardById: (params: GetByIdParams) => Promise<GetResponse<UnitType>>;
+  getStoredUnitCardById: (
+    params: GetByIdParams,
+  ) => Promise<GetResponse<unknown>>;
   getUnitCardsByIds: (
     body: QueryByIdsBody,
   ) => Promise<PostResponse<UnitType[]>>;
@@ -50,11 +53,12 @@ interface UnitCardResources {
 function createUnitCardResources({
   callDelete,
   callGet,
+  callUncheckedGet,
   callMediaPost,
   callPost,
 }: Pick<
   Callers,
-  'callDelete' | 'callGet' | 'callMediaPost' | 'callPost'
+  'callDelete' | 'callGet' | 'callUncheckedGet' | 'callMediaPost' | 'callPost'
 >): UnitCardResources {
   return {
     getAllUnitCards() {
@@ -63,6 +67,13 @@ function createUnitCardResources({
 
     getUnitCardById(params) {
       return callGet(getUnitCardByIdContract, { params, query: {} });
+    },
+
+    getStoredUnitCardById(params) {
+      return callUncheckedGet(getUnitCardByIdContract, {
+        params,
+        query: {},
+      });
     },
 
     getUnitCardsByIds(body) {

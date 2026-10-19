@@ -1,5 +1,6 @@
 import {
   boardSpaceToCellView,
+  boardUnitView,
   projectBoardCells,
   unitInstanceLabel,
 } from './boardCellView';
@@ -14,10 +15,14 @@ import { createGameStateStore, plainGameState } from './gameStateStore';
 import type { GameStateIngest, GameStateStore } from './gameStateStore';
 import { phaseLabel } from './phaseSummary';
 import type { PhaseSummary } from './phaseSummary';
+import { initiativeEdgeForSeat } from './initiativeEdgeForSeat';
+import type { InitiativeEdge } from './initiativeEdgeForSeat';
+import { initiativeForSeat } from './initiativeForSeat';
 import { playerSideLabel } from './playerSideLabel';
 import { createGameStateProjections } from './projections';
 import type { GameStateProjections } from './projections';
-import { resolveUnitArtSrc } from './unitArt';
+import { unitMarkTemplate } from './unitMarkTemplate';
+import type { UnitMarkTemplate } from './unitMarkTemplate';
 import { unitFacingLabel } from './unitFacingLabel';
 import { commandersClusterLabel } from './commandersClusterLabel';
 import {
@@ -28,9 +33,12 @@ import {
 export {
   type BoardCellView,
   type BoardUnitView,
+  type UnitMarkTemplate,
   boardSpaceToCellView,
+  boardUnitView,
   projectBoardCells,
   unitInstanceLabel,
+  unitMarkTemplate,
   type GameOutcome,
   gameOutcomeDetail,
   gameOutcomeFromState,
@@ -43,10 +51,12 @@ export {
   type PhaseSummary,
   createGameStateProjections,
   phaseLabel,
+  type InitiativeEdge,
+  initiativeEdgeForSeat,
+  initiativeForSeat,
   playerSideLabel,
   unitFacingLabel,
   commandersClusterLabel,
   boardCellAccessibleName,
   boardCoordinateLabel,
-  resolveUnitArtSrc,
 };

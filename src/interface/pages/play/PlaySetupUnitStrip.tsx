@@ -1,83 +1,60 @@
-import { setupUnitsByType } from '@application';
-import type { SeatSelection } from '@application';
-import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
+import type { PlaySetupUnitGroup } from '@ports';
 import { PublishedCardThumb } from '@interface/components';
-import { createMemo, For, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import {
+  handCard,
+  handCount,
+  handHit,
+  handLift,
+  handRow,
+  handSection,
+} from './handDock';
 
 /**
  * Setup units — one face per type; dock enlarge follows peek hit targets.
  */
 export function PlaySetupUnitStrip(props: {
-  setupUnits: Accessor<UnitInstance[]>;
-  selection: Accessor<SeatSelection>;
+  groups: Accessor<PlaySetupUnitGroup[]>;
   choicePending: Accessor<boolean>;
-  onSelectSetupUnit: (unit: UnitInstance) => void;
+  onSelectSetupUnitType: (typeId: string) => void;
 }): JSX.Element {
-  const placedUnits = createMemo(() => {
-    const sel = props.selection();
-    if (sel.kind !== 'setup') {
-      return [];
-    }
-    return sel.placements.map((p) => p.unit);
-  });
-
-  const groups = createMemo(() =>
-    setupUnitsByType(props.setupUnits(), placedUnits()),
-  );
-
   return (
-    <Show when={groups().length > 0}>
-      <section class="play-hand" aria-label="Units to place">
-        <div class="play-hand__row">
-          <For each={groups()}>
-            {(group) => {
-              const selected = (): boolean => {
-                const sel = props.selection();
-                return (
-                  sel.kind === 'setup' &&
-                  sel.selectedUnit?.unitType.id === group.typeId
-                );
-              };
-              return (
-                <div
-                  class="play-hand__card"
-                  classList={{
-                    'play-hand__card--dim': group.remaining === 0,
-                    'play-hand__card--lit': selected(),
-                  }}
-                >
-                  <div class="play-hand__lift" aria-hidden="true">
-                    <PublishedCardThumb
-                      kind="unit"
-                      id={group.typeId}
-                      version={group.version}
-                      name={group.name}
-                      size="hand"
-                      hideCaption
-                      frame="bare"
-                      disableHoverPreview
-                    />
-                    <Show when={group.total > 1}>
-                      <span
-                        class="play-hand__count"
-                        aria-label={group.countLabel}
-                      >
-                        {group.remaining}
-                      </span>
-                    </Show>
-                  </div>
-                  <button
-                    type="button"
-                    class="play-hand__hit"
-                    aria-label={group.selectLabel}
-                    aria-pressed={selected()}
-                    disabled={props.choicePending()}
-                    onClick={() => props.onSelectSetupUnit(group.pick)}
+    <Show when={props.groups().length > 0}>
+      <section class={handSection} aria-label="Units to place">
+        <div class={handRow}>
+          <For each={props.groups()}>
+            {(group) => (
+              <div
+                class={handCard}
+                classList={{ 'opacity-[0.42]': group.remaining === 0 }}
+                data-lit={group.selected ? '' : undefined}
+              >
+                <div class={handLift} aria-hidden="true">
+                  <PublishedCardThumb
+                    kind="unit"
+                    id={group.unitType.id}
+                    version={group.unitType.version}
+                    name={group.unitType.name}
+                    size="hand"
+                    hideCaption
+                    frame="bare"
+                    disableHoverPreview
                   />
+                  <Show when={group.total > 1}>
+                    <span class={handCount}>{group.remaining}</span>
+                  </Show>
                 </div>
-              );
-            }}
+                <button
+                  type="button"
+                  class={handHit}
+                  aria-label={group.selectLabel}
+                  aria-pressed={group.selected}
+                  disabled={props.choicePending()}
+                  onClick={() => props.onSelectSetupUnitType(group.unitType.id)}
+                />
+              </div>
+            )}
           </For>
         </div>
       </section>

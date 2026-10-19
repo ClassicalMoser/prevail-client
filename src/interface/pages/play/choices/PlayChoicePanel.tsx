@@ -1,6 +1,4 @@
-import { choiceInstruction } from '@application';
-import type { UseSeatPlaySessionResult } from '@application';
-import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
+import type { PlayChoicePresentation, PlayViewIntents } from '@ports';
 import { Button } from '@interface/components';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -13,118 +11,125 @@ import { RoutChoice } from './RoutChoice';
 import { SetupChoice } from './SetupChoice';
 import { SupportChoice } from './SupportChoice';
 
-/** Phase-specific choice UI for the seat play rail. */
-export function PlayChoicePanel(props: {
-  session: UseSeatPlaySessionResult;
-  setupUnits: Accessor<UnitInstance[]>;
-  awaitingCommander: Accessor<boolean>;
-  commitHint: Accessor<string | undefined>;
-  routDiscardHint: Accessor<string | undefined>;
-  assignUnitSupportHint: Accessor<string | undefined>;
-  boardProgress: Accessor<string | undefined>;
-}): JSX.Element {
+/** Callbacks for the decision buttons in the header. */
+type PlayChoiceBarIntents = Pick<
+  PlayViewIntents,
+  | 'onChoiceItem'
+  | 'onConfirmAssignUnitSupport'
+  | 'onConfirmIssueCommand'
+  | 'onConfirmPerformRangedAttack'
+  | 'onDoneIssuingCommands'
+  | 'onRefuseCommit'
+>;
+
+function isCommitChoice(choiceType: string): boolean {
+  const commit =
+    choiceType === 'commitToMelee' ||
+    choiceType === 'commitToMovement' ||
+    choiceType === 'commitToRangedAttack';
+  return commit;
+}
+
+function isListChoice(choiceType: string): boolean {
+  const list =
+    choiceType === 'chooseMeleeResolution' ||
+    choiceType === 'chooseRally' ||
+    choiceType === 'chooseRetreatOption' ||
+    choiceType === 'chooseWhetherToRetreat';
+  return list;
+}
+
+/** The decision controls for the current legal options. */
+function PlayChoicePanel(
+  props: {
+    presentation: Accessor<PlayChoicePresentation | undefined>;
+  } & PlayChoiceBarIntents,
+): JSX.Element {
+  const presentation = (): PlayChoicePresentation | undefined =>
+    props.presentation();
+
   return (
-    <Show when={props.session.legalOptions()}>
-      {(options) => (
-        <div class="play-choice flex flex-col gap-2 border-t border-border pt-3">
-          <div>
-            <p class="play-choice__title text-sm font-medium">
-              {props.session.choiceTitle()}
-            </p>
-          </div>
+    <Show when={presentation()}>
+      {(choice) => {
+        const view = (): PlayChoicePresentation => choice();
+        const choiceType = (): string => view().options.choiceType;
+        return (
+          <div class="flex flex-nowrap items-center gap-x-2 gap-y-1">
+            <Show when={choiceType() === 'setupUnits'}>
+              <SetupChoice
+                awaitingCommander={() => view().awaitingCommander}
+                hasSetupUnits={() => view().hasSetupUnits}
+              />
+            </Show>
 
-          <Show when={options().choiceType === 'setupUnits'}>
-            <SetupChoice
-              awaitingCommander={props.awaitingCommander}
-              choicePending={props.session.choicePending}
-              canUndo={props.session.canUndo}
-              hasSetupUnits={() => props.setupUnits().length > 0}
-              onUndo={props.session.onUndo}
-              onReset={props.session.onResetSelection}
-            />
-          </Show>
+            <Show when={isCommitChoice(choiceType())}>
+              <CommitChoice
+                canRefuseCommit={() => view().canRefuseCommit}
+                choicePending={() => view().choicePending}
+                onRefuseCommit={props.onRefuseCommit}
+              />
+            </Show>
 
-          <Show when={choiceInstruction(options())}>
-            {(instruction) => (
-              <p class="text-muted-foreground text-xs">{instruction()}</p>
-            )}
-          </Show>
+            <Show when={choiceType() === 'chooseRoutDiscard'}>
+              <RoutChoice hint={() => view().detail} />
+            </Show>
 
-          <CommitChoice
-            hint={props.commitHint}
-            canRefuseCommit={props.session.canRefuseCommit}
-            choicePending={props.session.choicePending}
-            onRefuseCommit={props.session.onRefuseCommit}
-          />
+            <Show when={choiceType() === 'assignUnitSupport'}>
+              <SupportChoice
+                hint={() => view().detail}
+                canConfirm={() => view().canConfirm}
+                onConfirm={props.onConfirmAssignUnitSupport}
+              />
+            </Show>
 
-          <RoutChoice hint={props.routDiscardHint} />
+            <Show when={choiceType() === 'issueCommand'}>
+              <IssueCommandChoice
+                progress={() => view().detail}
+                canConfirm={() => view().canConfirm}
+                canDoneIssuing={() => view().canDoneIssuing}
+                onConfirm={props.onConfirmIssueCommand}
+                onDoneIssuing={props.onDoneIssuingCommands}
+              />
+            </Show>
 
-          <SupportChoice
-            hint={props.assignUnitSupportHint}
-            canConfirm={props.session.canConfirmAssignUnitSupport}
-            canUndo={props.session.canUndo}
-            choicePending={props.session.choicePending}
-            onConfirm={props.session.onConfirmAssignUnitSupport}
-            onUndo={props.session.onUndo}
-            onReset={props.session.onResetSelection}
-          />
+            <Show when={choiceType() === 'doneIssuingCommands'}>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!view().canDoneIssuing}
+                onClick={props.onDoneIssuingCommands}
+              >
+                Done issuing
+              </Button>
+            </Show>
 
-          <Show when={options().choiceType === 'issueCommand'}>
-            <IssueCommandChoice
-              issueCommands={props.session.issueCommands}
-              selection={props.session.selection}
-              progress={props.boardProgress}
-              canConfirm={props.session.canConfirmIssue}
-              canDoneIssuing={props.session.canDoneIssuing}
-              canUndo={props.session.canUndo}
-              choicePending={props.session.choicePending}
-              onSelectIssueCommand={props.session.onSelectIssueCommand}
-              onConfirm={props.session.onConfirmIssueCommand}
-              onDoneIssuing={props.session.onDoneIssuingCommands}
-              onUndo={props.session.onUndo}
-              onReset={props.session.onResetSelection}
-            />
-          </Show>
-
-          <Show when={options().choiceType === 'doneIssuingCommands'}>
-            <Button
-              type="button"
-              size="sm"
-              disabled={!props.session.canDoneIssuing()}
-              onClick={props.session.onDoneIssuingCommands}
+            <Show
+              when={
+                choiceType() === 'moveUnit' || choiceType() === 'moveCommander'
+              }
             >
-              Done issuing
-            </Button>
-          </Show>
+              <MoveUnitChoice progress={() => view().detail} />
+            </Show>
 
-          <Show when={options().choiceType === 'moveUnit'}>
-            <MoveUnitChoice
-              progress={props.boardProgress}
-              canUndo={props.session.canUndo}
-              choicePending={props.session.choicePending}
-              onUndo={props.session.onUndo}
-              onReset={props.session.onResetSelection}
-            />
-          </Show>
+            <Show when={choiceType() === 'performRangedAttack'}>
+              <RangedChoice
+                progress={() => view().detail}
+                canConfirm={() => view().canConfirm}
+                onConfirm={props.onConfirmPerformRangedAttack}
+              />
+            </Show>
 
-          <Show when={options().choiceType === 'performRangedAttack'}>
-            <RangedChoice
-              progress={props.boardProgress}
-              canConfirm={props.session.canConfirmPerformRanged}
-              canUndo={props.session.canUndo}
-              choicePending={props.session.choicePending}
-              onConfirm={props.session.onConfirmPerformRangedAttack}
-              onUndo={props.session.onUndo}
-              onReset={props.session.onResetSelection}
-            />
-          </Show>
-
-          <ChoiceListButtons
-            items={props.session.choiceItems}
-            onChoiceItem={props.session.onChoiceItem}
-          />
-        </div>
-      )}
+            <Show when={isListChoice(choiceType())}>
+              <ChoiceListButtons
+                items={() => view().items}
+                onChoiceItem={props.onChoiceItem}
+              />
+            </Show>
+          </div>
+        );
+      }}
     </Show>
   );
 }
+
+export { PlayChoicePanel };

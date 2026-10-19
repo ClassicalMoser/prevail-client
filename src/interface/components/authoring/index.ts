@@ -7,8 +7,6 @@ import {
   ArmyUnitsSection,
 } from './armies';
 import { AnchoredPublishedCardPreview } from './anchored-published-card-preview';
-import { CardCatalogPage } from './card-catalog-page';
-import type { CardCatalogItem } from './card-catalog-types';
 import { CardPreviewPanel } from './card-preview-panel';
 import { CommandCardForm } from './command-cards';
 import { EditorToolbar } from './editor-toolbar';
@@ -26,8 +24,6 @@ export {
   ArmyEditorForm,
   ArmyUnitsSection,
   AnchoredPublishedCardPreview,
-  CardCatalogPage,
-  type CardCatalogItem,
   CardPreviewPanel,
   CommandCardForm,
   EditorToolbar,

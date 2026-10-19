@@ -7,7 +7,10 @@ import { selectIssueCommand } from './selectIssueCommand';
 
 type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
 
-/** Recover drifted draft; auto-pick when only one remaining slot. */
+/**
+ * Recover a drifted draft.
+ * Remaining issue slots are the same offer, so an empty draft takes the first.
+ */
 export function ensureIssueSelection(
   options: Extract<LegalPlayerChoiceOptions, { choiceType: 'issueCommand' }>,
   selection: SeatSelection,
@@ -27,9 +30,13 @@ export function ensureIssueSelection(
   if (issueSelection.command !== undefined) {
     return issueSelection;
   }
-  const commands = options.issueCommands.commands;
-  if (commands.length === 1 && commands[0] !== undefined) {
-    return selectIssueCommand(options, commands[0], state) as IssueSelection;
+  const offered = options.issueCommands.commands[0];
+  if (offered === undefined) {
+    return issueSelection;
   }
-  return issueSelection;
+  const selected = selectIssueCommand(options, offered, state);
+  if (selected.kind !== 'issueCommand') {
+    return issueSelection;
+  }
+  return selected;
 }

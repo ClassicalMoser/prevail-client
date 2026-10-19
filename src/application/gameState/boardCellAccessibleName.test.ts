@@ -1,4 +1,7 @@
-import type { PlayerSide, UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  PlayerSide,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 
 import { boardCellAccessibleName } from './boardCellAccessibleName';
 

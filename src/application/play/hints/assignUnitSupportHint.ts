@@ -17,7 +17,7 @@ function assignUnitSupportHint(
     (n, category) => n + category.unitSupport.count,
     0,
   );
-  const hint = `Assign summed hand support to units (use every usable slot; uncovered units rout). Tap a support card, then units · ${covered}/${slots} slots used — Confirm when maximal.`;
+  const hint = `Support ${covered} of ${slots}`;
   return hint;
 }
 

@@ -1,3 +1,4 @@
+import { createRouteResponseError } from '@ports';
 import type { AccessTokenGetter } from '@ports';
 import type {
   CreatedPostRoute,
@@ -157,26 +158,48 @@ async function parseRouteEnvelope201<
  * returns typed success/error envelopes (see {@link responseTypes}).
  */
 function createRouteFetch(getAccessToken: AccessTokenGetter): RouteFetch {
+  async function sendAuthorized(
+    url: string,
+    auth: RouteAuth,
+    init: RequestInit,
+    refresh: boolean,
+  ): Promise<Response> {
+    const requestInit: RequestInit = { ...init };
+    const headers = new Headers(init.headers);
+
+    if (auth.authRequired) {
+      const accessToken = await getAccessToken(auth.permissionsRequired, {
+        refresh,
+      });
+      // A missing token must not reach the server. That response is "Unauthorized"
+      // while the nav still shows the cached login.
+      if (accessToken === undefined || accessToken === '') {
+        throw createRouteResponseError(
+          'Could not refresh the session. Try again.',
+          401,
+        );
+      }
+      headers.set('Authorization', `Bearer ${accessToken}`);
+    }
+
+    requestInit.headers = headers;
+    const response = await fetch(url, requestInit);
+    return response;
+  }
+
   async function sendRouteRequest(
     url: string,
     auth: RouteAuth,
     init: RequestInit,
   ): Promise<Response> {
-    const requestInit: RequestInit = { ...init };
-    const headers = new Headers(init.headers);
-
-    // Inject bearer token only when the route declares auth and a token is available.
-    if (auth.authRequired) {
-      const accessToken = await getAccessToken(auth.permissionsRequired);
-
-      if (accessToken) {
-        headers.set('Authorization', `Bearer ${accessToken}`);
-      }
+    const response = await sendAuthorized(url, auth, init, false);
+    // The cached access token can be rejected while the session is still valid.
+    if (auth.authRequired && response.status === 401) {
+      await response.body?.cancel();
+      const retried = await sendAuthorized(url, auth, init, true);
+      return retried;
     }
-
-    requestInit.headers = headers;
-
-    return fetch(url, requestInit);
+    return response;
   }
 
   async function fetchGetResponse<
@@ -321,6 +344,20 @@ function createRouteFetch(getAccessToken: AccessTokenGetter): RouteFetch {
     return parseRouteEnvelope200(response, route);
   }
 
+  async function fetchUncheckedGetResponse(
+    url: string,
+    auth: RouteAuth,
+  ): Promise<GetResponse<unknown>> {
+    const response = await sendRouteRequest(url, auth, { method: 'GET' });
+    if (response.ok) {
+      const json: unknown = await response.json();
+      return { data: json, statusCode: 200 };
+    }
+
+    const json: unknown = await response.json();
+    return { message: parseErrorMessage(json), statusCode: response.status };
+  }
+
   return {
     fetchGetResponse,
     fetchDeleteResponse,
@@ -329,6 +366,7 @@ function createRouteFetch(getAccessToken: AccessTokenGetter): RouteFetch {
     fetchMediaPostResponse,
     fetchPutResponse,
     fetchPatchResponse,
+    fetchUncheckedGetResponse,
   };
 }
 

@@ -2,7 +2,32 @@
 
 @import 'tw-animate-css';
 
-/* Zaidan style-vega registry theme (https://zaidan.carere.dev/r/kobalte/style-vega.json) */
+/* Theme values started from the vega preset. Tokens live here; components use them. */
+/* Height-map tiles. Soft-light on the colour; texture-pale is a light multiply for near-white grounds. */
+@utility texture-limestone {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url('/textures/limestone.svg');
+    background-repeat: repeat;
+    background-size: 64rem 64rem;
+    mix-blend-mode: var(--texture-blend, soft-light);
+    opacity: var(--texture-opacity, 1);
+  }
+}
+
+@utility texture-pale {
+  --texture-blend: multiply;
+  --texture-opacity: 0.15;
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -11,9 +36,6 @@
     display: none;
   }
 }
-
-/* Zaidan component styles (vega preset); see src/styles/zaidan-vega.css */
-@import './zaidan-vega.css';
 
 @font-face {
   font-family: 'Cinzel';
@@ -100,6 +122,59 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  /* The two seats. Pieces and plates use these, not a one-off black or white. */
+  --color-side-black: #000000;
+  --color-side-white: #ffffff;
+  --color-ink: oklch(0.2 0.01 85);
+  --color-ink-muted: oklch(0.42 0.015 85);
+  --color-bronze: #a89060;
+  --color-bronze-ink: #2a2418;
+  --color-paper: oklch(0.915 0.004 95);
+  --color-paper-deep: oklch(0.94 0.01 95);
+  --color-limestone: oklch(0.84 0.028 90);
+  --color-card-back: color-mix(in oklab, #a89060 42%, #2a2418);
+  --color-card-back-edge: color-mix(in oklab, #a89060 55%, #1a1610);
+  --color-felt: #5c6b3f;
+  --color-legal: rgb(34 197 94);
+  --color-selected: rgb(234 179 8);
+  /* Hand card that can be played, or is already staged. */
+  --color-lit: rgb(34 211 238);
+  /* Flag cloth behind unit artwork. */
+  --color-banner: #fefefe;
+  /* Light edge so facing glyphs read on a cell. */
+  --color-halo: oklch(0.98 0.01 95);
+  --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-field-drift: field-drift 36s ease-in-out infinite alternate;
+  --animate-veil: veil-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes field-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-1.25%, 0.75%, 0);
+  }
+}
+
+@keyframes veil-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.92;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 :root {
@@ -186,9 +261,5 @@
 
   body {
     @apply bg-background text-foreground;
-  }
-
-  .z-font-heading {
-    @apply font-heading;
   }
 }

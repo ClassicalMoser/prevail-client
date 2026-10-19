@@ -1,4 +1,7 @@
-import type { PlayerSide, UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  PlayerSide,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 import { commandersClusterLabel } from './commandersClusterLabel';
 import { unitFacingLabel } from './unitFacingLabel';
 
@@ -6,7 +9,7 @@ interface BoardCellAccessibleNameArgs {
   coordinate: string;
   units: readonly { label: string; facing: UnitFacing }[];
   commanders?: readonly PlayerSide[];
-  highlight?: 'legal' | 'selected';
+  highlight?: 'legal' | 'selected' | 'preview' | 'none';
   facingPicker?: boolean;
 }
 
@@ -17,13 +20,16 @@ function boardCoordinateLabel(coordinate: string): string {
 }
 
 function highlightPhrase(
-  highlight: 'legal' | 'selected' | undefined,
+  highlight: 'legal' | 'selected' | 'preview' | 'none' | undefined,
 ): string | undefined {
   if (highlight === 'legal') {
     return 'legal move';
   }
   if (highlight === 'selected') {
     return 'selected';
+  }
+  if (highlight === 'preview') {
+    return 'in range';
   }
   return undefined;
 }

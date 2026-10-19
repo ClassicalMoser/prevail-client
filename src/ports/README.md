@@ -2,16 +2,17 @@
 
 Import as `@ports`.
 
-Interfaces for connecting with external infrastructure live here.
+Interfaces for connecting with external infrastructure and presentation adapters live here.
 
-Composition (bootstrap / providers) wires concrete adapters from `@infrastructure` to these ports. This directory defines contracts only — no implementations.
+Composition (bootstrap / providers) wires concrete adapters from `@infrastructure` (and play views from `@interface`) to these ports. This directory defines contracts only — no implementations.
 
 ## What lives here
 
 - `auth/` — `AuthPort`: session state, `subscribe`, access tokens, login, logout
 - `server/` — `ServerPorts` for armies, unit cards, command cards, games, and the game seat
+- `play/` — seat play views. Each value holds a rules object and required UI traits (highlight, labels, accessible name, pending placements). Idle state is `'none'`, `false`, `''`, or `[]`. Application builds these values; a 2D or 3D interface renders them
 
-A port is a function bag. It does not fetch, and it does not touch Solid. Adapters in `@infrastructure` implement the functions. Application hooks call the ports through context, not through the adapters.
+A port is a function bag or a Solid-free DTO. It does not fetch, and it does not touch Solid. Adapters in `@infrastructure` implement the outbound function bags. Application produces `play/` presentation values; interface adapters consume them.
 
 `RouteResponseError` is the error a server call throws when a route rejects. It is a value the contract needs, not an HTTP client.
 
@@ -20,3 +21,4 @@ A port is a function bag. It does not fetch, and it does not touch Solid. Adapte
 - [`../infrastructure/README.md`](../infrastructure/README.md)
 - [`../composition/README.md`](../composition/README.md)
 - [`DESIGN.md`](../../DESIGN.md)
+- [`UI.md`](../../UI.md) — player-facing semantics; presentation DTOs live under `play/`

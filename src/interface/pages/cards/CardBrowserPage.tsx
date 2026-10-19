@@ -1,26 +1,103 @@
 import {
+  browseCommandCards,
+  commandCardCommandFromInput,
+  commandCardCommitFromInput,
+  commandCardFaceDetail,
+  commandCardListMarks,
+  commandCardInitiativeFromInput,
+  commandCardSortFromInput,
+  commandCardSupportFromInput,
+  openCommandCardBrowse,
+  unitCardFaceDetail,
+  unitCardListMarks,
+  useAuth,
   useCurrentCommandCardsQuery,
   useCurrentUnitCardsQuery,
 } from '@application';
-import { Button, Card, CardContent, CardGallery } from '@interface/components';
+import type { CommandCardBrowseQuery } from '@application';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardList,
+  CommandCardBrowseBar,
+  buttonVariants,
+} from '@interface/components';
+import type { CardGalleryItem } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
+import { Link } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
+import {
+  CardBrowserAuthoring,
+  UnpublishedCardList,
+} from './CardBrowserAuthoring';
 
 const sortByName = <T extends { name: string }>(cards: readonly T[]): T[] =>
   [...cards].toSorted((left, right) => left.name.localeCompare(right.name));
 
 export function CardBrowserPage(): JSX.Element {
+  const auth = useAuth();
   const [kind, setKind] = createSignal<PublishedCardKind>('command');
+  const [browse, setBrowse] = createSignal<CommandCardBrowseQuery>(
+    openCommandCardBrowse,
+  );
   const commandCards = useCurrentCommandCardsQuery();
   const unitCards = useCurrentUnitCardsQuery();
 
-  const sortedCommandCards = createMemo(() =>
-    commandCards.data === undefined ? undefined : sortByName(commandCards.data),
-  );
+  const sortedCommandCards = createMemo(() => {
+    const cards = commandCards.data;
+    if (cards === undefined) {
+      return;
+    }
+    const browsed = browseCommandCards(cards, browse());
+    return browsed;
+  });
   const sortedUnitCards = createMemo(() =>
     unitCards.data === undefined ? undefined : sortByName(unitCards.data),
   );
+  const filtersHideEveryCommandCard = createMemo(() => {
+    const raw = commandCards.data;
+    const shown = sortedCommandCards();
+    if (raw === undefined || shown === undefined) {
+      return false;
+    }
+    return raw.length > 0 && shown.length === 0;
+  });
+
+  const unitNames = createMemo(() => {
+    const names = new Map<string, string>();
+    for (const unit of unitCards.data ?? []) {
+      names.set(unit.id, unit.name);
+    }
+    return names;
+  });
+
+  const galleryCards = createMemo((): CardGalleryItem[] => {
+    if (kind() === 'command') {
+      const names = unitNames();
+      return (sortedCommandCards() ?? []).map((card) => ({
+        id: card.id,
+        name: card.name,
+        version: card.version,
+        detail: commandCardFaceDetail(card),
+        marks: commandCardListMarks(card, names),
+      }));
+    }
+    return (sortedUnitCards() ?? []).map((card) => ({
+      id: card.id,
+      name: card.name,
+      version: card.version,
+      detail: unitCardFaceDetail(card),
+      marks: unitCardListMarks(card),
+    }));
+  });
+
+  const currentIds = createMemo(() => {
+    const cards = kind() === 'command' ? commandCards.data : unitCards.data;
+    const ids = new Set((cards ?? []).map((card) => card.id));
+    return ids;
+  });
 
   const isLoading = (): boolean =>
     kind() === 'command' ? commandCards.isLoading : unitCards.isLoading;
@@ -33,22 +110,17 @@ export function CardBrowserPage(): JSX.Element {
       ? commandCards.error?.message
       : unitCards.error?.message;
 
-  const activeCards = createMemo(() => {
-    const cards =
-      kind() === 'command' ? sortedCommandCards() : sortedUnitCards();
-    return cards ?? [];
-  });
-
   return (
     <main class="container mx-auto flex flex-col gap-6 p-4 py-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
           <p class="text-muted-foreground text-sm">
-            Current legal command and unit cards.
+            Current legal command and unit cards. Click a name to pin that card
+            at full size. Edit stays a separate action.
           </p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant={kind() === 'command' ? 'default' : 'outline'}
@@ -69,8 +141,51 @@ export function CardBrowserPage(): JSX.Element {
           >
             Unit
           </Button>
+          <CardBrowserAuthoring kind={kind} />
         </div>
       </div>
+
+      <Show when={kind() === 'command'}>
+        <CommandCardBrowseBar
+          idPrefix="command-card"
+          query={browse}
+          onSort={(value) => {
+            const sort = commandCardSortFromInput(value);
+            if (sort === undefined) {
+              return;
+            }
+            setBrowse({ ...browse(), sort });
+          }}
+          onInitiative={(value) => {
+            const initiative = commandCardInitiativeFromInput(value);
+            if (initiative === undefined) {
+              return;
+            }
+            setBrowse({ ...browse(), initiative });
+          }}
+          onCommit={(value) => {
+            const commit = commandCardCommitFromInput(value);
+            if (commit === undefined) {
+              return;
+            }
+            setBrowse({ ...browse(), commit });
+          }}
+          onSupport={(value) => {
+            const support = commandCardSupportFromInput(value);
+            if (support === undefined) {
+              return;
+            }
+            setBrowse({ ...browse(), support });
+          }}
+          onCommand={(value) => {
+            const command = commandCardCommandFromInput(value);
+            if (command === undefined) {
+              return;
+            }
+            setBrowse({ ...browse(), command });
+          }}
+        />
+      </Show>
 
       <Show
         when={!isLoading()}
@@ -89,21 +204,59 @@ export function CardBrowserPage(): JSX.Element {
           }
         >
           <Show
-            when={activeCards().length > 0}
+            when={galleryCards().length > 0}
             fallback={
               <Card>
                 <CardContent class="py-6">
                   <p class="text-muted-foreground text-sm">
-                    No current {kind()} cards published yet.
+                    {filtersHideEveryCommandCard()
+                      ? 'No command cards match these filters.'
+                      : `No current ${kind()} cards published yet.`}
                   </p>
                 </CardContent>
               </Card>
             }
           >
-            <CardGallery cards={activeCards} kind={kind()} />
+            <CardList
+              cards={galleryCards}
+              kind={kind()}
+              action={
+                auth.isAuthenticated()
+                  ? (card) => (
+                      <Show
+                        when={kind() === 'command'}
+                        fallback={
+                          <Link
+                            to="/unit-cards/$cardId"
+                            params={{ cardId: card.id }}
+                            class={buttonVariants({
+                              variant: 'outline',
+                              size: 'sm',
+                            })}
+                          >
+                            Edit
+                          </Link>
+                        }
+                      >
+                        <Link
+                          to="/command-cards/$cardId"
+                          params={{ cardId: card.id }}
+                          class={buttonVariants({
+                            variant: 'outline',
+                            size: 'sm',
+                          })}
+                        >
+                          Edit
+                        </Link>
+                      </Show>
+                    )
+                  : undefined
+              }
+            />
           </Show>
         </Show>
       </Show>
+      <UnpublishedCardList kind={kind} currentIds={currentIds} />
     </main>
   );
 }

@@ -12,9 +12,8 @@ function command(
     size,
     number,
     restrictions: {
+      restrictionType: 'none',
       inspirationRangeRestriction: -1,
-      traitRestrictions: [],
-      unitRestrictions: [],
     },
     modifiers: [],
   };

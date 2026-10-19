@@ -5,7 +5,7 @@ Each directory under `src/` is one layer. Import edges are enforced from [`bound
 | Layer                                            | Import            | Role                                                                                             |
 | ------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------ |
 | [Domain](./src/domain/README.md)                 | `@domain`         | Build the rules-package `GameRunner`. No Solid, no rules of its own.                             |
-| [Ports](./src/ports/README.md)                   | `@ports`          | Contracts for auth and the server. No implementations.                                           |
+| [Ports](./src/ports/README.md)                   | `@ports`          | Contracts for auth, the server, and play presentation. No implementations.                       |
 | [Application](./src/application/README.md)       | `@application`    | Signals, stores, query hooks, play session, authoring, the in-memory engine binding.             |
 | [Infrastructure](./src/infrastructure/README.md) | `@infrastructure` | Auth0 and HTTP adapters that implement the ports.                                                |
 | [Interface](./src/interface/README.md)           | `@interface`      | Views. Presentational components take accessors and callbacks. Pages may call application hooks. |

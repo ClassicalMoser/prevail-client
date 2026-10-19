@@ -34,6 +34,9 @@ interface CommandCardResources {
   getCommandCardById: (
     params: GetByIdParams,
   ) => Promise<GetResponse<CommandCard>>;
+  getStoredCommandCardById: (
+    params: GetByIdParams,
+  ) => Promise<GetResponse<unknown>>;
   getCommandCardsByIds: (
     body: QueryByIdsBody,
   ) => Promise<PostResponse<CommandCard[]>>;
@@ -52,11 +55,12 @@ interface CommandCardResources {
 function createCommandCardResources({
   callDelete,
   callGet,
+  callUncheckedGet,
   callMediaPost,
   callPost,
 }: Pick<
   Callers,
-  'callDelete' | 'callGet' | 'callMediaPost' | 'callPost'
+  'callDelete' | 'callGet' | 'callUncheckedGet' | 'callMediaPost' | 'callPost'
 >): CommandCardResources {
   return {
     getAllCommandCards() {
@@ -65,6 +69,13 @@ function createCommandCardResources({
 
     getCommandCardById(params) {
       return callGet(getCommandCardByIdContract, { params, query: {} });
+    },
+
+    getStoredCommandCardById(params) {
+      return callUncheckedGet(getCommandCardByIdContract, {
+        params,
+        query: {},
+      });
     },
 
     getCommandCardsByIds(body) {

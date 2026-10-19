@@ -1,4 +1,3 @@
-
 import { draftValidationMessages } from './draftValidationMessages';
 
 describe('draft validation messages', () => {

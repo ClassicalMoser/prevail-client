@@ -3,19 +3,25 @@ import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor } from 'solid-js';
 import { useQuery } from '@tanstack/solid-query';
 import type { UseQueryResult } from '@tanstack/solid-query';
+import { recoverCommandCardDraft } from '@application/authoring/recoverCommandCardDraft';
+import type { RecoveredCommandCardDraft } from '@application/authoring/recoverCommandCardDraft';
 import { useCommandCards } from '@application/serverPortsContext';
 import { commandCardKeys } from '../keys';
 
-function useAllCommandCardsQuery(): UseQueryResult<CardListItem[], Error> {
+function useAllCommandCardsQuery(options?: {
+  enabled?: Accessor<boolean>;
+}): UseQueryResult<CardListItem[], Error> {
   const commandCards = useCommandCards();
 
   return useQuery(
     (): {
       queryKey: readonly ['commandCards', 'list', 'all'];
       queryFn: () => Promise<CardListItem[]>;
+      enabled: boolean;
     } => ({
       queryKey: commandCardKeys.all,
       queryFn: (): Promise<CardListItem[]> => commandCards.getAll(),
+      enabled: options?.enabled?.() ?? true,
     }),
   );
 }
@@ -56,6 +62,30 @@ function useCommandCardByIdQuery(
   });
 }
 
+function useStoredCommandCardQuery(
+  id: Accessor<string | undefined>,
+  options?: { enabled?: Accessor<boolean> },
+): UseQueryResult<RecoveredCommandCardDraft, Error> {
+  const commandCards = useCommandCards();
+
+  return useQuery(() => {
+    const resolvedId = id();
+    return {
+      queryKey: commandCardKeys.detail(resolvedId ?? ''),
+      queryFn: async (): Promise<RecoveredCommandCardDraft> => {
+        if (resolvedId === undefined) {
+          throw new Error('Command card id is required.');
+        }
+
+        const stored = await commandCards.getStoredById(resolvedId);
+        const recovered = recoverCommandCardDraft(stored, resolvedId);
+        return recovered;
+      },
+      enabled: resolvedId !== undefined && (options?.enabled?.() ?? true),
+    };
+  });
+}
+
 function useCommandCardsByIdsQuery(
   ids: Accessor<readonly string[]>,
 ): UseQueryResult<CommandCard[], Error> {
@@ -78,5 +108,6 @@ export {
   useAllCommandCardsQuery,
   useCurrentCommandCardsQuery,
   useCommandCardByIdQuery,
+  useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
 };

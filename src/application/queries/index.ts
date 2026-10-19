@@ -17,6 +17,7 @@ import {
   useAllCommandCardsQuery,
   useCertifyLatestCommandCardVersionsMutation,
   useCommandCardByIdQuery,
+  useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCreateCommandCardVersionMutation,
   useCreateEmptyCommandCardMutation,
@@ -37,6 +38,7 @@ import {
   useDeleteEmptyUnitCardsMutation,
   usePreviewUnitCardMutation,
   useUnitCardByIdQuery,
+  useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 } from './unitCards';
 
@@ -59,6 +61,7 @@ export {
   useAllCommandCardsQuery,
   useCertifyLatestCommandCardVersionsMutation,
   useCommandCardByIdQuery,
+  useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCreateCommandCardVersionMutation,
   useCreateEmptyCommandCardMutation,
@@ -77,5 +80,6 @@ export {
   useDeleteEmptyUnitCardsMutation,
   usePreviewUnitCardMutation,
   useUnitCardByIdQuery,
+  useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 };

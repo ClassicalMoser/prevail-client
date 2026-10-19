@@ -2,7 +2,7 @@
 
 What the interface must do for a player. Code shape is [`STYLE.md`](./STYLE.md). Layering is [`src/ARCHITECTURE.md`](./src/ARCHITECTURE.md). Design principles are [`DESIGN.md`](./DESIGN.md). This file covers semantics, accessibility, input, tokens, and layout.
 
-This is a stopgap. It holds until the presentation definitions layer exists. When a rule here conflicts with that layer, the layer wins.
+Player-facing play surfaces are defined under [`src/ports/play/`](./src/ports/play/) and built by application (`presentPlayChoice`, seat play view memos). The interface only renders those contracts. When a rule here conflicts with `@ports/play`, the port wins.
 
 ## Targets
 
@@ -58,7 +58,7 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 - Colors, radii, shadows, fonts, and spacing come from theme tokens in `src/styles/app.css`
 - No raw color values in components or page CSS. No hex, `oklch()`, or `rgb()` outside the theme
 - A new value is a new token in the theme. Then use the token
-- Page-local variables (`--play-*`) are being retired. Do not add new ones
+- No page stylesheet. Utilities on the element, tokens from `src/styles/app.css`
 - Text and its background meet WCAG AA contrast: 4.5:1 for body text, 3:1 for large text and UI boundaries
 
 ## Layout
@@ -76,7 +76,7 @@ Use the primitives in `src/interface/components` first.
 
 - Complex widgets come from Kobalte: dialog, popover, tooltip, select, combobox, tabs, number field, toggle group
 - Do not hand-roll a widget Kobalte provides
-- A new primitive is copied from the Zaidan registry, then styled with tokens only
+- A new primitive may be copied from the Zaidan registry for its Kobalte structure, then styled with Tailwind utilities and theme tokens. Do not add a vendored stylesheet or a `.z-*` class
 - A number input is Kobalte's number field. Not `<input type="number">` with `onInput`
 
 ## Known violations
@@ -87,8 +87,7 @@ These exist in the code now. Do not copy them. Fix one only when your task alrea
 - Unit and card previews are hover-only (`board.tsx`, `published-card-thumb.tsx`)
 - Hand cards use `aria-pressed` for "legal" (`PlayHandStrip.tsx`)
 - Army unit count is a raw number input that commits on each keystroke (`army-units-section.tsx`)
-- The theme is still shadcn's gray. Prevail's palette lives in `--play-*` in `play.css`
-- `src/styles/zaidan-vega.css` holds styles for about 51 components. About 7 are used
+- Default control colors are still the gray vega palette. Table and home colors are the ink, bronze, paper, and felt tokens
 - Tauri template leftovers: the `greet` command and the unused dialog plugin
 
 ## Before shipping UI

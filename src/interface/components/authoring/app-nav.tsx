@@ -24,12 +24,6 @@ export const AppNav = (): JSX.Element => {
             <Link to="/play" class={navLinkClass}>
               Play
             </Link>
-            <Link to="/command-cards" class={navLinkClass}>
-              Command Cards
-            </Link>
-            <Link to="/unit-cards" class={navLinkClass}>
-              Unit Cards
-            </Link>
             <Link to="/armies" class={navLinkClass}>
               Armies
             </Link>

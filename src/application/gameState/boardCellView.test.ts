@@ -28,8 +28,34 @@ describe('board cell labels', () => {
       placement: { coordinate, facing: 'north' },
     });
     const cells = projectBoardCells(board);
-    const label = cells[coordinate]?.units[0]?.label;
+    const view = cells[coordinate]?.units[0];
 
-    expect(label).toBe(`White ${unit.unitType.name}`);
+    expect(view?.label).toBe(`White ${unit.unitType.name}`);
+    expect(view?.template).toStrictEqual({ ink: 'white', nameLines: 'one' });
+    expect(view?.imageUrl).toBe(unit.unitType.imageUrl);
+    expect(view?.engaged).toBe(false);
+  }, 1000);
+
+  it('marks an engaged pair as two halves with opposite facings', () => {
+    expect.hasAssertions();
+    const empty = createEmptyStandardBoard();
+    const coordinate = firstCoordinate(empty);
+    const white = createUnitInstance('white', tempUnits[0], 1);
+    const black = createUnitInstance('black', tempUnits[1], 1);
+    const withWhite = addUnitToBoard(empty, {
+      unit: white,
+      placement: { coordinate, facing: 'north' },
+    });
+    const board = addUnitToBoard(withWhite, {
+      unit: black,
+      placement: { coordinate, facing: 'south' },
+    });
+    const units = projectBoardCells(board)[coordinate]?.units;
+
+    expect(units).toHaveLength(2);
+    expect(units?.[0]?.engaged).toBe(true);
+    expect(units?.[1]?.engaged).toBe(true);
+    expect(units?.[0]?.facing).toBe('north');
+    expect(units?.[1]?.facing).toBe('south');
   }, 1000);
 });

@@ -12,7 +12,7 @@ export const FormField = (props: {
   <label class="flex flex-col gap-2">
     <span
       class={cx(
-        'z-label flex select-none items-center peer-disabled:cursor-not-allowed group-data-[disabled=true]:pointer-events-none',
+        'flex items-center gap-2 text-sm leading-none font-medium select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
       )}
     >
       {props.label}

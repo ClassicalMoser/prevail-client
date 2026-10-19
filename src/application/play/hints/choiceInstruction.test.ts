@@ -3,7 +3,7 @@ import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/dom
 import { choiceInstruction } from './choiceInstruction';
 
 describe('choice instructions', () => {
-  it('instructs choose-card without showing the choice type key', () => {
+  it('gives choose-card no how-to line', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
     const options = {
@@ -11,12 +11,32 @@ describe('choice instructions', () => {
     } as LegalPlayerChoiceOptions;
     const instruction = choiceInstruction(options);
 
-    expect(instruction).toBe(
-      'Select a highlighted command card from your hand.',
-    );
+    expect(instruction).toBe('');
   }, 1000);
 
-  it('instructs unit move to use facing arrows on destination cells', () => {
+  it('gives issuing a command no how-to line', () => {
+    expect.hasAssertions();
+    // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
+    const options = {
+      choiceType: 'issueCommand',
+    } as LegalPlayerChoiceOptions;
+    const instruction = choiceInstruction(options);
+
+    expect(instruction).toBe('');
+  }, 1000);
+
+  it('gives commander movement no how-to line', () => {
+    expect.hasAssertions();
+    // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
+    const options = {
+      choiceType: 'moveCommander',
+    } as LegalPlayerChoiceOptions;
+    const instruction = choiceInstruction(options);
+
+    expect(instruction).toBe('');
+  }, 1000);
+
+  it('gives a unit move no how-to line', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
     const options = {
@@ -24,10 +44,10 @@ describe('choice instructions', () => {
     } as LegalPlayerChoiceOptions;
     const instruction = choiceInstruction(options);
 
-    expect(instruction).toContain('facing arrow');
+    expect(instruction).toBe('');
   }, 1000);
 
-  it('returns nothing when the choice has no static instruction', () => {
+  it('returns an empty string when the choice has no static instruction', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
     const options = {
@@ -35,6 +55,6 @@ describe('choice instructions', () => {
     } as LegalPlayerChoiceOptions;
     const instruction = choiceInstruction(options);
 
-    expect(instruction).toBeUndefined();
+    expect(instruction).toBe('');
   }, 1000);
 });

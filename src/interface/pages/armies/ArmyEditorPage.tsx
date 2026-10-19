@@ -1,4 +1,5 @@
 import {
+  armyDisplayName,
   gameModeLabel,
   isGameModeName,
   useArmyEditor,
@@ -77,7 +78,7 @@ export function ArmyEditorPage(): JSX.Element {
             {(army) => (
               <>
                 <EditorToolbar
-                  title={() => army().units[0]?.unitType.name ?? 'Empty army'}
+                  title={() => armyDisplayName(army())}
                   subtitle={() => {
                     const mode = editor.gameMode();
                     if (mode === undefined) {
@@ -127,6 +128,7 @@ export function ArmyEditorPage(): JSX.Element {
                   canAddUnit={editor.canAddUnit}
                   maxCopiesFor={editor.maxCopiesFor}
                   canAddCommand={editor.canAddCommand}
+                  onSetName={editor.setName}
                   onSetUnitCount={editor.setUnitCount}
                   onRemoveUnit={editor.removeUnit}
                   onAddCommandCard={editor.addCommandCard}

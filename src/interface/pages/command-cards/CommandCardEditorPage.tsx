@@ -5,6 +5,7 @@ import {
   CardPreviewPanel,
   CommandCardForm,
   EditorToolbar,
+  PublishedCardFace,
   buttonVariants,
 } from '@interface/components';
 import { Link, useParams } from '@tanstack/solid-router';
@@ -20,10 +21,10 @@ export function CommandCardEditorPage(): JSX.Element {
     <main class="container mx-auto flex flex-col gap-6 p-4 py-8">
       <div class="flex items-center gap-2 text-sm">
         <Link
-          to="/command-cards"
+          to="/cards"
           class={buttonVariants({ variant: 'ghost', size: 'sm' })}
         >
-          ← Command Cards
+          ← Cards
         </Link>
       </div>
 
@@ -31,6 +32,20 @@ export function CommandCardEditorPage(): JSX.Element {
         when={!editor.isLoading()}
         fallback={<p class="text-muted-foreground">Loading command card…</p>}
       >
+        <Show when={editor.publishedFace()}>
+          {(face) => (
+            <div class="flex flex-col gap-2">
+              <p class="text-sm font-medium">Published card</p>
+              <PublishedCardFace
+                kind="command"
+                id={face().id}
+                version={face().version}
+                name={face().name}
+                size="md"
+              />
+            </div>
+          )}
+        </Show>
         <Show
           when={editor.draft()}
           fallback={
@@ -57,6 +72,18 @@ export function CommandCardEditorPage(): JSX.Element {
                 onSave={editor.save}
                 onPreview={editor.preview}
               />
+
+              <Show when={editor.notices().length > 0}>
+                <Card>
+                  <CardContent class="py-6">
+                    <ul class="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
+                      <For each={editor.notices()}>
+                        {(message) => <li>{message}</li>}
+                      </For>
+                    </ul>
+                  </CardContent>
+                </Card>
+              </Show>
 
               <Show when={editor.validationErrors().length > 0}>
                 <Card>

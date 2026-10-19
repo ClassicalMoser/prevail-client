@@ -41,9 +41,9 @@ export const ArmyCompositionHeader = (props: {
             aria-live="polite"
             aria-label="Army composition requirements"
           >
-            <Show when={budget().rules.maxUnitCost !== null}>
+            <Show when={budget().rules.maxArmyCost !== null}>
               <Badge variant={reqVariant(budget().satisfied.cost)}>
-                Cost {budget().totalCost} / {budget().rules.maxUnitCost}
+                Cost {budget().totalCost} / {budget().rules.maxArmyCost}
               </Badge>
             </Show>
             <Show when={budget().rules.minMoraleValue !== null}>

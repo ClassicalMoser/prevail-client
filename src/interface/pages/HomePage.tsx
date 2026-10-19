@@ -3,7 +3,6 @@ import { createSignal } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { HomeHero } from './home/HomeHero';
 import { HomeTutorial } from './home/HomeTutorial';
-import './home/home.css';
 
 export function HomePage(): JSX.Element {
   const core = useCore();
@@ -30,7 +29,7 @@ export function HomePage(): JSX.Element {
   };
 
   return (
-    <main class="home-page">
+    <main>
       <HomeHero />
       <HomeTutorial
         hasGameState={core.game.hasGameState}

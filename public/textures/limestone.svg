@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    Cut limestone texture, overlay version. 1 user unit = 1 px.
+    Output is a neutral height map centred on 0.5; colour, blend mode and
+    opacity are applied by the CSS class. Solo a stage in the viewer at the bottom.
+    Three layers: veins (ridged networks), pores (dark clusters near veins), grain (curled).
+    Seams: sources are stitched to the tile and feTile'd into a 160px margin.
+  -->
+  <filter id="limestone" x="-160" y="-160" width="1344" height="1344" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
+          color-interpolation-filters="sRGB">
+
+    <!-- ===== sources (fractal noise for fields and maps, turbulence for lines) ===== -->
+    <feTurbulence result="grainNSrc" type="fractalNoise" baseFrequency="0.36" numOctaves="1" seed="1" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="grainNSrc" result="grainN" x="-160" y="-160" width="1344" height="1344"/>
+    <feTurbulence result="grainMapSrc" type="fractalNoise" baseFrequency="0.28" numOctaves="1" seed="21" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="grainMapSrc" result="grainMap" x="-160" y="-160" width="1344" height="1344"/>
+    <feTurbulence result="veinNetASrc" type="turbulence" baseFrequency="0.011" numOctaves="3" seed="3" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="veinNetASrc" result="veinNetA" x="-160" y="-160" width="1344" height="1344"/>
+    <feTurbulence result="veinNetBSrc" type="turbulence" baseFrequency="0.019" numOctaves="3" seed="7" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="veinNetBSrc" result="veinNetB" x="-160" y="-160" width="1344" height="1344"/>
+    <feTurbulence result="driftMapSrc" type="fractalNoise" baseFrequency="0.0042" numOctaves="1" seed="2" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="driftMapSrc" result="driftMap" x="-160" y="-160" width="1344" height="1344"/>
+    <feTurbulence result="poreNSrc" type="fractalNoise" baseFrequency="0.17" numOctaves="2" seed="11" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="poreNSrc" result="poreN" x="-160" y="-160" width="1344" height="1344"/>
+    <feTurbulence result="densitySrc" type="fractalNoise" baseFrequency="0.0032" numOctaves="4" seed="5" stitchTiles="stitch" x="0" y="0" width="1024" height="1024"/>
+    <feTile in="densitySrc" result="density" x="-160" y="-160" width="1344" height="1344"/>
+
+    <!-- ===== veins: two ridged networks, interfered by min, drifted, dithered, shaped ===== -->
+    <!-- creases are the minima, so min keeps both networks' creases -->
+    <feBlend in="veinNetA" in2="veinNetB" mode="darken" result="veinNets"/>
+    <!-- coarse, single-octave warp at low strain: direction drifts, nothing curls -->
+    <feDisplacementMap in="veinNets" in2="driftMap" scale="200" xChannelSelector="R" yChannelSelector="G" result="veinDrift"/>
+    <!-- one channel only: averaging channels would blur the creases -->
+    <feColorMatrix in="veinDrift" type="matrix" values="1 0.2 0 0 0  1 0.2 0 0 0  1 0.2 0 0 0  0 0 0 0 1" result="veinRaw"/>
+    <!-- creases (low) to bright lines; spaces a little below neutral -->
+    <feComponentTransfer in="veinRaw" result="veinsShaped">
+      <feFuncR type = "linear" slope="-1.5" intercept=".55"/>
+      <feFuncG type = "linear" slope="-1.5" intercept=".55"/>
+      <feFuncB type = "linear" slope="-1.5" intercept=".55"/>
+    </feComponentTransfer>
+    <!-- density: veins strong in some regions, faint in others (centred mask) -->
+    <feColorMatrix in="density" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="densityGrey"/>
+    <feComponentTransfer in="densityGrey" result="densityMask">
+      <feFuncR type="table" tableValues="0.250 0.253 0.263 0.278 0.296 0.318 0.341 0.364 0.387 0.408 0.425 0.439 0.448 0.452 0.501 0.600 0.725 0.850 0.949 0.998 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000"/><feFuncG type="table" tableValues="0.250 0.253 0.263 0.278 0.296 0.318 0.341 0.364 0.387 0.408 0.425 0.439 0.448 0.452 0.501 0.600 0.725 0.850 0.949 0.998 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000"/><feFuncB type="table" tableValues="0.250 0.253 0.263 0.278 0.296 0.318 0.341 0.364 0.387 0.408 0.425 0.439 0.448 0.452 0.501 0.600 0.725 0.850 0.949 0.998 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000"/></feComponentTransfer>
+    <feComposite in="veinsShaped" in2="densityMask" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="veins"/>
+
+    <!-- ===== pores: mid-band noise, thresholded to dark specks, denser near veins ===== -->
+    <feColorMatrix in="poreN" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="poreGrey"/>
+    <!-- add the vein field: where veins are low (the dark spaces) more pores cross the threshold -->
+    <!-- stretch the vein field x3 so it steers the pores. Keep arithmetic weights positive:
+         arithmetic also acts on alpha, and negative weights can drop alpha below 1 -->
+    <feComponentTransfer in="veins" result="veinsSteer">
+      <feFuncR type="linear" slope="2.8" intercept="-0.5"/>
+      <feFuncG type="linear" slope="2.8" intercept="-0.5"/>
+      <feFuncB type="linear" slope="2.8" intercept="-0.5"/>
+    </feComponentTransfer>
+    <feComposite in="poreGrey" in2="veinsSteer" operator="arithmetic" k1="0" k2="0.8" k3="0.2" k4="0" result="pores"/>
+
+    <!-- ===== relief: bump height for lighting ===== -->
+    <feDisplacementMap in="grainMap" in2="grainN" scale="100" xChannelSelector="R" yChannelSelector="G" result="grainDisplacement"/>
+    <feColorMatrix in="grainDisplacement" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="grainGrey"/>
+    <feComponentTransfer in="veins" result = "invertedVeins">
+      <feFuncR type="linear" slope="-1" intercept="1"/>
+      <feFuncG type="linear" slope="-1" intercept="1"/>
+      <feFuncB type="linear" slope="-1" intercept="1"/>
+    </feComponentTransfer>
+    <feComposite in="pores" in2="grainGrey" operator="arithmetic" k1=".1" k2="0.1" k3=".8" k4="0" result="fineBump"/>
+    <feComponentTransfer in="fineBump" result = "relief">
+      <feFuncR type="linear" slope="3.5" intercept="-1"/>
+      <feFuncG type="linear" slope="3.5" intercept="-1"/>
+      <feFuncB type="linear" slope="3.5" intercept="-1"/>
+    </feComponentTransfer>
+    
+    <!-- ===== combine: add each layer's departure from 0.5 ===== -->
+    <feComposite in="veins" in2="pores" operator="arithmetic" k1="1" k2="0" k3="1" k4="0" result="tint"/>
+    <feComposite in="tint" in2="relief" operator="arithmetic" k1="0" k2="0.25" k3=".75" k4="0" result="texture"/>
+
+    <!-- ===== viewer ===== -->
+    <feMerge><feMergeNode in="texture"/></feMerge>
+  </filter>
+  <rect width="1024" height="1024" fill="#fff" filter="url(#limestone)"/>
+</svg>

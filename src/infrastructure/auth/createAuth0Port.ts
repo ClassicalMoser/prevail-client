@@ -1,8 +1,13 @@
 import type { Permission } from '@classicalmoser/prevail-contracts';
 import type { AuthPort, AuthState, AuthUser } from '@ports';
 import { createAuth0Client } from '@auth0/auth0-spa-js';
-import type { Auth0Client, User } from '@auth0/auth0-spa-js';
+import type {
+  Auth0Client,
+  GetTokenSilentlyOptions,
+  User,
+} from '@auth0/auth0-spa-js';
 import { auth0Config } from './auth0Config';
+import { isTerminalAuthError } from './authSessionError';
 
 function readAuthUser(user: User | undefined): AuthUser | undefined {
   if (!user?.email) {
@@ -38,6 +43,10 @@ export async function createAuth0Port(): Promise<AuthPort> {
       scope,
     },
     cacheLocation: 'localstorage',
+    // Renewal uses a refresh token. The iframe fallback needs third-party
+    // cookies and fails often enough to send API calls with no bearer token.
+    useRefreshTokens: true,
+    useRefreshTokensFallback: true,
   });
 
   if (isAuthRedirect()) {
@@ -87,6 +96,41 @@ export async function createAuth0Port(): Promise<AuthPort> {
 
   await refreshAuthState();
 
+  let cachedTokenRequest: Promise<string | undefined> | undefined = undefined;
+
+  async function requestToken(
+    cacheMode: GetTokenSilentlyOptions['cacheMode'],
+  ): Promise<string | undefined> {
+    try {
+      const token = await client.getTokenSilently({ cacheMode });
+      return token;
+    } catch (error) {
+      console.error(error);
+      // A cached read can fail while the session is still alive. Force one renewal.
+      if (cacheMode !== 'off') {
+        const refreshed = await requestToken('off');
+        return refreshed;
+      }
+      if (isTerminalAuthError(error)) {
+        setState({
+          isAuthenticated: false,
+          isLoading: false,
+          authUser: undefined,
+        });
+      }
+      return undefined;
+    }
+  }
+
+  async function shareCachedToken(): Promise<string | undefined> {
+    try {
+      const token = await requestToken('on');
+      return token;
+    } finally {
+      cachedTokenRequest = undefined;
+    }
+  }
+
   return {
     getState(): AuthState {
       return state;
@@ -99,14 +143,18 @@ export async function createAuth0Port(): Promise<AuthPort> {
 
     async getAccessToken(
       _permissions: readonly Permission[],
+      request?: { refresh: boolean },
     ): Promise<string | undefined> {
-      // Empty permissionsRequired still means an authenticated user; always fetch a token.
-      try {
-        return await client.getTokenSilently();
-      } catch (error) {
-        console.error(error);
-        return undefined;
+      // A 401 retry must not join the cached read that just failed the server.
+      if (request?.refresh === true) {
+        const refreshed = await requestToken('off');
+        return refreshed;
       }
+      // Assign before awaiting so parallel queries share one renewal.
+      if (cachedTokenRequest === undefined) {
+        cachedTokenRequest = shareCachedToken();
+      }
+      return cachedTokenRequest;
     },
 
     login(): void {

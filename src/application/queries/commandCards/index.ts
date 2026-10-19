@@ -14,6 +14,7 @@ import {
 import {
   useAllCommandCardsQuery,
   useCommandCardByIdQuery,
+  useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCurrentCommandCardsQuery,
 } from './queries';
@@ -30,6 +31,7 @@ export {
   usePreviewCommandCardMutation,
   useAllCommandCardsQuery,
   useCommandCardByIdQuery,
+  useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCurrentCommandCardsQuery,
 };

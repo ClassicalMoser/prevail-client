@@ -1,4 +1,3 @@
-
 import { playerChoiceTitle } from './playerChoiceTitle';
 
 describe('player choice titles', () => {

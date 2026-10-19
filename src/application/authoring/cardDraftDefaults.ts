@@ -23,9 +23,8 @@ function unitArtworkUrlFromInput(raw: string): string | null {
 }
 
 const emptyRestrictions = (): Restrictions => ({
+  restrictionType: 'none',
   inspirationRangeRestriction: -1,
-  traitRestrictions: [],
-  unitRestrictions: [],
 });
 
 const emptyRoundEffect = (): RoundEffect => ({
@@ -49,6 +48,7 @@ const defaultCommandCardDraft = (id: string): CommandCard => ({
   },
   roundEffect: emptyRoundEffect(),
   unitSupport: { supportType: 'generic', count: 1 },
+  cost: 7,
 });
 
 const defaultUnitStats: UnitStats = {
@@ -69,7 +69,7 @@ const defaultUnitCardDraft = (id: string): UnitType => ({
   imageUrl: unitArtworkUrlFromInput(''),
   traits: [],
   stats: defaultUnitStats,
-  cost: 10,
+  cost: 11,
   limit: 4,
   morale: 0,
 });

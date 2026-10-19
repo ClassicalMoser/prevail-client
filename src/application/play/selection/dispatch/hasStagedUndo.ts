@@ -7,11 +7,7 @@ export function hasStagedUndo(selection: SeatSelection): boolean {
       return selection.placements.length > 0;
     }
     case 'issueCommand': {
-      return (
-        selection.selected.length > 0 ||
-        selection.lineStart !== undefined ||
-        selection.command !== undefined
-      );
+      return selection.selected.length > 0 || selection.lineStart !== undefined;
     }
     case 'performRangedAttack': {
       return (
@@ -27,10 +23,8 @@ export function hasStagedUndo(selection: SeatSelection): boolean {
       return selection.selectedCardIds.length > 0;
     }
     case 'assignUnitSupport': {
-      return (
-        selection.assignments.some(
-          (assignment) => assignment.units.length > 0,
-        ) || selection.activeSupport !== undefined
+      return selection.assignments.some(
+        (assignment) => assignment.units.length > 0,
       );
     }
     default: {

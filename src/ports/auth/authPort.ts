@@ -18,10 +18,12 @@ interface AuthState {
 
 /**
  * Ask the auth adapter for an access token that includes `permissions`.
+ * `refresh` bypasses the cached access token and asks Auth0 again.
  * Resolves `undefined` when no session can produce a token.
  */
 type AccessTokenGetter = (
   permissions: readonly Permission[],
+  request?: { refresh: boolean },
 ) => Promise<string | undefined>;
 
 /** Outbound port for authentication and access tokens. */

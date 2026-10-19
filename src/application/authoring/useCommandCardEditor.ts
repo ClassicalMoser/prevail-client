@@ -5,9 +5,9 @@ import type { Accessor } from 'solid-js';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/solid-query';
 import {
   useAllCommandCardsQuery,
-  useCommandCardByIdQuery,
   useCreateCommandCardVersionMutation,
   usePreviewCommandCardMutation,
+  useStoredCommandCardQuery,
 } from '@application/queries';
 import { cloneDraft } from './cloneDraft';
 import {
@@ -33,10 +33,14 @@ function useCommandCardEditorState(
   previewSvg: Accessor<string | undefined>;
   previewError: Accessor<string | undefined>;
   validationErrors: Accessor<readonly string[]>;
+  notices: Accessor<readonly string[]>;
+  publishedFace: Accessor<
+    { id: string; version: string; name: string } | undefined
+  >;
   publish: UseMutationResult<CommandCard, Error, CommandCard>;
   previewMutation: UseMutationResult<string, Error, CommandCard>;
 } {
-  const version = useCommandCardByIdQuery(cardId, {
+  const version = useStoredCommandCardQuery(cardId, {
     enabled: () => {
       const resolvedId = cardId();
       if (resolvedId === undefined) {
@@ -60,6 +64,7 @@ function useCommandCardEditorState(
   const [validationErrors, setValidationErrors] = createSignal<
     readonly string[]
   >([]);
+  const [notices, setNotices] = createSignal<readonly string[]>([]);
 
   const listItem = (): CardListItem | undefined => {
     const resolvedId = cardId();
@@ -147,6 +152,7 @@ function useCommandCardEditorState(
       setPreviewSvg(undefined);
       setPreviewError(undefined);
       setValidationErrors([]);
+      setNotices([]);
       return;
     }
 
@@ -157,11 +163,12 @@ function useCommandCardEditorState(
 
     const loadedVersion = version.data;
     if (loadedVersion !== undefined) {
-      setIsNewVersion(false);
-      setDraft(cloneDraft(loadedVersion));
+      setIsNewVersion(loadedVersion.messages.length > 0);
+      setDraft(cloneDraft(loadedVersion.card));
       setPreviewSvg(undefined);
       setPreviewError(undefined);
-      setValidationErrors([]);
+      setValidationErrors(loadedVersion.messages);
+      setNotices(loadedVersion.notices);
     }
   });
 
@@ -171,6 +178,7 @@ function useCommandCardEditorState(
       const next = updater(current);
       setDraft(next);
       setValidationErrors([]);
+      setNotices([]);
       setCardEditorSession(current.id, {
         draft: cloneDraft(next),
         isNewVersion: isNewVersion(),
@@ -226,6 +234,18 @@ function useCommandCardEditorState(
     });
   };
 
+  const publishedFace = ():
+    | { id: string; version: string; name: string }
+    | undefined => {
+    const item = listItem();
+    if (item === undefined || item.version === null) {
+      return undefined;
+    }
+    const name = item.name ?? draft()?.name ?? 'Command card';
+    const face = { id: item.id, version: item.version, name };
+    return face;
+  };
+
   return {
     isLoading,
     loadErrorMessage,
@@ -237,6 +257,8 @@ function useCommandCardEditorState(
     previewSvg,
     previewError,
     validationErrors,
+    notices,
+    publishedFace,
     publish,
     previewMutation,
   };

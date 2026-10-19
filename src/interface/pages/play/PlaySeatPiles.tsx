@@ -10,10 +10,8 @@ export function PlaySeatPiles(props: {
 }): JSX.Element {
   return (
     <div
-      class="play-seat-piles"
-      classList={{
-        'play-seat-piles--end': props.align === 'end',
-      }}
+      class="flex min-w-0 flex-nowrap items-end gap-1"
+      classList={{ 'justify-end': props.align === 'end' }}
       aria-label="Card piles"
     >
       <PlayCardStack

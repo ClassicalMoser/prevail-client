@@ -13,17 +13,15 @@ function commitmentLine(
   status: CombatContextView['whiteCommitment'],
 ): JSX.Element {
   const line = (
-    <p class="play-combat__commit">
-      <span class="play-combat__commit-side">{label}</span>
-      <span class="play-combat__commit-status">
-        {formatCommitmentStatus(status)}
-      </span>
+    <p class="m-0.5 flex justify-between gap-2 text-xs text-ink/70">
+      <span>{label}</span>
+      <span class="font-medium text-ink">{formatCommitmentStatus(status)}</span>
     </p>
   );
   return line;
 }
 
-/** Active melee engagement + commitment status for the seat rail. */
+/** Active melee engagement and commitment status. */
 export function CombatContextPanel(props: {
   context: Accessor<CombatContextView | undefined>;
   humanSide: Accessor<PlayerSide>;
@@ -31,9 +29,14 @@ export function CombatContextPanel(props: {
   return (
     <Show when={props.context()}>
       {(ctx) => (
-        <section class="play-combat" aria-label="Melee context">
-          <p class="play-combat__title">Melee</p>
-          <p class="play-combat__engagement">
+        <section
+          class="rounded-md border border-ink/10 bg-bronze/10 px-3 py-2.5"
+          aria-label="Melee context"
+        >
+          <p class="m-0 font-display text-xs tracking-widest text-ink/70 uppercase">
+            Melee
+          </p>
+          <p class="mt-1 mb-2 text-sm font-medium">
             {formatCombatEngagementLine(ctx())}
           </p>
           {commitmentLine(

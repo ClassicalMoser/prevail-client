@@ -1,6 +1,6 @@
 /**
- * Zaidan-based UI primitives (vega preset).
- * Styles: src/styles/zaidan-vega.css — components: zaidan.carere.dev/r/kobalte
+ * UI primitives. Behavior from Kobalte where a widget needs it.
+ * Visuals are Tailwind on the component, using theme tokens from app.css.
  */
 import { Badge, badgeVariants } from './badge';
 import type { BadgeProps } from './badge';
@@ -15,7 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from './card';
-import { CardGallery } from './card-browser';
+import { CardGallery, CardList, CommandCardBrowseBar } from './card-browser';
+import type { CardGalleryItem } from './card-browser';
 import { Checkbox, CheckboxLabel } from './checkbox';
 import type { CheckboxLabelProps, CheckboxProps } from './checkbox';
 import { FormField } from './form-field';
@@ -37,7 +38,6 @@ import {
   ArmyCompositionHeader,
   ArmyEditorForm,
   ArmyUnitsSection,
-  CardCatalogPage,
   CardPreviewPanel,
   CommandCardForm,
   EditorToolbar,
@@ -46,7 +46,7 @@ import {
   PublishedCardThumb,
   UnitCardForm,
 } from './authoring';
-import type { CardCatalogItem, PublishedCardFaceSize } from './authoring';
+import type { PublishedCardFaceSize } from './authoring';
 
 export {
   Badge,
@@ -63,6 +63,9 @@ export {
   CardHeader,
   CardTitle,
   CardGallery,
+  CardList,
+  type CardGalleryItem,
+  CommandCardBrowseBar,
   Checkbox,
   CheckboxLabel,
   type CheckboxLabelProps,
@@ -83,7 +86,6 @@ export {
   ArmyCompositionHeader,
   ArmyEditorForm,
   ArmyUnitsSection,
-  CardCatalogPage,
   CardPreviewPanel,
   CommandCardForm,
   EditorToolbar,
@@ -91,6 +93,5 @@ export {
   PublishedCardFace,
   PublishedCardThumb,
   UnitCardForm,
-  type CardCatalogItem,
   type PublishedCardFaceSize,
 };

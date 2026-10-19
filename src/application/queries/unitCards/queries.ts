@@ -3,19 +3,25 @@ import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor } from 'solid-js';
 import { useQuery } from '@tanstack/solid-query';
 import type { UseQueryResult } from '@tanstack/solid-query';
+import { recoverUnitCardDraft } from '@application/authoring/recoverUnitCardDraft';
+import type { RecoveredUnitCardDraft } from '@application/authoring/recoverUnitCardDraft';
 import { useUnitCards } from '@application/serverPortsContext';
 import { unitCardKeys } from '../keys';
 
-function useAllUnitCardsQuery(): UseQueryResult<CardListItem[], Error> {
+function useAllUnitCardsQuery(options?: {
+  enabled?: Accessor<boolean>;
+}): UseQueryResult<CardListItem[], Error> {
   const unitCards = useUnitCards();
 
   return useQuery(
     (): {
       queryKey: readonly ['unitCards', 'list', 'all'];
       queryFn: () => Promise<CardListItem[]>;
+      enabled: boolean;
     } => ({
       queryKey: unitCardKeys.all,
       queryFn: (): Promise<CardListItem[]> => unitCards.getAll(),
+      enabled: options?.enabled?.() ?? true,
     }),
   );
 }
@@ -56,6 +62,30 @@ function useUnitCardByIdQuery(
   });
 }
 
+function useStoredUnitCardQuery(
+  id: Accessor<string | undefined>,
+  options?: { enabled?: Accessor<boolean> },
+): UseQueryResult<RecoveredUnitCardDraft, Error> {
+  const unitCards = useUnitCards();
+
+  return useQuery(() => {
+    const resolvedId = id();
+    return {
+      queryKey: unitCardKeys.detail(resolvedId ?? ''),
+      queryFn: async (): Promise<RecoveredUnitCardDraft> => {
+        if (resolvedId === undefined) {
+          throw new Error('Unit card id is required.');
+        }
+
+        const stored = await unitCards.getStoredById(resolvedId);
+        const recovered = recoverUnitCardDraft(stored, resolvedId);
+        return recovered;
+      },
+      enabled: resolvedId !== undefined && (options?.enabled?.() ?? true),
+    };
+  });
+}
+
 function useUnitCardsByIdsQuery(
   ids: Accessor<readonly string[]>,
 ): UseQueryResult<UnitType[], Error> {
@@ -78,5 +108,6 @@ export {
   useAllUnitCardsQuery,
   useCurrentUnitCardsQuery,
   useUnitCardByIdQuery,
+  useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 };

@@ -13,12 +13,12 @@ function routDiscardHint(
   const have = options.routDiscard.cardIds.length;
   const cards = need === 1 ? 'card' : 'cards';
   if (have < need) {
-    const hint = `Rout penalty: discard ${need} ${cards} — you only have ${have} in hand.`;
+    const hint = `${have} of ${need} ${cards} in hand`;
     return hint;
   }
   const picked =
     selection.kind === 'routDiscard' ? selection.selectedCardIds.length : 0;
-  const hint = `Rout penalty: discard ${need} ${cards} from your hand (tap to toggle) · ${picked}/${need}`;
+  const hint = `Discard ${picked} of ${need}`;
   return hint;
 }
 

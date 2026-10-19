@@ -1,16 +1,23 @@
 import type {
-  Command,
-  CommandCard,
   FailValidationResult,
   GameModeName,
-  LegalPlayerChoiceOptions,
+  GameState,
   PlayerChoiceEvent,
   PlayerSide,
+  UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 import { useAuth } from '@application/authContext';
 import { useCore } from '@application/coreContext';
 import { useGameSeat } from '@application/serverPortsContext';
-import type { GameSeatConnectionStatus } from '@ports';
+import type {
+  GameSeatConnectionStatus,
+  PlayBoardCellView,
+  PlayChoicePresentation,
+  PlayHandCardView,
+  PlayRemainingCommandsView,
+  PlaySetupUnitGroup,
+  PlayViewIntents,
+} from '@ports';
 import {
   createEffect,
   createMemo,
@@ -24,56 +31,68 @@ import {
   ingestSeatSnapshot,
   subscribeRouteGame,
 } from './gameStateIngest';
-import type {
-  PlayBoardCellView,
-  PlayBoardUnitView,
-} from './playBoardProjection';
 import type { CardEconomyView } from './cardEconomyFromState';
 import type { CombatContextView } from './combatContextFromState';
 import type { IssuedCommandView, PlayCardSlotView } from './playVisibility';
 import { createSeatPlayActions } from './seatPlayActions';
-import type { SeatPlayActions } from './seatPlayActions';
 import { createSeatPlayViewMemos } from './seatPlayViewMemos';
 import { bindSeatSelection } from './seatSelectionSync';
 import { createSeatStreamSession } from './seatStreamSession';
-import { legalOptionsForSeat, resetStagedSelection } from './selection';
-import type { CellHighlight, ChoiceListItem, SeatSelection } from './selection';
+import {
+  handCardsFromState,
+  isCommitChoiceType,
+  legalOptionsForSeat,
+  resetStagedSelection,
+} from './selection';
+import type { SeatSelection } from './selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
 
 type UseSeatPlaySessionResult = {
   connectionStatus: Accessor<GameSeatConnectionStatus>;
-  choiceRejected: Accessor<FailValidationResult | undefined>;
+  choiceRejectedMessage: Accessor<string | undefined>;
   choicePending: Accessor<boolean>;
   canRetry: Accessor<boolean>;
-  legalOptions: Accessor<LegalPlayerChoiceOptions | undefined>;
-  selection: Accessor<SeatSelection>;
   canUndo: Accessor<boolean>;
-  choiceItems: Accessor<ChoiceListItem[]>;
-  choiceTitle: Accessor<string | undefined>;
-  issueCommands: Accessor<{ index: number; label: string; command: Command }[]>;
-  canConfirmIssue: Accessor<boolean>;
-  canConfirmPerformRanged: Accessor<boolean>;
-  canConfirmAssignUnitSupport: Accessor<boolean>;
-  handCards: Accessor<CommandCard[]>;
-  cardHighlights: Accessor<Readonly<Partial<Record<string, CellHighlight>>>>;
+  choicePresentation: Accessor<PlayChoicePresentation | undefined>;
+  boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
+  setupUnitGroups: Accessor<PlaySetupUnitGroup[]>;
+  showSetupStrip: Accessor<boolean>;
+  handCards: Accessor<PlayHandCardView[]>;
+  remainingCommandsView: Accessor<PlayRemainingCommandsView>;
+  waitHint: Accessor<string | undefined>;
+  pressure: Accessor<string | undefined>;
   playCardSlots: Accessor<{
     you: PlayCardSlotView;
     opponent: PlayCardSlotView;
   }>;
   issuedCommands: Accessor<IssuedCommandView[]>;
-  remainingCommands: Accessor<
-    Partial<Record<PlayerSide, Command[]>> | undefined
-  >;
   cardEconomy: Accessor<CardEconomyView>;
   combatContext: Accessor<CombatContextView | undefined>;
-  boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
-  canRefuseCommit: Accessor<boolean>;
-  canDoneIssuing: Accessor<boolean>;
-} & SeatPlayActions;
+  selection: Accessor<SeatSelection>;
+  /** Inspect a unit's move range without selecting it. */
+  onMovePreview: (coordinate: string) => void;
+  onMovePreviewEnd: () => void;
+} & PlayViewIntents;
+
+function resolveUnitSupportForHandCard(
+  state: GameState | undefined,
+  side: PlayerSide,
+  cardId: string,
+): UnitSupport | undefined {
+  if (state === undefined) {
+    return undefined;
+  }
+  const cards = handCardsFromState(state, side);
+  const card = cards.find((entry) => entry.id === cardId);
+  if (card === undefined) {
+    return undefined;
+  }
+  return card.unitSupport;
+}
 
 /**
  * Solid wire-up for seat play: signals, memos, and session lifecycle.
- * Transport/fold → {@link createSeatStreamSession}; actions → {@link createSeatPlayActions}.
+ * Public surface matches `@ports/play` presentation + intents.
  */
 function useSeatPlaySession(
   gameId: Accessor<string>,
@@ -100,6 +119,9 @@ function useSeatPlaySession(
   const [selection, setSelection] = createSignal<SeatSelection>(
     resetStagedSelection(),
   );
+  const [movePreviewCoordinate, setMovePreviewCoordinate] = createSignal<
+    string | undefined
+  >();
   const [sendChoice, setSendChoice] = createSignal<
     ((choice: PlayerChoiceEvent) => boolean) | undefined
   >();
@@ -200,23 +222,99 @@ function useSeatPlaySession(
     lastAttempt,
     side,
     readGameState: () => core.game.state(),
-    boardCellsBase: core.game.boardCells,
+    board: core.game.board,
+    phaseSummary: core.game.phaseSummary,
+    outcome: core.game.outcome,
+    routedCount: () => core.game.routedUnits()?.length ?? 0,
+    lostCommanders: () => core.game.lostCommanders() ?? [],
+    movePreviewCoordinate,
   });
+
+  const onChoiceItem = (id: string): void => {
+    const item = view.choiceItemsInternal().find((entry) => entry.id === id);
+    if (item !== undefined) {
+      actions.onChoiceItem(item);
+    }
+  };
+
+  const onSelectSetupUnitType = (typeId: string): void => {
+    const pick = view.setupUnitPicks().get(typeId);
+    if (pick !== undefined) {
+      actions.onSelectSetupUnit(pick);
+    }
+  };
+
+  const onHandCardActivate = (cardId: string): void => {
+    const options = legalOptions();
+    if (options === undefined) {
+      return;
+    }
+    if (options.choiceType === 'chooseRoutDiscard') {
+      actions.onToggleRoutCard(cardId);
+      return;
+    }
+    if (options.choiceType === 'assignUnitSupport') {
+      const support = resolveUnitSupportForHandCard(
+        core.game.state(),
+        side(),
+        cardId,
+      );
+      if (support !== undefined) {
+        actions.onSelectAssignUnitSupportCard({ unitSupport: support });
+      }
+      return;
+    }
+    if (
+      options.choiceType === 'chooseCard' ||
+      isCommitChoiceType(options.choiceType)
+    ) {
+      actions.onChooseCardId(cardId);
+    }
+  };
 
   return {
     connectionStatus,
-    choiceRejected,
+    choiceRejectedMessage: view.choiceRejectedMessage,
     choicePending,
-    legalOptions,
+    canRetry: view.canRetry,
+    canUndo: view.canUndo,
+    choicePresentation: view.choicePresentation,
+    boardCells: view.boardCells,
+    setupUnitGroups: view.setupUnitGroups,
+    showSetupStrip: view.showSetupStrip,
+    handCards: view.handCards,
+    remainingCommandsView: view.remainingCommandsView,
+    waitHint: view.waitHint,
+    pressure: view.pressure,
+    playCardSlots: view.playCardSlots,
+    issuedCommands: view.issuedCommands,
+    cardEconomy: view.cardEconomy,
+    combatContext: view.combatContext,
     selection,
-    ...view,
-    ...actions,
+    onCellClick: actions.onCellClick,
+    onMovePreview: setMovePreviewCoordinate,
+    onMovePreviewEnd: () => {
+      setMovePreviewCoordinate(undefined);
+    },
+    onFacingClick: actions.onFacingClick,
+    onChoiceItem,
+    onSelectSetupUnitType,
+    onSelectIssueCommand: actions.onSelectIssueCommand,
+    onConfirmIssueCommand: actions.onConfirmIssueCommand,
+    onDoneIssuingCommands: actions.onDoneIssuingCommands,
+    onRefuseCommit: actions.onRefuseCommit,
+    onConfirmPerformRangedAttack: actions.onConfirmPerformRangedAttack,
+    onConfirmAssignUnitSupport: actions.onConfirmAssignUnitSupport,
+    onHandCardActivate,
+    onUndo: actions.onUndo,
+    onResetSelection: actions.onResetSelection,
+    onRetryLastChoice: actions.onRetryLastChoice,
+    clearRejection: actions.clearRejection,
   };
 }
 
 export {
   type PlayBoardCellView,
-  type PlayBoardUnitView,
   type UseSeatPlaySessionResult,
   useSeatPlaySession,
 };

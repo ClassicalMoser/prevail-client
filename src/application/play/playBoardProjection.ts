@@ -1,113 +1,123 @@
-import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import {
   boardCellAccessibleName,
-  resolveUnitArtSrc,
+  boardSpaceToCellView,
   unitInstanceLabel,
 } from '@application/gameState';
-import type { BoardCellView } from '@application/gameState';
+import type {
+  Board,
+  UnitFacing,
+  UnitWithPlacement,
+} from '@classicalmoser/prevail-rules/domain';
+import type { PlayBoardCellView } from '@ports';
 import type { PlayHighlights, SeatSelection } from './selection';
 
-type PlayBoardUnitView = BoardCellView['units'][number] & {
-  pending?: boolean;
-};
+type CellHighlight = PlayBoardCellView['highlight'];
 
-type PlayBoardCellView = Omit<BoardCellView, 'units'> & {
-  units: PlayBoardUnitView[];
-  highlight?: 'legal' | 'selected';
-  facingPicker?: boolean;
-  enabledFacings?: readonly UnitFacing[];
-  /** Screen-reader name for the cell control. */
-  accessibleName: string;
-};
-
-function withAccessibleName(
-  cell: Omit<PlayBoardCellView, 'accessibleName'>,
-): PlayBoardCellView {
-  const accessibleName = boardCellAccessibleName({
-    coordinate: cell.coordinate,
-    units: cell.units,
-    commanders: cell.commanders,
-    highlight: cell.highlight,
-    facingPicker: cell.facingPicker,
-  });
-  const named: PlayBoardCellView = { ...cell, accessibleName };
-  return named;
+function highlightFor(
+  highlights: PlayHighlights,
+  coordinate: string,
+): CellHighlight {
+  const marked = highlights.cells[coordinate];
+  if (marked === undefined) {
+    return 'none';
+  }
+  return marked;
 }
 
-/** Merge board cells with selection highlights and pending setup placements. */
+function facingsFor(
+  highlights: PlayHighlights,
+  coordinate: string,
+): readonly UnitFacing[] {
+  const facings = highlights.facingPickerFacings[coordinate];
+  if (facings === undefined) {
+    return [];
+  }
+  return facings;
+}
+
+function pendingOn(
+  selection: SeatSelection,
+  coordinate: string,
+): readonly UnitWithPlacement[] {
+  if (selection.kind !== 'setup') {
+    return [];
+  }
+  const placements = selection.placements.filter(
+    (entry) => entry.placement.coordinate === coordinate,
+  );
+  return placements;
+}
+
+/**
+ * Merge each board space with selection highlights and pending setup placements.
+ * A highlight whose coordinate is not on the board is omitted: the view does not invent a space.
+ */
 function projectPlayBoardCells(args: {
-  baseCells: Readonly<Partial<Record<string, BoardCellView>>>;
+  board: Board | undefined;
   highlights: PlayHighlights;
   selection: SeatSelection;
+  /** Destination cells of a unit being inspected, not the unit being moved. */
+  previewCoordinates?: ReadonlySet<string>;
 }): Readonly<Partial<Record<string, PlayBoardCellView>>> {
-  const { baseCells, highlights: hl, selection: sel } = args;
-  const merged: Partial<Record<string, PlayBoardCellView>> = {};
-
-  for (const [coord, view] of Object.entries(baseCells)) {
-    if (view !== undefined) {
-      merged[coord] = withAccessibleName({
-        ...view,
-        highlight: hl.cells[coord],
-        facingPicker: hl.facingPickerCells.has(coord),
-        enabledFacings: hl.facingPickerFacings[coord],
-      });
-    }
+  const board = args.board;
+  if (board === undefined) {
+    const empty: Readonly<Partial<Record<string, PlayBoardCellView>>> = {};
+    return empty;
   }
 
-  for (const [coord, highlight] of Object.entries(hl.cells)) {
-    if (merged[coord] === undefined) {
-      merged[coord] = withAccessibleName({
-        coordinate: coord,
-        commanders: [],
-        units: [],
-        highlight,
-        facingPicker: hl.facingPickerCells.has(coord),
-        enabledFacings: hl.facingPickerFacings[coord],
-      });
+  const cells: Partial<Record<string, PlayBoardCellView>> = {};
+  for (const [coordinate, space] of Object.entries(board.board)) {
+    if (space === undefined) {
+      continue;
     }
-  }
-
-  if (sel.kind === 'setup') {
-    for (const placement of sel.placements) {
-      const coord = placement.placement.coordinate;
-      const existing = merged[coord];
-      const pendingUnit: PlayBoardUnitView = {
-        label: unitInstanceLabel(placement.unit),
-        facing: placement.placement.facing,
-        imageSrc: resolveUnitArtSrc(placement.unit.unitType.name),
-        playerSide: placement.unit.playerSide,
-        unitTypeId: placement.unit.unitType.id,
-        unitTypeVersion: placement.unit.unitType.version,
-        unitTypeName: placement.unit.unitType.name,
-        pending: true,
-      };
-      if (existing === undefined) {
-        merged[coord] = withAccessibleName({
-          coordinate: coord,
-          commanders: [],
-          units: [pendingUnit],
-          highlight: hl.cells[coord] ?? 'selected',
-          facingPicker: false,
-        });
-      } else {
-        merged[coord] = withAccessibleName({
-          ...existing,
-          highlight: hl.cells[coord] ?? 'selected',
-          facingPicker: false,
-          units: [
-            ...existing.units.filter((unit) => unit.pending !== true),
-            pendingUnit,
-          ],
-        });
+    const pendingPlacements = pendingOn(args.selection, coordinate);
+    let highlight = highlightFor(args.highlights, coordinate);
+    let facingPicker = args.highlights.facingPickerCells.has(coordinate);
+    if (
+      highlight === 'none' &&
+      !facingPicker &&
+      args.previewCoordinates?.has(coordinate) === true
+    ) {
+      highlight = 'preview';
+    }
+    if (pendingPlacements.length > 0) {
+      if (highlight === 'none') {
+        highlight = 'selected';
       }
+      facingPicker = false;
     }
+    const enabledFacings = facingPicker
+      ? facingsFor(args.highlights, coordinate)
+      : [];
+    const committed = boardSpaceToCellView(coordinate, space);
+    const pendingNames = pendingPlacements.map((entry) => {
+      const occupant = {
+        label: unitInstanceLabel(entry.unit),
+        facing: entry.placement.facing,
+      };
+      return occupant;
+    });
+    const nameHighlight = highlight === 'none' ? undefined : highlight;
+    const accessibleName = boardCellAccessibleName({
+      coordinate,
+      units: [...committed.units, ...pendingNames],
+      commanders: space.commanders,
+      highlight: nameHighlight,
+      facingPicker,
+    });
+    const view: PlayBoardCellView = {
+      space,
+      pendingPlacements,
+      highlight,
+      facingPicker,
+      enabledFacings,
+      accessibleName,
+    };
+    cells[coordinate] = view;
   }
 
-  return merged;
+  const projected: Readonly<Partial<Record<string, PlayBoardCellView>>> = cells;
+  return projected;
 }
 
-export {
-  type PlayBoardUnitView,
-  type PlayBoardCellView,
-  projectPlayBoardCells,
-};
+export { projectPlayBoardCells };

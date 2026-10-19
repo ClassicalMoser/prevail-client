@@ -22,9 +22,11 @@ export const CommandCardIdentitySection = (props: {
     <UiCard>
       <CardHeader>
         <CardTitle>Identity</CardTitle>
-        <CardDescription>Name, version, and initiative.</CardDescription>
+        <CardDescription>
+          Name, version, initiative, and army cost.
+        </CardDescription>
       </CardHeader>
-      <CardContent class="grid gap-4 sm:grid-cols-3">
+      <CardContent class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <FormField label="Name" for="command-card-name">
           <Input
             id="command-card-name"
@@ -52,6 +54,18 @@ export const CommandCardIdentitySection = (props: {
             value={props.card().initiative}
             onInput={(event) => {
               update({ initiative: Number(event.currentTarget.value) });
+            }}
+          />
+        </FormField>
+        <FormField label="Cost" for="command-card-cost">
+          <Input
+            id="command-card-cost"
+            type="number"
+            min={0}
+            max={100}
+            value={props.card().cost}
+            onInput={(event) => {
+              update({ cost: Number(event.currentTarget.value) });
             }}
           />
         </FormField>

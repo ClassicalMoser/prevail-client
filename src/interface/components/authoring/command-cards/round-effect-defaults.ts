@@ -5,9 +5,8 @@ import type {
 
 /** Restrictions used when a card has no round effect yet. */
 const emptyRoundEffectRestrictions = (): Restrictions => ({
+  restrictionType: 'none',
   inspirationRangeRestriction: -1,
-  traitRestrictions: [],
-  unitRestrictions: [],
 });
 
 /** Default round effect shell for cards loaded without one. */

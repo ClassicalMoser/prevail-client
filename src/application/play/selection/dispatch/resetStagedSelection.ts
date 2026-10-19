@@ -19,12 +19,9 @@ export function resetStagedSelection(
     return emptySelection();
   }
   if (options.choiceType === 'issueCommand' && state !== undefined) {
-    const commands = options.issueCommands.commands;
-    if (commands.length === 1) {
-      const only = commands[0];
-      if (only !== undefined) {
-        return selectIssueCommand(options, only, state);
-      }
+    const offered = options.issueCommands.commands[0];
+    if (offered !== undefined) {
+      return selectIssueCommand(options, offered, state);
     }
     return initialIssueCommandSelection();
   }

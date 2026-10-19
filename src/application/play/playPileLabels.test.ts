@@ -1,4 +1,3 @@
-
 import { cardStackAriaLabel, opponentHandLabel } from './playPileLabels';
 
 describe('play pile labels', () => {

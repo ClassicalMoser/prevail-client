@@ -22,9 +22,5 @@ export function undoSupport(
       ),
     };
   }
-  return {
-    kind: 'assignUnitSupport',
-    activeSupport: undefined,
-    assignments: [],
-  };
+  return selection;
 }

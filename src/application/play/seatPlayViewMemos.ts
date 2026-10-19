@@ -1,26 +1,41 @@
 import type {
+  Board,
   FailValidationResult,
   GameState,
   LegalPlayerChoiceOptions,
   PlayerChoiceEvent,
   PlayerSide,
+  UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
-import type { BoardCellView } from '@application/gameState';
+import type { GameOutcome, PhaseSummary } from '@application/gameState';
+import type {
+  PlayBoardCellView,
+  PlayChoicePresentation,
+  PlayHandCardView,
+  PlayRemainingCommandsView,
+  PlaySetupUnitGroup,
+} from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { cardEconomyFromState } from './cardEconomyFromState';
 import type { CardEconomyView } from './cardEconomyFromState';
 import { combatContextFromState } from './combatContextFromState';
 import type { CombatContextView } from './combatContextFromState';
+import { formatPressureChip } from './formatPressureChip';
+import { waitHint } from './hints';
+import { presentPlayChoice } from './presentPlayChoice';
+import { movePreviewCoordinates } from './movePreviewCoordinates';
 import { projectPlayBoardCells } from './playBoardProjection';
-import type { PlayBoardCellView } from './playBoardProjection';
+import { legalDestinationsForUnit } from './selection/phases/move/legalDestinationsForUnit';
 import {
+  formatCommandLabel,
   issuedCommandsFromState,
   playCardSlotsFromState,
   remainingCommandsBySide,
 } from './playVisibility';
 import type { IssuedCommandView, PlayCardSlotView } from './playVisibility';
-import { playerChoiceTitle } from './playerChoiceTitle';
+import { setupUnitsByType } from './setupUnitsByType';
+import type { SetupUnitTypeGroup } from './setupUnitsByType';
 import {
   canConfirmAssignUnitSupport,
   canConfirmIssueCommand,
@@ -33,7 +48,7 @@ import {
   isCommitChoiceType,
   issueCommandLabels,
 } from './selection';
-import type { CellHighlight, ChoiceListItem, SeatSelection } from './selection';
+import type { ChoiceListItem, SeatSelection } from './selection';
 
 export function createSeatPlayViewMemos(args: {
   legalOptions: Accessor<LegalPlayerChoiceOptions | undefined>;
@@ -43,12 +58,26 @@ export function createSeatPlayViewMemos(args: {
   lastAttempt: Accessor<PlayerChoiceEvent | undefined>;
   side: Accessor<PlayerSide>;
   readGameState: () => GameState | undefined;
-  boardCellsBase: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  board: Accessor<Board | undefined>;
+  phaseSummary: Accessor<PhaseSummary | undefined>;
+  outcome: Accessor<GameOutcome>;
+  routedCount: Accessor<number>;
+  lostCommanders: Accessor<readonly PlayerSide[]>;
+  /** Unit under the pointer during a move choice. Empty when the pointer has left. */
+  movePreviewCoordinate: Accessor<string | undefined>;
 }): {
   boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
-  choiceItems: Accessor<ChoiceListItem[]>;
-  choiceTitle: Accessor<string | undefined>;
-  issueCommands: Accessor<ReturnType<typeof issueCommandLabels>>;
+  choicePresentation: Accessor<PlayChoicePresentation | undefined>;
+  /** Internal list items with domain events for intent lookup. */
+  choiceItemsInternal: Accessor<ChoiceListItem[]>;
+  setupUnitGroups: Accessor<PlaySetupUnitGroup[]>;
+  /** Application-only: next UnitInstance pick per type id. */
+  setupUnitPicks: Accessor<ReadonlyMap<string, UnitInstance>>;
+  handCards: Accessor<PlayHandCardView[]>;
+  showSetupStrip: Accessor<boolean>;
+  remainingCommandsView: Accessor<PlayRemainingCommandsView>;
+  waitHint: Accessor<string | undefined>;
+  pressure: Accessor<string | undefined>;
   canRefuseCommit: Accessor<boolean>;
   canDoneIssuing: Accessor<boolean>;
   canConfirmIssue: Accessor<boolean>;
@@ -56,16 +85,14 @@ export function createSeatPlayViewMemos(args: {
   canConfirmAssignUnitSupport: Accessor<boolean>;
   canUndo: Accessor<boolean>;
   canRetry: Accessor<boolean>;
-  handCards: Accessor<ReturnType<typeof handCardsFromState>>;
-  cardHighlights: Accessor<Readonly<Partial<Record<string, CellHighlight>>>>;
   playCardSlots: Accessor<{
     you: PlayCardSlotView;
     opponent: PlayCardSlotView;
   }>;
   issuedCommands: Accessor<IssuedCommandView[]>;
-  remainingCommands: Accessor<ReturnType<typeof remainingCommandsBySide>>;
   cardEconomy: Accessor<CardEconomyView>;
   combatContext: Accessor<CombatContextView | undefined>;
+  choiceRejectedMessage: Accessor<string | undefined>;
 } {
   const highlights = createMemo(() =>
     computeHighlights(
@@ -74,14 +101,50 @@ export function createSeatPlayViewMemos(args: {
       args.readGameState(),
     ),
   );
+  const movePreview = createMemo((): ReadonlySet<string> => {
+    const options = args.legalOptions();
+    const hovered = args.movePreviewCoordinate();
+    if (options === undefined || options.choiceType !== 'moveUnit') {
+      const none = new Set<string>();
+      return none;
+    }
+    const state = args.readGameState();
+    if (state === undefined || hovered === undefined) {
+      const none = new Set<string>();
+      return none;
+    }
+    const unit = options.moveUnits.units.find(
+      (entry) => entry.placement.coordinate === hovered,
+    );
+    if (unit === undefined) {
+      const none = new Set<string>();
+      return none;
+    }
+    const selection = args.selection();
+    const selectedCoordinate =
+      selection.kind === 'moveUnit'
+        ? selection.unit?.placement.coordinate
+        : undefined;
+    const destinations = legalDestinationsForUnit(unit, state).map(
+      (placement) => placement.coordinate,
+    );
+    const coordinates = movePreviewCoordinates({
+      hoveredCoordinate: hovered,
+      selectedCoordinate,
+      destinations,
+    });
+    const preview = new Set(coordinates);
+    return preview;
+  });
   const boardCells = createMemo(() =>
     projectPlayBoardCells({
-      baseCells: args.boardCellsBase(),
+      board: args.board(),
       highlights: highlights(),
       selection: args.selection(),
+      previewCoordinates: movePreview(),
     }),
   );
-  const choiceItems = createMemo(() => {
+  const choiceItemsInternal = createMemo(() => {
     const options = args.legalOptions();
     if (
       options !== undefined &&
@@ -92,11 +155,6 @@ export function createSeatPlayViewMemos(args: {
       return [];
     }
     return choiceListItems(options, args.readGameState()?.boardState);
-  });
-  const choiceTitle = createMemo(() => {
-    const options = args.legalOptions();
-    const title = playerChoiceTitle(options?.choiceType);
-    return title;
   });
   const cardEconomy = createMemo(() =>
     cardEconomyFromState(args.readGameState(), args.side()),
@@ -144,25 +202,151 @@ export function createSeatPlayViewMemos(args: {
       (args.choiceRejected() !== undefined ||
         args.legalOptions() !== undefined),
   );
-  const handCards = createMemo(() =>
-    handCardsFromState(args.readGameState(), args.side()),
+  const setupUnits = createMemo((): UnitInstance[] => {
+    const options = args.legalOptions();
+    if (options === undefined || options.choiceType !== 'setupUnits') {
+      return [];
+    }
+    return [...options.setupUnits.units];
+  });
+  const placedSetupUnits = createMemo((): UnitInstance[] => {
+    const sel = args.selection();
+    if (sel.kind !== 'setup') {
+      return [];
+    }
+    return sel.placements.map((placement) => placement.unit);
+  });
+  const setupGroupsInternal = createMemo((): SetupUnitTypeGroup[] =>
+    setupUnitsByType(setupUnits(), placedSetupUnits()),
   );
-  const cardHighlights = createMemo(() => highlights().cardIds);
+  const setupUnitPicks = createMemo(() => {
+    const picks = new Map<string, UnitInstance>();
+    for (const group of setupGroupsInternal()) {
+      picks.set(group.typeId, group.pick);
+    }
+    return picks;
+  });
+  const setupUnitGroups = createMemo((): PlaySetupUnitGroup[] => {
+    const sel = args.selection();
+    return setupGroupsInternal().map((group) => {
+      const selected =
+        sel.kind === 'setup' && sel.selectedUnit?.unitType.id === group.typeId;
+      const view: PlaySetupUnitGroup = {
+        unitType: group.pick.unitType,
+        remaining: group.remaining,
+        total: group.total,
+        countLabel: group.countLabel,
+        selectLabel: group.selectLabel,
+        selected,
+      };
+      return view;
+    });
+  });
+  const showSetupStrip = createMemo(() => setupUnitGroups().length > 0);
+  const handCards = createMemo((): PlayHandCardView[] => {
+    const cards = handCardsFromState(args.readGameState(), args.side());
+    const cardIds = highlights().cardIds;
+    return cards.map((card) => {
+      const marked = cardIds[card.id];
+      const highlight = marked === undefined ? 'none' : marked;
+      const view: PlayHandCardView = {
+        card,
+        highlight,
+      };
+      return view;
+    });
+  });
   const playCardSlots = createMemo(() =>
     playCardSlotsFromState(args.readGameState(), args.side()),
   );
   const issuedCommands = createMemo(() =>
     issuedCommandsFromState(args.readGameState()),
   );
-  const remainingCommands = createMemo(() =>
+  const remainingBySide = createMemo(() =>
     remainingCommandsBySide(args.readGameState()),
   );
+  const remainingCommandsView = createMemo((): PlayRemainingCommandsView => {
+    const human = args.side();
+    const opponent = human === 'white' ? 'black' : 'white';
+    const remaining = remainingBySide();
+    const yours = remaining?.[human] ?? [];
+    const theirs = remaining?.[opponent] ?? [];
+    const you = yours.map((command, index) => {
+      const option = {
+        command,
+        index,
+        label: formatCommandLabel(command),
+        selected: false,
+      };
+      return option;
+    });
+    const opponentCommands = theirs.map((command) => {
+      const entry = {
+        command,
+        label: formatCommandLabel(command),
+      };
+      return entry;
+    });
+    const view: PlayRemainingCommandsView = {
+      you,
+      opponent: opponentCommands,
+      canSelect: false,
+    };
+    return view;
+  });
+  const choicePresentation = createMemo(() =>
+    presentPlayChoice({
+      legalOptions: args.legalOptions(),
+      selection: args.selection(),
+      choicePending: args.choicePending(),
+      canUndo: canUndo(),
+      canRefuseCommit: canRefuseCommit(),
+      canConfirmIssue: canConfirmIssue(),
+      canDoneIssuing: canDoneIssuing(),
+      canConfirmPerformRanged: canConfirmPerformRanged(),
+      canConfirmAssignUnitSupport: canConfirmAssignSupport(),
+      choiceItems: choiceItemsInternal(),
+      issueCommands: issueCommands(),
+      combatContext: combatContext(),
+      hasSetupUnits: setupUnits().length > 0,
+    }),
+  );
+  const waitHintText = createMemo(() =>
+    waitHint({
+      options: args.legalOptions(),
+      side: args.side(),
+      phaseSummary: args.phaseSummary(),
+      remaining: remainingBySide(),
+      playCardSlots: playCardSlots(),
+      outcome: args.outcome(),
+    }),
+  );
+  const pressure = createMemo(() =>
+    formatPressureChip({
+      routedCount: args.routedCount(),
+      lostCommanders: args.lostCommanders(),
+    }),
+  );
+  const choiceRejectedMessage = createMemo(() => {
+    const rejection = args.choiceRejected();
+    if (rejection === undefined) {
+      return;
+    }
+    const message = rejection.errorReason;
+    return message;
+  });
 
   return {
     boardCells,
-    choiceItems,
-    choiceTitle,
-    issueCommands,
+    choicePresentation,
+    choiceItemsInternal,
+    setupUnitGroups,
+    setupUnitPicks,
+    handCards,
+    showSetupStrip,
+    remainingCommandsView,
+    waitHint: waitHintText,
+    pressure,
     canRefuseCommit,
     canDoneIssuing,
     canConfirmIssue,
@@ -170,12 +354,10 @@ export function createSeatPlayViewMemos(args: {
     canConfirmAssignUnitSupport: canConfirmAssignSupport,
     canUndo,
     canRetry,
-    handCards,
-    cardHighlights,
     playCardSlots,
     issuedCommands,
-    remainingCommands,
     cardEconomy,
     combatContext,
+    choiceRejectedMessage,
   };
 }

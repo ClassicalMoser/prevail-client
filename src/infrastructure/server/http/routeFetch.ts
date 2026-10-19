@@ -8,6 +8,7 @@ import type {
   PatchRoute,
   PostRoute,
   PutRoute,
+  RouteAuth,
 } from '@classicalmoser/prevail-contracts';
 import type {
   CreatedPostResponse,
@@ -91,4 +92,12 @@ export interface RouteFetch {
     route: PatchRoute<TParams, TQuery, TBody, TData>,
     body: TBody,
   ) => Promise<PatchResponse<TData>>;
+  /**
+   * GET that returns the JSON body without the route data schema.
+   * Authoring uses this so an outdated card can still be opened.
+   */
+  fetchUncheckedGetResponse: (
+    url: string,
+    auth: RouteAuth,
+  ) => Promise<GetResponse<unknown>>;
 }

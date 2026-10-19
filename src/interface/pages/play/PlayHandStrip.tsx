@@ -1,63 +1,70 @@
-import type { CellHighlight, UseSeatPlaySessionResult } from '@application';
-import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
+import type { PlayHandCardView } from '@ports';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import {
+  handCard,
+  handHit,
+  handHitStatic,
+  handLift,
+  handRow,
+  handSection,
+} from './handDock';
 
 /**
  * Your hand — title-band peek; dock enlarge follows the small hit targets
  * (expanded art does not steal hover from neighbors).
  */
 export function PlayHandStrip(props: {
-  session: UseSeatPlaySessionResult;
-  handSelectable: Accessor<boolean>;
-  onHandCardActivate: (card: CommandCard) => void;
+  handCards: Accessor<PlayHandCardView[]>;
+  /** True when this choice is resolved by activating a card. */
+  selectable: Accessor<boolean>;
+  choicePending: Accessor<boolean>;
+  canRefuseCommit: Accessor<boolean>;
+  onHandCardActivate: (cardId: string) => void;
+  onRefuseCommit: () => void;
 }): JSX.Element {
-  const hand = (): CommandCard[] => props.session.handCards();
-  const showRefuse = (): boolean => props.session.canRefuseCommit();
+  const hand = (): PlayHandCardView[] => props.handCards();
+  const showRefuse = (): boolean => props.canRefuseCommit();
   const total = (): number => hand().length + (showRefuse() ? 1 : 0);
 
   return (
     <Show when={total() > 0}>
-      <section class="play-hand" aria-label="Your hand">
-        <div class="play-hand__row">
+      <section class={handSection} aria-label="Your hand">
+        <div class={handRow}>
           <Show when={showRefuse()}>
-            <div class="play-hand__card">
-              <div class="play-hand__lift" aria-hidden="true">
+            <div class={handCard}>
+              <div class={handLift} aria-hidden="true">
                 <FaceDownCardThumb stamp="Skip" selected />
               </div>
               <button
                 type="button"
-                class="play-hand__hit"
+                class={handHit}
                 aria-label="Skip commit"
-                disabled={props.session.choicePending()}
-                onClick={() => props.session.onRefuseCommit()}
+                disabled={props.choicePending()}
+                onClick={() => props.onRefuseCommit()}
               />
             </div>
           </Show>
           <For each={hand()}>
             {(card) => {
-              const highlight = (): CellHighlight | undefined =>
-                props.session.cardHighlights()[card.id];
-              const selected = (): boolean => highlight() === 'selected';
-              const legal = (): boolean => highlight() === 'legal';
+              const selected = (): boolean => card.highlight === 'selected';
+              const legal = (): boolean => card.highlight === 'legal';
               const canActivate = (): boolean =>
-                props.handSelectable() &&
-                highlight() !== undefined &&
-                !props.session.choicePending();
+                props.selectable() &&
+                card.highlight !== 'none' &&
+                !props.choicePending();
               return (
                 <div
-                  class="play-hand__card"
-                  classList={{
-                    'play-hand__card--lit': selected() || legal(),
-                  }}
+                  class={handCard}
+                  data-lit={selected() || legal() ? '' : undefined}
                 >
-                  <div class="play-hand__lift" aria-hidden="true">
+                  <div class={handLift} aria-hidden="true">
                     <PublishedCardThumb
                       kind="command"
-                      id={card.id}
-                      version={card.version}
-                      name={card.name}
+                      id={card.card.id}
+                      version={card.card.version}
+                      name={card.card.name}
                       size="hand"
                       hideCaption
                       frame="bare"
@@ -65,18 +72,16 @@ export function PlayHandStrip(props: {
                     />
                   </div>
                   <Show
-                    when={props.handSelectable()}
-                    fallback={
-                      <span class="play-hand__hit play-hand__hit--static" />
-                    }
+                    when={props.selectable()}
+                    fallback={<span class={handHitStatic} />}
                   >
                     <button
                       type="button"
-                      class="play-hand__hit"
-                      aria-label={card.name}
+                      class={handHit}
+                      aria-label={card.card.name}
                       aria-pressed={selected() || legal()}
                       disabled={!canActivate()}
-                      onClick={() => props.onHandCardActivate(card)}
+                      onClick={() => props.onHandCardActivate(card.card.id)}
                     />
                   </Show>
                 </div>

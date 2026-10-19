@@ -2,8 +2,8 @@ import type { RouteFetch } from '../http';
 import type { CallerDependencies } from './callerDependencies';
 import { createDeleteCaller } from './createDeleteCaller';
 import type { CallDelete } from './createDeleteCaller';
-import { createGetCaller } from './createGetCaller';
-import type { CallGet } from './createGetCaller';
+import { createGetCaller, createUncheckedGetCaller } from './createGetCaller';
+import type { CallGet, CallUncheckedGet } from './createGetCaller';
 import { createMediaPostCaller } from './createMediaPostCaller';
 import type { CallMediaPost } from './createMediaPostCaller';
 import { createPatchCaller } from './createPatchCaller';
@@ -16,6 +16,7 @@ import type { CallPut } from './createPutCaller';
 interface Callers {
   callDelete: CallDelete;
   callGet: CallGet;
+  callUncheckedGet: CallUncheckedGet;
   callMediaPost: CallMediaPost;
   callPatch: CallPatch;
   callPost: CallPost;
@@ -32,6 +33,7 @@ function createCallers(serverUrl: string, routeFetch: RouteFetch): Callers {
   return {
     callDelete: createDeleteCaller(deps),
     callGet: createGetCaller(deps),
+    callUncheckedGet: createUncheckedGetCaller(deps),
     callMediaPost: createMediaPostCaller(deps),
     callPatch: createPatchCaller(deps),
     callPost: createPostCaller(deps),

@@ -12,6 +12,11 @@ export interface UnitCards {
   getCurrent: () => Promise<UnitType[]>;
   /** One card, draft or published, by id. */
   getById: (id: string) => Promise<UnitType>;
+  /**
+   * Stored version body, including a card the current schema rejects.
+   * Authoring recovers a draft from this. Play keeps using {@link getCurrent}.
+   */
+  getStoredById: (id: string) => Promise<unknown>;
   /** The cards for `ids`, in the order the server returns them. */
   getByIds: (ids: readonly string[]) => Promise<UnitType[]>;
   /** Open an empty draft. Returns its id. */

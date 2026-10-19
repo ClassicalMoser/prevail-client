@@ -3,6 +3,14 @@ import { validateCommandCardDraft } from './validateCommandCardDraft';
 import { useCommandCardEditor } from './useCommandCardEditor';
 import { useUnitCardEditor } from './useUnitCardEditor';
 import { unitArtworkUrlFromInput } from './cardDraftDefaults';
+import {
+  isRestrictionType,
+  restrictionsWithFilter,
+  restrictionsWithInspirationRange,
+  restrictionsWithTrait,
+  restrictionsWithUnitTypes,
+  unitRestrictionIdsFromInput,
+} from './restrictionDraft';
 import { gameModeLabel } from './gameModeLabel';
 import {
   isGameModeName,
@@ -23,6 +31,12 @@ export {
   useCommandCardEditor,
   useUnitCardEditor,
   unitArtworkUrlFromInput,
+  isRestrictionType,
+  restrictionsWithFilter,
+  restrictionsWithInspirationRange,
+  restrictionsWithTrait,
+  restrictionsWithUnitTypes,
+  unitRestrictionIdsFromInput,
   gameModeLabel,
   type ArmyBudgetProjection,
   type ArmyDraft,

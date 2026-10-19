@@ -4,7 +4,6 @@ import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import { cx } from './lib';
 import { createMemo, For, mergeProps } from 'solid-js';
 import type { JSX } from 'solid-js';
-import './facing-arrow-pad.css';
 
 const FACING_GLYPH: Record<UnitFacing, string> = {
   north: '↑',
@@ -57,7 +56,10 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
 
   return (
     <fieldset
-      class={cx('facing-arrow-pad', props.class)}
+      class={cx(
+        'pointer-events-none absolute inset-0 z-130 m-0 grid min-w-0 grid-cols-3 grid-rows-3 place-items-center border-0 p-0',
+        props.class,
+      )}
       aria-label="Choose facing"
     >
       <For each={facings()}>
@@ -67,8 +69,8 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
             <button
               type="button"
               class={cx(
-                'facing-arrow-pad__btn',
-                isSelected() && 'facing-arrow-pad__btn--selected',
+                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-[0.9rem] leading-none font-semibold text-ink/60 transition duration-150 [text-shadow:0_0_2px_color-mix(in_oklab,var(--color-halo)_75%,transparent),0_1px_0_color-mix(in_oklab,var(--color-halo)_45%,transparent)] hover:scale-120 hover:text-ink focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
+                isSelected() && 'scale-125 text-bronze-ink',
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
               disabled={props.disabled}

@@ -1,4 +1,3 @@
-
 import { gameModeLabel } from './gameModeLabel';
 
 describe('game mode labels', () => {

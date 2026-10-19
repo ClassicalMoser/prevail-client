@@ -1,4 +1,5 @@
 import {
+  armyDisplayName,
   gameModeLabel,
   useArchiveOwnedArmyMutation,
   useOwnedArmiesQuery,
@@ -58,8 +59,8 @@ export function ArmiesPage(): JSX.Element {
         <CardHeader>
           <CardTitle>Your armies</CardTitle>
           <CardDescription>
-            Persist unit and command-card composition only. Pick a mode to edit
-            against that mode’s rules.
+            Each army keeps its name, units, and command cards. Pick a mode to
+            edit against that mode’s rules.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -91,9 +92,7 @@ export function ArmiesPage(): JSX.Element {
                       <li class="flex flex-col gap-3 rounded-md border border-border p-3">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div>
-                            <p class="font-medium">
-                              {army.units[0]?.unitType.name ?? 'Empty army'}
-                            </p>
+                            <p class="font-medium">{armyDisplayName(army)}</p>
                             <p class="text-muted-foreground text-xs">
                               {army.units.length} unit type(s) ·{' '}
                               {army.commandCards.length} command card(s)

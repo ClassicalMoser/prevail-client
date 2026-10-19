@@ -20,6 +20,8 @@ export function createUnitCardsAdapter(
       unwrapRouteResponsePromise(resources.getCurrentUnitCards()),
     getById: (id) =>
       unwrapRouteResponsePromise(resources.getUnitCardById({ id })),
+    getStoredById: (id) =>
+      unwrapRouteResponsePromise(resources.getStoredUnitCardById({ id })),
     getByIds: (ids) =>
       unwrapRouteResponsePromise(
         resources.getUnitCardsByIds({ ids: [...ids] }),

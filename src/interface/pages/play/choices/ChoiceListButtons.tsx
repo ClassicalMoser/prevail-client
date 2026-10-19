@@ -1,11 +1,11 @@
-import type { ChoiceListItem } from '@application';
+import type { PlayChoiceListItem } from '@ports';
 import { Button } from '@interface/components';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
 export function ChoiceListButtons(props: {
-  items: Accessor<ChoiceListItem[]>;
-  onChoiceItem: (item: ChoiceListItem) => void;
+  items: Accessor<PlayChoiceListItem[]>;
+  onChoiceItem: (id: string) => void;
 }): JSX.Element {
   return (
     <Show when={props.items().length > 0}>
@@ -16,7 +16,7 @@ export function ChoiceListButtons(props: {
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => props.onChoiceItem(item)}
+              onClick={() => props.onChoiceItem(item.id)}
             >
               {item.label}
             </Button>

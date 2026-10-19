@@ -6,12 +6,16 @@ import type { JSX } from 'solid-js';
 const sizeClass = {
   /** Dense roster / catalog scan */
   xs: 'w-16 sm:w-18',
-  /** Seat hand / setup strip (must match --play-hand-face-width) */
+  /** Seat hand / setup strip (must match the dock `--face` width) */
   hand: 'w-36',
   /** Slightly larger catalog tiles */
   sm: 'w-20 sm:w-24',
+  /** Command cards beside the board. Larger than a hand face: they are the play. */
+  inPlay: 'w-40',
   /** Hover / focus enlarge */
   md: 'w-40 sm:w-48',
+  /** Pinned face in the card browser and army lists */
+  full: 'w-72 max-w-full',
 } as const;
 
 type PublishedCardFaceSize = keyof typeof sizeClass;

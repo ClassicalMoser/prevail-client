@@ -1,17 +1,15 @@
-import { createRootRoute, createRoute } from '@tanstack/solid-router';
+import { createRootRoute, createRoute, redirect } from '@tanstack/solid-router';
 import {
   ArmiesPage,
   ArmyEditorPage,
   CardBrowserRoute,
   CardBrowserRoutePending,
   CommandCardEditorPage,
-  CommandCardsPage,
   HomePage,
   NewArmyPage,
   PlayLobbyPage,
   PlayPage,
   UnitCardEditorPage,
-  UnitCardsPage,
 } from '@interface/pages';
 import { AdminLayout } from './AdminLayout';
 import { RootLayout } from './RootLayout';
@@ -39,10 +37,12 @@ const adminRoute = createRoute({
   component: AdminLayout,
 });
 
-const commandCardsRoute = createRoute({
-  getParentRoute: () => adminRoute,
+const commandCardsRedirect = createRoute({
+  getParentRoute: () => rootRoute,
   path: 'command-cards',
-  component: CommandCardsPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/cards' });
+  },
 });
 
 const commandCardEditorRoute = createRoute({
@@ -51,10 +51,12 @@ const commandCardEditorRoute = createRoute({
   component: CommandCardEditorPage,
 });
 
-const unitCardsRoute = createRoute({
-  getParentRoute: () => adminRoute,
+const unitCardsRedirect = createRoute({
+  getParentRoute: () => rootRoute,
   path: 'unit-cards',
-  component: UnitCardsPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/cards' });
+  },
 });
 
 const unitCardEditorRoute = createRoute({
@@ -96,10 +98,10 @@ const playSeatRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   cardsRoute,
+  commandCardsRedirect,
+  unitCardsRedirect,
   adminRoute.addChildren([
-    commandCardsRoute,
     commandCardEditorRoute,
-    unitCardsRoute,
     unitCardEditorRoute,
     armiesRoute,
     armyNewRoute,

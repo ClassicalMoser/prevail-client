@@ -1,4 +1,3 @@
-
 import { composeRoundKey } from './composeRoundKey';
 
 describe('round storage key', () => {

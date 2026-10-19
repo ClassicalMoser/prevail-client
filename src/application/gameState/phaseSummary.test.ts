@@ -1,4 +1,3 @@
-
 import { phaseLabel } from './phaseSummary';
 import type { PhaseSummary } from './phaseSummary';
 

@@ -1,22 +1,37 @@
+import {
+  unitCardFaceDetail,
+  unitCardListMarks,
+  unitRosterFaceDetail,
+} from '@application';
 import type { UnitCount, UnitType } from '@classicalmoser/prevail-rules/domain';
-import { For, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { Button } from '@interface/button';
+import { Button } from '@interface/components/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@interface/card';
-import { FormField } from '@interface/form-field';
-import { Input } from '@interface/input';
-import { PublishedCardThumb } from '../published-card-thumb';
+} from '@interface/components/card';
+import { CardList } from '@interface/components/card-browser';
+import type { CardGalleryItem } from '@interface/components/card-browser';
+import { FormField } from '@interface/components/form-field';
+import { Input } from '@interface/components/input';
 
-const rosterGrid =
-  'grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12';
+const toGalleryItem = (unit: UnitType, count?: number): CardGalleryItem => ({
+  id: unit.id,
+  name: unit.name,
+  version: unit.version,
+  detail:
+    count === undefined
+      ? unitCardFaceDetail(unit)
+      : unitRosterFaceDetail(unit, count),
+  marks: unitCardListMarks(unit, count),
+});
 
 export const ArmyUnitsSection = (props: {
+  region: 'built' | 'available';
   units: Accessor<UnitCount[]>;
   catalog: Accessor<UnitType[] | undefined>;
   isCatalogLoading: Accessor<boolean>;
@@ -25,128 +40,151 @@ export const ArmyUnitsSection = (props: {
   onSetCount: (unitType: UnitType, count: number) => void;
   onRemove: (unitTypeId: string) => void;
 }): JSX.Element => {
-  const availableToAdd = (): UnitType[] => {
+  const availableToAdd = createMemo((): UnitType[] => {
     const catalog = props.catalog() ?? [];
-    const taken = new Set(props.units().map((u) => u.unitType.id));
-    return catalog.filter((unit) => !taken.has(unit.id));
+    const taken = new Set(props.units().map((entry) => entry.unitType.id));
+    const open = catalog
+      .filter((unit) => !taken.has(unit.id))
+      .toSorted((left, right) => left.name.localeCompare(right.name));
+    return open;
+  });
+
+  const unitById = (id: string): UnitType | undefined =>
+    availableToAdd().find((candidate) => candidate.id === id);
+
+  const rosterEntry = (id: string): UnitCount | undefined =>
+    props.units().find((unit) => unit.unitType.id === id);
+
+  const canAddListed = (id: string): boolean => {
+    const unit = unitById(id);
+    if (unit === undefined) {
+      return false;
+    }
+    return props.canAddUnit(unit);
   };
 
-  return (
-    <Card class="overflow-visible!">
-      <CardHeader>
-        <CardTitle>Units</CardTitle>
-        <CardDescription>
-          Distinct unit types are capped by mode. Copies per type cannot exceed
-          the unit’s limit. Hover a thumb to enlarge.
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="flex flex-col gap-6 overflow-visible!">
-        <section aria-labelledby="army-units-roster-heading">
-          <h3 id="army-units-roster-heading" class="font-heading mb-2 text-sm">
-            In this army
-          </h3>
-          <Show
-            when={props.units().length > 0}
-            fallback={
-              <p class="text-muted-foreground text-sm">
-                No units yet — pick from the catalog below.
-              </p>
-            }
-          >
-            <ul class={rosterGrid}>
-              <For each={props.units()}>
-                {(entry) => (
-                  <li>
-                    <PublishedCardThumb
-                      kind="unit"
-                      id={entry.unitType.id}
-                      version={entry.unitType.version}
-                      name={entry.unitType.name}
-                      meta={`×${entry.count} · ${entry.unitType.cost}c · m${entry.unitType.morale}`}
-                    >
-                      <div class="flex flex-col gap-1">
-                        <FormField
-                          label="Count"
-                          for={`count-${entry.unitType.id}`}
-                        >
-                          <Input
-                            id={`count-${entry.unitType.id}`}
-                            class="h-7 w-14 px-1 text-xs"
-                            type="number"
-                            min={1}
-                            max={props.maxCopiesFor(entry.unitType)}
-                            value={entry.count}
-                            onInput={(event) => {
-                              props.onSetCount(
-                                entry.unitType,
-                                Number(event.currentTarget.value),
-                              );
-                            }}
-                          />
-                        </FormField>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          class="h-7 px-1 text-xs"
-                          onClick={() => {
-                            props.onRemove(entry.unitType.id);
-                          }}
-                        >
-                          Remove
-                        </Button>
-                      </div>
-                    </PublishedCardThumb>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Show>
-        </section>
+  const maxCopies = (id: string): number => {
+    const entry = rosterEntry(id);
+    if (entry === undefined) {
+      return 1;
+    }
+    return props.maxCopiesFor(entry.unitType);
+  };
 
-        <section aria-labelledby="army-units-catalog-heading">
-          <h3 id="army-units-catalog-heading" class="font-heading mb-2 text-sm">
-            Available unit cards
-          </h3>
-          <Show
-            when={!props.isCatalogLoading()}
-            fallback={
-              <p class="text-muted-foreground text-sm">Loading unit cards…</p>
-            }
-          >
+  const rosterItems = createMemo(() =>
+    props.units().map((entry) => toGalleryItem(entry.unitType, entry.count)),
+  );
+  const availableItems = createMemo(() =>
+    availableToAdd().map((unit) => toGalleryItem(unit)),
+  );
+
+  return (
+    <Show
+      when={props.region === 'built'}
+      fallback={
+        <Card>
+          <CardHeader>
+            <CardTitle>Add units</CardTitle>
+            <CardDescription>
+              Distinct unit types are capped by mode. Copies per type cannot
+              exceed the unit’s limit. Click a name to pin that card at full
+              size. Add stays a separate action.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
             <Show
-              when={availableToAdd().length > 0}
+              when={!props.isCatalogLoading()}
               fallback={
-                <p class="text-muted-foreground text-sm">
-                  {props.catalog()?.length
-                    ? 'Every current unit type is already in this army.'
-                    : 'No current unit cards available.'}
-                </p>
+                <p class="text-muted-foreground text-sm">Loading unit cards…</p>
               }
             >
-              <ul class={rosterGrid}>
-                <For each={availableToAdd()}>
-                  {(unit) => (
-                    <li>
-                      <PublishedCardThumb
-                        kind="unit"
-                        id={unit.id}
-                        version={unit.version}
-                        name={unit.name}
-                        meta={`${unit.cost}c · m${unit.morale}`}
-                        disabled={!props.canAddUnit(unit)}
-                        onActivate={() => {
+              <Show
+                when={availableItems().length > 0}
+                fallback={
+                  <p class="text-muted-foreground text-sm">
+                    {props.catalog()?.length
+                      ? 'Every current unit type is already in this army.'
+                      : 'No current unit cards available.'}
+                  </p>
+                }
+              >
+                <CardList
+                  cards={availableItems}
+                  kind="unit"
+                  action={(item) => (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!canAddListed(item.id)}
+                      onClick={() => {
+                        const unit = unitById(item.id);
+                        if (unit !== undefined) {
                           props.onSetCount(unit, 1);
-                        }}
-                      />
-                    </li>
+                        }
+                      }}
+                    >
+                      Add
+                    </Button>
                   )}
-                </For>
-              </ul>
+                />
+              </Show>
             </Show>
-          </Show>
-        </section>
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      }
+    >
+      <section aria-labelledby="army-units-built-heading">
+        <h3 id="army-units-built-heading" class="font-heading mb-2 text-sm">
+          Units
+        </h3>
+        <Show
+          when={props.units().length > 0}
+          fallback={
+            <p class="text-muted-foreground text-sm">
+              No units in this army yet.
+            </p>
+          }
+        >
+          <CardList
+            cards={rosterItems}
+            kind="unit"
+            action={(item) => (
+              <div class="flex items-end gap-2">
+                <FormField label="Count" for={`count-${item.id}`}>
+                  <Input
+                    id={`count-${item.id}`}
+                    class="h-8 w-16"
+                    type="number"
+                    min={1}
+                    max={maxCopies(item.id)}
+                    value={rosterEntry(item.id)?.count ?? 1}
+                    onInput={(event) => {
+                      const entry = rosterEntry(item.id);
+                      if (entry === undefined) {
+                        return;
+                      }
+                      props.onSetCount(
+                        entry.unitType,
+                        Number(event.currentTarget.value),
+                      );
+                    }}
+                  />
+                </FormField>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    props.onRemove(item.id);
+                  }}
+                >
+                  Remove
+                </Button>
+              </div>
+            )}
+          />
+        </Show>
+      </section>
+    </Show>
   );
 };

@@ -12,6 +12,11 @@ export interface CommandCards {
   getCurrent: () => Promise<CommandCard[]>;
   /** One card, draft or published, by id. */
   getById: (id: string) => Promise<CommandCard>;
+  /**
+   * Stored version body, including a card the current schema rejects.
+   * Authoring recovers a draft from this. Play keeps using {@link getCurrent}.
+   */
+  getStoredById: (id: string) => Promise<unknown>;
   /** The cards for `ids`, in the order the server returns them. */
   getByIds: (ids: readonly string[]) => Promise<CommandCard[]>;
   /** Open an empty draft. Returns its id. */

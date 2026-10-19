@@ -1,34 +1,23 @@
 import {
-  assignUnitSupportHint,
-  boardProgressHint,
-  commitHint,
-  formatPressureChip,
-  isCommitChoiceType,
-  routDiscardHint,
+  boardOrientationForSeat,
+  handStripControl,
+  initiativeEdgeForSeat,
+  initiativeForSeat,
   useCore,
   useSeatPlaySession,
-  waitHint,
 } from '@application';
-import type {
-  CommandCard,
-  UnitInstance,
-} from '@classicalmoser/prevail-rules/domain';
 import { BoardComponent } from '@interface/board';
 import { useParams } from '@tanstack/solid-router';
 import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { PlayChoicePanel } from './choices/PlayChoicePanel';
-import { CombatContextPanel } from './CombatContextPanel';
-import { PlayGameOverBanner } from './PlayGameOverBanner';
 import { PlayHandStrip } from './PlayHandStrip';
+import { PlayInitiativeMark } from './PlayInitiativeMark';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './PlayInPlayRow';
 import { PlayOpponentHand } from './PlayOpponentHand';
 import { parseSide } from './playPageHelpers';
 import { PlaySeatPiles } from './PlaySeatPiles';
 import { PlaySetupUnitStrip } from './PlaySetupUnitStrip';
-import { PlayTableStrip } from './PlayTableStrip';
-import './play.css';
 
 export function PlayPage(): JSX.Element {
   const params = useParams({ from: '/admin/play/$gameId/$side' });
@@ -42,106 +31,15 @@ export function PlayPage(): JSX.Element {
     () => side() ?? 'white',
   );
 
-  const setupUnits = createMemo((): UnitInstance[] => {
-    const options = session.legalOptions();
-    if (options === undefined || options.choiceType !== 'setupUnits') {
-      return [];
-    }
-    return [...options.setupUnits.units];
-  });
-
-  const awaitingCommander = createMemo(() => {
-    const sel = session.selection();
-    return sel.kind === 'setup' && sel.awaitingCommander;
-  });
-
-  const handSelectable = createMemo(() => {
-    const options = session.legalOptions();
-    return (
-      options !== undefined &&
-      (options.choiceType === 'chooseCard' ||
-        options.choiceType === 'chooseRoutDiscard' ||
-        options.choiceType === 'assignUnitSupport' ||
-        isCommitChoiceType(options.choiceType))
-    );
-  });
-
-  const commitHintText = createMemo(() =>
-    commitHint(session.legalOptions(), session.combatContext()),
-  );
-  const routDiscardHintText = createMemo(() =>
-    routDiscardHint(session.legalOptions(), session.selection()),
-  );
-  const assignUnitSupportHintText = createMemo(() =>
-    assignUnitSupportHint(session.legalOptions(), session.selection()),
-  );
-  const boardProgress = createMemo(() =>
-    boardProgressHint(session.selection()),
-  );
-  const waitHintText = createMemo(() =>
-    waitHint({
-      options: session.legalOptions(),
-      side: side(),
-      phaseSummary: core.game.phaseSummary(),
-      remaining: session.remainingCommands(),
-      playCardSlots: session.playCardSlots(),
-      outcome: core.game.outcome(),
-    }),
-  );
-
   const gameFinished = createMemo(
     () => core.game.outcome().status !== 'ongoing',
   );
-
-  const canSelectRemaining = createMemo(
-    () => session.legalOptions()?.choiceType === 'issueCommand',
+  const handControl = createMemo(() =>
+    handStripControl(session.choicePresentation()),
   );
-
-  const selectedRemainingIndex = createMemo((): number | undefined => {
-    const sel = session.selection();
-    const human = side();
-    if (
-      human === undefined ||
-      sel.kind !== 'issueCommand' ||
-      sel.command === undefined
-    ) {
-      return undefined;
-    }
-    const remaining = session.remainingCommands()?.[human] ?? [];
-    const idx = remaining.indexOf(sel.command);
-    return idx !== -1 ? idx : undefined;
-  });
-
-  const pressure = createMemo(() =>
-    formatPressureChip({
-      routedCount: core.game.routedUnits()?.length ?? 0,
-      lostCommanders: core.game.lostCommanders() ?? [],
-    }),
-  );
-
-  const onHandCardActivate = (card: CommandCard): void => {
-    const options = session.legalOptions();
-    if (options === undefined) {
-      return;
-    }
-    if (options.choiceType === 'chooseRoutDiscard') {
-      session.onToggleRoutCard(card.id);
-      return;
-    }
-    if (options.choiceType === 'assignUnitSupport') {
-      session.onSelectAssignUnitSupportCard(card);
-      return;
-    }
-    if (
-      options.choiceType === 'chooseCard' ||
-      isCommitChoiceType(options.choiceType)
-    ) {
-      session.onChooseCardId(card.id);
-    }
-  };
 
   return (
-    <main class="play-page flex h-full min-h-0 flex-col overflow-hidden">
+    <main class="flex h-full min-h-0 flex-col overflow-hidden">
       <Show
         when={side()}
         fallback={
@@ -155,114 +53,95 @@ export function PlayPage(): JSX.Element {
             <PlayHeader
               humanSide={humanSide}
               session={session}
-              waitHint={waitHintText}
               hasGameState={core.game.hasGameState}
               roundNumber={core.game.roundNumber}
-              initiativeLabel={core.game.initiativeLabel}
               phaseLabel={core.game.phaseLabel}
               outcome={core.game.outcome}
-              pressure={pressure}
             />
 
-            <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
-              <div class="play-tabletop relative flex min-h-0 min-w-0 flex-1 flex-col">
+            <div class="texture-limestone relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-limestone">
+              <Show when={!gameFinished()}>
+                <div class="pointer-events-none relative z-2 grid shrink-0 grid-cols-[1fr_auto_1fr] items-end gap-2 px-3 pt-1.5 pb-1.5">
+                  <PlaySeatPiles
+                    economy={() => session.cardEconomy().opponent}
+                    align="start"
+                  />
+                  <PlayOpponentHand
+                    count={() => session.cardEconomy().opponent.hand}
+                  />
+                  <div aria-hidden="true" />
+                </div>
+              </Show>
+              <div class="relative z-1 flex min-h-0 min-w-0 flex-1 gap-1.5 overflow-visible">
                 <Show when={!gameFinished()}>
-                  <div class="play-card-row play-card-row--opp shrink-0">
-                    <PlaySeatPiles
-                      economy={() => session.cardEconomy().opponent}
-                      align="start"
-                    />
-                    <PlayOpponentHand
-                      count={() => session.cardEconomy().opponent.hand}
-                    />
-                    <div class="play-card-row__spacer" aria-hidden="true" />
-                  </div>
+                  <PlayInPlayRow
+                    you={() => session.playCardSlots().you}
+                    opponent={() => session.playCardSlots().opponent}
+                    humanSide={humanSide}
+                  />
                 </Show>
-                <div class="play-field flex min-h-0 min-w-0 flex-1">
-                  <Show when={!gameFinished()}>
-                    <PlayInPlayRow
-                      you={() => session.playCardSlots().you}
-                      opponent={() => session.playCardSlots().opponent}
-                    />
-                  </Show>
-                  <div class="board-host flex min-h-0 min-w-0 flex-1 items-center justify-center">
+                <div class="flex min-h-0 min-w-0 flex-1 flex-row items-stretch justify-center overflow-visible px-2.5 pt-1 pb-1.5">
+                  <div class="@container-size flex min-h-0 min-w-0 flex-1 items-center justify-center">
                     <BoardComponent
                       board={core.game.board}
                       cells={session.boardCells}
+                      orientation={() => boardOrientationForSeat(humanSide())}
                       onCellClick={
                         gameFinished() ? undefined : session.onCellClick
                       }
                       onFacingClick={
                         gameFinished() ? undefined : session.onFacingClick
                       }
-                    />
-                  </div>
-                </div>
-                <Show when={!gameFinished()}>
-                  <div class="play-card-row play-card-row--you shrink-0">
-                    <PlaySeatPiles
-                      economy={() => session.cardEconomy().you}
-                      align="start"
-                    />
-                    <Show
-                      when={setupUnits().length > 0}
-                      fallback={
-                        <PlayHandStrip
-                          session={session}
-                          handSelectable={handSelectable}
-                          onHandCardActivate={onHandCardActivate}
-                        />
+                      onMovePreview={
+                        gameFinished() ? undefined : session.onMovePreview
                       }
-                    >
-                      <PlaySetupUnitStrip
-                        setupUnits={setupUnits}
-                        selection={session.selection}
-                        choicePending={session.choicePending}
-                        onSelectSetupUnit={session.onSelectSetupUnit}
-                      />
-                    </Show>
-                    <div class="play-card-row__spacer" aria-hidden="true" />
+                      onMovePreviewEnd={
+                        gameFinished() ? undefined : session.onMovePreviewEnd
+                      }
+                    />
                   </div>
-                </Show>
-              </div>
-
-              <aside class="play-rail border-border flex max-h-[38vh] w-full shrink-0 flex-col gap-3 overflow-hidden border-t px-3 py-3 lg:max-h-none lg:w-72 lg:border-t-0 lg:border-l xl:w-80">
-                <div class="shrink-0 overflow-visible">
-                  <PlayTableStrip
-                    humanSide={humanSide}
-                    remaining={session.remainingCommands}
-                    issued={session.issuedCommands}
-                    canSelectRemaining={canSelectRemaining}
-                    selectedRemainingIndex={selectedRemainingIndex}
-                    onSelectRemaining={session.onSelectIssueCommand}
+                  <PlayInitiativeMark
+                    edge={() =>
+                      initiativeEdgeForSeat(core.game.initiative(), humanSide())
+                    }
+                    label={() =>
+                      initiativeForSeat(core.game.initiative(), humanSide())
+                    }
                   />
                 </div>
-                <CombatContextPanel
-                  context={session.combatContext}
-                  humanSide={humanSide}
-                />
-                <div class="min-h-0 flex-1 overflow-y-auto">
+              </div>
+              <Show when={!gameFinished()}>
+                <div class="pointer-events-none relative z-6 grid shrink-0 grid-cols-[1fr_auto_1fr] items-end gap-2 px-3">
+                  <PlaySeatPiles
+                    economy={() => session.cardEconomy().you}
+                    align="start"
+                  />
                   <Show
-                    when={gameFinished()}
+                    when={session.showSetupStrip()}
                     fallback={
-                      <PlayChoicePanel
-                        session={session}
-                        setupUnits={setupUnits}
-                        awaitingCommander={awaitingCommander}
-                        commitHint={commitHintText}
-                        routDiscardHint={routDiscardHintText}
-                        assignUnitSupportHint={assignUnitSupportHintText}
-                        boardProgress={boardProgress}
+                      <PlayHandStrip
+                        handCards={session.handCards}
+                        selectable={() => handControl() !== undefined}
+                        choicePending={() =>
+                          handControl()?.choicePending ?? false
+                        }
+                        canRefuseCommit={() =>
+                          handControl()?.canRefuseCommit ?? false
+                        }
+                        onHandCardActivate={session.onHandCardActivate}
+                        onRefuseCommit={session.onRefuseCommit}
                       />
                     }
                   >
-                    <PlayGameOverBanner
-                      outcome={core.game.outcome}
-                      humanSide={humanSide}
+                    <PlaySetupUnitStrip
+                      groups={session.setupUnitGroups}
+                      choicePending={session.choicePending}
+                      onSelectSetupUnitType={session.onSelectSetupUnitType}
                     />
                   </Show>
+                  <div aria-hidden="true" />
                 </div>
-              </aside>
+              </Show>
             </div>
           </>
         )}

@@ -15,6 +15,7 @@ import {
   useAllUnitCardsQuery,
   useCurrentUnitCardsQuery,
   useUnitCardByIdQuery,
+  useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 } from './queries';
 
@@ -31,5 +32,6 @@ export {
   useAllUnitCardsQuery,
   useCurrentUnitCardsQuery,
   useUnitCardByIdQuery,
+  useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 };

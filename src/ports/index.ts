@@ -1,6 +1,18 @@
-import type { AccessTokenGetter, AuthPort, AuthState, AuthUser } from './auth';
-import { createRouteResponseError, isRouteResponseError } from './server';
-import type {
+export type { AccessTokenGetter, AuthPort, AuthState, AuthUser } from './auth';
+export type {
+  PlayBoardCellView,
+  PlayChoiceListItem,
+  PlayChoicePresentation,
+  PlayCommandOption,
+  PlayHandCardView,
+  PlayLabeledCommand,
+  PlayRemainingCommandsView,
+  PlaySessionChrome,
+  PlaySetupUnitGroup,
+  PlayViewIntents,
+} from './play';
+export { createRouteResponseError, isRouteResponseError } from './server';
+export type {
   Armies,
   CommandCards,
   GameSeat,
@@ -13,23 +25,3 @@ import type {
   ServerPorts,
   UnitCards,
 } from './server';
-
-export {
-  type AccessTokenGetter,
-  type AuthPort,
-  type AuthState,
-  type AuthUser,
-  type Armies,
-  type CommandCards,
-  type GameSeat,
-  type GameSeatConnectArgs,
-  type GameSeatConnection,
-  type GameSeatConnectionStatus,
-  type GameSeatOutbound,
-  type Games,
-  type ServerPorts,
-  type UnitCards,
-  type RouteResponseError,
-  createRouteResponseError,
-  isRouteResponseError,
-};

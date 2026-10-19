@@ -15,11 +15,9 @@ export function undoIssueCommand(
   if (options.choiceType !== 'issueCommand' || state === undefined) {
     return selectionForOptions(options);
   }
-  if (selection.selected.length > 0 || selection.lineStart !== undefined) {
-    if (selection.command === undefined) {
-      return initialIssueCommandSelection();
-    }
-    return selectIssueCommand(options, selection.command, state);
+  const command = selection.command ?? options.issueCommands.commands[0];
+  if (command === undefined) {
+    return initialIssueCommandSelection();
   }
-  return initialIssueCommandSelection();
+  return selectIssueCommand(options, command, state);
 }

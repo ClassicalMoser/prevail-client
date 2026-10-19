@@ -24,6 +24,7 @@ import {
   maxCommandCardsForMode,
   maxCopiesForUnit,
 } from './armyEditLimits';
+import { armyListCost } from './armyListCost';
 import { validateArmyShape } from './validateArmyDraft';
 
 const isGameModeName = (value: string): value is GameModeName => {
@@ -76,6 +77,7 @@ interface UseArmyEditorResult {
   maxCopiesFor: (unitType: UnitType) => number;
   canAddUnit: (unitType: UnitType) => boolean;
   canAddCommand: (card: CommandCard) => boolean;
+  setName: (name: string) => void;
   setUnitCount: (unitType: UnitType, count: number) => void;
   removeUnit: (unitTypeId: string) => void;
   addCommandCard: (card: CommandCard) => void;
@@ -87,10 +89,7 @@ const projectBudget = (
   mode: GameModeName,
 ): ArmyBudgetProjection => {
   const rules = armyCompositionByMode[mode];
-  const totalCost = army.units.reduce(
-    (sum, unit) => sum + unit.count * unit.unitType.cost,
-    0,
-  );
+  const totalCost = armyListCost(army);
   const totalMorale = army.units.reduce(
     (sum, unit) => sum + unit.count * unit.unitType.morale,
     0,
@@ -122,7 +121,7 @@ const projectBudget = (
     commandCardCount: army.commandCards.length,
     commandCardMax,
     satisfied: {
-      cost: rules.maxUnitCost === null || totalCost <= rules.maxUnitCost,
+      cost: rules.maxArmyCost === null || totalCost <= rules.maxArmyCost,
       morale:
         rules.minMoraleValue === null || totalMorale >= rules.minMoraleValue,
       unitTypes: army.units.length <= rules.maxUnitTypeCount,
@@ -270,6 +269,14 @@ function useArmyEditor(
     return canAddCommandCard(current, mode, card);
   };
 
+  const setName = (name: string): void => {
+    const current = draft();
+    if (current === undefined) {
+      return;
+    }
+    applyLocalDraft({ ...current, name });
+  };
+
   const setUnitCount = (unitType: UnitType, count: number): void => {
     const current = draft();
     if (current === undefined) {
@@ -385,6 +392,7 @@ function useArmyEditor(
     maxCopiesFor: maxCopiesForUnit,
     canAddUnit,
     canAddCommand,
+    setName,
     setUnitCount,
     removeUnit,
     addCommandCard,

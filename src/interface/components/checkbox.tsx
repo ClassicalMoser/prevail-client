@@ -15,7 +15,7 @@ import { splitProps } from 'solid-js';
 import type { ComponentProps, JSX, ValidComponent } from 'solid-js';
 import { cx } from '@interface/lib';
 
-/** Zaidan vega — https://zaidan.carere.dev/r/kobalte/checkbox.json */
+/** Kobalte checkbox. Visuals are Tailwind; the vega preset supplied the first values. */
 type CheckboxProps<T extends ValidComponent = 'div'> = PolymorphicProps<
   T,
   CheckboxRootProps<T>
@@ -40,13 +40,13 @@ const Checkbox = <T extends ValidComponent = 'div'>(
       />
       <CheckboxControl
         class={cx(
-          'z-checkbox relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2',
+          'relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary group-has-disabled/field:opacity-50 dark:bg-input/30 dark:data-checked:bg-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
           local.class,
         )}
       >
         <CheckboxIndicator
           data-slot="checkbox-indicator"
-          class="z-checkbox-indicator grid place-content-center text-current transition-none"
+          class="grid place-content-center text-current transition-none [&>svg]:size-3.5"
         >
           <CheckIcon class="size-3.5" />
         </CheckboxIndicator>

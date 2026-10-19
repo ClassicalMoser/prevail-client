@@ -25,8 +25,8 @@ function useUpdateOwnedArmyMutation(): UseMutationResult<void, Error, Army> {
   return useMutation(
     (): MutationOptions<void, Error, Army> => ({
       mutationFn: (army: Army): Promise<void> => {
-        const { id, units, commandCards } = army;
-        return armies.update(id, { units, commandCards });
+        const { id, name, units, commandCards } = army;
+        return armies.update(id, { name, units, commandCards });
       },
       onSettled: (_data, _error, army): void => {
         queryClient.invalidateQueries({ queryKey: armyKeys.lists });

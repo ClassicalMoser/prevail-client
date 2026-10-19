@@ -1,23 +1,21 @@
 import { cardStackAriaLabel } from '@application';
 import type { Accessor, JSX } from 'solid-js';
+import { CardBackPile } from './CardBackPile';
 
-/** Facedown pile with a count badge — discard / played / burnt. */
+/** Discard, burnt, or played: a card-back pile with its count and name. */
 export function PlayCardStack(props: {
   label: Accessor<string>;
   count: Accessor<number>;
 }): JSX.Element {
   return (
-    <div
-      class="play-stack"
+    <section
+      class="flex flex-col items-center gap-1"
       aria-label={cardStackAriaLabel(props.label(), props.count())}
     >
-      <div
-        class="play-stack__deck"
-        classList={{ 'play-stack__deck--empty': props.count() === 0 }}
-      >
-        <span class="play-stack__count">{props.count()}</span>
-      </div>
-      <span class="play-stack__label">{props.label()}</span>
-    </div>
+      <CardBackPile count={props.count()} />
+      <span class="font-display text-[0.65rem] tracking-widest text-ink uppercase">
+        {props.label()}
+      </span>
+    </section>
   );
 }

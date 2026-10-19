@@ -10,24 +10,41 @@ export const FaceDownCardThumb = (props: {
   stamp?: string;
   selected?: boolean;
   disabled?: boolean;
+  /** `inPlay` matches a revealed command beside the board. */
+  size?: 'compact' | 'inPlay';
+  /** Keep the name for assistive tech without printing it under the face. */
+  hideCaption?: boolean;
   onActivate?: () => void;
 }): JSX.Element => {
   const body = (
     <>
       <div
         class={cx(
-          'aspect-5/7 w-16 rounded-md border border-dashed border-muted-foreground/50',
-          'bg-muted/80 sm:w-18',
-          'flex items-center justify-center',
+          'flex aspect-5/7 items-center justify-center border border-dashed',
+          props.size === 'inPlay'
+            ? 'w-40 rounded-sm border-bronze/50 bg-paper/70'
+            : 'w-16 rounded-md border-muted-foreground/50 bg-muted/80 sm:w-18',
         )}
         aria-hidden="true"
       >
-        <span class="text-muted-foreground text-[0.6rem] tracking-wide uppercase">
+        <span
+          class={
+            props.size === 'inPlay'
+              ? 'font-display text-sm tracking-widest text-ink uppercase'
+              : 'text-muted-foreground text-[0.6rem] tracking-wide uppercase'
+          }
+        >
           {props.stamp ?? 'Hidden'}
         </span>
       </div>
       <p
-        class="max-w-16 truncate text-[0.65rem] font-medium leading-tight sm:max-w-18"
+        class={cx(
+          'truncate font-medium leading-tight',
+          props.hideCaption === true && 'sr-only',
+          props.size === 'inPlay'
+            ? 'max-w-40 text-[0.7rem] text-ink'
+            : 'max-w-16 text-[0.65rem] sm:max-w-18',
+        )}
         title={props.label ?? 'Facedown'}
       >
         {props.label ?? 'Facedown'}
@@ -35,7 +52,10 @@ export const FaceDownCardThumb = (props: {
       <Show when={props.meta}>
         {(meta) => (
           <p
-            class="text-muted-foreground max-w-16 truncate text-[0.6rem] leading-tight sm:max-w-18"
+            class={cx(
+              'text-muted-foreground truncate text-[0.6rem] leading-tight',
+              props.size === 'inPlay' ? 'max-w-40' : 'max-w-16 sm:max-w-18',
+            )}
             title={meta()}
           >
             {meta()}

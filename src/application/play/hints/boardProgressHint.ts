@@ -4,10 +4,10 @@ import type { SeatSelection } from '../selection';
 function restrictionHint(command: Command): string {
   const { restrictions } = command;
   const parts: string[] = [];
-  if (restrictions.traitRestrictions.length > 0) {
+  if (restrictions.restrictionType === 'trait') {
     parts.push(`traits: ${restrictions.traitRestrictions.join(', ')}`);
   }
-  if (restrictions.unitRestrictions.length > 0) {
+  if (restrictions.restrictionType === 'unitType') {
     const count = restrictions.unitRestrictions.length;
     const types = count === 1 ? 'unit type' : 'unit types';
     parts.push(`${count} named ${types}`);

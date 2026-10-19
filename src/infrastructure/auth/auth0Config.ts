@@ -4,5 +4,5 @@ export const auth0Config = {
   audience: import.meta.env.VITE_AUTH0_AUDIENCE ?? '',
   redirectUri:
     import.meta.env.VITE_AUTH0_REDIRECT_URI ?? globalThis.location.origin,
-  scope: 'openid profile email',
+  scope: 'openid profile email offline_access',
 } as const;

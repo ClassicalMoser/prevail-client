@@ -20,6 +20,8 @@ export function createCommandCardsAdapter(
       unwrapRouteResponsePromise(resources.getCurrentCommandCards()),
     getById: (id) =>
       unwrapRouteResponsePromise(resources.getCommandCardById({ id })),
+    getStoredById: (id) =>
+      unwrapRouteResponsePromise(resources.getStoredCommandCardById({ id })),
     getByIds: (ids) =>
       unwrapRouteResponsePromise(
         resources.getCommandCardsByIds({ ids: [...ids] }),

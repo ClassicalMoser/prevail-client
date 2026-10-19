@@ -1,3 +1,4 @@
+import { unitTypeSchema } from '@classicalmoser/prevail-rules/domain';
 import type { CardListItem } from '@classicalmoser/prevail-contracts';
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createSignal } from 'solid-js';
@@ -7,7 +8,7 @@ import {
   useAllUnitCardsQuery,
   useCreateUnitCardVersionMutation,
   usePreviewUnitCardMutation,
-  useUnitCardByIdQuery,
+  useStoredUnitCardQuery,
 } from '@application/queries';
 import { cloneDraft } from './cloneDraft';
 import {
@@ -16,6 +17,7 @@ import {
   setCardEditorSession,
 } from './cardEditorSession';
 import { defaultUnitCardDraft } from './cardDraftDefaults';
+import { draftValidationMessages } from './draftValidationMessages';
 import { findCardListItem } from './findCardListItem';
 
 function useUnitCardEditorState(
@@ -31,10 +33,14 @@ function useUnitCardEditorState(
   preview: () => void;
   previewSvg: Accessor<string | undefined>;
   previewError: Accessor<string | undefined>;
+  validationErrors: Accessor<readonly string[]>;
+  publishedFace: Accessor<
+    { id: string; version: string; name: string } | undefined
+  >;
   publish: UseMutationResult<UnitType, Error, UnitType>;
   previewMutation: UseMutationResult<string, Error, UnitType>;
 } {
-  const version = useUnitCardByIdQuery(cardId, {
+  const version = useStoredUnitCardQuery(cardId, {
     enabled: () => {
       const resolvedId = cardId();
       if (resolvedId === undefined) {
@@ -55,6 +61,9 @@ function useUnitCardEditorState(
   const [isNewVersion, setIsNewVersion] = createSignal(false);
   const [previewSvg, setPreviewSvg] = createSignal<string | undefined>();
   const [previewError, setPreviewError] = createSignal<string | undefined>();
+  const [validationErrors, setValidationErrors] = createSignal<
+    readonly string[]
+  >([]);
 
   const listItem = (): CardListItem | undefined => {
     const resolvedId = cardId();
@@ -141,6 +150,7 @@ function useUnitCardEditorState(
       setDraft(cloneDraft(defaultUnitCardDraft(resolvedId)));
       setPreviewSvg(undefined);
       setPreviewError(undefined);
+      setValidationErrors([]);
       return;
     }
 
@@ -151,10 +161,11 @@ function useUnitCardEditorState(
 
     const loadedVersion = version.data;
     if (loadedVersion !== undefined) {
-      setIsNewVersion(false);
-      setDraft(cloneDraft(loadedVersion));
+      setIsNewVersion(loadedVersion.messages.length > 0);
+      setDraft(cloneDraft(loadedVersion.card));
       setPreviewSvg(undefined);
       setPreviewError(undefined);
+      setValidationErrors(loadedVersion.messages);
     }
   });
 
@@ -163,6 +174,7 @@ function useUnitCardEditorState(
     if (current !== undefined) {
       const next = updater(current);
       setDraft(next);
+      setValidationErrors([]);
       setCardEditorSession(current.id, {
         draft: cloneDraft(next),
         isNewVersion: isNewVersion(),
@@ -172,31 +184,62 @@ function useUnitCardEditorState(
 
   const save = (): void => {
     const current = draft();
-    if (current !== undefined) {
-      publish.mutate(current, {
-        onSuccess: (saved) => {
-          clearCardEditorSession(saved.id);
-          setDraft(cloneDraft(saved));
-          setIsNewVersion(false);
-        },
-      });
+    if (current === undefined) {
+      return;
     }
+
+    const parsed = unitTypeSchema.safeParse(current);
+    if (!parsed.success) {
+      setValidationErrors(draftValidationMessages(parsed.error.issues));
+      return;
+    }
+
+    setValidationErrors([]);
+    publish.mutate(parsed.data, {
+      onSuccess: (saved) => {
+        clearCardEditorSession(saved.id);
+        setDraft(cloneDraft(saved));
+        setIsNewVersion(false);
+      },
+    });
   };
 
   const preview = (): void => {
     const current = draft();
-    if (current !== undefined) {
-      setPreviewError(undefined);
-      previewMutation.mutate(current, {
-        onSuccess: (svg) => {
-          setPreviewSvg(svg);
-        },
-        onError: (error) => {
-          setPreviewSvg(undefined);
-          setPreviewError(error.message);
-        },
-      });
+    if (current === undefined) {
+      return;
     }
+
+    const parsed = unitTypeSchema.safeParse(current);
+    if (!parsed.success) {
+      setValidationErrors(draftValidationMessages(parsed.error.issues));
+      setPreviewError(undefined);
+      return;
+    }
+
+    setValidationErrors([]);
+    setPreviewError(undefined);
+    previewMutation.mutate(parsed.data, {
+      onSuccess: (svg) => {
+        setPreviewSvg(svg);
+      },
+      onError: (error) => {
+        setPreviewSvg(undefined);
+        setPreviewError(error.message);
+      },
+    });
+  };
+
+  const publishedFace = ():
+    | { id: string; version: string; name: string }
+    | undefined => {
+    const item = listItem();
+    if (item === undefined || item.version === null) {
+      return undefined;
+    }
+    const name = item.name ?? draft()?.name ?? 'Unit card';
+    const face = { id: item.id, version: item.version, name };
+    return face;
   };
 
   return {
@@ -209,6 +252,8 @@ function useUnitCardEditorState(
     preview,
     previewSvg,
     previewError,
+    validationErrors,
+    publishedFace,
     publish,
     previewMutation,
   };
