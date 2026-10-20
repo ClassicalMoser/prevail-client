@@ -3,13 +3,20 @@ import { AppNav } from '@interface/components';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-/** Seat play: `/play/:gameId/white|black` — no global chrome. */
-const isSeatPlayPath = (pathname: string): boolean =>
-  /^\/play\/[^/]+\/(?:white|black)\/?$/u.test(pathname);
+/**
+ * Full-table routes hide the app nav.
+ * A seat is `/play/:gameId/white|black`.
+ * A bot-vs-bot watch is `/play/bot-vs-bot/:gameId`.
+ */
+const isImmersivePlayPath = (pathname: string): boolean => {
+  const seat = /^\/play\/[^/]+\/(?:white|black)\/?$/u.test(pathname);
+  const watch = /^\/play\/bot-vs-bot\/[^/]+\/?$/u.test(pathname);
+  return seat || watch;
+};
 
 export function RootLayout(): JSX.Element {
   const hideAppNav = useRouterState({
-    select: (state) => isSeatPlayPath(state.location.pathname),
+    select: (state) => isImmersivePlayPath(state.location.pathname),
   });
 
   return (

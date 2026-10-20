@@ -7,7 +7,7 @@ import {
 import { CommandCardEditorPage } from './command-cards';
 import { UnitCardEditorPage } from './unit-cards';
 import { ArmiesPage, ArmyEditorPage, NewArmyPage } from './armies';
-import { PlayLobbyPage, PlayPage } from './play';
+import { BotVsBotPage, PlayLobbyPage, PlayPage } from './play';
 
 export {
   HomePage,
@@ -19,6 +19,7 @@ export {
   ArmiesPage,
   ArmyEditorPage,
   NewArmyPage,
+  BotVsBotPage,
   PlayLobbyPage,
   PlayPage,
 };

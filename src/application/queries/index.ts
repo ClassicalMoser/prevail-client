@@ -1,4 +1,4 @@
-import { armyKeys, commandCardKeys, unitCardKeys } from './keys';
+import { armyKeys, commandCardKeys, gameKeys, unitCardKeys } from './keys';
 import {
   ownedArmiesQueryOptions,
   ownedArmyByIdQueryOptions,
@@ -8,7 +8,10 @@ import {
   useOwnedArmyByIdQuery,
   useUpdateOwnedArmyMutation,
 } from './armies';
-import { useCreateVsBotGameMutation } from './games';
+import {
+  useCreateBotVsBotGameMutation,
+  useCreateVsBotGameMutation,
+} from './games';
 import {
   allCommandCardsQueryOptions,
   commandCardByIdQueryOptions,
@@ -45,6 +48,7 @@ import {
 export {
   armyKeys,
   commandCardKeys,
+  gameKeys,
   unitCardKeys,
   ownedArmiesQueryOptions,
   ownedArmyByIdQueryOptions,
@@ -53,6 +57,7 @@ export {
   useOwnedArmiesQuery,
   useOwnedArmyByIdQuery,
   useUpdateOwnedArmyMutation,
+  useCreateBotVsBotGameMutation,
   useCreateVsBotGameMutation,
   allCommandCardsQueryOptions,
   commandCardByIdQueryOptions,

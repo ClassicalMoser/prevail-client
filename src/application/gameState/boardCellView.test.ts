@@ -30,7 +30,11 @@ describe('board cell labels', () => {
     const cells = projectBoardCells(board);
     const view = cells[coordinate]?.units[0];
 
+    const spoken = coordinate.replaceAll('-', '');
     expect(view?.label).toBe(`White ${unit.unitType.name}`);
+    expect(cells[coordinate]?.accessibleName).toBe(
+      `${spoken}, White ${unit.unitType.name} facing north`,
+    );
     expect(view?.template).toStrictEqual({ ink: 'white', nameLines: 'one' });
     expect(view?.imageUrl).toBe(unit.unitType.imageUrl);
     expect(view?.engaged).toBe(false);

@@ -35,13 +35,13 @@ describe('wait hints', () => {
         white: [command('movement', 'units', 2)],
       },
       playCardSlots: {
-        you: { kind: 'empty', label: 'No card yet' },
-        opponent: { kind: 'empty', label: 'No card yet' },
+        white: { kind: 'empty', label: 'No card yet' },
+        black: { kind: 'empty', label: 'No card yet' },
       },
     });
 
     expect(hint).toBe(
-      'Waiting for opponent to finish resolving — then you issue: Move 2 units',
+      'Waiting for Black to finish resolving — then White issues: Move 2 units',
     );
   }, 1000);
 });

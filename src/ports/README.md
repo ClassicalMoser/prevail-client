@@ -10,7 +10,7 @@ Composition (bootstrap / providers) wires concrete adapters from `@infrastructur
 
 - `auth/` — `AuthPort`: session state, `subscribe`, access tokens, login, logout
 - `server/` — `ServerPorts` for armies, unit cards, command cards, games, and the game seat
-- `play/` — seat play views. Each value holds a rules object and required UI traits (highlight, labels, accessible name, pending placements). Idle state is `'none'`, `false`, `''`, or `[]`. Application builds these values; a 2D or 3D interface renders them
+- `play/` — seat play views other than the board. The board cell is painted in application (`BoardUnitView` chips, highlight, accessible name) and is not a port. Each remaining value holds a rules object (`LegalPlayerChoiceOptions`, `CommandCard`, `Command`, `UnitType`, `PlayerChoiceEvent`) and required UI traits. Idle state is `'none'`, `false`, `''`, or `[]`. Application builds these values; a 2D or 3D interface renders them
 
 A port is a function bag or a Solid-free DTO. It does not fetch, and it does not touch Solid. Adapters in `@infrastructure` implement the outbound function bags. Application produces `play/` presentation values; interface adapters consume them.
 

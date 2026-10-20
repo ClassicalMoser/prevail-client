@@ -15,9 +15,7 @@ import { createGameStateStore, plainGameState } from './gameStateStore';
 import type { GameStateIngest, GameStateStore } from './gameStateStore';
 import { phaseLabel } from './phaseSummary';
 import type { PhaseSummary } from './phaseSummary';
-import { initiativeEdgeForSeat } from './initiativeEdgeForSeat';
-import type { InitiativeEdge } from './initiativeEdgeForSeat';
-import { initiativeForSeat } from './initiativeForSeat';
+import { initiativeLabel } from './initiativeLabel';
 import { playerSideLabel } from './playerSideLabel';
 import { createGameStateProjections } from './projections';
 import type { GameStateProjections } from './projections';
@@ -51,9 +49,7 @@ export {
   type PhaseSummary,
   createGameStateProjections,
   phaseLabel,
-  type InitiativeEdge,
-  initiativeEdgeForSeat,
-  initiativeForSeat,
+  initiativeLabel,
   playerSideLabel,
   unitFacingLabel,
   commandersClusterLabel,

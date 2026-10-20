@@ -5,6 +5,7 @@ import {
 } from './applySimpleCellHighlights';
 import { chooseMeleeCellClick } from './chooseMeleeCellClick';
 import { chooseRetreatCellClick } from './chooseRetreatCellClick';
+import { isListChoiceType } from './isListChoiceType';
 import { itemsForChooseCard } from './itemsForChooseCard';
 import { itemsForMeleeResolution } from './itemsForMeleeResolution';
 import { itemsForRally } from './itemsForRally';
@@ -19,6 +20,7 @@ export {
   applyRetreatOptionHighlights,
   chooseMeleeCellClick,
   chooseRetreatCellClick,
+  isListChoiceType,
   itemsForChooseCard,
   itemsForMeleeResolution,
   itemsForRally,

@@ -1,4 +1,3 @@
-export type { PlayBoardCellView } from './board';
 export type {
   PlayCommandOption,
   PlayLabeledCommand,

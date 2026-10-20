@@ -19,6 +19,11 @@ import {
 import { defaultUnitCardDraft } from './cardDraftDefaults';
 import { draftValidationMessages } from './draftValidationMessages';
 import { findCardListItem } from './findCardListItem';
+import {
+  cardEditorIsLoading,
+  cardEditorLoadError,
+  publishedCardFace,
+} from './cardEditorLoad';
 
 function useUnitCardEditorState(
   cardId: Accessor<string | undefined>,
@@ -76,45 +81,33 @@ function useUnitCardEditorState(
 
   const isLoading = (): boolean => {
     const resolvedId = cardId();
-    if (resolvedId === undefined) {
-      return false;
-    }
-
-    if (getCardEditorSession(resolvedId) !== undefined) {
-      return false;
-    }
-
-    if (catalog.isLoading) {
-      return true;
-    }
-
-    const item = listItem();
-    if (item === undefined || item.version === null) {
-      return false;
-    }
-
-    return version.isLoading;
+    const hasSession =
+      resolvedId !== undefined &&
+      getCardEditorSession(resolvedId) !== undefined;
+    const loading = cardEditorIsLoading({
+      cardId: resolvedId,
+      hasSession,
+      catalogLoading: catalog.isLoading,
+      listItem: listItem(),
+      versionLoading: version.isLoading,
+    });
+    return loading;
   };
 
   const loadErrorMessage = (): string | undefined => {
-    if (catalog.isError) {
-      return catalog.error?.message ?? 'Failed to load unit cards.';
-    }
-
-    const resolvedId = cardId();
-    if (
-      resolvedId !== undefined &&
-      !catalog.isLoading &&
-      listItem() === undefined
-    ) {
-      return 'Unit card not found.';
-    }
-
-    if (version.isError) {
-      return version.error?.message ?? 'Failed to load unit card.';
-    }
-
-    return undefined;
+    const message = cardEditorLoadError({
+      catalogIsError: catalog.isError,
+      catalogErrorMessage: catalog.error?.message,
+      catalogMissingMessage: 'Failed to load unit cards.',
+      cardId: cardId(),
+      catalogLoading: catalog.isLoading,
+      listItem: listItem(),
+      notFoundMessage: 'Unit card not found.',
+      versionIsError: version.isError,
+      versionErrorMessage: version.error?.message,
+      versionMissingMessage: 'Failed to load unit card.',
+    });
+    return message;
   };
 
   createEffect(() => {
@@ -126,6 +119,7 @@ function useUnitCardEditorState(
       return;
     }
 
+    // A draft parked in memory wins over the server. Leaving the page must not wipe edits.
     const session = getCardEditorSession<UnitType>(resolvedId);
     if (session !== undefined) {
       setIsNewVersion(session.isNewVersion);
@@ -145,6 +139,7 @@ function useUnitCardEditorState(
       return;
     }
 
+    // Null version means the catalog knows the id and no published unit exists yet.
     if (item.version === null) {
       setIsNewVersion(true);
       setDraft(cloneDraft(defaultUnitCardDraft(resolvedId)));
@@ -159,6 +154,7 @@ function useUnitCardEditorState(
       return;
     }
 
+    // The stored card is a rules `UnitType`. Messages came from the server parse.
     const loadedVersion = version.data;
     if (loadedVersion !== undefined) {
       setIsNewVersion(loadedVersion.messages.length > 0);
@@ -233,12 +229,11 @@ function useUnitCardEditorState(
   const publishedFace = ():
     | { id: string; version: string; name: string }
     | undefined => {
-    const item = listItem();
-    if (item === undefined || item.version === null) {
-      return undefined;
-    }
-    const name = item.name ?? draft()?.name ?? 'Unit card';
-    const face = { id: item.id, version: item.version, name };
+    const face = publishedCardFace({
+      item: listItem(),
+      draftName: draft()?.name,
+      fallbackName: 'Unit card',
+    });
     return face;
   };
 

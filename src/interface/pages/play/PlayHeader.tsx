@@ -14,6 +14,15 @@ import { X } from 'lucide-solid';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
+/**
+ * Status line and the choice rail for this seat.
+ * The page passes the session whole so this header can read the accessors it
+ * needs without the page listing every one. Nothing here decides legality.
+ * `choiceType` stays on the presentation the rail already built.
+ * Round, phase, and outcome come from the core game projection, not the session.
+ * Combat is one engagement line from `combatContext`. The rules objects inside
+ * that view are formatted by `formatCombatEngagementLine` before they reach JSX.
+ */
 export function PlayHeader(props: {
   humanSide: Accessor<PlayerSide>;
   session: UseSeatPlaySessionResult;
@@ -23,9 +32,9 @@ export function PlayHeader(props: {
   outcome: Accessor<GameOutcome>;
 }): JSX.Element {
   const outcomeLabel = (): string | undefined =>
-    gameOutcomeHeadline(props.outcome(), props.humanSide());
+    gameOutcomeHeadline(props.outcome());
   const outcomeDetail = (): string | undefined =>
-    gameOutcomeDetail(props.outcome(), props.humanSide());
+    gameOutcomeDetail(props.outcome());
   const engagement = (): string | undefined => {
     const combat = props.session.combatContext();
     if (combat === undefined) {

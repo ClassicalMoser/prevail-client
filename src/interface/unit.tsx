@@ -66,6 +66,12 @@ function inkColor(template: UnitMarkTemplate): string {
   return color;
 }
 
+/**
+ * Rim behind a commanded token. Gold on both sides.
+ * A white rim turns a black token into a white one. The token ink stays the side.
+ */
+const commandRim = 'var(--color-selected)';
+
 export const UnitComponent = (props: {
   facing: UnitFacing;
   template: UnitMarkTemplate;
@@ -74,6 +80,8 @@ export const UnitComponent = (props: {
   engaged?: boolean;
   label: string;
   pending?: boolean;
+  /** Issued a command this round. The cell name says which command. */
+  commanded?: boolean;
   onHoverStart?: (el: HTMLElement) => void;
   onHoverEnd?: () => void;
 }): JSX.Element => {
@@ -96,6 +104,14 @@ export const UnitComponent = (props: {
             <path d={bannerPath} />
           </clipPath>
         </defs>
+        <Show when={props.commanded === true}>
+          <path
+            d={bodyPath}
+            fill="none"
+            stroke={commandRim}
+            stroke-width="0.4"
+          />
+        </Show>
         <path
           d={bodyPath}
           fill="none"

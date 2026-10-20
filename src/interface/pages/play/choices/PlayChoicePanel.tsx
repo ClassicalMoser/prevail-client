@@ -1,3 +1,5 @@
+import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import { isCommitChoiceType, isListChoiceType } from '@application';
 import type { PlayChoicePresentation, PlayViewIntents } from '@ports';
 import { Button } from '@interface/components';
 import { Show } from 'solid-js';
@@ -22,23 +24,6 @@ type PlayChoiceBarIntents = Pick<
   | 'onRefuseCommit'
 >;
 
-function isCommitChoice(choiceType: string): boolean {
-  const commit =
-    choiceType === 'commitToMelee' ||
-    choiceType === 'commitToMovement' ||
-    choiceType === 'commitToRangedAttack';
-  return commit;
-}
-
-function isListChoice(choiceType: string): boolean {
-  const list =
-    choiceType === 'chooseMeleeResolution' ||
-    choiceType === 'chooseRally' ||
-    choiceType === 'chooseRetreatOption' ||
-    choiceType === 'chooseWhetherToRetreat';
-  return list;
-}
-
 /** The decision controls for the current legal options. */
 function PlayChoicePanel(
   props: {
@@ -52,7 +37,10 @@ function PlayChoicePanel(
     <Show when={presentation()}>
       {(choice) => {
         const view = (): PlayChoicePresentation => choice();
-        const choiceType = (): string => view().options.choiceType;
+        const choiceType = (): LegalPlayerChoiceOptions['choiceType'] => {
+          const kind = view().options.choiceType;
+          return kind;
+        };
         return (
           <div class="flex flex-nowrap items-center gap-x-2 gap-y-1">
             <Show when={choiceType() === 'setupUnits'}>
@@ -62,7 +50,7 @@ function PlayChoicePanel(
               />
             </Show>
 
-            <Show when={isCommitChoice(choiceType())}>
+            <Show when={isCommitChoiceType(choiceType())}>
               <CommitChoice
                 canRefuseCommit={() => view().canRefuseCommit}
                 choicePending={() => view().choicePending}
@@ -119,7 +107,7 @@ function PlayChoicePanel(
               />
             </Show>
 
-            <Show when={isListChoice(choiceType())}>
+            <Show when={isListChoiceType(choiceType())}>
               <ChoiceListButtons
                 items={() => view().items}
                 onChoiceItem={props.onChoiceItem}

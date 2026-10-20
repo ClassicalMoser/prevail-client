@@ -17,6 +17,11 @@ import {
 } from './cardEditorSession';
 import { defaultCommandCardDraft } from './cardDraftDefaults';
 import { findCardListItem } from './findCardListItem';
+import {
+  cardEditorIsLoading,
+  cardEditorLoadError,
+  publishedCardFace,
+} from './cardEditorLoad';
 import { validateCommandCardDraft } from './validateCommandCardDraft';
 
 function useCommandCardEditorState(
@@ -77,56 +82,46 @@ function useCommandCardEditorState(
 
   const isLoading = (): boolean => {
     const resolvedId = cardId();
-    if (resolvedId === undefined) {
-      return false;
-    }
-
-    if (getCardEditorSession(resolvedId) !== undefined) {
-      return false;
-    }
-
-    if (catalog.isLoading) {
-      return true;
-    }
-
-    const item = listItem();
-    if (item === undefined || item.version === null) {
-      return false;
-    }
-
-    return version.isLoading;
+    const hasSession =
+      resolvedId !== undefined &&
+      getCardEditorSession(resolvedId) !== undefined;
+    const loading = cardEditorIsLoading({
+      cardId: resolvedId,
+      hasSession,
+      catalogLoading: catalog.isLoading,
+      listItem: listItem(),
+      versionLoading: version.isLoading,
+    });
+    return loading;
   };
 
   const loadErrorMessage = (): string | undefined => {
-    if (catalog.isError) {
-      return catalog.error?.message ?? 'Failed to load command cards.';
-    }
-
-    const resolvedId = cardId();
-    if (
-      resolvedId !== undefined &&
-      !catalog.isLoading &&
-      listItem() === undefined
-    ) {
-      return 'Command card not found.';
-    }
-
-    if (version.isError) {
-      return version.error?.message ?? 'Failed to load command card.';
-    }
-
-    return undefined;
+    const message = cardEditorLoadError({
+      catalogIsError: catalog.isError,
+      catalogErrorMessage: catalog.error?.message,
+      catalogMissingMessage: 'Failed to load command cards.',
+      cardId: cardId(),
+      catalogLoading: catalog.isLoading,
+      listItem: listItem(),
+      notFoundMessage: 'Command card not found.',
+      versionIsError: version.isError,
+      versionErrorMessage: version.error?.message,
+      versionMissingMessage: 'Failed to load command card.',
+    });
+    return message;
   };
 
   createEffect(() => {
     const resolvedId = cardId();
 
+    // No route id: the form is idle.
     if (resolvedId === undefined) {
       setDraft(undefined);
       setIsNewVersion(false);
       return;
     }
 
+    // A draft parked in memory wins over the server. Leaving the page must not wipe edits.
     const session = getCardEditorSession<CommandCard>(resolvedId);
     if (session !== undefined) {
       setIsNewVersion(session.isNewVersion);
@@ -146,6 +141,7 @@ function useCommandCardEditorState(
       return;
     }
 
+    // Null version means the catalog knows the id and no published card exists yet.
     if (item.version === null) {
       setIsNewVersion(true);
       setDraft(cloneDraft(defaultCommandCardDraft(resolvedId)));
@@ -161,6 +157,7 @@ function useCommandCardEditorState(
       return;
     }
 
+    // The stored card is a rules `CommandCard`. Messages and notices came from the server.
     const loadedVersion = version.data;
     if (loadedVersion !== undefined) {
       setIsNewVersion(loadedVersion.messages.length > 0);
@@ -237,12 +234,11 @@ function useCommandCardEditorState(
   const publishedFace = ():
     | { id: string; version: string; name: string }
     | undefined => {
-    const item = listItem();
-    if (item === undefined || item.version === null) {
-      return undefined;
-    }
-    const name = item.name ?? draft()?.name ?? 'Command card';
-    const face = { id: item.id, version: item.version, name };
+    const face = publishedCardFace({
+      item: listItem(),
+      draftName: draft()?.name,
+      fallbackName: 'Command card',
+    });
     return face;
   };
 

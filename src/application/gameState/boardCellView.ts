@@ -10,6 +10,7 @@ import type {
   UnitFacing,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
+import { boardCellAccessibleName } from './boardCellAccessibleName';
 import { playerSideLabel } from './playerSideLabel';
 import { unitMarkTemplate } from './unitMarkTemplate';
 import type { UnitMarkTemplate } from './unitMarkTemplate';
@@ -22,6 +23,11 @@ interface BoardUnitView {
   /** Banner illustration. The unit type's image URL, or null when it has none. */
   imageUrl: string | null;
   playerSide: PlayerSide;
+  /**
+   * This unit was issued a command this round.
+   * Omitted when it was not. The board draws a stroke; the cell name says the command.
+   */
+  commanded?: boolean;
   /** Published unit card identity for hover stat preview. */
   unitTypeId: string;
   unitTypeVersion: string;
@@ -34,6 +40,8 @@ interface BoardCellView {
   coordinate: string;
   commanders: PlayerSide[];
   units: BoardUnitView[];
+  /** Screen-reader name. Built here so the board does not assemble one. */
+  accessibleName: string;
 }
 
 /** Player-facing unit name: side and type, no instance number. */
@@ -83,15 +91,24 @@ const boardSpaceToCellView = (
     );
   }
 
-  return {
+  const commanders = space.commanders;
+  const accessibleName = boardCellAccessibleName({
     coordinate,
-    commanders: space.commanders,
     units,
+    commanders,
+  });
+  const view: BoardCellView = {
+    coordinate,
+    commanders,
+    units,
+    accessibleName,
   };
+  return view;
 };
 
 /**
  * Builds a coordinate → cell view map from board state for dumb board rendering.
+ * Each cell carries its accessible name. The board reads that string.
  */
 const projectBoardCells = (
   board: Board | undefined,

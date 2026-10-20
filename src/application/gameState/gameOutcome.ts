@@ -11,8 +11,8 @@ import { playerSideLabel } from './playerSideLabel';
  * - `ending` — loss conditions met; `gameOver` effect not applied yet
  * - `finished` — `GameState.winner` set (`null` = draw)
  *
- * Both `ending` and `finished` carry the determined winner so the seat UI can
- * show Victory / Defeat / Draw immediately.
+ * The winner is a `PlayerSide`. Copy names White or Black. A spectator and
+ * both seats read the same sentence.
  */
 type GameOutcome =
   | { status: 'ongoing' }
@@ -39,11 +39,8 @@ function outcomeWinner(
   return outcome.winner;
 }
 
-/** Seat-relative short title for banners / header. */
-function gameOutcomeHeadline(
-  outcome: GameOutcome,
-  humanSide: PlayerSide,
-): string | undefined {
+/** Short title. Names the winning side, or draw. Ongoing has no title. */
+function gameOutcomeHeadline(outcome: GameOutcome): string | undefined {
   if (outcome.status === 'ongoing') {
     return undefined;
   }
@@ -51,42 +48,31 @@ function gameOutcomeHeadline(
   if (winner === null) {
     return 'Draw';
   }
-  return winner === humanSide ? 'Victory' : 'Defeat';
+  const headline = `${playerSideLabel(winner)} wins`;
+  return headline;
 }
 
-/** Seat-relative supporting line. */
-function gameOutcomeDetail(
-  outcome: GameOutcome,
-  humanSide: PlayerSide,
-): string | undefined {
+/** Supporting line. The same words for every viewer. */
+function gameOutcomeDetail(outcome: GameOutcome): string | undefined {
   if (outcome.status === 'ongoing') {
     return undefined;
   }
   const winner = outcomeWinner(outcome);
-  if (outcome.status === 'ending') {
-    if (winner === null) {
+  if (winner === null) {
+    if (outcome.status === 'ending') {
       const resolvingDraw = 'Resolving a draw…';
       return resolvingDraw;
     }
-    const side = playerSideLabel(winner);
-    if (winner === humanSide) {
-      const resolvingWin = 'You won — resolving final result…';
-      return resolvingWin;
-    }
-    const resolvingLoss = `${side} wins — resolving final result…`;
-    return resolvingLoss;
-  }
-  if (winner === null) {
     const draw = 'The match ends in a draw.';
     return draw;
   }
-  if (winner === humanSide) {
-    const win = 'You won this match.';
-    return win;
-  }
   const side = playerSideLabel(winner);
-  const loss = `${side} wins.`;
-  return loss;
+  if (outcome.status === 'ending') {
+    const resolving = `${side} wins — resolving final result…`;
+    return resolving;
+  }
+  const finished = `${side} wins this match.`;
+  return finished;
 }
 
 export {

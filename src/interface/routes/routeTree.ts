@@ -7,6 +7,7 @@ import {
   CommandCardEditorPage,
   HomePage,
   NewArmyPage,
+  BotVsBotPage,
   PlayLobbyPage,
   PlayPage,
   UnitCardEditorPage,
@@ -89,6 +90,12 @@ const playLobbyRoute = createRoute({
   component: PlayLobbyPage,
 });
 
+const playBotVsBotRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'play/bot-vs-bot/$gameId',
+  component: BotVsBotPage,
+});
+
 const playSeatRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: 'play/$gameId/$side',
@@ -107,6 +114,7 @@ export const routeTree = rootRoute.addChildren([
     armyNewRoute,
     armyEditorRoute,
     playLobbyRoute,
+    playBotVsBotRoute,
     playSeatRoute,
   ]),
 ]);

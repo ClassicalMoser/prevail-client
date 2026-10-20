@@ -16,6 +16,7 @@ import {
   handCardsFromState,
   hasStagedUndo,
   isCommitChoiceType,
+  isListChoiceType,
   issueCommandLabels,
   legalOptionsForSeat,
   lineUnitsFromStartToEnd,
@@ -37,60 +38,71 @@ import type {
   PlayHighlights,
   SeatSelection,
 } from './selection';
-import { boardOrientationForSeat } from './boardOrientation';
-import type { BoardOrientation } from './boardOrientation';
+import {
+  boardOrientationForSeat,
+  initiativeScreenEdge,
+} from './board/boardOrientation';
+import type {
+  BoardOrientation,
+  InitiativeEdge,
+} from './board/boardOrientation';
 import {
   formatCommandLabel,
   issuedCommandsFromState,
   playCardSlotsFromState,
   remainingCommandsBySide,
-} from './playVisibility';
-import type { IssuedCommandView, PlayCardSlotView } from './playVisibility';
+} from './stateViews/playVisibility';
+import type {
+  IssuedCommandView,
+  PlayCardSlotView,
+} from './stateViews/playVisibility';
 import {
   cardEconomyFromState,
   formatCardEconomyMeter,
-} from './cardEconomyFromState';
-import type { CardEconomyView, SideCardEconomy } from './cardEconomyFromState';
+} from './stateViews/cardEconomyFromState';
+import type {
+  CardEconomyView,
+  SideCardEconomy,
+} from './stateViews/cardEconomyFromState';
 import {
   combatContextFromState,
   engagementLabelAtCoordinate,
   formatCombatEngagementLine,
   formatCommitmentStatus,
   unitLabelsAtCoordinate,
-} from './combatContextFromState';
+} from './stateViews/combatContextFromState';
 import type {
   CombatContextView,
   CombatUnitLabel,
   CommitmentStatusView,
-} from './combatContextFromState';
-import { setupUnitsByType } from './setupUnitsByType';
-import type { SetupUnitTypeGroup } from './setupUnitsByType';
+} from './stateViews/combatContextFromState';
+import { setupUnitsByType } from './stateViews/setupUnitsByType';
+import type { SetupUnitTypeGroup } from './stateViews/setupUnitsByType';
 import {
   ingestFoldedGameState,
   ingestSeatSnapshot,
   subscribeRouteGame,
-} from './gameStateIngest';
+} from './session/gameStateIngest';
 import type {
   GameStateIngestChange,
   GameStateIngestPorts,
-} from './gameStateIngest';
-import type { PlayBoardCellView } from '@ports';
-import { projectPlayBoardCells } from './playBoardProjection';
-import { handStripControl } from './handStripControl';
-import type { HandStripControl } from './handStripControl';
-import { presentPlayChoice } from './presentPlayChoice';
+} from './session/gameStateIngest';
+import type { PlayBoardCellView } from './board/playBoardCell';
+import { projectPlayBoardCells } from './board/playBoardProjection';
+import { handStripControl } from './stateViews/handStripControl';
+import type { HandStripControl } from './stateViews/handStripControl';
+import { presentPlayChoice } from './presentChoice';
 import { createSeatPlayActions } from './seatPlayActions';
 import type { SeatPlayActions, SeatPlayActionsDeps } from './seatPlayActions';
-import { createSeatStreamSession } from './seatStreamSession';
+import { createSeatStreamSession } from './session/seatStreamSession';
 import type {
   SeatGameSnapshot,
   SeatStreamSession,
   SeatStreamSessionDeps,
-} from './seatStreamSession';
-import { submitPlayerChoice } from './submitPlayerChoice';
-import { seatCommitmentSideLabel } from './seatCommitmentSideLabel';
-import { useSeatPlaySession } from './useSeatPlaySession';
-import type { UseSeatPlaySessionResult } from './useSeatPlaySession';
+} from './session/seatStreamSession';
+import { submitPlayerChoice } from './session/submitPlayerChoice';
+import { useSeatPlaySession } from './session/useSeatPlaySession';
+import type { UseSeatPlaySessionResult } from './session/useSeatPlaySession';
 import {
   assignUnitSupportHint,
   boardProgressHint,
@@ -99,10 +111,18 @@ import {
   routDiscardHint,
   waitHint,
 } from './hints';
-import { formatPressureChip } from './formatPressureChip';
-import { connectionStatusLabel } from './connectionStatusLabel';
-import { armyDisplayName, armyLobbyOptionLabel } from './armyLobbyOptionLabel';
-import { cardStackAriaLabel, opponentHandLabel } from './playPileLabels';
+import { formatPressureChip } from './labels/formatPressureChip';
+import { connectionStatusLabel } from './labels/connectionStatusLabel';
+import {
+  armyDisplayName,
+  armyLobbyOptionLabel,
+} from './labels/armyLobbyOptionLabel';
+import { lobbyArmyWarnings } from './labels/lobbyArmyWarnings';
+import { hostedGameModeFromSelect } from './labels/hostedGameModeFromSelect';
+import { playerSideFromSelect } from './labels/playerSideFromSelect';
+import { useBotVsBotTable } from './botVsBot/useBotVsBotTable';
+import type { UseBotVsBotTableResult } from './botVsBot/useBotVsBotTable';
+import { cardStackAriaLabel, sideHandLabel } from './labels/playPileLabels';
 
 export {
   buildAssignUnitSupportSubmit,
@@ -122,6 +142,7 @@ export {
   handCardsFromState,
   hasStagedUndo,
   isCommitChoiceType,
+  isListChoiceType,
   issueCommandLabels,
   legalOptionsForSeat,
   lineUnitsFromStartToEnd,
@@ -178,7 +199,6 @@ export {
   type SeatStreamSession,
   type SeatStreamSessionDeps,
   submitPlayerChoice,
-  seatCommitmentSideLabel,
   useSeatPlaySession,
   type UseSeatPlaySessionResult,
   assignUnitSupportHint,
@@ -191,8 +211,15 @@ export {
   connectionStatusLabel,
   armyDisplayName,
   armyLobbyOptionLabel,
+  lobbyArmyWarnings,
+  hostedGameModeFromSelect,
+  playerSideFromSelect,
+  useBotVsBotTable,
+  type UseBotVsBotTableResult,
   boardOrientationForSeat,
+  initiativeScreenEdge,
   type BoardOrientation,
+  type InitiativeEdge,
   cardStackAriaLabel,
-  opponentHandLabel,
+  sideHandLabel,
 };

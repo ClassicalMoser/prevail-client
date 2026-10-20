@@ -1,6 +1,6 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import { formatCombatEngagementLine } from '../combatContextFromState';
-import type { CombatContextView } from '../combatContextFromState';
+import { formatCombatEngagementLine } from '../stateViews/combatContextFromState';
+import type { CombatContextView } from '../stateViews/combatContextFromState';
 import { isCommitChoiceType } from '../selection';
 
 /** Copy for a commit choice, or undefined when the seat is not committing. */

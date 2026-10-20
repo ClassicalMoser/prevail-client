@@ -12,7 +12,7 @@ function markClass(role: CardListRole): string {
     return 'bg-muted inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm px-1 text-xs font-medium tabular-nums';
   }
   if (role === 'detail') {
-    return 'text-muted-foreground min-w-0 shrink truncate text-xs';
+    return 'text-muted-foreground text-xs';
   }
   return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums';
 }
@@ -118,19 +118,31 @@ const CardList = (props: {
   };
 
   return (
-    <div ref={rememberList} class="@container">
-      <div class="flex flex-col gap-4 @lg:grid @lg:grid-cols-[minmax(0,1fr)_18rem] @lg:items-start @lg:gap-6">
+    <div ref={rememberList} class="@container min-w-0">
+      {/*
+        The pin column is only reserved while a card is pinned.
+        An empty 18rem track squeezed every row once the list was wide.
+      */}
+      <div
+        class="flex min-w-0 flex-col gap-4"
+        classList={{
+          '@lg:grid': activeCard() !== undefined,
+          '@lg:grid-cols-[minmax(0,1fr)_18rem]': activeCard() !== undefined,
+          '@lg:items-start': activeCard() !== undefined,
+          '@lg:gap-6': activeCard() !== undefined,
+        }}
+      >
         <ul class="flex min-w-0 flex-col @lg:col-start-1 @lg:row-start-1">
           <For each={props.cards()}>
             {(card) => (
               <li
-                class="flex flex-col gap-2 border-b py-3 last:border-b-0 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-3 @sm:py-2"
+                class="flex min-w-0 flex-col gap-2 border-b py-3 last:border-b-0 @md:flex-row @md:items-start @md:justify-between @md:gap-3"
                 classList={{ 'bg-muted': activeId() === card.id }}
               >
                 <button
                   type="button"
                   data-card-name={card.id}
-                  class="focus-visible:ring-ring grid min-w-0 flex-1 grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.5rem] items-center gap-3 text-left outline-none focus-visible:ring-2"
+                  class="focus-visible:ring-ring grid w-full min-w-0 flex-1 grid-cols-[minmax(8rem,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 text-left outline-none focus-visible:ring-2"
                   aria-current={activeId() === card.id ? 'true' : undefined}
                   onClick={() => {
                     pinCard(card.id);
@@ -138,7 +150,7 @@ const CardList = (props: {
                 >
                   <span class="sr-only">Pin this card at full size. </span>
                   <span class="truncate text-sm font-medium">{card.name}</span>
-                  <span class="flex min-w-0 items-center gap-2 overflow-hidden">
+                  <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <For
                       each={card.marks.filter((mark) => mark.role !== 'cost')}
                     >
@@ -164,7 +176,7 @@ const CardList = (props: {
                       }}
                     </For>
                   </span>
-                  <span class="text-right text-sm font-medium tabular-nums">
+                  <span class="shrink-0 text-right text-sm font-medium tabular-nums whitespace-nowrap">
                     <For
                       each={card.marks.filter((mark) => mark.role === 'cost')}
                     >

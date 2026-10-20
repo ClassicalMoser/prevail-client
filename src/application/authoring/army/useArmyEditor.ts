@@ -1,40 +1,32 @@
-import {
-  armyCompositionByMode,
-  armyCompositionInitiatives,
-  gameModeNames,
-} from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
-  ArmyCompositionRules,
   CommandCard,
   GameModeName,
-  UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { createEffect, createMemo, createSignal } from 'solid-js';
-import type { Accessor } from 'solid-js';
-import type { UseMutationResult } from '@tanstack/solid-query';
 import {
   useOwnedArmyByIdQuery,
   useUpdateOwnedArmyMutation,
 } from '@application/queries';
+import { createEffect, createMemo, createSignal } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import type { UseMutationResult } from '@tanstack/solid-query';
 import {
-  canAddCommandCard,
-  canAddUnitType,
-  maxCommandCardsForMode,
-  maxCopiesForUnit,
-} from './armyEditLimits';
-import { armyListCost } from './armyListCost';
+  armyCanAddUnit,
+  armyWithCommandCard,
+  armyWithName,
+  armyWithUnitCount,
+  armyWithoutCommandCard,
+  armyWithoutUnit,
+} from './armyDraftEdits';
+import {
+  armyBudgetIsMet,
+  isGameModeName,
+  projectArmyBudget,
+} from './projectArmyBudget';
+import type { ArmyBudgetProjection } from './projectArmyBudget';
+import { maxCopiesForUnit, canAddCommandCard } from './armyEditLimits';
 import { validateArmyShape } from './validateArmyDraft';
-
-const isGameModeName = (value: string): value is GameModeName => {
-  for (const name of gameModeNames) {
-    if (name === value) {
-      return true;
-    }
-  }
-  return false;
-};
 
 /**
  * UI pairing of a persisted {@link Army} with a mode lens for composition
@@ -43,25 +35,6 @@ const isGameModeName = (value: string): value is GameModeName => {
 interface ArmyDraft {
   army: Army;
   gameMode: GameModeName;
-}
-
-interface ArmyBudgetProjection {
-  rules: ArmyCompositionRules;
-  totalCost: number;
-  totalMorale: number;
-  cardsByInitiative: Readonly<Record<number, number>>;
-  unitTypeSlotsUsed: number;
-  unitTypeSlotsMax: number;
-  commandCardCount: number;
-  commandCardMax: number | undefined;
-  /** Which composition requirements are currently met (for status-bar highlighting). */
-  satisfied: {
-    cost: boolean;
-    morale: boolean;
-    unitTypes: boolean;
-    commandTotal: boolean;
-    byInitiative: Readonly<Record<number, boolean>>;
-  };
 }
 
 interface UseArmyEditorResult {
@@ -84,55 +57,11 @@ interface UseArmyEditorResult {
   removeCommandCard: (listIndex: number) => void;
 }
 
-const projectBudget = (
-  army: Army,
-  mode: GameModeName,
-): ArmyBudgetProjection => {
-  const rules = armyCompositionByMode[mode];
-  const totalCost = armyListCost(army);
-  const totalMorale = army.units.reduce(
-    (sum, unit) => sum + unit.count * unit.unitType.morale,
-    0,
-  );
-  const cardsByInitiative: Record<number, number> = {};
-  for (const initiative of armyCompositionInitiatives) {
-    cardsByInitiative[initiative] = 0;
-  }
-  for (const card of army.commandCards) {
-    cardsByInitiative[card.initiative] =
-      (cardsByInitiative[card.initiative] ?? 0) + 1;
-  }
-  const commandCardMax = maxCommandCardsForMode(mode);
-
-  const byInitiativeSatisfied: Record<number, boolean> = {};
-  for (const initiative of armyCompositionInitiatives) {
-    const count = cardsByInitiative[initiative] ?? 0;
-    byInitiativeSatisfied[initiative] =
-      rules.cardsPerInitiative === null || count === rules.cardsPerInitiative;
-  }
-
-  return {
-    rules,
-    totalCost,
-    totalMorale,
-    cardsByInitiative,
-    unitTypeSlotsUsed: army.units.length,
-    unitTypeSlotsMax: rules.maxUnitTypeCount,
-    commandCardCount: army.commandCards.length,
-    commandCardMax,
-    satisfied: {
-      cost: rules.maxArmyCost === null || totalCost <= rules.maxArmyCost,
-      morale:
-        rules.minMoraleValue === null || totalMorale >= rules.minMoraleValue,
-      unitTypes: army.units.length <= rules.maxUnitTypeCount,
-      commandTotal:
-        commandCardMax === undefined ||
-        army.commandCards.length === commandCardMax,
-      byInitiative: byInitiativeSatisfied,
-    },
-  };
-};
-
+/**
+ * Load one owned army and keep a local draft.
+ * Composition math and the next-draft edits live in `projectArmyBudget` and
+ * `armyDraftEdits`. This hook hydrates, validates shape, and saves.
+ */
 function useArmyEditor(
   armyId: Accessor<string | undefined>,
   gameModeParam: Accessor<string | undefined>,
@@ -254,10 +183,8 @@ function useArmyEditor(
     if (current === undefined || mode === undefined) {
       return false;
     }
-    if (current.units.some((u) => u.unitType.id === unitType.id)) {
-      return false;
-    }
-    return canAddUnitType(current, mode);
+    const allowed = armyCanAddUnit(current, mode, unitType);
+    return allowed;
   };
 
   const canAddCommand = (card: CommandCard): boolean => {
@@ -266,7 +193,8 @@ function useArmyEditor(
     if (current === undefined || mode === undefined) {
       return false;
     }
-    return canAddCommandCard(current, mode, card);
+    const allowed = canAddCommandCard(current, mode, card);
+    return allowed;
   };
 
   const setName = (name: string): void => {
@@ -274,36 +202,21 @@ function useArmyEditor(
     if (current === undefined) {
       return;
     }
-    applyLocalDraft({ ...current, name });
+    const next = armyWithName(current, name);
+    applyLocalDraft(next);
   };
 
   const setUnitCount = (unitType: UnitType, count: number): void => {
     const current = draft();
-    if (current === undefined) {
-      return;
-    }
     const mode = gameMode();
-    if (mode === undefined) {
+    if (current === undefined || mode === undefined) {
       return;
     }
-
-    const existing = current.units.find((u) => u.unitType.id === unitType.id);
-    const clamped = Math.max(0, Math.min(count, maxCopiesForUnit(unitType)));
-
-    let units: UnitCount[] = current.units;
-    if (clamped === 0) {
-      units = current.units.filter((u) => u.unitType.id !== unitType.id);
-    } else if (existing === undefined) {
-      if (!canAddUnitType(current, mode)) {
-        return;
-      }
-      units = [...current.units, { unitType, count: clamped }];
-    } else {
-      units = current.units.map((u) =>
-        u.unitType.id === unitType.id ? { unitType, count: clamped } : u,
-      );
+    const next = armyWithUnitCount({ army: current, mode, unitType, count });
+    if (next === undefined) {
+      return;
     }
-    applyLocalDraft({ ...current, units });
+    applyLocalDraft(next);
   };
 
   const removeUnit = (unitTypeId: string): void => {
@@ -311,10 +224,8 @@ function useArmyEditor(
     if (current === undefined) {
       return;
     }
-    applyLocalDraft({
-      ...current,
-      units: current.units.filter((u) => u.unitType.id !== unitTypeId),
-    });
+    const next = armyWithoutUnit(current, unitTypeId);
+    applyLocalDraft(next);
   };
 
   const addCommandCard = (card: CommandCard): void => {
@@ -323,13 +234,11 @@ function useArmyEditor(
     if (current === undefined || mode === undefined) {
       return;
     }
-    if (!canAddCommandCard(current, mode, card)) {
+    const next = armyWithCommandCard(current, mode, card);
+    if (next === undefined) {
       return;
     }
-    applyLocalDraft({
-      ...current,
-      commandCards: [...current.commandCards, card],
-    });
+    applyLocalDraft(next);
   };
 
   const removeCommandCard = (listIndex: number): void => {
@@ -337,10 +246,8 @@ function useArmyEditor(
     if (current === undefined) {
       return;
     }
-    applyLocalDraft({
-      ...current,
-      commandCards: current.commandCards.filter((_, i) => i !== listIndex),
-    });
+    const next = armyWithoutCommandCard(current, listIndex);
+    applyLocalDraft(next);
   };
 
   const budget = createMemo((): ArmyBudgetProjection | undefined => {
@@ -349,22 +256,17 @@ function useArmyEditor(
     if (army === undefined || mode === undefined) {
       return;
     }
-    return projectBudget(army, mode);
+    const projection = projectArmyBudget(army, mode);
+    return projection;
   });
 
   const isModeValid = createMemo(() => {
-    const b = budget();
-    if (b === undefined || draft() === undefined || shapeErrors().length > 0) {
-      return false;
-    }
-    const { satisfied } = b;
-    return (
-      satisfied.cost &&
-      satisfied.morale &&
-      satisfied.unitTypes &&
-      satisfied.commandTotal &&
-      Object.values(satisfied.byInitiative).every(Boolean)
+    const met = armyBudgetIsMet(
+      budget(),
+      draft() !== undefined,
+      shapeErrors().length > 0,
     );
+    return met;
   });
 
   const isLoading = (): boolean => {

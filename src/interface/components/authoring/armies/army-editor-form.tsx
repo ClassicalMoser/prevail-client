@@ -66,13 +66,21 @@ export const ArmyEditorForm = (props: {
           </FormField>
         </CardContent>
       </Card>
-      <div class="grid items-start gap-6 @md:grid-cols-[20rem_minmax(0,1fr)]">
-        <div class="flex flex-col gap-4 @md:sticky @md:top-4 @md:max-h-[calc(100dvh-2rem)] @md:overflow-y-auto">
-          <ArmyCompositionHeader
-            gameMode={props.gameMode}
-            budget={props.budget}
-            isModeValid={props.isModeValid}
-          />
+      {/*
+        Composition stays pinned while the roster scrolls.
+        It is full width, outside the columns. A narrow scrolling column
+        hid these checks once a standard list grew past the box, and
+        clipped the stats on each row.
+      */}
+      <div class="bg-background sticky top-0 z-10 py-2">
+        <ArmyCompositionHeader
+          gameMode={props.gameMode}
+          budget={props.budget}
+          isModeValid={props.isModeValid}
+        />
+      </div>
+      <div class="grid min-w-0 items-start gap-6 @4xl:grid-cols-2">
+        <div class="flex min-w-0 flex-col gap-4">
           <ArmyUnitsSection
             region="built"
             units={() => props.army().units}
@@ -94,7 +102,7 @@ export const ArmyEditorForm = (props: {
             onRemove={props.onRemoveCommandCard}
           />
         </div>
-        <div class="flex flex-col gap-6">
+        <div class="flex min-w-0 flex-col gap-6">
           <ArmyUnitsSection
             region="available"
             units={() => props.army().units}

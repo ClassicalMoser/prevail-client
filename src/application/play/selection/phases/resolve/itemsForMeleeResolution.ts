@@ -3,7 +3,7 @@ import type {
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '@application/play/selection/core/types';
-import { engagementLabelAtCoordinate } from '@application/play/combatContextFromState';
+import { engagementLabelAtCoordinate } from '@application/play/stateViews/combatContextFromState';
 
 export function itemsForMeleeResolution(
   options: Extract<

@@ -66,6 +66,25 @@ describe('board cell accessible names', () => {
     expect(name).toBe('B2, White Velites facing south, choose facing');
   }, 1000);
 
+  it('names a commanded unit with the command in words', () => {
+    expect.hasAssertions();
+    const name = boardCellAccessibleName({
+      coordinate: 'C-4',
+      units: [
+        {
+          label: 'White Velites',
+          facing: 'north',
+          commandLabel: 'Move 2 units',
+        },
+        { label: 'Black Hastati', facing: 'south' },
+      ],
+    });
+
+    expect(name).toBe(
+      'C4, White Velites facing north, commanded to Move 2 units and Black Hastati facing south',
+    );
+  }, 1000);
+
   it('names a commander-only cell by side word', () => {
     expect.hasAssertions();
     const commanders: PlayerSide[] = ['white'];

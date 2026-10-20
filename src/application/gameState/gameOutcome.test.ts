@@ -18,8 +18,8 @@ describe('game outcome labels', () => {
     const outcome = gameOutcomeFromState();
 
     expect(outcome).toStrictEqual({ status: 'ongoing' });
-    expect(gameOutcomeHeadline(outcome, 'white')).toBeUndefined();
-    expect(gameOutcomeDetail(outcome, 'white')).toBeUndefined();
+    expect(gameOutcomeHeadline(outcome)).toBeUndefined();
+    expect(gameOutcomeDetail(outcome)).toBeUndefined();
   }, 1000);
 
   it('reads two empty hands as a draw that is still resolving', () => {
@@ -28,19 +28,17 @@ describe('game outcome labels', () => {
     const outcome = gameOutcomeFromState(state);
 
     expect(outcome).toStrictEqual({ status: 'ending', winner: null });
-    expect(gameOutcomeHeadline(outcome, 'white')).toBe('Draw');
-    expect(gameOutcomeDetail(outcome, 'black')).toBe('Resolving a draw…');
+    expect(gameOutcomeHeadline(outcome)).toBe('Draw');
+    expect(gameOutcomeDetail(outcome)).toBe('Resolving a draw…');
   }, 1000);
 
-  it('names the winner as White or Black once the match is finished', () => {
+  it('names the winning side the same way for every viewer', () => {
     expect.hasAssertions();
     const state = finishedByWhite(createEmptyGameState('standard'));
     const outcome = gameOutcomeFromState(state);
 
     expect(outcome).toStrictEqual({ status: 'finished', winner: 'white' });
-    expect(gameOutcomeHeadline(outcome, 'white')).toBe('Victory');
-    expect(gameOutcomeHeadline(outcome, 'black')).toBe('Defeat');
-    expect(gameOutcomeDetail(outcome, 'white')).toBe('You won this match.');
-    expect(gameOutcomeDetail(outcome, 'black')).toBe('White wins.');
+    expect(gameOutcomeHeadline(outcome)).toBe('White wins');
+    expect(gameOutcomeDetail(outcome)).toBe('White wins this match.');
   }, 1000);
 });

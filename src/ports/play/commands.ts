@@ -17,15 +17,14 @@ interface PlayLabeledCommand {
   label: string;
 }
 
-/** Remaining commands for both seats. */
+/**
+ * Remaining commands for both sides.
+ * Keyed by `PlayerSide`. A seat that may issue still picks from the choice
+ * rail, not from this list.
+ */
 interface PlayRemainingCommandsView {
-  you: PlayCommandOption[];
-  opponent: PlayLabeledCommand[];
-  /**
-   * True when the human may pick a remaining command to issue.
-   * Issue slots are one offer, so this stays false.
-   */
-  canSelect: boolean;
+  white: PlayLabeledCommand[];
+  black: PlayLabeledCommand[];
 }
 
 export type {

@@ -1,6 +1,5 @@
 export type { AccessTokenGetter, AuthPort, AuthState, AuthUser } from './auth';
 export type {
-  PlayBoardCellView,
   PlayChoiceListItem,
   PlayChoicePresentation,
   PlayCommandOption,

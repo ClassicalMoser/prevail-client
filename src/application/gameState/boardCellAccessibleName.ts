@@ -5,9 +5,19 @@ import type {
 import { commandersClusterLabel } from './commandersClusterLabel';
 import { unitFacingLabel } from './unitFacingLabel';
 
+interface BoardCellNameUnit {
+  label: string;
+  facing: UnitFacing;
+  /**
+   * Set when this unit was issued a command this round.
+   * The words are the command (`Move 2 units`), not an enum key.
+   */
+  commandLabel?: string;
+}
+
 interface BoardCellAccessibleNameArgs {
   coordinate: string;
-  units: readonly { label: string; facing: UnitFacing }[];
+  units: readonly BoardCellNameUnit[];
   commanders?: readonly PlayerSide[];
   highlight?: 'legal' | 'selected' | 'preview' | 'none';
   facingPicker?: boolean;
@@ -44,8 +54,13 @@ function boardCellAccessibleName(args: BoardCellAccessibleNameArgs): string {
   if (args.units.length > 0) {
     const unitParts = args.units.map((unit) => {
       const facing = unitFacingLabel(unit.facing);
-      const part = `${unit.label} facing ${facing}`;
-      return part;
+      const placed = `${unit.label} facing ${facing}`;
+      if (unit.commandLabel === undefined) {
+        return placed;
+      }
+      // The command words follow the unit so a listener hears who was ordered.
+      const commanded = `${placed}, commanded to ${unit.commandLabel}`;
+      return commanded;
     });
     parts.push(unitParts.join(' and '));
   }

@@ -45,6 +45,7 @@ import {
   selectAssignUnitSupportCard,
 } from './phases/support';
 import { commitRefuseEvent, isCommitChoiceType } from './phases/commit';
+import { isListChoiceType } from './phases/resolve';
 
 export {
   defaultFacingForSide,
@@ -83,4 +84,5 @@ export {
   selectAssignUnitSupportCard,
   commitRefuseEvent,
   isCommitChoiceType,
+  isListChoiceType,
 };
