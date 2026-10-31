@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    Fabric: heavy plain-woven cloth. Basis is closer to canvas than linen.
+    Height map. 1 user unit = 1 px, 1024 tile.
+    Texture only; colour, blend and opacity come from CSS. Red channel only; the viewer at the
+    bottom copies red to grey. To solo a node, put its name in the viewer's in="".
+
+    The weave is drawn, the rest is filtered (as wood does with its rings):
+      weave    a pattern tile of plain grey rects, 16 x 8 px, filling the source rect. Every
+               thread is 4 px wide. Warp shows as 4 x 4 blocks; each weft row passes over three
+               cells and under one warp, and the next row swaps which warp it passes under, so
+               weft shows as 12 x 4 floats. Each thread is lit from above-left: a light two-pixel
+               row or column, then a darker one. Float ends are darkened where they tuck under.
+               No gradients: every pixel is an exact grey in every renderer.
+      wander   a slow field bends the rows a few pixels up and down.
+      slub     thicker and thinner runs of weft: long along x, changing row to row.
+      fibre    hairs mostly along the weft plus fine fuzz, over threads and gaps alike.
+      tone     a broad, mild field.
+    Then summed and stretched.
+
+    Hand-tuning (node : what to change):
+      pattern rects   fill: thread shading (weft top / bottom, warp left / right, end shade).
+      weave           scale: how far the wander bends the rows (vertical only: sideways
+                      bends alias into vertical streaks at this thread size).
+      wanderN         baseFrequency: how broad the bends are.
+      slub            table: how uneven the weft is (lowest value = thinnest).
+      fibreN          baseFrequency (along across): hair length and fineness.
+      cloth           k2 weave weight, k3 fibre weight.
+      tone            table: mottle strength.
+      texture         matrix: contrast (slope) and mid tone (intercept).
+  -->
+  <defs>
+    <pattern id="weave" width="16" height="8" patternUnits="userSpaceOnUse">
+      <!-- row 0: warp block at x 0-3, weft float x 4-15 -->
+      <rect x="0" y="0" width="2" height="4" fill="#bcbcbc"/>
+      <rect x="2" y="0" width="2" height="4" fill="#8c8c8c"/>
+      <rect x="4" y="0" width="12" height="2" fill="#e0e0e0"/>
+      <rect x="4" y="2" width="12" height="2" fill="#a4a4a4"/>
+      <!-- row 1: warp block at x 8-11, weft float x 12-15 and 0-7 (wraps) -->
+      <rect x="8" y="4" width="2" height="4" fill="#bcbcbc"/>
+      <rect x="10" y="4" width="2" height="4" fill="#8c8c8c"/>
+      <rect x="12" y="4" width="4" height="2" fill="#e0e0e0"/>
+      <rect x="0" y="4" width="8" height="2" fill="#e0e0e0"/>
+      <rect x="12" y="6" width="4" height="2" fill="#a4a4a4"/>
+      <rect x="0" y="6" width="8" height="2" fill="#a4a4a4"/>
+      <!-- float ends tuck under the warp: a two-pixel column darker at each end -->
+      <rect x="4" y="0" width="2" height="4" fill="#000" fill-opacity="0.15"/>
+      <rect x="14" y="0" width="2" height="4" fill="#000" fill-opacity="0.15"/>
+      <rect x="12" y="4" width="2" height="4" fill="#000" fill-opacity="0.15"/>
+      <rect x="6" y="4" width="2" height="4" fill="#000" fill-opacity="0.15"/>
+    </pattern>
+  </defs>
+  <filter id="fabric" x="-16" y="-16" width="1056" height="1056" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+
+    <!-- ===== wander: bend the drawn weave. The noise is tiled into the margin, and the
+         displacement keeps a margin too (WebKit only gives a primitive input inside its own
+         subregion, so it must cover the 3 px it reaches). ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.001 0.009" numOctaves="2" seed="31" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="wanderN"/>
+    <feTile in="wanderN" x="-16" y="-16" width="1056" height="1056" result="wanderT"/>
+    <feColorMatrix in="wanderT" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0.5  0 0 0 0 1" x="-16" y="-16" width="1056" height="1056" result="wander"/>
+    <feDisplacementMap in="SourceGraphic" in2="wander" scale="22" xChannelSelector="R" yChannelSelector="G" x="-16" y="-16" width="1056" height="1056" result="weave"/>
+
+    <!-- ===== slub: weft thickness, long along x, new value every couple of rows ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.0039 0.125" numOctaves="2" seed="51" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="slubN"/>
+    <feComponentTransfer in="slubN" x="0" y="0" width="1024" height="1024" result="slub">
+      <feFuncR type="table" tableValues="0.86 0.9 0.93 0.96 0.98 0.99 1 1 1 1 1"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+    <feComposite in="weave" in2="slub" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" x="0" y="0" width="1024" height="1024" result="yarn"/>
+
+    <!-- ===== fibre: one noise, long along the weft, octaves add the fine fuzz ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.1425 0.7438" numOctaves="3" seed="61" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="fibreN"/>
+    <feColorMatrix in="fibreN" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="fibre"/>
+
+    <!-- cloth = k2 * yarn + k3 * fibre + k4 -->
+    <feComposite in="yarn" in2="fibre" operator="arithmetic" k1="0" k2="0.8" k3="0.45" k4="-0.2" x="0" y="0" width="1024" height="1024" result="cloth"/>
+
+    <!-- ===== tone: broad mild field ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.0049" numOctaves="3" seed="31" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="toneN"/>
+    <feComponentTransfer in="toneN" x="0" y="0" width="1024" height="1024" result="tone">
+      <feFuncR type="table" tableValues="0.46 0.47 0.48 0.49 0.5 0.51 0.52 0.53 0.54"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+    <feComposite in="cloth" in2="tone" operator="arithmetic" k1="0.4" k2="0.6" k3="0.2" k4="0" x="0" y="0" width="1024" height="1024" result="height"/>
+
+    <!-- 2nd percentile on black, 98th on white -->
+    <feColorMatrix in="height" type="matrix" values="2.986 0 0 0 -1.205  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="texture"/>
+
+    <!-- ===== viewer: swap in="" to solo a node (red shown as grey) ===== -->
+    <feColorMatrix in="texture" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024"/>
+  </filter>
+  <!-- Alpha is the soft-light strength. A background layer has no opacity of its own. -->
+  <rect x="-16" y="-16" width="1056" height="1056" fill="url(#weave)" filter="url(#fabric)" opacity="0.30"/>
+</svg>

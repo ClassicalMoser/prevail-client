@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    Metal: hand-finished wrought iron or bronze, satin finish.
+    Height map. 1 user unit = 1 px, 1024 tile.
+    Texture only; colour, blend and opacity come from CSS. Drawn for display at 512 css px
+    (32rem): on a 2x screen that is the full 1024 tile, downsampled, which is where the fine look
+    comes from. Halving the features inside the tile instead makes the lines coarse and beaded.
+
+    Work is carried in the red channel only; every table has a single feFuncR. The last node
+    copies red to grey. To solo a node, put its name in the viewer's in="" at the bottom.
+
+    Layers, and how they meet:
+      marks    four directions of marks (0, +14, -14, +27 deg), each leaning a little line by
+               line (slope jitter), merged by max (lighten) so crossings never chop or double.
+               One table (marks): flat body, light tail = the sparse scratches.
+      work     one broad field, shared by everything, tied to no direction. Worked areas: more
+               marks cross the threshold. Unworked: pits gather and the grain shows. Presence
+               only, never shade.
+      ground   satin (fine horizontal polish) plus grain where unworked.
+      pits     warped cells (fingered forms) gathered by the unworked areas. Not a darkness
+               layer: a change of texture. Inside a pit the polish (marks, satin) fades out and
+               matte grain takes its place at nearly the same tone and spread, so the range is
+               about the same with or without pits. They read by texture, not by contrast.
+      tint     heat discolouration. Wide and slight, also by multiplying.
+      texture  the final stretch. The 2nd percentile is black and the 98th is white.
+
+    Hand-tuning:
+      scratch count / brightness    marks table: where the tail leaves 0.47, and its top value
+      lean of the lines             scale on aS, bW, cW, dW (folds past about 100)
+      line length / width           baseFrequency on aN..dN (along, across)
+      how much work steers marks    k3 on markQ
+      satin, grain strength         k3 on surf0, surface
+      pit count / halo / softness   mask table: where it leaves 0 (count), how long it takes to
+                                    reach 1 (halo width), and the blur on pitF (edge)
+      pit fingers                   scale on the cell displacement; warpN frequency
+      pit clustering                k3 on pitF0
+      pit tone                      c on polished (k3 = -c, k4 = c); body tone is 0.47
+      pit roughness                 k3 on surface (matte weight)
+      tint                          tint table (lowest value = darkest)
+      contrast / mid tone           texture matrix (8.5 and -3.6975)
+
+    Diagonals by shear: ramp images (not the graphic) displace horizontal noise vertically.
+    No blur on the line passes, before or after shear: a blur flattens the lines to neutral
+    before the table (Firefox loses them), and Chromium skips blurs under about 1 px anyway.
+    Rows slide sideways by a folded jitter, so line ends never stack in columns.
+    Regions: WebKit (Safari, Tauri on macOS and Linux) gives each primitive its input only inside
+    that primitive's own subregion. So every displacement's subregion covers what it reads, not
+    just what it outputs: the row slide reads 256 px sideways, the shear 128 px up and down.
+    resvg: renders, but ignores stitchTiles, so its tile seams and its noise differs.
+  -->
+  <filter id="metal" x="-352" y="-224" width="1728" height="1472" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+
+    <!-- ===== shear maps: R rises once per 1024 px (+/-14 deg), G twice (+27 deg) ===== -->
+    <feImage preserveAspectRatio="none" x="-16" y="-48" width="1056" height="1120" result="shearPos" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -48 1056 1120'%3E%3Cdefs%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='512' y2='0'%3E%3Cstop offset='0' stop-color='rgb(0,0,128)'/%3E%3Cstop offset='1' stop-color='rgb(128,255,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='512' y1='0' x2='1024' y2='0'%3E%3Cstop offset='0' stop-color='rgb(128,0,128)'/%3E%3Cstop offset='1' stop-color='rgb(255,255,128)'/%3E%3C/linearGradient%3E%3Cpattern id='r' width='1024' height='1' patternUnits='userSpaceOnUse'%3E%3Crect x='0' width='512' height='1' fill='url(%23a)'/%3E%3Crect x='512' width='512' height='1' fill='url(%23b)'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='-16' y='-48' width='1056' height='1120' fill='url(%23r)'/%3E%3C/svg%3E"/>
+    <feImage preserveAspectRatio="none" x="-16" y="-48" width="1056" height="1120" result="shearNeg" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -48 1056 1120'%3E%3Cdefs%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='512' y2='0'%3E%3Cstop offset='0' stop-color='rgb(255,255,128)'/%3E%3Cstop offset='1' stop-color='rgb(127,0,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='512' y1='0' x2='1024' y2='0'%3E%3Cstop offset='0' stop-color='rgb(127,255,128)'/%3E%3Cstop offset='1' stop-color='rgb(0,0,128)'/%3E%3C/linearGradient%3E%3Cpattern id='r' width='1024' height='1' patternUnits='userSpaceOnUse'%3E%3Crect x='0' width='512' height='1' fill='url(%23a)'/%3E%3Crect x='512' width='512' height='1' fill='url(%23b)'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='-16' y='-48' width='1056' height='1120' fill='url(%23r)'/%3E%3C/svg%3E"/>
+
+    <!-- ===== row jitter: two independent slides (R, G), folded so offsets spread evenly ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.001 0.25" numOctaves="1" seed="171" stitchTiles="stitch" x="0" y="0" width="1024" height="256" result="jitN"/>
+    <feColorMatrix in="jitN" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0.5  0 0 0 0 1" x="0" y="0" width="1024" height="256" result="jitC"/>
+    <feComponentTransfer in="jitC" x="0" y="0" width="1024" height="256" result="jitS">
+      <feFuncR type="table" tableValues="0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1"/>
+      <feFuncG type="table" tableValues="0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1 0 .143 .286 .429 .571 .714 .857 1"/>
+    </feComponentTransfer>
+    <feTile in="jitS" x="-352" y="-224" width="1728" height="1472" result="jit"/>
+
+    <!-- ===== slope jitter: fields that lift lines vertically. Slow along x (one period per
+         tile), so a line barely bends; faster in y, so neighbouring lines lean differently. Two images,
+         four independent channels (one per pass); B is held at 0.5 so nothing moves sideways.
+         Applied before the shear. Strength: the scale on each pass's W displacement (aS for 0 deg).
+         Past about 100 the lines fold where the field changes fastest in y. ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.001 0.006" numOctaves="2" seed="181" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="wobN1"/>
+    <feColorMatrix in="wobN1" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0.5  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="wob1"/>
+    <feTile in="wob1" x="-352" y="-224" width="1728" height="1472" result="wob1T"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.001 0.006" numOctaves="2" seed="182" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="wobN2"/>
+    <feColorMatrix in="wobN2" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0.5  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="wob2"/>
+    <feTile in="wob2" x="-352" y="-224" width="1728" height="1472" result="wob2T"/>
+
+    <!-- Each pass has its own frequencies, chosen as different whole numbers of periods per tile
+         (along: 9, 10, 11, 13 per 1024; across: 37, 41, 43, 47 per 256). Stitching rounds to whole
+         periods, so passes with similar frequencies would land on the same lattice and resonate. -->
+    <!-- ===== marks: four passes. Each: long horizontal noise (along, across), alpha pinned,
+         tiled, rows slid, then sheared ===== -->
+    <!-- 0 deg -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.00879 0.1445" numOctaves="1" seed="61" stitchTiles="stitch" x="0" y="0" width="1024" height="256" result="aN"/>
+    <feColorMatrix in="aN" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="256" result="aP"/>
+    <feTile in="aP" x="-352" y="-224" width="1728" height="1472" result="aT"/>
+    <feDisplacementMap in="aT" in2="jit" scale="512" xChannelSelector="R" yChannelSelector="B" x="-272" y="-192" width="1568" height="1408" result="aS"/>
+    <feDisplacementMap in="aS" in2="wob1T" scale="90" xChannelSelector="B" yChannelSelector="R" x="-8" y="-56" width="1040" height="1136" result="a"/>
+    <!-- +14 deg -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.00977 0.1602" numOctaves="1" seed="62" stitchTiles="stitch" x="0" y="0" width="1024" height="256" result="bN"/>
+    <feColorMatrix in="bN" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="256" result="bP"/>
+    <feTile in="bP" x="-352" y="-224" width="1728" height="1472" result="bT"/>
+    <feDisplacementMap in="bT" in2="jit" scale="512" xChannelSelector="G" yChannelSelector="B" x="-272" y="-192" width="1568" height="1408" result="bJ"/>
+    <feDisplacementMap in="bJ" in2="wob1T" scale="90" xChannelSelector="B" yChannelSelector="G" x="-16" y="-192" width="1056" height="1408" result="bW"/>
+    <feDisplacementMap in="bW" in2="shearPos" scale="256" xChannelSelector="B" yChannelSelector="R" x="-8" y="-144" width="1040" height="1312" result="b"/>
+    <!-- -14 deg -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.01074 0.168" numOctaves="1" seed="63" stitchTiles="stitch" x="0" y="0" width="1024" height="256" result="cN"/>
+    <feColorMatrix in="cN" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="256" result="cP"/>
+    <feTile in="cP" x="-352" y="-224" width="1728" height="1472" result="cT"/>
+    <feDisplacementMap in="cT" in2="jit" scale="512" xChannelSelector="R" yChannelSelector="B" x="-272" y="-192" width="1568" height="1408" result="cJ"/>
+    <feDisplacementMap in="cJ" in2="wob2T" scale="90" xChannelSelector="B" yChannelSelector="R" x="-16" y="-192" width="1056" height="1408" result="cW"/>
+    <feDisplacementMap in="cW" in2="shearNeg" scale="256" xChannelSelector="B" yChannelSelector="R" x="-8" y="-144" width="1040" height="1312" result="c"/>
+    <!-- +27 deg -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.0127 0.1836" numOctaves="1" seed="64" stitchTiles="stitch" x="0" y="0" width="1024" height="256" result="dN"/>
+    <feColorMatrix in="dN" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="256" result="dP"/>
+    <feTile in="dP" x="-352" y="-224" width="1728" height="1472" result="dT"/>
+    <feDisplacementMap in="dT" in2="jit" scale="512" xChannelSelector="G" yChannelSelector="B" x="-272" y="-192" width="1568" height="1408" result="dJ"/>
+    <feDisplacementMap in="dJ" in2="wob2T" scale="90" xChannelSelector="B" yChannelSelector="G" x="-16" y="-192" width="1056" height="1408" result="dW"/>
+    <feDisplacementMap in="dW" in2="shearPos" scale="256" xChannelSelector="B" yChannelSelector="G" x="-8" y="-144" width="1040" height="1312" result="d"/>
+
+    <!-- merge by max: crossings keep the brighter line -->
+    <feBlend in="a" in2="b" mode="lighten" x="0" y="0" width="1024" height="1024" result="ab"/>
+    <feBlend in="c" in2="d" mode="lighten" x="0" y="0" width="1024" height="1024" result="cd"/>
+    <feBlend in="ab" in2="cd" mode="lighten" x="0" y="0" width="1024" height="1024" result="mx"/>
+
+    <!-- ===== work: one broad field. Shifts the mark threshold (presence), and gathers the pits ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="3" seed="191" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="workN"/>
+    <feColorMatrix in="workN" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="workP"/>
+    <feTile in="workP" x="-352" y="-224" width="1728" height="1472" result="work"/>
+
+    <!-- marks: mx + k3 * (work - 0.5). k3 is how strongly work sets presence -->
+    <feComposite in="mx" in2="work" operator="arithmetic" k1="0" k2="1" k3="0.15" k4="-0.075" x="0" y="0" width="1024" height="1024" result="markQ"/>
+    <!-- the one shaping table: flat-ish body (satin), light tail (scratches). 21 values, 0.05 apart -->
+    <feComponentTransfer in="markQ" x="0" y="0" width="1024" height="1024" result="marks">
+      <feFuncR type="table" tableValues="0.47 0.47 0.47 0.47 0.47 0.47 0.47 0.47 0.47 0.47 0.472 0.474 0.476 0.48 0.5 0.55 0.61 0.67 0.72 0.75 0.76"/>
+    </feComponentTransfer>
+
+    <!-- ===== pits: where the polish never reached. Not darkness: a change of texture.
+         Inside a pit the polish (marks, satin) fades out and matte grain takes its place, at
+         nearly the same tone and spread, so the texture's range barely moves with or without
+         pits. They are found by their texture, not by being dark. ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="95" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="cellN"/>
+    <feColorMatrix in="cellN" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="cellP"/>
+    <feTile in="cellP" x="-352" y="-224" width="1728" height="1472" result="cellT"/>
+    <!-- warp the cells so they grow fingers (scale = how far the fingers reach) -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="97" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="warpN"/>
+    <feColorMatrix in="warpN" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0.5  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="warpP"/>
+    <feTile in="warpP" x="-352" y="-224" width="1728" height="1472" result="warp"/>
+    <feDisplacementMap in="cellT" in2="warp" scale="30" xChannelSelector="R" yChannelSelector="G" x="-24" y="-24" width="1072" height="1072" result="cell"/>
+    <!-- k2: cell weight; k3: how strongly unworked areas gather pits (low work = low field = pit) -->
+    <feComposite in="cell" in2="work" operator="arithmetic" k1="0" k2="0.55" k3="0.45" k4="0" x="-16" y="-16" width="1056" height="1056" result="pitF0"/>
+    <feGaussianBlur in="pitF0" stdDeviation="1" x="0" y="0" width="1024" height="1024" result="pitF"/>
+    <!-- 0 = pit floor, 1 = untouched polish. Graded, so the polish thins out toward each pit -->
+    <feComponentTransfer in="pitF" x="0" y="0" width="1024" height="1024" result="mask">
+      <feFuncR type="table" tableValues="0 0 0 0 0.12 0.45 0.78 0.95 1 1 1 1 1 1 1 1 1 1 1 1 1"/>
+    </feComponentTransfer>
+    <!-- ===== ground: satin (fine horizontal polish) and grain (tooth where the surface was not worked) ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.5" numOctaves="2" seed="71" stitchTiles="stitch" x="0" y="0" width="1024" height="256" result="satN"/>
+    <feColorMatrix in="satN" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="256" result="satP"/>
+    <feTile in="satP" x="-352" y="-224" width="1728" height="1472" result="satT"/>
+    <feDisplacementMap in="satT" in2="jit" scale="512" xChannelSelector="R" yChannelSelector="B" x="-272" y="-192" width="1568" height="1408" result="satin"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="1" seed="76" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="grainN"/>
+    <feColorMatrix in="grainN" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="grainP"/>
+    <!-- grain only where unworked: 0.5 + (grain - 0.5) * (1 - work) -->
+    <feColorMatrix in="work" type="matrix" values="-1 0 0 0 1  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="unworked"/>
+    <feComposite in="grainP" in2="unworked" operator="arithmetic" k1="1" k2="0" k3="-0.5" k4="0.5" x="0" y="0" width="1024" height="1024" result="grain"/>
+    <!-- polish = marks + k3 * (satin - 0.5) -->
+    <feComposite in="marks" in2="satin" operator="arithmetic" k1="0" k2="1" k3="0.12" k4="-0.06" x="0" y="0" width="1024" height="1024" result="polish"/>
+    <!-- polish fades out into the pits, toward a floor tone c: c + mask * (polish - c), with k3 = -c, k4 = c.
+         c just under the body tone (0.47) makes pits a shade lower, no more -->
+    <feComposite in="polish" in2="mask" operator="arithmetic" k1="1" k2="0" k3="-0.425" k4="0.425" x="0" y="0" width="1024" height="1024" result="polished"/>
+    <!-- matte inside the pits: 0.5 + (grain - 0.5) * (1 - mask) -->
+    <feColorMatrix in="mask" type="matrix" values="-1 0 0 0 1  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="pitArea"/>
+    <feComposite in="grainP" in2="pitArea" operator="arithmetic" k1="1" k2="0" k3="-0.5" k4="0.5" x="0" y="0" width="1024" height="1024" result="matte"/>
+    <!-- surface = polished + k3 * (grain - 0.5) [unworked tooth] + k3 * (matte - 0.5) [pit floors] -->
+    <feComposite in="polished" in2="grain" operator="arithmetic" k1="0" k2="1" k3="0.15" k4="-0.075" x="0" y="0" width="1024" height="1024" result="surf1"/>
+    <feComposite in="surf1" in2="matte" operator="arithmetic" k1="0" k2="1" k3="0.38" k4="-0.19" x="0" y="0" width="1024" height="1024" result="surface"/>
+
+    <!-- ===== tint: heat discolouration, wide and slight; multiplies (0.5 = no change) ===== -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.0025" numOctaves="3" seed="77" stitchTiles="stitch" x="0" y="0" width="1024" height="1024" result="tintN"/>
+    <feComponentTransfer in="tintN" x="0" y="0" width="1024" height="1024" result="tint">
+      <feFuncR type="table" tableValues="0.475 0.48 0.485 0.49 0.495 0.5 0.5 0.5 0.5 0.5 0.5"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+    <feComposite in="surface" in2="tint" operator="arithmetic" k1="2" k2="0" k3="0" k4="0" x="0" y="0" width="1024" height="1024" result="height"/>
+
+    <!-- ===== out: red to grey. 2nd percentile on black, 98th on white ===== -->
+    <feColorMatrix in="height" type="matrix" values="8.5 0 0 0 -3.6975  8.5 0 0 0 -3.6975  8.5 0 0 0 -3.6975  0 0 0 0 1" x="0" y="0" width="1024" height="1024" result="texture"/>
+
+    <!-- ===== viewer: swap in="" to solo a node (red channel shown as grey) ===== -->
+    <feColorMatrix in="texture" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024"/>
+  </filter>
+
+  <!-- Alpha is the soft-light strength. A background layer has no opacity of its own. -->
+  <rect x="-352" y="-224" width="1728" height="1472" fill="#000" filter="url(#metal)" opacity="0.30"/>
+</svg>
