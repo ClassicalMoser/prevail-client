@@ -1,5 +1,5 @@
-import { Show } from 'solid-js';
-import type { Accessor, JSX } from 'solid-js';
+import { Show } from "solid-js";
+import type { Accessor, JSX } from "solid-js";
 
 /**
  * Two columns under the play header.
@@ -27,7 +27,7 @@ export function PlayTableFrame(props: {
       </aside>
       <div class="@container-size flex min-h-0 min-w-0 flex-col overflow-visible">
         <Show when={props.hands()}>
-          <div class="z-2 flex min-h-[2.25rem] shrink-0 items-end justify-center overflow-visible">
+          <div class="z-2 flex min-h-9 shrink-0 items-end justify-center overflow-visible">
             {props.farHand}
           </div>
         </Show>
@@ -38,7 +38,7 @@ export function PlayTableFrame(props: {
           {props.initiative}
         </div>
         <Show when={props.hands()}>
-          <div class="z-6 flex min-h-[2.25rem] shrink-0 items-start justify-center overflow-visible">
+          <div class="z-6 flex min-h-9 shrink-0 items-start justify-center overflow-visible">
             {props.nearHand}
           </div>
         </Show>
