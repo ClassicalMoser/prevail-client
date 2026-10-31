@@ -30,3 +30,6 @@ tsconfig.tsbuildinfo
 
 src-tauri/target/
 src-tauri/gen/schemas
+
+# Temporary files
+svglab/
