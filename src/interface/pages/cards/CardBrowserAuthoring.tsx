@@ -63,7 +63,7 @@ function UnpublishedCardList(props: {
                     <Link
                       to="/unit-cards/$cardId"
                       params={{ cardId: item.id }}
-                      class={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      class={buttonVariants({ variant: 'iron', size: 'sm' })}
                     >
                       Edit
                     </Link>
@@ -72,7 +72,7 @@ function UnpublishedCardList(props: {
                   <Link
                     to="/command-cards/$cardId"
                     params={{ cardId: item.id }}
-                    class={buttonVariants({ variant: 'outline', size: 'sm' })}
+                    class={buttonVariants({ variant: 'iron', size: 'sm' })}
                   >
                     Edit
                   </Link>
@@ -167,7 +167,7 @@ function CardBrowserAuthoring(props: {
       <div class="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="iron"
           size="sm"
           disabled={isCertifying()}
           onClick={certify}
@@ -176,7 +176,7 @@ function CardBrowserAuthoring(props: {
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="iron"
           size="sm"
           disabled={isCleaning() || !hasEmpty()}
           onClick={cleanupEmpty}
@@ -185,6 +185,7 @@ function CardBrowserAuthoring(props: {
         </Button>
         <Button
           type="button"
+          variant="bronze"
           size="sm"
           disabled={isCreating()}
           onClick={startDraft}

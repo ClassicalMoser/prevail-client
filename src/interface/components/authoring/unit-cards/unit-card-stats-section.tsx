@@ -27,7 +27,7 @@ export const UnitCardStatsSection = (props: {
   };
 
   return (
-    <Card>
+    <Card class="texture-leather-30 bg-leather">
       <CardHeader>
         <CardTitle>Stats</CardTitle>
         <CardDescription>Combat and movement values.</CardDescription>

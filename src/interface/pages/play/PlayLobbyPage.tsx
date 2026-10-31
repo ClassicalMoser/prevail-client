@@ -123,7 +123,7 @@ export function PlayLobbyPage(): JSX.Element {
         </p>
       </div>
 
-      <Card>
+      <Card class="texture-leather-30 bg-leather">
         <CardHeader>
           <CardTitle>New game</CardTitle>
           <CardDescription>
@@ -160,7 +160,7 @@ export function PlayLobbyPage(): JSX.Element {
                 <label class="flex flex-col gap-1 text-sm">
                   <span class="font-medium">Mode</span>
                   <select
-                    class="border-input bg-background rounded-md border px-3 py-2"
+                    class="border-input bg-paper-deep rounded-md border px-3 py-2"
                     value={gameMode()}
                     onChange={(event) => {
                       const mode = hostedGameModeFromSelect(
@@ -177,7 +177,7 @@ export function PlayLobbyPage(): JSX.Element {
                 <label class="flex flex-col gap-1 text-sm">
                   <span class="font-medium">Your side</span>
                   <select
-                    class="border-input bg-background rounded-md border px-3 py-2"
+                    class="border-input bg-paper-deep rounded-md border px-3 py-2"
                     value={humanSide()}
                     onChange={(event) => {
                       const side = playerSideFromSelect(
@@ -227,6 +227,7 @@ export function PlayLobbyPage(): JSX.Element {
                 <div class="flex flex-wrap gap-2">
                   <Button
                     type="button"
+                    variant="bronze"
                     disabled={!canSubmit()}
                     onClick={handleCreateVsBot}
                   >
@@ -234,7 +235,7 @@ export function PlayLobbyPage(): JSX.Element {
                   </Button>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="iron"
                     disabled={!canSubmit()}
                     onClick={handleCreateBotVsBot}
                   >

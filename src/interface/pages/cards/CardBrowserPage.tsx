@@ -7,6 +7,7 @@ import {
   commandCardInitiativeFromInput,
   commandCardSortFromInput,
   commandCardSupportFromInput,
+  commandCardTraitFromInput,
   openCommandCardBrowse,
   unitCardFaceDetail,
   unitCardListMarks,
@@ -111,7 +112,7 @@ export function CardBrowserPage(): JSX.Element {
       : unitCards.error?.message;
 
   return (
-    <main class="container mx-auto flex flex-col gap-6 p-4 py-8">
+    <main class="texture-fabric-30 container mx-auto flex min-h-full flex-col gap-6 bg-paper p-4 py-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
@@ -123,8 +124,9 @@ export function CardBrowserPage(): JSX.Element {
         <div class="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant={kind() === 'command' ? 'default' : 'outline'}
+            variant={kind() === 'command' ? 'bronze' : 'iron'}
             size="sm"
+            aria-pressed={kind() === 'command'}
             onClick={() => {
               setKind('command');
             }}
@@ -133,8 +135,9 @@ export function CardBrowserPage(): JSX.Element {
           </Button>
           <Button
             type="button"
-            variant={kind() === 'unit' ? 'default' : 'outline'}
+            variant={kind() === 'unit' ? 'bronze' : 'iron'}
             size="sm"
+            aria-pressed={kind() === 'unit'}
             onClick={() => {
               setKind('unit');
             }}
@@ -175,7 +178,17 @@ export function CardBrowserPage(): JSX.Element {
             if (support === undefined) {
               return;
             }
-            setBrowse({ ...browse(), support });
+            const trait = support === 'trait' ? browse().trait : 'any';
+            const unitTypeId =
+              support === 'unitType' ? browse().unitTypeId : 'any';
+            setBrowse({ ...browse(), support, trait, unitTypeId });
+          }}
+          onTrait={(value) => {
+            const trait = commandCardTraitFromInput(value);
+            if (trait === undefined) {
+              return;
+            }
+            setBrowse({ ...browse(), trait });
           }}
           onCommand={(value) => {
             const command = commandCardCommandFromInput(value);
@@ -194,7 +207,7 @@ export function CardBrowserPage(): JSX.Element {
         <Show
           when={!isError()}
           fallback={
-            <Card>
+            <Card class="bg-paper">
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
                   {errorMessage() ?? 'Failed to load cards.'}
@@ -206,7 +219,7 @@ export function CardBrowserPage(): JSX.Element {
           <Show
             when={galleryCards().length > 0}
             fallback={
-              <Card>
+              <Card class="bg-paper">
                 <CardContent class="py-6">
                   <p class="text-muted-foreground text-sm">
                     {filtersHideEveryCommandCard()
@@ -230,7 +243,7 @@ export function CardBrowserPage(): JSX.Element {
                             to="/unit-cards/$cardId"
                             params={{ cardId: card.id }}
                             class={buttonVariants({
-                              variant: 'outline',
+                              variant: 'iron',
                               size: 'sm',
                             })}
                           >
@@ -242,7 +255,7 @@ export function CardBrowserPage(): JSX.Element {
                           to="/command-cards/$cardId"
                           params={{ cardId: card.id }}
                           class={buttonVariants({
-                            variant: 'outline',
+                            variant: 'iron',
                             size: 'sm',
                           })}
                         >

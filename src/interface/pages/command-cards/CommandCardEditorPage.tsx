@@ -49,7 +49,7 @@ export function CommandCardEditorPage(): JSX.Element {
         <Show
           when={editor.draft()}
           fallback={
-            <Card>
+            <Card class="bg-paper">
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
                   {editor.loadErrorMessage() ?? 'Command card not found.'}
@@ -74,7 +74,7 @@ export function CommandCardEditorPage(): JSX.Element {
               />
 
               <Show when={editor.notices().length > 0}>
-                <Card>
+                <Card class="bg-paper">
                   <CardContent class="py-6">
                     <ul class="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
                       <For each={editor.notices()}>
@@ -86,7 +86,7 @@ export function CommandCardEditorPage(): JSX.Element {
               </Show>
 
               <Show when={editor.validationErrors().length > 0}>
-                <Card>
+                <Card class="bg-paper">
                   <CardContent class="py-6">
                     <p class="text-destructive text-sm font-medium">
                       Fix these issues before publishing or previewing:
@@ -102,7 +102,7 @@ export function CommandCardEditorPage(): JSX.Element {
 
               <Show when={editor.publish.error}>
                 {(error) => (
-                  <Card>
+                  <Card class="bg-paper">
                     <CardContent class="py-6">
                       <p class="text-destructive text-sm">{error().message}</p>
                     </CardContent>

@@ -1,7 +1,7 @@
 import type { CardListRole } from '@application';
 import { markIconSrc } from '@interface/statIcon';
 import type { PublishedCardKind } from '@interface/lib';
-import { For, Show, createSignal, onCleanup } from 'solid-js';
+import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
@@ -17,11 +17,15 @@ function markClass(role: CardListRole): string {
   return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums';
 }
 
-function focusCardName(id: string): void {
-  const name = document.querySelector(`[data-card-name="${CSS.escape(id)}"]`);
-  if (name instanceof HTMLElement) {
-    name.focus();
+function focusCardName(
+  buttons: ReadonlyMap<string, HTMLElement>,
+  id: string,
+): void {
+  const name = buttons.get(id);
+  if (name === undefined) {
+    return;
   }
+  name.focus();
 }
 
 function listenForEscape(dismiss: () => void): () => void {
@@ -40,9 +44,10 @@ function listenForEscape(dismiss: () => void): () => void {
 
 /**
  * Name and stats for each card.
- * Clicking the name pins that card at full size in this list's own space.
+ * Clicking the name pins that card at full size above the rows.
+ * The face is not a column, so the row list keeps its width.
  * There is no hover preview. The pin does not add, edit, or navigate.
- * One card is pinned at a time. The whole row is marked, including its action.
+ * One card is pinned at a time. The pinned row is marked, including its action.
  */
 const CardList = (props: {
   cards: Accessor<readonly CardGalleryItem[] | undefined>;
@@ -50,9 +55,9 @@ const CardList = (props: {
   action?: (card: CardGalleryItem) => JSX.Element;
 }): JSX.Element => {
   const [activeId, setActiveId] = createSignal<string | undefined>();
+  const nameButtons = new Map<string, HTMLElement>();
   let dismissWatch: (() => void) | undefined = undefined;
   let activeFace: HTMLElement | undefined = undefined;
-  let listRoot: HTMLDivElement | undefined;
 
   const clearWatch = (): void => {
     dismissWatch?.();
@@ -66,16 +71,12 @@ const CardList = (props: {
     if (id === undefined) {
       return;
     }
-    focusCardName(id);
+    focusCardName(nameButtons, id);
   };
 
   const dismiss = (): void => {
     setActiveId(undefined);
     clearWatch();
-  };
-
-  const rememberList = (element: HTMLDivElement): void => {
-    listRoot = element;
   };
 
   const watchEscape = (): void => {
@@ -84,6 +85,26 @@ const CardList = (props: {
     }
     dismissWatch = listenForEscape(dismiss);
   };
+
+  // Drop the face when this list no longer contains it, and listen for
+  // Escape only while a face is open.
+  createEffect(() => {
+    const id = activeId();
+    if (id === undefined) {
+      clearWatch();
+      return;
+    }
+    watchEscape();
+    const cards = props.cards();
+    if (cards === undefined) {
+      return;
+    }
+    const stillListed = cards.some((card) => card.id === id);
+    if (stillListed) {
+      return;
+    }
+    setActiveId(undefined);
+  });
 
   onCleanup(() => {
     clearWatch();
@@ -106,43 +127,69 @@ const CardList = (props: {
     }
     setActiveId(id);
     watchEscape();
-    const width = listRoot?.clientWidth ?? 0;
-    const narrow = width > 0 && width < 1024;
-    if (!narrow) {
-      return;
-    }
-    // The face mounts in this update. Scroll after it is in the document.
+    // The face mounts above the rows in this update.
     queueMicrotask(() => {
       activeFace?.scrollIntoView({ block: 'nearest' });
     });
   };
 
   return (
-    <div ref={rememberList} class="@container min-w-0">
+    <div class="@container flex w-full min-w-0 flex-col gap-4">
       {/*
-        The pin column is only reserved while a card is pinned.
-        An empty 18rem track squeezed every row once the list was wide.
+        The face is stacked on the list, never beside it.
+        A side column took width away from every row the moment a card was pinned.
       */}
-      <div
-        class="flex min-w-0 flex-col gap-4"
-        classList={{
-          '@lg:grid': activeCard() !== undefined,
-          '@lg:grid-cols-[minmax(0,1fr)_18rem]': activeCard() !== undefined,
-          '@lg:items-start': activeCard() !== undefined,
-          '@lg:gap-6': activeCard() !== undefined,
-        }}
-      >
-        <ul class="flex min-w-0 flex-col @lg:col-start-1 @lg:row-start-1">
-          <For each={props.cards()}>
-            {(card) => (
+      <Show when={activeCard()}>
+        {(card) => (
+          <aside
+            ref={(element) => {
+              activeFace = element;
+            }}
+            aria-label="Pinned card"
+            class="border-border flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg border bg-paper p-3"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <p class="min-w-0 truncate text-sm font-medium">{card().name}</p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  clearActive();
+                }}
+              >
+                Close
+              </Button>
+            </div>
+            <PublishedCardFace
+              kind={props.kind}
+              id={card().id}
+              version={card().version}
+              name={card().name}
+              size="full"
+              class="mx-auto min-w-0 max-w-full"
+            />
+          </aside>
+        )}
+      </Show>
+      <ul class="flex w-full min-w-0 flex-col">
+        <For each={props.cards()}>
+          {(card) => {
+            onCleanup(() => {
+              nameButtons.delete(card.id);
+            });
+            const rememberName = (element: HTMLElement): void => {
+              nameButtons.set(card.id, element);
+            };
+            return (
               <li
-                class="flex min-w-0 flex-col gap-2 border-b py-3 last:border-b-0 @md:flex-row @md:items-start @md:justify-between @md:gap-3"
+                class="flex w-full min-w-0 flex-col border-b last:border-b-0 @md:flex-row @md:items-stretch"
                 classList={{ 'bg-muted': activeId() === card.id }}
               >
                 <button
                   type="button"
-                  data-card-name={card.id}
-                  class="focus-visible:ring-ring grid w-full min-w-0 flex-1 grid-cols-[minmax(8rem,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 text-left outline-none focus-visible:ring-2"
+                  ref={rememberName}
+                  class="focus-visible:ring-ring grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 text-left outline-none focus-visible:ring-2"
                   aria-current={activeId() === card.id ? 'true' : undefined}
                   onClick={() => {
                     pinCard(card.id);
@@ -189,47 +236,18 @@ const CardList = (props: {
                     </For>
                   </span>
                 </button>
-                <Show when={props.action}>{(action) => action()(card)}</Show>
+                <Show when={props.action}>
+                  {(action) => (
+                    <div class="flex shrink-0 items-center pb-3 @md:py-3">
+                      {action()(card)}
+                    </div>
+                  )}
+                </Show>
               </li>
-            )}
-          </For>
-        </ul>
-        <Show when={activeCard()}>
-          {(card) => (
-            <aside
-              ref={(element) => {
-                activeFace = element;
-              }}
-              aria-label="Pinned card"
-              class="border-border bg-card order-first flex flex-col gap-2 rounded-lg border p-3 @lg:sticky @lg:top-4 @lg:order-none @lg:col-start-2 @lg:row-start-1"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <p class="min-w-0 truncate text-sm font-medium">
-                  {card().name}
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    clearActive();
-                  }}
-                >
-                  Close
-                </Button>
-              </div>
-              <PublishedCardFace
-                kind={props.kind}
-                id={card().id}
-                version={card().version}
-                name={card().name}
-                size="full"
-                class="mx-auto"
-              />
-            </aside>
-          )}
-        </Show>
-      </div>
+            );
+          }}
+        </For>
+      </ul>
     </div>
   );
 };

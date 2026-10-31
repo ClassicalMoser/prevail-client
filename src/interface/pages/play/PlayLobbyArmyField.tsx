@@ -19,7 +19,7 @@ function PlayLobbyArmyField(props: {
     <label class="flex flex-col gap-1 text-sm">
       <span class="font-medium">{props.label}</span>
       <select
-        class="border-input bg-background rounded-md border px-3 py-2"
+        class="border-input bg-paper-deep rounded-md border px-3 py-2"
         value={props.armyId()}
         onChange={(event) => props.onArmyId(event.currentTarget.value)}
       >

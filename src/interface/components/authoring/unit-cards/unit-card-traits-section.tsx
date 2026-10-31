@@ -25,7 +25,7 @@ export const UnitCardTraitsSection = (props: {
   };
 
   return (
-    <Card>
+    <Card class="texture-leather-30 bg-leather">
       <CardHeader>
         <CardTitle>Traits</CardTitle>
         <CardDescription>Unit capabilities and formation type.</CardDescription>

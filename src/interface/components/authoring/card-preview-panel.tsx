@@ -10,7 +10,7 @@ export const CardPreviewPanel = (props: {
   <Show
     when={props.svg() !== undefined || props.errorMessage?.() !== undefined}
   >
-    <Card>
+    <Card class="texture-leather-30 bg-leather">
       <CardHeader>
         <CardTitle>Preview</CardTitle>
       </CardHeader>

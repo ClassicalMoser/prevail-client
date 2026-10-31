@@ -1,15 +1,18 @@
 import {
+  commandCardBrowseActiveLabels,
   commandCardCommandChoices,
   commandCardCommitChoices,
   commandCardInitiativeChoices,
   commandCardSortChoices,
   commandCardSupportChoices,
+  commandCardTraitChoices,
 } from '@application';
 import type { CommandCardBrowseQuery } from '@application';
-import { For } from 'solid-js';
-import type { JSX } from 'solid-js';
+import { For, Show } from 'solid-js';
+import type { Accessor, JSX } from 'solid-js';
 import { FormField } from '../form-field';
 import { NativeSelect, NativeSelectOption } from '../native-select';
+import { BrowseFilterMenu } from './browse-filter-menu';
 
 const CommandCardBrowseBar = (props: {
   idPrefix: string;
@@ -18,11 +21,21 @@ const CommandCardBrowseBar = (props: {
   onInitiative: (value: string) => void;
   onCommit: (value: string) => void;
   onSupport: (value: string) => void;
+  onTrait: (value: string) => void;
+  /** Army builder passes the traits its units wear. The card browser uses every trait. */
+  traitChoices?: Accessor<readonly { value: string; label: string }[]>;
+  /** Army builder passes its unit types. Absent means no unit picker. */
+  unitChoices?: Accessor<readonly { value: string; label: string }[]>;
+  onUnit?: (value: string) => void;
   onCommand: (value: string) => void;
 }): JSX.Element => (
-  <fieldset class="flex flex-col gap-3">
-    <legend class="text-sm font-medium">Sort and filter</legend>
-    <div class="flex flex-wrap gap-3">
+  <BrowseFilterMenu
+    labels={() =>
+      commandCardBrowseActiveLabels(props.query(), props.unitChoices?.() ?? [])
+    }
+  >
+    <fieldset class="flex flex-col gap-3">
+      <legend class="text-sm font-medium">Sort and filter</legend>
       <FormField label="Sort" for={`${props.idPrefix}-sort`}>
         <NativeSelect
           id={`${props.idPrefix}-sort`}
@@ -95,6 +108,51 @@ const CommandCardBrowseBar = (props: {
           </For>
         </NativeSelect>
       </FormField>
+      <Show when={props.query().support === 'trait'}>
+        <FormField label="Trait" for={`${props.idPrefix}-trait`}>
+          <NativeSelect
+            id={`${props.idPrefix}-trait`}
+            size="sm"
+            value={props.query().trait}
+            onChange={(event) => {
+              props.onTrait(event.currentTarget.value);
+            }}
+          >
+            <For each={props.traitChoices?.() ?? commandCardTraitChoices}>
+              {(choice) => (
+                <NativeSelectOption value={choice.value}>
+                  {choice.label}
+                </NativeSelectOption>
+              )}
+            </For>
+          </NativeSelect>
+        </FormField>
+      </Show>
+      <Show
+        when={
+          props.query().support === 'unitType' &&
+          props.unitChoices !== undefined
+        }
+      >
+        <FormField label="Unit" for={`${props.idPrefix}-unit`}>
+          <NativeSelect
+            id={`${props.idPrefix}-unit`}
+            size="sm"
+            value={props.query().unitTypeId}
+            onChange={(event) => {
+              props.onUnit?.(event.currentTarget.value);
+            }}
+          >
+            <For each={props.unitChoices?.() ?? []}>
+              {(choice) => (
+                <NativeSelectOption value={choice.value}>
+                  {choice.label}
+                </NativeSelectOption>
+              )}
+            </For>
+          </NativeSelect>
+        </FormField>
+      </Show>
       <FormField label="Command" for={`${props.idPrefix}-command`}>
         <NativeSelect
           id={`${props.idPrefix}-command`}
@@ -113,8 +171,8 @@ const CommandCardBrowseBar = (props: {
           </For>
         </NativeSelect>
       </FormField>
-    </div>
-  </fieldset>
+    </fieldset>
+  </BrowseFilterMenu>
 );
 
 export { CommandCardBrowseBar };
