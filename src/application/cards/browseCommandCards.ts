@@ -2,7 +2,9 @@ import type {
   CommandCard,
   CommandType,
   StatModifier,
+  Trait,
 } from '@classicalmoser/prevail-rules/domain';
+import { traits } from '@classicalmoser/prevail-rules/domain';
 
 type CommandCardSort = 'initiative-desc' | 'initiative-asc' | 'name';
 
@@ -11,6 +13,8 @@ type CommandCardInitiativeFilter = 'any' | '1' | '2' | '3' | '4';
 type CommandCardCommitFilter = 'any' | StatModifier;
 
 type CommandCardSupportFilter = 'any' | 'generic' | 'trait' | 'unitType';
+
+type CommandCardTraitFilter = 'any' | Trait;
 
 type CommandCardCommandFilter = 'any' | CommandType;
 
@@ -24,6 +28,10 @@ interface CommandCardBrowseQuery {
   initiative: CommandCardInitiativeFilter;
   commit: CommandCardCommitFilter;
   support: CommandCardSupportFilter;
+  /** Used only while support is trait. Any other support ignores it. */
+  trait: CommandCardTraitFilter;
+  /** Used only while support is a specific unit. `'any'` is every unit-type card. */
+  unitTypeId: string;
   command: CommandCardCommandFilter;
 }
 
@@ -32,6 +40,8 @@ const openCommandCardBrowse: CommandCardBrowseQuery = {
   initiative: 'any',
   commit: 'any',
   support: 'any',
+  trait: 'any',
+  unitTypeId: 'any',
   command: 'any',
 };
 
@@ -68,6 +78,112 @@ const commandCardSupportChoices: readonly CommandCardBrowseChoice<CommandCardSup
     { value: 'trait', label: 'Trait' },
     { value: 'unitType', label: 'Unit' },
   ];
+
+const traitLabel = (trait: string): string => {
+  const label = trait.charAt(0).toUpperCase() + trait.slice(1);
+  return label;
+};
+
+const listedTraitChoices = traits.map((trait) => {
+  const choice: CommandCardBrowseChoice<CommandCardTraitFilter> = {
+    value: trait,
+    label: traitLabel(trait),
+  };
+  return choice;
+});
+
+const anyTraitChoice: CommandCardBrowseChoice<CommandCardTraitFilter> = {
+  value: 'any',
+  label: 'Any trait',
+};
+
+const commandCardTraitChoices: readonly CommandCardBrowseChoice<CommandCardTraitFilter>[] =
+  [anyTraitChoice, ...listedTraitChoices];
+
+interface CommandCardBrowseUnit {
+  id: string;
+  name: string;
+  traits: readonly Trait[];
+}
+
+/**
+ * Trait options for an army.
+ * Units already listed narrow the list to traits they wear.
+ * An empty army keeps every trait, so command cards can be chosen first.
+ * "Any trait" stays first. Listed traits stay in domain order.
+ */
+function commandCardTraitChoicesForUnits(
+  units: readonly CommandCardBrowseUnit[],
+): CommandCardBrowseChoice<CommandCardTraitFilter>[] {
+  if (units.length === 0) {
+    const open = [...commandCardTraitChoices];
+    return open;
+  }
+  const present = new Set<Trait>();
+  for (const unit of units) {
+    for (const trait of unit.traits) {
+      present.add(trait);
+    }
+  }
+  const listed = listedTraitChoices.filter((choice) => {
+    const value = choice.value;
+    if (value === 'any') {
+      return false;
+    }
+    return present.has(value);
+  });
+  const choices = [anyTraitChoice, ...listed];
+  return choices;
+}
+
+/**
+ * Unit options for an army.
+ * Units already listed are the only choices.
+ * An empty army uses the catalog, so command cards can be chosen first.
+ * "Any unit" stays first and means every unit-type card.
+ */
+function commandCardUnitChoicesForUnits(
+  units: readonly CommandCardBrowseUnit[],
+  catalog: readonly CommandCardBrowseUnit[] = [],
+): CommandCardBrowseChoice<string>[] {
+  const source = units.length > 0 ? units : catalog;
+  const anyUnit: CommandCardBrowseChoice<string> = {
+    value: 'any',
+    label: 'Any unit',
+  };
+  const sorted = [...source].toSorted((left, right) =>
+    left.name.localeCompare(right.name),
+  );
+  const seen = new Set<string>();
+  const listed: CommandCardBrowseChoice<string>[] = [];
+  for (const unit of sorted) {
+    if (seen.has(unit.id)) {
+      continue;
+    }
+    seen.add(unit.id);
+    const choice: CommandCardBrowseChoice<string> = {
+      value: unit.id,
+      label: unit.name,
+    };
+    listed.push(choice);
+  }
+  const choices = [anyUnit, ...listed];
+  return choices;
+}
+
+function commandCardUnitTypeFromInput(
+  value: string,
+  units: readonly CommandCardBrowseUnit[],
+): string | undefined {
+  if (value === 'any') {
+    return 'any';
+  }
+  const match = units.find((unit) => unit.id === value);
+  if (match === undefined) {
+    return undefined;
+  }
+  return match.id;
+}
 
 const commandCardCommandChoices: readonly CommandCardBrowseChoice<CommandCardCommandFilter>[] =
   [
@@ -109,10 +225,69 @@ function commandCardSupportFromInput(
   return choiceValue(commandCardSupportChoices, value);
 }
 
+function commandCardTraitFromInput(
+  value: string,
+): CommandCardTraitFilter | undefined {
+  const trait = choiceValue(commandCardTraitChoices, value);
+  return trait;
+}
+
 function commandCardCommandFromInput(
   value: string,
 ): CommandCardCommandFilter | undefined {
   return choiceValue(commandCardCommandChoices, value);
+}
+
+function choiceLabel<TValue extends string>(
+  choices: readonly CommandCardBrowseChoice<TValue>[],
+  value: TValue,
+): string {
+  const match = choices.find((choice) => choice.value === value);
+  if (match === undefined) {
+    return value;
+  }
+  return match.label;
+}
+
+/**
+ * What the closed filter bar shows.
+ * Sort is always listed. A filter is listed only when it narrows the open catalog.
+ * A chosen trait replaces the generic trait-support label.
+ */
+function commandCardBrowseActiveLabels(
+  query: CommandCardBrowseQuery,
+  unitChoices: readonly CommandCardBrowseChoice<string>[] = [],
+): string[] {
+  const labels = [choiceLabel(commandCardSortChoices, query.sort)];
+  if (query.initiative !== 'any') {
+    const initiative = choiceLabel(
+      commandCardInitiativeChoices,
+      query.initiative,
+    );
+    labels.push(`Initiative ${initiative}`);
+  }
+  if (query.commit !== 'any') {
+    const commit = choiceLabel(commandCardCommitChoices, query.commit);
+    labels.push(`Commit ${commit}`);
+  }
+  if (query.support === 'trait' && query.trait !== 'any') {
+    const trait = choiceLabel(commandCardTraitChoices, query.trait);
+    labels.push(trait);
+  } else if (query.support === 'unitType' && query.unitTypeId !== 'any') {
+    const unit = unitChoices.find(
+      (choice) => choice.value === query.unitTypeId,
+    );
+    const name = unit === undefined ? 'Unit' : unit.label;
+    labels.push(name);
+  } else if (query.support !== 'any') {
+    const support = choiceLabel(commandCardSupportChoices, query.support);
+    labels.push(support);
+  }
+  if (query.command !== 'any') {
+    const command = choiceLabel(commandCardCommandChoices, query.command);
+    labels.push(command);
+  }
+  return labels;
 }
 
 function matchesInitiative(
@@ -139,11 +314,29 @@ function matchesCommit(
 function matchesSupport(
   card: CommandCard,
   support: CommandCardSupportFilter,
+  trait: CommandCardTraitFilter,
+  unitTypeId: string,
 ): boolean {
   if (support === 'any') {
     return true;
   }
-  return card.unitSupport.supportType === support;
+  const unitSupport = card.unitSupport;
+  if (unitSupport.supportType !== support) {
+    return false;
+  }
+  if (support === 'trait' && trait !== 'any') {
+    if (unitSupport.supportType !== 'trait') {
+      return false;
+    }
+    return unitSupport.trait === trait;
+  }
+  if (support === 'unitType' && unitTypeId !== 'any') {
+    if (unitSupport.supportType !== 'unitType') {
+      return false;
+    }
+    return unitSupport.unitTypeId === unitTypeId;
+  }
+  return true;
 }
 
 function matchesCommand(
@@ -185,12 +378,23 @@ function browseCommandCards(
     (card) =>
       matchesInitiative(card, query.initiative) &&
       matchesCommit(card, query.commit) &&
-      matchesSupport(card, query.support) &&
+      matchesSupport(card, query.support, query.trait, query.unitTypeId) &&
       matchesCommand(card, query.command),
   );
   const sorted = matched.toSorted((left, right) =>
     compareCommandCards(query.sort, left, right),
   );
+  return sorted;
+}
+
+/** Army composition order: higher initiative first, then name. */
+function commandCardsInInitiativeOrder(
+  cards: readonly CommandCard[],
+): CommandCard[] {
+  const sorted = cards.toSorted((left, right) => {
+    const order = compareCommandCards('initiative-desc', left, right);
+    return order;
+  });
   return sorted;
 }
 
@@ -201,16 +405,24 @@ export {
   type CommandCardInitiativeFilter,
   type CommandCardCommitFilter,
   type CommandCardSupportFilter,
+  type CommandCardTraitFilter,
   type CommandCardCommandFilter,
   commandCardSortChoices,
   commandCardInitiativeChoices,
   commandCardCommitChoices,
   commandCardSupportChoices,
+  commandCardTraitChoices,
+  commandCardTraitChoicesForUnits,
+  commandCardUnitChoicesForUnits,
+  commandCardUnitTypeFromInput,
   commandCardCommandChoices,
   commandCardSortFromInput,
   commandCardInitiativeFromInput,
   commandCardCommitFromInput,
   commandCardSupportFromInput,
+  commandCardTraitFromInput,
   commandCardCommandFromInput,
   browseCommandCards,
+  commandCardBrowseActiveLabels,
+  commandCardsInInitiativeOrder,
 };

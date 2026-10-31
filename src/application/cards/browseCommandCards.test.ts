@@ -1,6 +1,15 @@
 import { tempCommandCards } from '@classicalmoser/prevail-rules/domain';
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
-import { browseCommandCards } from './browseCommandCards';
+import {
+  browseCommandCards,
+  commandCardBrowseActiveLabels,
+  commandCardTraitChoices,
+  commandCardTraitChoicesForUnits,
+  commandCardUnitChoicesForUnits,
+  commandCardUnitTypeFromInput,
+  commandCardsInInitiativeOrder,
+  openCommandCardBrowse,
+} from './browseCommandCards';
 import type { CommandCardBrowseQuery } from './browseCommandCards';
 
 const openQuery: CommandCardBrowseQuery = {
@@ -8,6 +17,8 @@ const openQuery: CommandCardBrowseQuery = {
   initiative: 'any',
   commit: 'any',
   support: 'any',
+  trait: 'any',
+  unitTypeId: 'any',
   command: 'any',
 };
 
@@ -74,6 +85,41 @@ describe('browse command cards', () => {
     expect(browsed.map((card) => card.name)).toStrictEqual(['Bow']);
   }, 1000);
 
+  it('keeps only the named trait when one is chosen', () => {
+    expect.hasAssertions();
+    const cards = [
+      cardNamed('Bow', {
+        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+      }),
+      cardNamed('Cavalry', {
+        unitSupport: { supportType: 'trait', trait: 'cavalry', count: 1 },
+      }),
+    ];
+    const browsed = browseCommandCards(cards, {
+      ...openQuery,
+      support: 'trait',
+      trait: 'bow',
+    });
+
+    expect(browsed.map((card) => card.name)).toStrictEqual(['Bow']);
+  }, 1000);
+
+  it('ignores a trait choice unless support is trait', () => {
+    expect.hasAssertions();
+    const cards = [
+      cardNamed('Open', { unitSupport: { supportType: 'generic', count: 1 } }),
+      cardNamed('Bow', {
+        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+      }),
+    ];
+    const browsed = browseCommandCards(cards, {
+      ...openQuery,
+      trait: 'bow',
+    });
+
+    expect(browsed.map((card) => card.name)).toStrictEqual(['Bow', 'Open']);
+  }, 1000);
+
   it('splits move cards from shoot cards', () => {
     expect.hasAssertions();
     const base = tempCommandCards[0];
@@ -91,5 +137,236 @@ describe('browse command cards', () => {
     });
 
     expect(browsed.map((card) => card.name)).toStrictEqual(['Volley']);
+  }, 1000);
+
+  it('lists army command cards by initiative without reordering the army', () => {
+    expect.hasAssertions();
+    const cards = [
+      cardNamed('Late', { initiative: 1 }),
+      cardNamed('Early', { initiative: 4 }),
+      cardNamed('Middle', { initiative: 2 }),
+    ];
+    const ordered = commandCardsInInitiativeOrder(cards);
+
+    expect(ordered.map((card) => card.name)).toStrictEqual([
+      'Early',
+      'Middle',
+      'Late',
+    ]);
+    expect(cards.map((card) => card.name)).toStrictEqual([
+      'Late',
+      'Early',
+      'Middle',
+    ]);
+  }, 1000);
+});
+
+describe('command card browse labels', () => {
+  it('shows the sort and hides filters that are still open', () => {
+    expect.hasAssertions();
+    const labels = commandCardBrowseActiveLabels(openCommandCardBrowse);
+
+    expect(labels).toStrictEqual(['Initiative, high to low']);
+  }, 1000);
+
+  it('names a chosen trait and skips the trait-support label', () => {
+    expect.hasAssertions();
+    const labels = commandCardBrowseActiveLabels({
+      ...openCommandCardBrowse,
+      support: 'trait',
+      trait: 'shock',
+    });
+
+    expect(labels).toStrictEqual(['Initiative, high to low', 'Shock']);
+  }, 1000);
+
+  it('names trait support when no single trait is chosen', () => {
+    expect.hasAssertions();
+    const labels = commandCardBrowseActiveLabels({
+      ...openCommandCardBrowse,
+      support: 'trait',
+    });
+
+    expect(labels).toStrictEqual(['Initiative, high to low', 'Trait']);
+  }, 1000);
+
+  it('ignores a stored trait unless support is trait', () => {
+    expect.hasAssertions();
+    const labels = commandCardBrowseActiveLabels({
+      ...openCommandCardBrowse,
+      trait: 'shock',
+    });
+
+    expect(labels).toStrictEqual(['Initiative, high to low']);
+  }, 1000);
+
+  it('names initiative, commit, and command when they narrow the list', () => {
+    expect.hasAssertions();
+    const labels = commandCardBrowseActiveLabels({
+      ...openCommandCardBrowse,
+      initiative: '2',
+      commit: 'attack',
+      command: 'movement',
+    });
+
+    expect(labels).toStrictEqual([
+      'Initiative, high to low',
+      'Initiative 2',
+      'Commit Attack',
+      'Move',
+    ]);
+  }, 1000);
+
+  it('names the army unit a unit-type filter selected', () => {
+    expect.hasAssertions();
+    const labels = commandCardBrowseActiveLabels(
+      {
+        ...openCommandCardBrowse,
+        support: 'unitType',
+        unitTypeId: 'velites',
+      },
+      [
+        { value: 'any', label: 'Any unit' },
+        { value: 'velites', label: 'Velites' },
+      ],
+    );
+
+    expect(labels).toStrictEqual(['Initiative, high to low', 'Velites']);
+  }, 1000);
+});
+
+describe('army trait and unit filter choices', () => {
+  const velites = {
+    id: 'velites',
+    name: 'Velites',
+    traits: ['skirmisher', 'bow'] as const,
+  };
+  const equites = {
+    id: 'equites',
+    name: 'Equites',
+    traits: ['cavalry'] as const,
+  };
+
+  it('lists only traits the army units wear, in domain order', () => {
+    expect.hasAssertions();
+    const choices = commandCardTraitChoicesForUnits([equites, velites]);
+
+    expect(choices.map((choice) => choice.value)).toStrictEqual([
+      'any',
+      'bow',
+      'cavalry',
+      'skirmisher',
+    ]);
+  }, 1000);
+
+  it('lists every trait when the army has no units yet', () => {
+    expect.hasAssertions();
+    const choices = commandCardTraitChoicesForUnits([]);
+
+    expect(choices.map((choice) => choice.value)).toStrictEqual(
+      commandCardTraitChoices.map((choice) => choice.value),
+    );
+  }, 1000);
+
+  it('lists each army unit once, by name', () => {
+    expect.hasAssertions();
+    const choices = commandCardUnitChoicesForUnits([velites, equites, velites]);
+
+    expect(choices.map((choice) => choice.label)).toStrictEqual([
+      'Any unit',
+      'Equites',
+      'Velites',
+    ]);
+  }, 1000);
+
+  it('lists the catalog when the army has no units yet', () => {
+    expect.hasAssertions();
+    const choices = commandCardUnitChoicesForUnits([], [velites, equites]);
+
+    expect(choices.map((choice) => choice.label)).toStrictEqual([
+      'Any unit',
+      'Equites',
+      'Velites',
+    ]);
+  }, 1000);
+
+  it('keeps the army list once a unit is added', () => {
+    expect.hasAssertions();
+    const choices = commandCardUnitChoicesForUnits(
+      [velites],
+      [velites, equites],
+    );
+
+    expect(choices.map((choice) => choice.label)).toStrictEqual([
+      'Any unit',
+      'Velites',
+    ]);
+  }, 1000);
+
+  it('accepts a unit id that is in the army', () => {
+    expect.hasAssertions();
+    const id = commandCardUnitTypeFromInput('equites', [velites, equites]);
+
+    expect(id).toBe('equites');
+  }, 1000);
+
+  it('refuses a unit id the army does not have', () => {
+    expect.hasAssertions();
+    const id = commandCardUnitTypeFromInput('hastati', [velites]);
+
+    expect(id).toBeUndefined();
+  }, 1000);
+
+  it('keeps command cards for the chosen army unit', () => {
+    expect.hasAssertions();
+    const cards = [
+      cardNamed('Velites order', {
+        unitSupport: {
+          supportType: 'unitType',
+          unitTypeId: 'velites',
+          count: 1,
+        },
+      }),
+      cardNamed('Equites order', {
+        unitSupport: {
+          supportType: 'unitType',
+          unitTypeId: 'equites',
+          count: 1,
+        },
+      }),
+      cardNamed('Bow order', {
+        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+      }),
+    ];
+    const browsed = browseCommandCards(cards, {
+      ...openQuery,
+      support: 'unitType',
+      unitTypeId: 'velites',
+    });
+
+    expect(browsed.map((card) => card.name)).toStrictEqual(['Velites order']);
+  }, 1000);
+
+  it('ignores a stored unit unless support is a specific unit', () => {
+    expect.hasAssertions();
+    const cards = [
+      cardNamed('Open', { unitSupport: { supportType: 'generic', count: 1 } }),
+      cardNamed('Velites order', {
+        unitSupport: {
+          supportType: 'unitType',
+          unitTypeId: 'velites',
+          count: 1,
+        },
+      }),
+    ];
+    const browsed = browseCommandCards(cards, {
+      ...openQuery,
+      unitTypeId: 'velites',
+    });
+
+    expect(browsed.map((card) => card.name)).toStrictEqual([
+      'Open',
+      'Velites order',
+    ]);
   }, 1000);
 });

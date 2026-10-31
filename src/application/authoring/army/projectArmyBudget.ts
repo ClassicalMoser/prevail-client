@@ -13,7 +13,7 @@ import { armyListCost } from './armyListCost';
 
 /**
  * True when `value` is one of the rules package's game mode names.
- * Route params arrive as strings. This is the only narrowing.
+ * A control value arrives as a string. This is the only narrowing.
  */
 function isGameModeName(value: string): value is GameModeName {
   for (const name of gameModeNames) {

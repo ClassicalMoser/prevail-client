@@ -1,27 +1,20 @@
-import { isGameModeName, useCreateOwnedArmyMutation } from '@application';
-import { useNavigate, useParams } from '@tanstack/solid-router';
+import { useCreateOwnedArmyMutation } from '@application';
+import { useNavigate } from '@tanstack/solid-router';
 import { createSignal, onMount, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-/** Creates an owned army, then opens the editor under the route mode lens. */
+/** Creates an owned army, then opens the editor. The mode lens lives on that page. */
 export function NewArmyPage(): JSX.Element {
-  const params = useParams({ from: '/admin/armies/$gameMode/new' });
   const create = useCreateOwnedArmyMutation();
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = createSignal<string | undefined>();
 
   onMount(() => {
-    const mode = params().gameMode;
-    if (!isGameModeName(mode)) {
-      navigate({ to: '/armies' });
-      return;
-    }
-
     create.mutate(undefined, {
       onSuccess: (armyId) => {
         navigate({
-          to: '/armies/$gameMode/$armyId',
-          params: { gameMode: mode, armyId },
+          to: '/armies/$armyId',
+          params: { armyId },
           replace: true,
         });
       },

@@ -1,10 +1,8 @@
 import {
   armyDisplayName,
-  gameModeLabel,
   useArchiveOwnedArmyMutation,
   useOwnedArmiesQuery,
 } from '@application';
-import { gameModeNames } from '@classicalmoser/prevail-rules/domain';
 import {
   Button,
   Card,
@@ -27,40 +25,30 @@ export function ArmiesPage(): JSX.Element {
       <div>
         <h1 class="font-display text-3xl tracking-wide">Armies</h1>
         <p class="text-muted-foreground text-sm">
-          Owned armies for the authenticated player. Mode is chosen when you
-          create or edit — composition legality is UI feedback only.
+          Owned armies for the authenticated player. The editor can check a
+          draft against any mode. That check is not stored on the army.
         </p>
       </div>
 
-      <Card>
+      <Card class="texture-wood-30 bg-wood">
         <CardHeader>
           <CardTitle>Create</CardTitle>
           <CardDescription>
-            Creates an empty army on the server, then opens the editor under the
-            selected mode lens.
+            Creates an empty army, then opens the editor.
           </CardDescription>
         </CardHeader>
-        <CardContent class="flex flex-wrap gap-2">
-          <For each={[...gameModeNames]}>
-            {(mode) => (
-              <Link
-                to="/armies/$gameMode/new"
-                params={{ gameMode: mode }}
-                class={buttonVariants()}
-              >
-                New {gameModeLabel(mode)} army
-              </Link>
-            )}
-          </For>
+        <CardContent>
+          <Link to="/armies/new" class={buttonVariants({ variant: 'bronze' })}>
+            New army
+          </Link>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card class="texture-wood-30 bg-wood">
         <CardHeader>
           <CardTitle>Your armies</CardTitle>
           <CardDescription>
-            Each army keeps its name, units, and command cards. Pick a mode to
-            edit against that mode’s rules.
+            Each army keeps its name, units, and command cards.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -89,7 +77,7 @@ export function ArmiesPage(): JSX.Element {
                 <ul class="flex flex-col gap-3">
                   <For each={armies.data ?? []}>
                     {(army) => (
-                      <li class="flex flex-col gap-3 rounded-md border border-border p-3">
+                      <li class="rounded-md border border-border bg-paper-deep p-3">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div>
                             <p class="font-medium">{armyDisplayName(army)}</p>
@@ -98,36 +86,29 @@ export function ArmiesPage(): JSX.Element {
                               {army.commandCards.length} command card(s)
                             </p>
                           </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            disabled={archive.isPending}
-                            onClick={() => {
-                              archive.mutate(army.id);
-                            }}
-                          >
-                            Archive
-                          </Button>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                          <For each={[...gameModeNames]}>
-                            {(mode) => (
-                              <Link
-                                to="/armies/$gameMode/$armyId"
-                                params={{
-                                  gameMode: mode,
-                                  armyId: army.id,
-                                }}
-                                class={buttonVariants({
-                                  variant: 'outline',
-                                  size: 'sm',
-                                })}
-                              >
-                                Edit as {gameModeLabel(mode)}
-                              </Link>
-                            )}
-                          </For>
+                          <div class="flex flex-wrap gap-2">
+                            <Link
+                              to="/armies/$armyId"
+                              params={{ armyId: army.id }}
+                              class={buttonVariants({
+                                variant: 'iron',
+                                size: 'sm',
+                              })}
+                            >
+                              Edit
+                            </Link>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              disabled={archive.isPending}
+                              onClick={() => {
+                                archive.mutate(army.id);
+                              }}
+                            >
+                              Archive
+                            </Button>
+                          </div>
                         </div>
                       </li>
                     )}

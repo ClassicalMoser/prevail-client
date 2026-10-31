@@ -86,7 +86,6 @@ These exist in the code now. Do not copy them. Fix one only when your task alrea
 - The facing-picker cell is a `<div>` with `aria-label` (`board.tsx`)
 - Unit and card previews are hover-only (`board.tsx`, `published-card-thumb.tsx`)
 - Hand cards use `aria-pressed` for "legal" (`PlayHandStrip.tsx`)
-- Army unit count is a raw number input that commits on each keystroke (`army-units-section.tsx`)
 - Default control colors are still the gray vega palette. Table and home colors are the ink, bronze, paper, and felt tokens
 - Tauri template leftovers: the `greet` command and the unused dialog plugin
 

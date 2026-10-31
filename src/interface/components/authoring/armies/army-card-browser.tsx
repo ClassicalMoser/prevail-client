@@ -1,0 +1,379 @@
+import {
+  armyUnitRosterFromInput,
+  armyUnitSortFromInput,
+  browseArmyUnits,
+  browseCommandCards,
+  commandCardCommandFromInput,
+  commandCardCommitFromInput,
+  commandCardInitiativeFromInput,
+  commandCardSortFromInput,
+  commandCardSupportFromInput,
+  commandCardTraitChoicesForUnits,
+  commandCardTraitFromInput,
+  commandCardUnitChoicesForUnits,
+  commandCardUnitTypeFromInput,
+  openArmyUnitBrowse,
+  openCommandCardBrowse,
+} from '@application';
+import type {
+  ArmyCardAction,
+  ArmyUnitBrowseQuery,
+  CommandCardBrowseQuery,
+} from '@application';
+import type {
+  CommandCard,
+  UnitCount,
+  UnitType,
+} from '@classicalmoser/prevail-rules/domain';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import type { Accessor, JSX } from 'solid-js';
+import { CommandCardBrowseBar } from '@interface/components/card-browser';
+import type { PublishedCardKind } from '@interface/lib';
+import { ArmyCardActionButtons } from './army-card-actions';
+import type { ArmyPinnedCard } from './army-card-face';
+import {
+  ArmyCardList,
+  commandListCard,
+  unitListCard,
+  unitNamesById,
+} from './army-card-list';
+import type { ArmyListCard } from './army-card-list';
+import { ArmyUnitBrowseBar } from './army-unit-browse-bar';
+
+/**
+ * Catalog beside the roster, on cloth. The page bar chooses units or command cards.
+ * Active filters stay put. The catalog scrolls on its own.
+ * Counts and add/remove match the army. The magnified card lives in the page drawer.
+ */
+export const ArmyCardBrowser = (props: {
+  units: Accessor<UnitCount[]>;
+  unitCatalog: Accessor<UnitType[] | undefined>;
+  isUnitCatalogLoading: Accessor<boolean>;
+  commandCards: Accessor<CommandCard[]>;
+  commandCatalog: Accessor<CommandCard[] | undefined>;
+  isCommandCatalogLoading: Accessor<boolean>;
+  kind: Accessor<PublishedCardKind>;
+  pinned: Accessor<ArmyPinnedCard | undefined>;
+  onPin: (card: ArmyPinnedCard) => void;
+  onClosePin: () => void;
+  cardAction: (
+    kind: 'unit' | 'command',
+    id: string,
+  ) => ArmyCardAction | undefined;
+  onSetUnitCount: (id: string, count: number) => void;
+  onAddCommandCard: (id: string) => void;
+  onRemoveCommandCard: (id: string) => void;
+}): JSX.Element => {
+  const [unitBrowse, setUnitBrowse] =
+    createSignal<ArmyUnitBrowseQuery>(openArmyUnitBrowse);
+  const [commandBrowse, setCommandBrowse] =
+    createSignal<CommandCardBrowseQuery>(openCommandCardBrowse);
+
+  const armyUnitIds = createMemo(() => {
+    const ids = new Set(props.units().map((unit) => unit.unitType.id));
+    return ids;
+  });
+
+  const browsedUnits = createMemo(() => {
+    const catalog = props.unitCatalog();
+    if (catalog === undefined) {
+      return;
+    }
+    const browsed = browseArmyUnits(catalog, armyUnitIds(), unitBrowse());
+    return browsed;
+  });
+
+  const rosterUnits = createMemo(() => {
+    const units = props.units().map((unit) => unit.unitType);
+    return units;
+  });
+
+  const traitChoices = createMemo(() => {
+    const choices = commandCardTraitChoicesForUnits(rosterUnits());
+    return choices;
+  });
+
+  /** Empty roster uses the catalog so cards can be chosen before units. */
+  const unitFilterUnits = createMemo(() => {
+    const roster = rosterUnits();
+    if (roster.length > 0) {
+      return roster;
+    }
+    const catalog = props.unitCatalog() ?? [];
+    return catalog;
+  });
+
+  const unitChoices = createMemo(() => {
+    const choices = commandCardUnitChoicesForUnits(
+      rosterUnits(),
+      unitFilterUnits(),
+    );
+    return choices;
+  });
+
+  // A trait or unit that left the army cannot stay selected.
+  createEffect(() => {
+    const query = commandBrowse();
+    const traitListed = traitChoices().some(
+      (choice) => choice.value === query.trait,
+    );
+    const unitListed = unitChoices().some(
+      (choice) => choice.value === query.unitTypeId,
+    );
+    if (traitListed && unitListed) {
+      return;
+    }
+    const trait = traitListed ? query.trait : 'any';
+    const unitTypeId = unitListed ? query.unitTypeId : 'any';
+    setCommandBrowse({ ...query, trait, unitTypeId });
+  });
+
+  const browsedCommands = createMemo(() => {
+    const catalog = props.commandCatalog();
+    if (catalog === undefined) {
+      return;
+    }
+    const browsed = browseCommandCards(catalog, commandBrowse());
+    return browsed;
+  });
+
+  const unitRows = createMemo(() => {
+    const rows = (browsedUnits() ?? []).map((unit) => {
+      const row = unitListCard(unit);
+      return row;
+    });
+    return rows;
+  });
+
+  const commandRows = createMemo(() => {
+    const names = unitNamesById(props.unitCatalog(), props.units());
+    const rows = (browsedCommands() ?? []).map((card) => {
+      const row = commandListCard(card, names);
+      return row;
+    });
+    return rows;
+  });
+
+  const browserPin = createMemo(() => {
+    const pin = props.pinned();
+    if (
+      pin === undefined ||
+      pin.pane !== 'browser' ||
+      pin.kind !== props.kind()
+    ) {
+      return;
+    }
+    const rows = pin.kind === 'unit' ? unitRows() : commandRows();
+    const listed = rows.some((row) => row.id === pin.id);
+    if (!listed) {
+      return;
+    }
+    return pin;
+  });
+
+  // A face for a card the filters just hid, or the other catalog, comes down.
+  createEffect(() => {
+    const pin = props.pinned();
+    if (pin === undefined || pin.pane !== 'browser') {
+      return;
+    }
+    if (pin.kind !== props.kind()) {
+      props.onClosePin();
+      return;
+    }
+    if (pin.kind === 'unit' && props.unitCatalog() === undefined) {
+      return;
+    }
+    if (pin.kind === 'command' && props.commandCatalog() === undefined) {
+      return;
+    }
+    const listed =
+      pin.kind === 'unit'
+        ? browsedUnits()?.some((unit) => unit.id === pin.id)
+        : browsedCommands()?.some((card) => card.id === pin.id);
+    if (listed === true) {
+      return;
+    }
+    props.onClosePin();
+  });
+
+  const pinBrowserCard = (card: ArmyListCard): void => {
+    const pinned: ArmyPinnedCard = {
+      pane: 'browser',
+      kind: card.kind,
+      id: card.id,
+      version: card.version,
+      name: card.name,
+    };
+    props.onPin(pinned);
+  };
+
+  const rowControls = (card: Accessor<ArmyListCard>): JSX.Element => (
+    <ArmyCardActionButtons
+      action={() => props.cardAction(card().kind, card().id)}
+      onSetUnitCount={props.onSetUnitCount}
+      onAddCommandCard={props.onAddCommandCard}
+      onRemoveCommandCard={props.onRemoveCommandCard}
+    />
+  );
+
+  return (
+    <section
+      class="texture-fabric-30 flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-xl bg-paper p-3 ring-1 ring-foreground/10"
+      aria-labelledby="army-browser-heading"
+    >
+      <h2 id="army-browser-heading" class="sr-only">
+        Card browser
+      </h2>
+
+      <Show
+        when={props.kind() === 'unit'}
+        fallback={
+          <Show
+            when={!props.isCommandCatalogLoading()}
+            fallback={
+              <p class="text-muted-foreground text-sm">
+                Loading command cards…
+              </p>
+            }
+          >
+            <CommandCardBrowseBar
+              idPrefix="army-command"
+              query={commandBrowse}
+              onSort={(value) => {
+                const sort = commandCardSortFromInput(value);
+                if (sort === undefined) {
+                  return;
+                }
+                setCommandBrowse({ ...commandBrowse(), sort });
+              }}
+              onInitiative={(value) => {
+                const initiative = commandCardInitiativeFromInput(value);
+                if (initiative === undefined) {
+                  return;
+                }
+                setCommandBrowse({ ...commandBrowse(), initiative });
+              }}
+              onCommit={(value) => {
+                const commit = commandCardCommitFromInput(value);
+                if (commit === undefined) {
+                  return;
+                }
+                setCommandBrowse({ ...commandBrowse(), commit });
+              }}
+              onSupport={(value) => {
+                const support = commandCardSupportFromInput(value);
+                if (support === undefined) {
+                  return;
+                }
+                const trait =
+                  support === 'trait' ? commandBrowse().trait : 'any';
+                const unitTypeId =
+                  support === 'unitType' ? commandBrowse().unitTypeId : 'any';
+                setCommandBrowse({
+                  ...commandBrowse(),
+                  support,
+                  trait,
+                  unitTypeId,
+                });
+              }}
+              onTrait={(value) => {
+                const trait = commandCardTraitFromInput(value);
+                if (trait === undefined) {
+                  return;
+                }
+                setCommandBrowse({ ...commandBrowse(), trait });
+              }}
+              traitChoices={traitChoices}
+              unitChoices={unitChoices}
+              onUnit={(value) => {
+                const unitTypeId = commandCardUnitTypeFromInput(
+                  value,
+                  unitFilterUnits(),
+                );
+                if (unitTypeId === undefined) {
+                  return;
+                }
+                setCommandBrowse({ ...commandBrowse(), unitTypeId });
+              }}
+              onCommand={(value) => {
+                const command = commandCardCommandFromInput(value);
+                if (command === undefined) {
+                  return;
+                }
+                setCommandBrowse({ ...commandBrowse(), command });
+              }}
+            />
+            <Show
+              when={commandRows().length > 0}
+              fallback={
+                <p class="text-muted-foreground text-sm">
+                  {(props.commandCatalog()?.length ?? 0) > 0
+                    ? 'No command cards match these filters.'
+                    : 'No current command cards available.'}
+                </p>
+              }
+            >
+              <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+                <ArmyCardList
+                  pane="browser"
+                  cards={commandRows}
+                  pinnedId={() => browserPin()?.id}
+                  pinnedKind={() => browserPin()?.kind}
+                  onPin={pinBrowserCard}
+                  action={rowControls}
+                />
+              </div>
+            </Show>
+          </Show>
+        }
+      >
+        <Show
+          when={!props.isUnitCatalogLoading()}
+          fallback={
+            <p class="text-muted-foreground text-sm">Loading unit cards…</p>
+          }
+        >
+          <ArmyUnitBrowseBar
+            query={unitBrowse}
+            onSort={(value) => {
+              const sort = armyUnitSortFromInput(value);
+              if (sort === undefined) {
+                return;
+              }
+              setUnitBrowse({ ...unitBrowse(), sort });
+            }}
+            onRoster={(value) => {
+              const roster = armyUnitRosterFromInput(value);
+              if (roster === undefined) {
+                return;
+              }
+              setUnitBrowse({ ...unitBrowse(), roster });
+            }}
+          />
+          <Show
+            when={unitRows().length > 0}
+            fallback={
+              <p class="text-muted-foreground text-sm">
+                {(props.unitCatalog()?.length ?? 0) > 0
+                  ? 'No units match these filters.'
+                  : 'No current unit cards available.'}
+              </p>
+            }
+          >
+            <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+              <ArmyCardList
+                pane="browser"
+                cards={unitRows}
+                pinnedId={() => browserPin()?.id}
+                pinnedKind={() => browserPin()?.kind}
+                onPin={pinBrowserCard}
+                action={rowControls}
+              />
+            </div>
+          </Show>
+        </Show>
+      </Show>
+    </section>
+  );
+};

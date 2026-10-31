@@ -74,13 +74,13 @@ const armiesRoute = createRoute({
 
 const armyNewRoute = createRoute({
   getParentRoute: () => adminRoute,
-  path: 'armies/$gameMode/new',
+  path: 'armies/new',
   component: NewArmyPage,
 });
 
 const armyEditorRoute = createRoute({
   getParentRoute: () => adminRoute,
-  path: 'armies/$gameMode/$armyId',
+  path: 'armies/$armyId',
   component: ArmyEditorPage,
 });
 
