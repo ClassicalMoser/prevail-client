@@ -107,7 +107,7 @@ export const PublishedCardThumb = (props: {
         when={props.onActivate !== undefined}
         fallback={
           <div
-            class="group/thumb relative flex w-fit max-w-full flex-col gap-1 overflow-visible"
+            class={`group/thumb relative flex max-w-full flex-col gap-1 overflow-visible ${props.size === 'inPlay' ? 'h-full w-full' : 'w-fit'}`}
             onMouseEnter={(event) => {
               showPreview(event.currentTarget);
             }}
@@ -126,7 +126,8 @@ export const PublishedCardThumb = (props: {
           disabled={props.disabled}
           aria-pressed={props.selected === true}
           class={cx(
-            'group/thumb focus-visible:ring-ring relative flex w-fit max-w-full flex-col gap-1 overflow-visible rounded-md text-left outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40',
+            'group/thumb focus-visible:ring-ring relative flex max-w-full flex-col gap-1 overflow-visible rounded-md text-left outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40',
+            props.size === 'inPlay' ? 'h-full w-full' : 'w-fit',
             props.selected === true
               ? 'ring-ring ring-2'
               : 'hover:ring-ring hover:ring-2',

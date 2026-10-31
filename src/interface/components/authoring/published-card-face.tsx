@@ -10,8 +10,8 @@ const sizeClass = {
   hand: 'w-36',
   /** Slightly larger catalog tiles */
   sm: 'w-20 sm:w-24',
-  /** Command cards beside the board. Larger than a hand face: they are the play. */
-  inPlay: 'w-40',
+  /** Fills the in-play slab. The slab owns the 5:7 box. */
+  inPlay: 'h-full w-full min-h-0',
   /** Hover / focus enlarge */
   md: 'w-40 sm:w-48',
   /** Pinned face in the card browser and army lists */
@@ -44,7 +44,7 @@ const PublishedCardFace = (rawProps: {
       class={cx(
         props.frame === 'bare'
           ? 'bg-transparent'
-          : 'overflow-hidden rounded-md border bg-card shadow-sm',
+          : 'overflow-hidden rounded-md border bg-paper shadow-sm',
         sizeClass[props.size],
         props.class,
       )}
@@ -53,7 +53,11 @@ const PublishedCardFace = (rawProps: {
         src={cardSvgUrl(props.kind, props.id, props.version)}
         alt={props.name}
         loading="lazy"
-        class="aspect-5/7 w-full object-contain"
+        class={
+          props.size === 'inPlay'
+            ? 'h-full w-full object-contain'
+            : 'aspect-5/7 w-full object-contain'
+        }
       />
     </div>
   );

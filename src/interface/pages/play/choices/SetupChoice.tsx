@@ -8,7 +8,7 @@ export function SetupChoice(props: {
   return (
     <>
       <Show when={props.awaitingCommander()}>
-        <p class="text-bronze-ink dark:text-bronze text-xs font-medium">
+        <p class="text-xs font-medium text-ink">
           Choose a setup-zone cell for your commander.
         </p>
       </Show>

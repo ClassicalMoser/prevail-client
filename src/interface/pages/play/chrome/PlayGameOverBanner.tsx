@@ -15,7 +15,9 @@ export function PlayGameOverBanner(props: {
     <Show when={headline()}>
       {(title) => (
         <output class="border-border bg-muted/40 flex flex-col gap-1 rounded-md border px-3 py-3">
-          <p class="font-display text-lg tracking-wide">{title()}</p>
+          <p class="font-display text-lg tracking-wide text-side-black">
+            {title()}
+          </p>
           <Show when={detail()}>
             {(body) => <p class="text-muted-foreground text-xs">{body()}</p>}
           </Show>

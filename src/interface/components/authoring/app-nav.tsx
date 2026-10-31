@@ -4,16 +4,19 @@ import { Link } from '@tanstack/solid-router';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-const navLinkClass =
-  'text-sm font-medium text-muted-foreground transition-colors hover:text-foreground';
+const navLinkClass = 'text-sm font-medium text-side-white';
 
+/** Dark stone lintel. Shade only along the bottom. Type on it is white. */
 export const AppNav = (): JSX.Element => {
   const auth = useAuth();
 
   return (
-    <header class="border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <nav class="container mx-auto flex h-14 items-center gap-6 px-4">
-        <Link to="/" class="font-display text-lg font-semibold tracking-wide">
+    <header class="stone-slab stone-black stone-lintel texture-opacity-40 text-side-white">
+      <nav class="container mx-auto flex items-center gap-6 px-4 py-3">
+        <Link
+          to="/"
+          class="font-display text-lg font-semibold tracking-wide text-side-white"
+        >
           Prevail
         </Link>
         <div class="flex flex-1 items-center gap-4">
@@ -31,14 +34,14 @@ export const AppNav = (): JSX.Element => {
         </div>
         <Show
           when={!auth.isLoading()}
-          fallback={<span class="text-muted-foreground text-sm">…</span>}
+          fallback={<span class="text-sm text-side-white">…</span>}
         >
           <Show
             when={auth.isAuthenticated()}
             fallback={
               <Button
                 type="button"
-                variant="outline"
+                variant="bronze"
                 size="sm"
                 onClick={auth.login}
               >
@@ -49,14 +52,14 @@ export const AppNav = (): JSX.Element => {
             <div class="flex items-center gap-3">
               <Show when={auth.authUser()?.email}>
                 {(email) => (
-                  <span class="text-muted-foreground hidden text-sm sm:inline">
+                  <span class="hidden text-sm text-side-white sm:inline">
                     {email()}
                   </span>
                 )}
               </Show>
               <Button
                 type="button"
-                variant="outline"
+                variant="iron"
                 size="sm"
                 onClick={auth.logout}
               >

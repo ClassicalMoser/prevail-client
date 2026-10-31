@@ -10,12 +10,10 @@ export function RangedChoice(props: {
   return (
     <>
       <Show when={props.progress()}>
-        {(progress) => (
-          <p class="text-muted-foreground text-xs">{progress()}</p>
-        )}
+        {(progress) => <p class="text-xs text-ink-muted">{progress()}</p>}
       </Show>
       <Show when={props.canConfirm()}>
-        <Button type="button" size="sm" onClick={props.onConfirm}>
+        <Button type="button" variant="bronze" onClick={props.onConfirm}>
           Confirm attack
         </Button>
       </Show>

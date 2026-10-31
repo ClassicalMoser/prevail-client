@@ -12,22 +12,15 @@ export function IssueCommandChoice(props: {
   return (
     <>
       <Show when={props.progress()}>
-        {(progress) => (
-          <p class="text-muted-foreground text-xs">{progress()}</p>
-        )}
+        {(progress) => <p class="text-xs text-ink-muted">{progress()}</p>}
       </Show>
       <Show when={props.canConfirm()}>
-        <Button type="button" size="sm" onClick={props.onConfirm}>
+        <Button type="button" variant="bronze" onClick={props.onConfirm}>
           Confirm
         </Button>
       </Show>
       <Show when={props.canDoneIssuing()}>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={props.onDoneIssuing}
-        >
+        <Button type="button" variant="iron" onClick={props.onDoneIssuing}>
           Done issuing
         </Button>
       </Show>

@@ -1,21 +1,35 @@
 /**
  * Peek dock shared by the hand and the setup strip.
- * Variables on the section drive the lift, the clip, and the short-viewport size.
+ * The play column is the size container. `--face` fits the row to that
+ * width: each card after the first overlaps by 0.4 of the face, and the
+ * strip sets `--hand-count`. Inspection still magnifies toward a full face.
+ * The near strip lifts up over the board. `handLiftDown` opens the far strip
+ * down onto the board.
  */
-const handSection =
-  'pointer-events-none relative z-3 m-0 flex h-(--peek) min-w-0 max-w-full flex-[0_1_auto] justify-center border-0 bg-transparent p-0 [--face:9rem] [--peek:5.25rem] [--scale:1.35] [--full:calc(var(--face)*7/5)] [--lift-y:calc(var(--peek)-(var(--full)*var(--scale))-0.4rem)] [--lift-x:calc((var(--face)*(1-var(--scale)))/2)] [--halo:calc(0.95rem*var(--scale))] [@media(max-height:720px)]:[--face:7.5rem] [@media(max-height:720px)]:[--peek:4.5rem] [@media(max-height:720px)]:[--scale:1.95]';
+const handFit =
+  '[--hand-count:1] [--face:min(9rem,max(1.75rem,calc((100cqi_-_1.5rem)/(0.4_+_0.6_*_var(--hand-count)))))] [--peek:max(2.25rem,min(calc(var(--face)_*_7_/_12),20cqh))] [--scale:min(2.4,max(1.35,calc(9rem_/_var(--face))))] [--full:calc(var(--face)*7/5)] [--lift-x:calc((var(--face)*(1_-_var(--scale)))/2)] [--halo:calc(0.95rem*var(--scale))]';
+
+/** Near strip. The resting peek stays; the face moves up onto the board. */
+const handLiftUp =
+  '[--lift-y:calc(var(--peek)-(var(--full)*var(--scale))-0.4rem)]';
+
+/** Far strip. Negates the near lift so inspection opens downward. */
+const handLiftDown =
+  '[--lift-y:calc((var(--full)*var(--scale))-var(--peek)+0.4rem)]';
+
+const handSection = `pointer-events-none relative z-3 m-0 flex h-(--peek) min-w-0 max-w-full flex-[0_1_auto] justify-center border-0 bg-transparent p-0 ${handFit}`;
 
 const handRow =
   'pointer-events-none flex h-(--peek) max-w-full flex-nowrap items-start justify-center overflow-visible px-2';
 
 const handCard =
-  "group/hand pointer-events-auto relative z-1 -ml-[3.6rem] h-(--peek) w-max flex-[0_0_auto] overflow-visible transition-[clip-path] duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] [clip-path:inset(0)] first:ml-0 hover:z-40 hover:[clip-path:inset(calc(var(--lift-y)-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(0px-var(--halo))_calc(var(--lift-x)-var(--halo)))] hover:before:pointer-events-auto hover:before:absolute hover:before:inset-x-0 hover:before:top-(--lift-y) hover:before:bottom-0 hover:before:z-4 hover:before:content-[''] focus-within:z-40 focus-within:[clip-path:inset(calc(var(--lift-y)-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(0px-var(--halo))_calc(var(--lift-x)-var(--halo)))] focus-within:before:pointer-events-auto focus-within:before:absolute focus-within:before:inset-x-0 focus-within:before:top-(--lift-y) focus-within:before:bottom-0 focus-within:before:z-4 focus-within:before:content-[''] motion-reduce:transition-none motion-reduce:hover:[clip-path:inset(0)] motion-reduce:focus-within:[clip-path:inset(0)] [&_img]:block [&_img]:rounded-none [&_p]:hidden [&>*]:gap-0 data-lit:[clip-path:inset(calc(0px-var(--halo))_calc(0px-var(--halo))_0_calc(0px-var(--halo)))] data-lit:hover:[clip-path:inset(calc(var(--lift-y)-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(0px-var(--halo))_calc(var(--lift-x)-var(--halo)))] data-lit:focus-within:[clip-path:inset(calc(var(--lift-y)-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(0px-var(--halo))_calc(var(--lift-x)-var(--halo)))]";
+  "group/hand pointer-events-auto relative z-1 -ml-[calc(var(--face)*0.4)] h-(--peek) w-max flex-[0_0_auto] overflow-visible transition-[clip-path] duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] [clip-path:inset(0)] first:ml-0 hover:z-40 hover:[clip-path:inset(calc(min(0px,var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(min(0px,-1*var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo)))] hover:before:pointer-events-auto hover:before:absolute hover:before:inset-x-0 hover:before:top-[min(0px,var(--lift-y))] hover:before:bottom-[min(0px,calc(-1*var(--lift-y)))] hover:before:z-4 hover:before:content-[''] focus-within:z-40 focus-within:[clip-path:inset(calc(min(0px,var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(min(0px,-1*var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo)))] focus-within:before:pointer-events-auto focus-within:before:absolute focus-within:before:inset-x-0 focus-within:before:top-[min(0px,var(--lift-y))] focus-within:before:bottom-[min(0px,calc(-1*var(--lift-y)))] focus-within:before:z-4 focus-within:before:content-[''] motion-reduce:transition-none motion-reduce:hover:[clip-path:inset(0)] motion-reduce:focus-within:[clip-path:inset(0)] [&_img]:block [&_img]:rounded-none [&_p]:hidden [&>*]:gap-0 data-lit:[clip-path:inset(calc(0px-var(--halo))_calc(0px-var(--halo))_0_calc(0px-var(--halo)))] data-lit:hover:[clip-path:inset(calc(min(0px,var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(min(0px,-1*var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo)))] data-lit:focus-within:[clip-path:inset(calc(min(0px,var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo))_calc(min(0px,-1*var(--lift-y))-var(--halo))_calc(var(--lift-x)-var(--halo)))]";
 
 const handLift =
   "pointer-events-none relative w-(--face) origin-top transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover/hand:delay-280 group-hover/hand:[transform:translateY(var(--lift-y))_scale(var(--scale))] group-focus-within/hand:delay-280 group-focus-within/hand:[transform:translateY(var(--lift-y))_scale(var(--scale))] group-data-lit/hand:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--color-lit)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--color-lit)_55%,transparent))] motion-reduce:transition-none motion-reduce:group-hover/hand:transform-none motion-reduce:group-hover/hand:delay-0 motion-reduce:group-focus-within/hand:transform-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_[class*='aspect-5']]:rounded-none";
 
 const handHit =
-  'absolute inset-0 z-5 m-0 cursor-pointer border-0 bg-transparent p-0 group-hover/hand:top-(--lift-y) group-hover/hand:right-0 group-hover/hand:bottom-0 group-hover/hand:left-0 group-hover/hand:h-auto group-focus-within/hand:top-(--lift-y) group-focus-within/hand:right-0 group-focus-within/hand:bottom-0 group-focus-within/hand:left-0 group-focus-within/hand:h-auto disabled:cursor-default';
+  'absolute inset-0 z-5 m-0 cursor-pointer border-0 bg-transparent p-0 group-hover/hand:top-[min(0px,var(--lift-y))] group-hover/hand:right-0 group-hover/hand:bottom-[min(0px,calc(-1*var(--lift-y)))] group-hover/hand:left-0 group-hover/hand:h-auto group-focus-within/hand:top-[min(0px,var(--lift-y))] group-focus-within/hand:right-0 group-focus-within/hand:bottom-[min(0px,calc(-1*var(--lift-y)))] group-focus-within/hand:left-0 group-focus-within/hand:h-auto disabled:cursor-default';
 
 const handHitStatic = 'pointer-events-none absolute inset-0 z-5';
 
@@ -23,6 +37,8 @@ const handCount =
   'pointer-events-none absolute top-1 right-1 z-2 min-w-[1.15rem] rounded-full bg-ink/80 px-1.5 py-px text-center font-display text-xs leading-none text-paper shadow-sm';
 
 export {
+  handLiftUp,
+  handLiftDown,
   handSection,
   handRow,
   handCard,

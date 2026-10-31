@@ -7,6 +7,7 @@ import {
   handCount,
   handHit,
   handLift,
+  handLiftUp,
   handRow,
   handSection,
 } from './handDock';
@@ -19,9 +20,18 @@ export function PlaySetupUnitStrip(props: {
   choicePending: Accessor<boolean>;
   onSelectSetupUnitType: (typeId: string) => void;
 }): JSX.Element {
+  const typeCount = (): string => {
+    const count = String(props.groups().length);
+    return count;
+  };
+
   return (
     <Show when={props.groups().length > 0}>
-      <section class={handSection} aria-label="Units to place">
+      <section
+        class={`${handSection} ${handLiftUp}`}
+        style={{ '--hand-count': typeCount() }}
+        aria-label="Units to place"
+      >
         <div class={handRow}>
           <For each={props.groups()}>
             {(group) => (

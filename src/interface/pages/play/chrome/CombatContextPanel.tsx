@@ -31,7 +31,7 @@ export function CombatContextPanel(props: {
           class="rounded-md border border-ink/10 bg-bronze/10 px-3 py-2.5"
           aria-label="Melee context"
         >
-          <p class="m-0 font-display text-xs tracking-widest text-ink/70 uppercase">
+          <p class="m-0 font-display text-xs tracking-widest text-side-black uppercase">
             Melee
           </p>
           <p class="mt-1 mb-2 text-sm font-medium">

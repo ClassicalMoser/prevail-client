@@ -1,6 +1,7 @@
 import type { BoardCellView } from '@application';
 import type { Board } from '@classicalmoser/prevail-rules/domain';
 import { BoardComponent } from '@interface/board';
+import { Button } from '@interface/components';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
@@ -13,13 +14,13 @@ export function HomeTutorial(props: {
 }): JSX.Element {
   return (
     <section
-      class="texture-limestone texture-pale flex flex-col gap-6 border-t border-ink/10 bg-paper-deep px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-ink"
+      class="texture-wood-bg edge-top edge-bottom flex flex-col gap-6 bg-wood px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-side-black"
       aria-labelledby="home-tutorial-heading"
     >
       <div class="flex max-w-160 flex-col gap-3">
         <h2
           id="home-tutorial-heading"
-          class="m-0 font-display text-[clamp(1.4rem,2.8vw,1.85rem)] tracking-wide"
+          class="m-0 font-display text-[clamp(1.4rem,2.8vw,1.85rem)] tracking-wide text-side-black"
         >
           Local tutorial mode
         </h2>
@@ -28,16 +29,16 @@ export function HomeTutorial(props: {
           mode. Not a guided lesson, and not a server match.
         </p>
         <div>
-          <button
+          <Button
             type="button"
-            class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-sm border border-ink/10 bg-paper px-4 py-2 font-display text-xs tracking-widest text-ink uppercase transition hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-55"
+            variant="bronze"
             disabled={props.starting()}
             onClick={() => {
               props.onStartTutorial();
             }}
           >
             {props.starting() ? 'Starting…' : 'Start tutorial mode'}
-          </button>
+          </Button>
         </div>
       </div>
       <Show when={props.hasGameState()}>

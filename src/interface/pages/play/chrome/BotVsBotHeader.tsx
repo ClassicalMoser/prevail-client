@@ -8,6 +8,8 @@ import type { Accessor, JSX } from 'solid-js';
 
 /**
  * Status line for a bot-vs-bot watch.
+ * A hide band between the stone app bar and the wood table. The arris is a
+ * short squared lip, inside the padding, so it does not sit under the glyphs.
  * There is no seat and no choice rail. Step plays one bot choice.
  * Round, phase, and outcome are already phrases. This header does not read a game.
  * The status line truncates. Step and Leave stay on the trailing edge, so a
@@ -30,14 +32,14 @@ export function BotVsBotHeader(props: {
     gameOutcomeDetail(props.outcome());
 
   return (
-    <header class="border-border flex shrink-0 flex-col border-b text-sm">
+    <header class="texture-leather texture-opacity-16 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
-        <span class="text-muted-foreground shrink-0 text-[0.65rem] whitespace-nowrap">
+        <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-ink-muted">
           Bot vs bot
         </span>
-        <p class="text-muted-foreground min-w-0 flex-1 truncate text-xs">
+        <p class="min-w-0 flex-1 truncate text-xs text-ink-muted">
           <Show when={props.hasGame()}>
-            <span class="text-foreground font-display tracking-wide">
+            <span class="font-display tracking-wide text-side-black">
               R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
               {' · '}
             </span>
@@ -45,14 +47,14 @@ export function BotVsBotHeader(props: {
           {props.stepLabel()}
           <Show when={outcomeLabel()}>
             {(label) => (
-              <span class="text-foreground font-medium"> · {label()}</span>
+              <span class="font-medium text-side-black"> · {label()}</span>
             )}
           </Show>
         </p>
         <div class="flex shrink-0 items-center gap-2">
           <Button
             type="button"
-            size="sm"
+            variant="bronze"
             class="w-24"
             disabled={!props.canStep()}
             onClick={() => props.onStep()}
@@ -61,7 +63,7 @@ export function BotVsBotHeader(props: {
           </Button>
           <Link
             to="/play"
-            class="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-8 items-center justify-center rounded-md"
+            class="inline-flex size-8 items-center justify-center text-ink-muted hover:text-side-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-side-black"
             aria-label="Leave game"
             title="Leave game"
           >
@@ -70,11 +72,9 @@ export function BotVsBotHeader(props: {
         </div>
       </div>
       <Show when={outcomeDetail() || props.stepError()}>
-        <div class="border-border flex min-h-11 shrink-0 items-center gap-x-3 border-t px-2">
+        <div class="flex min-h-11 shrink-0 items-center gap-x-3 border-t border-ink/10 px-2">
           <Show when={outcomeDetail()}>
-            {(detail) => (
-              <span class="text-muted-foreground text-xs">{detail()}</span>
-            )}
+            {(detail) => <span class="text-xs text-ink-muted">{detail()}</span>}
           </Show>
           <Show when={props.stepError()}>
             {(message) => <p class="text-destructive text-xs">{message()}</p>}

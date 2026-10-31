@@ -6,7 +6,7 @@ export function MoveUnitChoice(props: {
 }): JSX.Element {
   return (
     <Show when={props.progress()}>
-      {(progress) => <p class="text-muted-foreground text-xs">{progress()}</p>}
+      {(progress) => <p class="text-xs text-ink-muted">{progress()}</p>}
     </Show>
   );
 }

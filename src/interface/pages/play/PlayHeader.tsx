@@ -16,6 +16,8 @@ import type { Accessor, JSX } from 'solid-js';
 
 /**
  * Status line and the choice rail for this seat.
+ * A hide band between the stone app bar and the wood table. The arris is a
+ * short squared lip, inside the padding, so it does not sit under the glyphs.
  * The page passes the session whole so this header can read the accessors it
  * needs without the page listing every one. Nothing here decides legality.
  * `choiceType` stays on the presentation the rail already built.
@@ -44,59 +46,51 @@ export function PlayHeader(props: {
     return line;
   };
   return (
-    <header class="border-border flex shrink-0 flex-col border-b text-sm">
+    <header class="texture-leather texture-opacity-16 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
         <Show when={props.hasGameState()}>
           <span
-            class="text-foreground min-w-0 truncate font-display text-xs tracking-wide whitespace-nowrap"
+            class="min-w-0 truncate font-display text-xs tracking-wide whitespace-nowrap text-side-black"
             title={props.phaseLabel()}
           >
             R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
           </span>
         </Show>
-        <span class="text-muted-foreground shrink-0 text-[0.65rem] whitespace-nowrap">
+        <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-ink-muted">
           {playerSideLabel(props.humanSide())} ·{' '}
           {connectionStatusLabel(props.session.connectionStatus())}
         </span>
         <Show when={props.session.pressure()}>
           {(chip) => (
-            <span class="text-muted-foreground border-l border-ink/10 pl-3 text-xs">
+            <span class="border-l border-ink/10 pl-3 text-xs text-ink-muted">
               {chip()}
             </span>
           )}
         </Show>
         <Show when={outcomeLabel()}>
-          {(label) => (
-            <span class="text-foreground text-xs font-medium">{label()}</span>
-          )}
+          {(label) => <span class="text-xs font-medium">{label()}</span>}
         </Show>
         <Show when={props.session.choicePending()}>
-          <span class="text-muted-foreground text-xs">Waiting for server…</span>
+          <span class="text-xs text-ink-muted">Waiting for server…</span>
         </Show>
         <Show when={props.session.waitHint()}>
-          {(hint) => (
-            <span class="text-muted-foreground text-xs">{hint()}</span>
-          )}
+          {(hint) => <span class="text-xs text-ink-muted">{hint()}</span>}
         </Show>
         <Link
           to="/play"
-          class="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-md"
+          class="ml-auto inline-flex size-8 shrink-0 items-center justify-center text-ink-muted hover:text-side-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-side-black"
           aria-label="Leave game"
           title="Leave game"
         >
           <X class="size-4" />
         </Link>
       </div>
-      <div class="border-border bg-background flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto border-t px-2">
+      <div class="flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto border-t border-ink/10 px-2">
         <Show when={engagement()}>
-          {(line) => (
-            <span class="text-muted-foreground text-xs">{line()}</span>
-          )}
+          {(line) => <span class="text-xs text-ink-muted">{line()}</span>}
         </Show>
         <Show when={outcomeDetail()}>
-          {(detail) => (
-            <span class="text-muted-foreground text-xs">{detail()}</span>
-          )}
+          {(detail) => <span class="text-xs text-ink-muted">{detail()}</span>}
         </Show>
         <PlayChoicePanel
           presentation={props.session.choicePresentation}
@@ -110,18 +104,12 @@ export function PlayHeader(props: {
           onRefuseCommit={props.session.onRefuseCommit}
         />
         <Show when={props.session.canUndo()}>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={props.session.onUndo}
-          >
+          <Button type="button" variant="iron" onClick={props.session.onUndo}>
             Undo
           </Button>
           <Button
             type="button"
-            size="sm"
-            variant="outline"
+            variant="iron"
             onClick={props.session.onResetSelection}
           >
             Cancel
@@ -133,7 +121,7 @@ export function PlayHeader(props: {
               <p class="text-destructive text-xs">Rejected: {message()}</p>
               <Button
                 type="button"
-                size="sm"
+                variant="bronze"
                 disabled={!props.session.canRetry()}
                 onClick={props.session.onRetryLastChoice}
               >
@@ -141,8 +129,7 @@ export function PlayHeader(props: {
               </Button>
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
+                variant="iron"
                 onClick={props.session.clearRejection}
               >
                 Dismiss

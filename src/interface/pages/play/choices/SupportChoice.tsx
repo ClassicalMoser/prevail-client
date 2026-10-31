@@ -10,10 +10,10 @@ export function SupportChoice(props: {
   return (
     <>
       <Show when={props.hint()}>
-        {(hint) => <p class="text-muted-foreground text-xs">{hint()}</p>}
+        {(hint) => <p class="text-xs text-ink-muted">{hint()}</p>}
       </Show>
       <Show when={props.canConfirm()}>
-        <Button type="button" size="sm" onClick={props.onConfirm}>
+        <Button type="button" variant="bronze" onClick={props.onConfirm}>
           Confirm support
         </Button>
       </Show>

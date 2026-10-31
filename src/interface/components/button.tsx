@@ -6,7 +6,14 @@ import { splitProps } from 'solid-js';
 import type { ComponentProps, JSX, ValidComponent } from 'solid-js';
 import { cva } from '@interface/lib';
 
-/** Kobalte button. Visuals are Tailwind; the vega preset supplied the first values. */
+/**
+ * Kobalte button. Visuals are Tailwind; the vega preset supplied the first values.
+ * Iron and bronze are the plates. Gold is reserved for one invitation.
+ * The rims are straight gradients, so a radius clips them before they meet.
+ * The size utilities set their own radius after the variant, and the compound
+ * class puts the square plate back last.
+ * Cinzel at this size is white on iron and bronze, and black on gold.
+ */
 const buttonVariants = cva({
   base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium outline-none transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   variants: {
@@ -21,6 +28,10 @@ const buttonVariants = cva({
       destructive:
         'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
       link: 'text-primary underline-offset-4 hover:underline',
+      iron: 'metal-plate metal-iron font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
+      bronze:
+        'metal-plate metal-bronze font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
+      gold: 'metal-plate metal-gold font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
     },
     size: {
       default:
@@ -40,6 +51,12 @@ const buttonVariants = cva({
     variant: 'default',
     size: 'default',
   },
+  compoundVariants: [
+    {
+      variant: ['iron', 'bronze', 'gold'],
+      class: 'rounded-none border-0',
+    },
+  ],
 });
 
 type ButtonProps<T extends ValidComponent = 'button'> = PolymorphicProps<

@@ -14,8 +14,7 @@ export function ChoiceListButtons(props: {
           {(item) => (
             <Button
               type="button"
-              size="sm"
-              variant="outline"
+              variant="bronze"
               onClick={() => props.onChoiceItem(item.id)}
             >
               {item.label}

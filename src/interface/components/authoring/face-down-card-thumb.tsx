@@ -20,17 +20,17 @@ export const FaceDownCardThumb = (props: {
     <>
       <div
         class={cx(
-          'flex aspect-5/7 items-center justify-center border border-dashed',
+          'flex items-center justify-center border border-dashed',
           props.size === 'inPlay'
-            ? 'w-40 rounded-sm border-bronze/50 bg-paper/70'
-            : 'w-16 rounded-md border-muted-foreground/50 bg-muted/80 sm:w-18',
+            ? 'h-full w-full rounded-sm border-bronze/50 bg-paper/70'
+            : 'aspect-5/7 w-16 rounded-md border-muted-foreground/50 bg-muted/80 sm:w-18',
         )}
         aria-hidden="true"
       >
         <span
           class={
             props.size === 'inPlay'
-              ? 'font-display text-sm tracking-widest text-ink uppercase'
+              ? 'font-display text-sm tracking-widest text-side-black uppercase'
               : 'text-muted-foreground text-[0.6rem] tracking-wide uppercase'
           }
         >
@@ -69,7 +69,13 @@ export const FaceDownCardThumb = (props: {
     <Show
       when={props.onActivate !== undefined}
       fallback={
-        <div class="flex w-fit max-w-full flex-col gap-1 overflow-visible">
+        <div
+          class={
+            props.size === 'inPlay'
+              ? 'flex h-full w-full flex-col gap-1 overflow-visible'
+              : 'flex w-fit max-w-full flex-col gap-1 overflow-visible'
+          }
+        >
           {body}
         </div>
       }

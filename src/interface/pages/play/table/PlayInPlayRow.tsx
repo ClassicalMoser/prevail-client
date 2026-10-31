@@ -5,72 +5,82 @@ import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
-/** Side plate around a card in play. White carries an ink ring so it reads on the table. */
+/**
+ * Side slab under a card in play.
+ * The side colour is the plate. The dark one takes a quieter map; full
+ * soft-light carved it the way the header used to. White stays at full tooth.
+ * The slab is the size. An empty seat keeps the same box.
+ */
 const sidePlate: Record<PlayerSide, string> = {
-  black: 'rounded-sm bg-side-black p-3',
-  white: 'rounded-sm bg-side-white p-3 ring-2 ring-ink',
+  black: 'stone-slab stone-black texture-opacity-16 relative rounded-sm',
+  white: 'stone-slab stone-white relative rounded-sm',
 };
+
+function cardOf(
+  slot: PlayCardSlotView,
+): Extract<PlayCardSlotView, { kind: 'card' }> | undefined {
+  if (slot.kind === 'card') {
+    return slot;
+  }
+  return undefined;
+}
+
+function facedownOf(
+  slot: PlayCardSlotView,
+): Extract<PlayCardSlotView, { kind: 'facedown' }> | undefined {
+  if (slot.kind === 'facedown') {
+    return slot;
+  }
+  return undefined;
+}
 
 function SlotView(props: {
   slot: Accessor<PlayCardSlotView>;
   side: Accessor<PlayerSide>;
 }): JSX.Element {
   return (
-    <Show when={props.slot().kind !== 'empty'}>
-      <div class={sidePlate[props.side()]}>
+    <div class="@container-size flex min-h-0 flex-1 items-center justify-center">
+      <div
+        class={`${sidePlate[props.side()]} aspect-5/7 w-[min(100%,calc(100cqh*5/7))] max-h-full`}
+      >
         <span class="sr-only">
           {playerSideLabel(props.side())}. {props.slot().label}
         </span>
-        <Show
-          when={
-            props.slot().kind === 'card'
-              ? (props.slot() as Extract<PlayCardSlotView, { kind: 'card' }>)
-              : undefined
-          }
-          fallback={
-            <Show
-              when={
-                props.slot().kind === 'facedown'
-                  ? (props.slot() as Extract<
-                      PlayCardSlotView,
-                      { kind: 'facedown' }
-                    >)
-                  : undefined
-              }
-            >
-              {(facedown) => (
-                <FaceDownCardThumb
-                  label={facedown().label}
-                  stamp="Play"
-                  size="inPlay"
-                  hideCaption
-                />
-              )}
-            </Show>
-          }
-        >
-          {(revealed) => (
-            <PublishedCardThumb
-              kind="command"
-              id={revealed().card.id}
-              version={revealed().card.version}
-              name={revealed().card.name}
-              size="inPlay"
-              hideCaption
-              frame="bare"
-              disableHoverPreview
-            />
-          )}
-        </Show>
+        <div class="absolute inset-[6%] min-h-0">
+          <Show when={cardOf(props.slot())}>
+            {(revealed) => (
+              <PublishedCardThumb
+                kind="command"
+                id={revealed().card.id}
+                version={revealed().card.version}
+                name={revealed().card.name}
+                size="inPlay"
+                hideCaption
+                frame="bare"
+                disableHoverPreview
+              />
+            )}
+          </Show>
+          <Show when={facedownOf(props.slot())}>
+            {(facedown) => (
+              <FaceDownCardThumb
+                label={facedown().label}
+                stamp="Play"
+                size="inPlay"
+                hideCaption
+              />
+            )}
+          </Show>
+        </div>
       </div>
-    </Show>
+    </div>
   );
 }
 
 /**
- * Active command cards — vertical stack left of the board.
- * The plate is the side: black or white.
- * `nearSide` is the belt at the bottom of this orientation, drawn under the far side.
+ * Both in-play slabs, far seat above the near seat.
+ * Each slab stays, empty or not, and the two share the rail's free height.
+ * `nearSide` is the belt at the bottom of this orientation.
  */
 export function PlayInPlayRow(props: {
   slots: Accessor<Record<PlayerSide, PlayCardSlotView>>;
@@ -82,22 +92,14 @@ export function PlayInPlayRow(props: {
     }
     return 'white';
   };
-  const hasContent = (): boolean =>
-    props.slots()[props.nearSide()].kind !== 'empty' ||
-    props.slots()[farSide()].kind !== 'empty';
 
   return (
-    <Show when={hasContent()}>
-      <div
-        class="flex shrink-0 flex-col items-center justify-center gap-2.5 bg-transparent py-2 pr-2 pl-2.5"
-        aria-label="Cards in play"
-      >
-        <SlotView slot={() => props.slots()[farSide()]} side={farSide} />
-        <SlotView
-          slot={() => props.slots()[props.nearSide()]}
-          side={props.nearSide}
-        />
-      </div>
-    </Show>
+    <div class="flex min-h-0 flex-1 flex-col gap-2" aria-label="Cards in play">
+      <SlotView slot={() => props.slots()[farSide()]} side={farSide} />
+      <SlotView
+        slot={() => props.slots()[props.nearSide()]}
+        side={props.nearSide}
+      />
+    </div>
   );
 }

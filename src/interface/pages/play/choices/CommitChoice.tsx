@@ -11,8 +11,7 @@ export function CommitChoice(props: {
     <Show when={props.canRefuseCommit()}>
       <Button
         type="button"
-        size="sm"
-        variant="outline"
+        variant="iron"
         disabled={props.choicePending()}
         onClick={props.onRefuseCommit}
       >

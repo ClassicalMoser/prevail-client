@@ -57,8 +57,8 @@ const bannerImage = {
 };
 
 const sideInk: Record<UnitMarkTemplate['ink'], string> = {
-  white: 'var(--color-side-white)',
-  black: 'var(--color-side-black)',
+  white: 'var(--color-seat-white)',
+  black: 'var(--color-seat-black)',
 };
 
 function inkColor(template: UnitMarkTemplate): string {
@@ -89,7 +89,7 @@ export const UnitComponent = (props: {
 
   return (
     <div
-      class={`pointer-events-none absolute top-1/4 left-0 z-100 h-auto w-full max-h-full ${props.engaged === true ? engagedTransform[props.facing] : facingTransform[props.facing]}${props.pending === true ? ' opacity-70 drop-shadow-[0_0_0.2rem_color-mix(in_oklab,var(--color-selected)_85%,transparent)]' : ''}${props.template.ink === 'white' ? ' drop-shadow-[0_0_0.08rem_color-mix(in_oklab,var(--color-side-black)_90%,transparent)]' : ''}`}
+      class={`pointer-events-none absolute top-1/4 left-0 z-100 h-auto w-full max-h-full ${props.engaged === true ? engagedTransform[props.facing] : facingTransform[props.facing]}${props.pending === true ? ' opacity-70 drop-shadow-[0_0_0.2rem_color-mix(in_oklab,var(--color-selected)_85%,transparent)]' : ''}${props.template.ink === 'white' ? ' drop-shadow-[0_0_0.08rem_color-mix(in_oklab,var(--color-shade)_90%,transparent)]' : ''}`}
       onMouseEnter={(event) => {
         props.onHoverStart?.(event.currentTarget);
       }}
@@ -159,7 +159,7 @@ export const UnitComponent = (props: {
         <path
           d={bannerPath}
           fill="none"
-          stroke="var(--color-side-black)"
+          stroke="var(--color-seat-black)"
           stroke-width="0.15748"
         />
       </svg>

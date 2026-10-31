@@ -2,13 +2,15 @@ import { playerSideLabel } from '@application';
 import type { PlayHandCardView } from '@ports';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
-import { For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import {
   handCard,
   handHit,
   handHitStatic,
   handLift,
+  handLiftDown,
+  handLiftUp,
   handRow,
   handSection,
 } from './handDock';
@@ -25,17 +27,38 @@ export function PlayHandStrip(props: {
   selectable: Accessor<boolean>;
   choicePending: Accessor<boolean>;
   canRefuseCommit: Accessor<boolean>;
+  /** Far belt opens down onto the board. Near belt opens up. */
+  open?: Accessor<'up' | 'down'>;
   onHandCardActivate: (cardId: string) => void;
   onRefuseCommit: () => void;
 }): JSX.Element {
   const hand = (): PlayHandCardView[] => props.handCards();
+  // `<For>` keeps a row when the item is `===` to the previous one.
+  // A view wrapper is new every snapshot, so the id string is the key.
+  const handIds = createMemo((): string[] => {
+    const cards = hand();
+    const ids = cards.map((item) => item.card.id);
+    return ids;
+  });
   const showRefuse = (): boolean => props.canRefuseCommit();
   const total = (): number => hand().length + (showRefuse() ? 1 : 0);
+  const sectionClass = (): string => {
+    const open = props.open?.() ?? 'up';
+    if (open === 'down') {
+      return `${handSection} ${handLiftDown}`;
+    }
+    return `${handSection} ${handLiftUp}`;
+  };
+  const handCount = (): string => {
+    const count = String(total());
+    return count;
+  };
 
   return (
     <Show when={total() > 0}>
       <section
-        class={handSection}
+        class={sectionClass()}
+        style={{ '--hand-count': handCount() }}
         aria-label={`${playerSideLabel(props.side())} hand`}
       >
         <div class={handRow}>
@@ -53,45 +76,63 @@ export function PlayHandStrip(props: {
               />
             </div>
           </Show>
-          <For each={hand()}>
-            {(card) => {
-              const selected = (): boolean => card.highlight === 'selected';
-              const legal = (): boolean => card.highlight === 'legal';
-              const canActivate = (): boolean =>
-                props.selectable() &&
-                card.highlight !== 'none' &&
-                !props.choicePending();
+          <For each={handIds()}>
+            {(id) => {
+              const card = createMemo((): PlayHandCardView | undefined => {
+                const cards = hand();
+                const found = cards.find((item) => item.card.id === id);
+                return found;
+              });
+              const selected = (): boolean => card()?.highlight === 'selected';
+              const legal = (): boolean => card()?.highlight === 'legal';
+              const canActivate = (): boolean => {
+                const current = card();
+                if (current === undefined) {
+                  return false;
+                }
+                const allowed =
+                  props.selectable() &&
+                  current.highlight !== 'none' &&
+                  !props.choicePending();
+                return allowed;
+              };
               return (
-                <div
-                  class={handCard}
-                  data-lit={selected() || legal() ? '' : undefined}
-                >
-                  <div class={handLift} aria-hidden="true">
-                    <PublishedCardThumb
-                      kind="command"
-                      id={card.card.id}
-                      version={card.card.version}
-                      name={card.card.name}
-                      size="hand"
-                      hideCaption
-                      frame="bare"
-                      disableHoverPreview
-                    />
-                  </div>
-                  <Show
-                    when={props.selectable()}
-                    fallback={<span class={handHitStatic} />}
-                  >
-                    <button
-                      type="button"
-                      class={handHit}
-                      aria-label={card.card.name}
-                      aria-pressed={selected() || legal()}
-                      disabled={!canActivate()}
-                      onClick={() => props.onHandCardActivate(card.card.id)}
-                    />
-                  </Show>
-                </div>
+                <Show when={card()}>
+                  {(view) => (
+                    <div
+                      class={handCard}
+                      data-lit={selected() || legal() ? '' : undefined}
+                    >
+                      <div class={handLift} aria-hidden="true">
+                        <PublishedCardThumb
+                          kind="command"
+                          id={view().card.id}
+                          version={view().card.version}
+                          name={view().card.name}
+                          size="hand"
+                          hideCaption
+                          frame="bare"
+                          disableHoverPreview
+                        />
+                      </div>
+                      <Show
+                        when={props.selectable()}
+                        fallback={<span class={handHitStatic} />}
+                      >
+                        <button
+                          type="button"
+                          class={handHit}
+                          aria-label={view().card.name}
+                          aria-pressed={selected() || legal()}
+                          disabled={!canActivate()}
+                          onClick={() =>
+                            props.onHandCardActivate(view().card.id)
+                          }
+                        />
+                      </Show>
+                    </div>
+                  )}
+                </Show>
               );
             }}
           </For>

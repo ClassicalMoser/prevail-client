@@ -6,7 +6,7 @@ export function RoutChoice(props: {
 }): JSX.Element {
   return (
     <Show when={props.hint()}>
-      {(hint) => <p class="text-muted-foreground text-xs">{hint()}</p>}
+      {(hint) => <p class="text-xs text-ink-muted">{hint()}</p>}
     </Show>
   );
 }
