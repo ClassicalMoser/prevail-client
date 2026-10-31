@@ -1,11 +1,11 @@
-import type { UnitFacing } from "@classicalmoser/prevail-rules/domain";
-import { For, Show } from "solid-js";
-import type { Accessor, JSX } from "solid-js";
-import { FacingArrowPad } from "@interface/facing-arrow-pad";
-import { UnitComponent } from "@interface/unit";
-import { commanderIconSrc } from "./commanderIcon";
-import singleTile from "../../assets/singleTile.png";
-import type { BoardCellViewProps } from "./types";
+import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import { For, Show } from 'solid-js';
+import type { Accessor, JSX } from 'solid-js';
+import { FacingArrowPad } from '@interface/facing-arrow-pad';
+import { UnitComponent } from '@interface/unit';
+import { commanderIconSrc } from './commanderIcon';
+import singleTile from '../../assets/singleTile.png';
+import type { BoardCellViewProps } from './types';
 
 /**
  * What sits on one cell: the tile, commander markers, unit chips, facing arrows.
@@ -28,7 +28,7 @@ function BoardCellBody(props: {
                 <For each={view().commanders}>
                   {(side) => (
                     <img
-                      class={`block aspect-855/899 h-auto w-full max-w-5 object-contain in-[.half-turn]:rotate-180 ${side === "white" ? "drop-shadow-[0_0_0.05rem_color-mix(in_oklab,var(--color-shade)_90%,transparent)]" : "drop-shadow-[0_0_0.12rem_color-mix(in_oklab,var(--color-shade)_55%,transparent)]"}`}
+                      class={`block aspect-855/899 h-auto w-full max-w-5 object-contain in-[.half-turn]:rotate-180 ${side === 'white' ? 'drop-shadow-[0_0_0.05rem_color-mix(in_oklab,var(--color-shade)_90%,transparent)]' : 'drop-shadow-[0_0_0.12rem_color-mix(in_oklab,var(--color-shade)_55%,transparent)]'}`}
                       src={commanderIconSrc(side)}
                       alt=""
                     />

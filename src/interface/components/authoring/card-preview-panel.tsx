@@ -1,13 +1,15 @@
-import { svgToDataUrl } from "@interface/lib";
-import { Card, CardContent, CardHeader, CardTitle } from "../card";
-import { Show } from "solid-js";
-import type { Accessor, JSX } from "solid-js";
+import { svgToDataUrl } from '@interface/lib';
+import { Card, CardContent, CardHeader, CardTitle } from '../card';
+import { Show } from 'solid-js';
+import type { Accessor, JSX } from 'solid-js';
 
 export const CardPreviewPanel = (props: {
   svg: Accessor<string | undefined>;
   errorMessage?: Accessor<string | undefined>;
 }): JSX.Element => (
-  <Show when={props.svg() !== undefined || props.errorMessage?.() !== undefined}>
+  <Show
+    when={props.svg() !== undefined || props.errorMessage?.() !== undefined}
+  >
     <Card class="texture-leather-30 bg-leather">
       <CardHeader>
         <CardTitle>Preview</CardTitle>
@@ -15,7 +17,9 @@ export const CardPreviewPanel = (props: {
       <CardContent class="flex flex-col gap-4">
         <Show
           when={props.errorMessage?.() === undefined}
-          fallback={<p class="text-destructive text-sm">{props.errorMessage?.()}</p>}
+          fallback={
+            <p class="text-destructive text-sm">{props.errorMessage?.()}</p>
+          }
         >
           <Show when={props.svg()}>
             {(svg) => (
