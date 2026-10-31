@@ -3,8 +3,31 @@
 @import 'tw-animate-css';
 
 /* Theme values started from the vega preset. Tokens live here; components use them. */
-/* Height-map tiles. Soft-light on the colour; texture-pale is a light multiply for near-white grounds. */
+/*
+ * Height-map tiles. Soft-light on the colour.
+ * Soft-light's swing on a ground is L*(1-L): nothing at black or white,
+ * most in the middle. One opacity therefore carves a light plate and
+ * fades on a dark one. The opacity is tooth / (L*(1-L)), capped at 1.
+ * The ground sets --texture-l to its oklch L. Nothing else sets an opacity.
+ * texture-pale is the exception: near-white, where soft-light has died,
+ * a light multiply.
+ */
+:root {
+  --texture-tooth: 0.05;
+}
+
+@property --texture-l {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.5;
+}
+
 @utility texture-limestone {
+  --texture-image: url('/textures/stone.svg');
+  --texture-opacity: min(
+    1,
+    calc(var(--texture-tooth) / (var(--texture-l) * (1 - var(--texture-l))))
+  );
   position: relative;
   isolation: isolate;
 
@@ -15,7 +38,7 @@
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    background-image: url('/textures/limestone.svg');
+    background-image: var(--texture-image);
     background-repeat: repeat;
     background-size: 64rem 64rem;
     mix-blend-mode: var(--texture-blend, soft-light);
@@ -23,9 +46,565 @@
   }
 }
 
+@utility texture-wood {
+  --texture-image: url('/textures/wood.svg');
+  /* This map sits on --color-wood. */
+  --texture-l: 0.81;
+  --texture-opacity: min(
+    1,
+    calc(var(--texture-tooth) / (var(--texture-l) * (1 - var(--texture-l))))
+  );
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--texture-image);
+    background-repeat: repeat;
+    background-size: 64rem 64rem;
+    mix-blend-mode: var(--texture-blend, soft-light);
+    opacity: var(--texture-opacity, 1);
+  }
+}
+
+@utility texture-leather {
+  --texture-image: url('/textures/leather.svg');
+  /* Authored at 1 px per unit, a 64rem tile. Half of that: a finger-length patch was crossing the card. */
+  /* Two grounds wear this map. Each one sets --texture-l. */
+  --texture-opacity: min(
+    1,
+    calc(var(--texture-tooth) / (var(--texture-l) * (1 - var(--texture-l))))
+  );
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--texture-image);
+    background-repeat: repeat;
+    background-size: calc(64rem / 2) calc(64rem / 2);
+    mix-blend-mode: var(--texture-blend, soft-light);
+    opacity: var(--texture-opacity, 1);
+  }
+}
+
+@utility texture-fabric {
+  --texture-image: url('/textures/fabric.svg');
+  /* Drawn at 4px a thread when the tile is 64rem. Two thirds of that still reads as cloth. */
+  /* The cloth ground is paper. */
+  --texture-l: 0.915;
+  --texture-opacity: min(
+    1,
+    calc(var(--texture-tooth) / (var(--texture-l) * (1 - var(--texture-l))))
+  );
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--texture-image);
+    background-repeat: repeat;
+    background-size: calc(64rem * 2 / 3) calc(64rem * 2 / 3);
+    mix-blend-mode: var(--texture-blend, soft-light);
+    opacity: var(--texture-opacity, 1);
+  }
+}
+
+/*
+ * Baked strength. The alpha is the filtered rect's opacity, so the
+ * utility adds none. Tile size matches the full-strength map.
+ */
+@utility texture-baked {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--texture-image);
+    background-repeat: repeat;
+    background-size: var(--texture-size) var(--texture-size);
+    mix-blend-mode: var(--texture-blend, soft-light);
+    opacity: 1;
+  }
+}
+
+@utility texture-stone-60 {
+  @apply texture-baked;
+  --texture-image: url('/textures/stone-60.svg');
+  --texture-size: 64rem;
+}
+
+@utility texture-stone-30 {
+  @apply texture-baked;
+  --texture-image: url('/textures/stone-30.svg');
+  --texture-size: 64rem;
+}
+
+@utility texture-stone-15 {
+  @apply texture-baked;
+  --texture-image: url('/textures/stone-15.svg');
+  --texture-size: 64rem;
+}
+
+@utility texture-wood-60 {
+  @apply texture-baked;
+  --texture-image: url('/textures/wood-60.svg');
+  --texture-size: 64rem;
+}
+
+@utility texture-wood-30 {
+  @apply texture-baked;
+  --texture-image: url('/textures/wood-30.svg');
+  --texture-size: 64rem;
+}
+
+@utility texture-wood-15 {
+  @apply texture-baked;
+  --texture-image: url('/textures/wood-15.svg');
+  --texture-size: 64rem;
+}
+
+@utility texture-leather-60 {
+  @apply texture-baked;
+  --texture-image: url('/textures/leather-60.svg');
+  --texture-size: calc(64rem / 2);
+}
+
+@utility texture-leather-30 {
+  @apply texture-baked;
+  --texture-image: url('/textures/leather-30.svg');
+  --texture-size: calc(64rem / 2);
+}
+
+@utility texture-leather-15 {
+  @apply texture-baked;
+  --texture-image: url('/textures/leather-15.svg');
+  --texture-size: calc(64rem / 2);
+}
+
+@utility texture-fabric-60 {
+  @apply texture-baked;
+  --texture-image: url('/textures/fabric-60.svg');
+  --texture-size: calc(64rem * 2 / 3);
+}
+
+@utility texture-fabric-30 {
+  @apply texture-baked;
+  --texture-image: url('/textures/fabric-30.svg');
+  --texture-size: calc(64rem * 2 / 3);
+}
+
+@utility texture-fabric-15 {
+  @apply texture-baked;
+  --texture-image: url('/textures/fabric-15.svg');
+  --texture-size: calc(64rem * 2 / 3);
+}
+
+@utility texture-metal-60 {
+  @apply texture-baked;
+  --texture-image: url('/textures/metal-60.svg');
+  --texture-size: 8rem;
+}
+
+@utility texture-metal-30 {
+  @apply texture-baked;
+  --texture-image: url('/textures/metal-30.svg');
+  --texture-size: 8rem;
+}
+
+@utility texture-metal-15 {
+  @apply texture-baked;
+  --texture-image: url('/textures/metal-15.svg');
+  --texture-size: 8rem;
+}
+
 @utility texture-pale {
   --texture-blend: multiply;
   --texture-opacity: 0.15;
+}
+
+/* Soft-light, same as the other grounds. */
+@utility texture-dark {
+  --texture-blend: soft-light;
+}
+
+/*
+ * Cut stone under a card. Each plate is the seat colour at 15% or 85%,
+ * so a light and a shade both have somewhere to go. The map is soft-light
+ * on that ground. The light and the shade are inset shadows under the
+ * map, so the tooth is carved into them and they follow the element's
+ * radius.
+ */
+@utility stone-slab {
+  position: relative;
+  isolation: isolate;
+  --texture-opacity: min(
+    1,
+    calc(var(--texture-tooth) / (var(--texture-l) * (1 - var(--texture-l))))
+  );
+  background-color: var(--plate);
+  box-shadow:
+    inset 0.08rem 0.08rem 0.35rem
+      color-mix(in oklab, var(--color-halo) 65%, transparent),
+    inset -0.1rem -0.12rem 0.45rem
+      color-mix(in oklab, var(--color-shade) 70%, transparent),
+    0.12rem 0.14rem 0.32rem
+      color-mix(in oklab, var(--color-shade) 55%, transparent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url('/textures/stone.svg');
+    background-repeat: repeat;
+    background-size: 64rem 64rem;
+    mix-blend-mode: var(--texture-blend, soft-light);
+    opacity: var(--texture-opacity, 1);
+  }
+}
+
+@utility stone-black {
+  --plate: var(--color-seat-black);
+  /* seat-black */
+  --texture-l: 0.2;
+}
+
+@utility stone-white {
+  --plate: var(--color-seat-white);
+  /* seat-white */
+  --texture-l: 0.88;
+}
+
+/* The seat slab lights every edge. A bar only shades the bottom. */
+@utility stone-lintel {
+  box-shadow: inset 0 -0.42rem 0.5rem
+    color-mix(in oklab, var(--color-shade) 78%, transparent);
+}
+
+/* Leather's two grounds. The L is the token's oklch L, not an opacity. */
+@utility ground-leather {
+  background-color: var(--color-leather);
+  --texture-l: 0.75;
+}
+
+@utility ground-madder {
+  background-color: var(--color-card-back);
+  --texture-l: 0.41;
+}
+
+@utility ground-madder-edge {
+  background-color: var(--color-card-back-edge);
+  --texture-l: 0.37;
+}
+
+/*
+ * Edge lips painted under the tile. Each is one image, so a nested texture
+ * does not inherit a parent's lip.
+ */
+@property --edge-top {
+  syntax: '<image> | none';
+  inherits: false;
+  initial-value: none;
+}
+@property --edge-left {
+  syntax: '<image> | none';
+  inherits: false;
+  initial-value: none;
+}
+@property --edge-bottom {
+  syntax: '<image> | none';
+  inherits: false;
+  initial-value: none;
+}
+@property --edge-right {
+  syntax: '<image> | none';
+  inherits: false;
+  initial-value: none;
+}
+
+/*
+ * Wood height-map over the edge lips. The colour stays `bg-wood`.
+ * The lips are the element's own layers. The map sits above them, so the
+ * grain is carved into the lit and shadowed ground. The strength is the
+ * 30% tile. The utility adds no second opacity.
+ */
+@utility texture-wood-bg {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    var(--edge-top), var(--edge-left), var(--edge-bottom), var(--edge-right);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url('/textures/wood-30.svg');
+    background-repeat: repeat;
+    background-size: 64rem 64rem;
+    mix-blend-mode: soft-light;
+    opacity: 1;
+  }
+}
+
+/*
+ * One lip each. Light from the upper left: top and left are the lit arris,
+ * bottom and right fall away. About half strength at the edge, then
+ * e^(-d/0.45rem), gone by 1.5rem. Paint only. The text padding has to clear
+ * the lip, or the glyphs sit on a darkened ground.
+ */
+@utility edge-top {
+  --edge-top: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-halo) 50%, transparent) 0,
+    color-mix(in oklab, var(--color-halo) 32%, transparent) 0.2rem,
+    color-mix(in oklab, var(--color-halo) 18%, transparent) 0.45rem,
+    color-mix(in oklab, var(--color-halo) 7%, transparent) 0.9rem,
+    transparent 1.5rem
+  );
+}
+
+@utility edge-left {
+  --edge-left: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--color-halo) 50%, transparent) 0,
+    color-mix(in oklab, var(--color-halo) 32%, transparent) 0.2rem,
+    color-mix(in oklab, var(--color-halo) 18%, transparent) 0.45rem,
+    color-mix(in oklab, var(--color-halo) 7%, transparent) 0.9rem,
+    transparent 1.5rem
+  );
+}
+
+@utility edge-bottom {
+  --edge-bottom: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--color-ink) 50%, transparent) 0,
+    color-mix(in oklab, var(--color-ink) 32%, transparent) 0.2rem,
+    color-mix(in oklab, var(--color-ink) 18%, transparent) 0.45rem,
+    color-mix(in oklab, var(--color-ink) 7%, transparent) 0.9rem,
+    transparent 1.5rem
+  );
+}
+
+@utility edge-right {
+  --edge-right: linear-gradient(
+    to left,
+    color-mix(in oklab, var(--color-ink) 50%, transparent) 0,
+    color-mix(in oklab, var(--color-ink) 32%, transparent) 0.2rem,
+    color-mix(in oklab, var(--color-ink) 18%, transparent) 0.45rem,
+    color-mix(in oklab, var(--color-ink) 7%, transparent) 0.9rem,
+    transparent 1.5rem
+  );
+}
+
+/*
+ * Squared arris for a band. The wood lip fades across 1.5rem. This corner
+ * holds its light for a hair and is gone by 0.28rem, inside the padding,
+ * so the glyphs stay off it. Top is lit, bottom falls away. A full-width
+ * bar has no left or right arris.
+ */
+@utility edge-square {
+  background-image:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-halo) 65%, transparent) 0,
+      color-mix(in oklab, var(--color-halo) 24%, transparent) 0.05rem,
+      transparent 0.22rem
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-ink) 62%, transparent) 0,
+      color-mix(in oklab, var(--color-ink) 22%, transparent) 0.06rem,
+      transparent 0.28rem
+    );
+  background-repeat: no-repeat, no-repeat;
+}
+
+/*
+ * Button plate. Same height map on either ground; the utility carries the colour.
+ * Five bands, top to bottom: a short white edge, a dark contrast, the plate,
+ * a light contrast toward white, a short black edge. The edges are sharper
+ * than the contrasts, or they cover them. Padding has to clear the dark
+ * contrast, about 0.5rem, or the label sits in it.
+ * The plate is square. The rims are straight gradients, and a radius only
+ * clips them. It does not bend the shade. A round face is `metal-round`:
+ * the light is an inset shadow, which follows the border curve, so the
+ * element's radius is the shade's radius.
+ */
+@property --plate-lit {
+  syntax: '*';
+  inherits: false;
+}
+@property --plate-shade {
+  syntax: '*';
+  inherits: false;
+}
+@property --plate {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+@property --metal-face {
+  syntax: '<image> | none';
+  inherits: false;
+  initial-value: none;
+}
+
+/*
+ * Shared plate. Iron, bronze, and gold only set the colour and the ink.
+ * Small Cinzel is `--metal-ink`: white on iron and bronze, black on gold.
+ */
+@utility metal-plate {
+  --plate-lit:
+    var(--color-halo) 0,
+    color-mix(in oklab, var(--color-halo) 40%, transparent) 0.04rem,
+    transparent 0.12rem;
+  --plate-shade:
+    var(--color-shade) 0,
+    color-mix(in oklab, var(--color-shade) 55%, transparent) 0.04rem,
+    transparent 0.12rem;
+  --edge-top: linear-gradient(to bottom, var(--plate-lit));
+  --edge-left: linear-gradient(to right, var(--plate-lit));
+  --edge-bottom: linear-gradient(to top, var(--plate-shade));
+  --edge-right: linear-gradient(to left, var(--plate-shade));
+  --metal-face: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-ink) 42%, var(--plate)) 0,
+    color-mix(in oklab, var(--color-ink) 28%, var(--plate)) 0.16rem,
+    var(--plate) 0.5rem,
+    var(--plate) calc(100% - 0.7rem),
+    color-mix(in oklab, var(--color-halo) 40%, var(--plate))
+      calc(100% - 0.16rem),
+    color-mix(in oklab, var(--color-halo) 52%, var(--plate)) 100%
+  );
+  position: relative;
+  isolation: isolate;
+  background-color: var(--plate);
+  color: var(--metal-ink, var(--color-side-black));
+  background-image:
+    var(--edge-top), var(--edge-left), var(--edge-bottom), var(--edge-right),
+    var(--metal-face);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: normal, normal, normal, normal, normal;
+  box-shadow: 0.12rem 0.14rem 0.32rem
+    color-mix(in oklab, var(--color-shade) 55%, transparent);
+
+  /* Full soft-light carves the face, and the small Cinzel disappears. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url('/textures/metal.svg');
+    background-repeat: repeat;
+    background-size: 8rem;
+    mix-blend-mode: soft-light;
+    opacity: var(--texture-opacity, 1);
+  }
+}
+
+@utility metal-iron {
+  --plate: var(--color-iron);
+  /* iron */
+  --texture-l: 0.36;
+  --metal-ink: var(--color-side-white);
+
+  &:hover {
+    --plate: color-mix(in oklab, var(--color-iron) 88%, var(--color-halo));
+  }
+}
+
+@utility metal-bronze {
+  --plate: var(--color-bronze);
+  /* bronze */
+  --texture-l: 0.44;
+  --metal-ink: var(--color-side-white);
+
+  &:hover {
+    --plate: color-mix(in oklab, var(--color-bronze) 88%, var(--color-halo));
+  }
+}
+
+/* Reserved. One invitation, not the everyday pair. */
+@utility metal-gold {
+  --plate: var(--color-gold);
+  /* gold */
+  --texture-l: 0.78;
+  --metal-ink: var(--color-side-black);
+
+  &:hover {
+    --plate: oklch(0.84 0.14 85);
+  }
+}
+
+/*
+ * Silver face for a round token. No linear rims: those shade the box.
+ * Inset light from the upper left, inset shade to the lower right. Both
+ * follow the border curve. Set the radius on the element (`rounded-full`
+ * for the initiative coin). The word sits in the middle, clear of the rim.
+ */
+@utility metal-round {
+  --plate: var(--color-silver);
+  /* silver */
+  --texture-l: 0.75;
+  --texture-opacity: min(
+    1,
+    calc(var(--texture-tooth) / (var(--texture-l) * (1 - var(--texture-l))))
+  );
+  position: relative;
+  isolation: isolate;
+  background-color: var(--plate);
+  /* Small Cinzel. The word is black, not a gray ink. */
+  color: var(--color-side-black);
+  box-shadow:
+    inset 0.16rem 0.16rem 0.28rem
+      color-mix(in oklab, var(--color-halo) 70%, transparent),
+    inset -0.18rem -0.2rem 0.36rem
+      color-mix(in oklab, var(--color-shade) 65%, transparent),
+    0.12rem 0.14rem 0.32rem
+      color-mix(in oklab, var(--color-shade) 55%, transparent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url('/textures/metal.svg');
+    background-repeat: repeat;
+    background-size: 8rem;
+    background-position: center;
+    mix-blend-mode: soft-light;
+    opacity: var(--texture-opacity, 1);
+  }
 }
 
 @utility no-scrollbar {
@@ -122,25 +701,48 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  /* The two seats. Pieces and plates use these, not a one-off black or white. */
+  /* Text on a texture. Everything else stays off pure black and white. */
   --color-side-black: #000000;
   --color-side-white: #ffffff;
-  --color-ink: oklch(0.2 0.01 85);
-  --color-ink-muted: oklch(0.42 0.015 85);
-  --color-bronze: #a89060;
+  /* Seats and stone plates. Warm, and short of the ends, so they are not a gray. */
+  --color-seat-black: oklch(0.2 0.022 68);
+  --color-seat-white: oklch(0.88 0.02 92);
+  /* Rims and the header lip. */
+  --color-shade: oklch(0.14 0.028 58);
+  --color-ink: oklch(0.24 0.02 75);
+  /* Secondary ink. Dark enough to survive the wood grain. */
+  --color-ink-muted: oklch(0.34 0.015 85);
+  /* Corinthian bronze: a copper brown, off red and off gold. White Cinzel. */
+  --color-bronze: oklch(0.44 0.07 62);
   --color-bronze-ink: #2a2418;
-  --color-paper: oklch(0.915 0.004 95);
-  --color-paper-deep: oklch(0.94 0.01 95);
+  /* Everyday button plates. Gold is the reserved bright one. */
+  --color-iron: oklch(0.36 0.012 75);
+  --color-gold: oklch(0.78 0.16 85);
+  /* Cool of bronze. The initiative coin uses this face, with black Cinzel. */
+  --color-silver: oklch(0.75 0.012 250);
+  --color-silver-ink: oklch(0.37 0.02 255);
+  --color-paper: oklch(0.915 0.014 95);
+  --color-paper-deep: oklch(0.94 0.016 95);
   --color-limestone: oklch(0.84 0.028 90);
-  --color-card-back: color-mix(in oklab, #a89060 42%, #2a2418);
-  --color-card-back-edge: color-mix(in oklab, #a89060 55%, #1a1610);
+  /* Table ground under the wood tile. Light enough for muted body text. */
+  --color-wood: oklch(0.81 0.045 78);
+  /* Vegetable-tanned hide. Yellow-brown, between the stone bar and the wood table. */
+  --color-leather: oklch(0.75 0.06 75);
+  /* Madder, from the cloth swatches. The peek is the same dye, a step darker. */
+  --color-madder: #7a2e24;
+  --color-card-back: var(--color-madder);
+  --color-card-back-edge: color-mix(
+    in oklab,
+    var(--color-madder) 75%,
+    var(--color-ink)
+  );
   --color-felt: #5c6b3f;
   --color-legal: rgb(34 197 94);
   --color-selected: rgb(234 179 8);
   /* Hand card that can be played, or is already staged. */
   --color-lit: rgb(34 211 238);
   /* Flag cloth behind unit artwork. */
-  --color-banner: #fefefe;
+  --color-banner: oklch(0.95 0.016 95);
   /* Light edge so facing glyphs read on a cell. */
   --color-halo: oklch(0.98 0.01 95);
   --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -179,32 +781,33 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(0.96 0.012 95);
+  --foreground: #000000;
+  --card: oklch(0.97 0.012 95);
+  --card-foreground: #000000;
+  --popover: oklch(0.97 0.012 95);
+  --popover-foreground: #000000;
+  --primary: oklch(0.28 0.028 70);
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.93 0.016 90);
+  --secondary-foreground: #000000;
+  --muted: oklch(0.93 0.014 95);
+  /* Body secondary. Warm, and dark enough once the cloth shades the ground. */
+  --muted-foreground: oklch(0.38 0.03 70);
+  --accent: oklch(0.93 0.016 90);
+  --accent-foreground: #000000;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: oklch(0.84 0.022 85);
+  --input: oklch(0.84 0.022 85);
+  --ring: oklch(0.55 0.04 75);
+  --sidebar: oklch(0.95 0.014 95);
+  --sidebar-foreground: #000000;
+  --sidebar-primary: oklch(0.28 0.028 70);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.93 0.016 90);
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: oklch(0.84 0.022 85);
+  --sidebar-ring: oklch(0.55 0.04 75);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -221,32 +824,32 @@
 }
 
 [data-kb-theme='dark'] {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.22 0.018 68);
+  --foreground: #ffffff;
+  --card: oklch(0.27 0.02 70);
+  --card-foreground: #ffffff;
+  --popover: oklch(0.27 0.02 70);
+  --popover-foreground: #ffffff;
+  --primary: oklch(0.88 0.02 92);
+  --primary-foreground: #000000;
+  --secondary: oklch(0.32 0.022 70);
+  --secondary-foreground: #ffffff;
+  --muted: oklch(0.32 0.022 70);
+  --muted-foreground: oklch(0.76 0.025 85);
+  --accent: oklch(0.32 0.022 70);
+  --accent-foreground: #ffffff;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: oklch(0.88 0.02 90 / 16%);
+  --input: oklch(0.88 0.02 90 / 20%);
+  --ring: oklch(0.64 0.035 78);
+  --sidebar: oklch(0.27 0.02 70);
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: oklch(0.7 0.08 75);
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: oklch(0.32 0.022 70);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: oklch(0.88 0.02 90 / 16%);
+  --sidebar-ring: oklch(0.64 0.035 78);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
