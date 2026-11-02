@@ -108,6 +108,24 @@ describe('in-memory game storage', () => {
     });
   }, 1000);
 
+  it('rejects a black-seen update to a stored spectator game', async () => {
+    expect.hasAssertions();
+    const storage = createGameStorage();
+    const game = authoritativeGame('game-1');
+    const spectator: Game = projectGameForVisibility(game, 'spectator');
+    await storage.saveNewGame(spectator);
+    const seen: Game = projectGameForVisibility(game, 'blackSeen');
+    const response = await storage.updateGameState(
+      spectator.id,
+      seen.gameState,
+    );
+
+    expect(response).toStrictEqual({
+      result: false,
+      errorReason: 'Game state visibility mismatch',
+    });
+  }, 1000);
+
   it('stores a same-visibility snapshot', async () => {
     expect.hasAssertions();
     const storage = createGameStorage();

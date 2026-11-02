@@ -64,6 +64,18 @@ function gameWithState(existing: Game, gameState: GameState): Game | undefined {
     return next;
   }
 
+  if (existing.gameState.cardState.visibility === 'spectator') {
+    if (cardState.visibility !== 'spectator') {
+      return undefined;
+    }
+    const state = stateForVisibility(gameState, cardState);
+    const next: GameForVisibility<'spectator'> = {
+      ...existing,
+      gameState: state,
+    };
+    return next;
+  }
+
   if (cardState.visibility !== 'blackSeen') {
     return undefined;
   }
