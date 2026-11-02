@@ -79,7 +79,10 @@ type PlayCardSlotsView = Record<PlayerSide, PlayCardSlotView>;
  * `cardState.visibility` is the rules snapshot of who can see which cards:
  * - `authoritative` — both sides are fully known (local engine, or a reveal).
  * - `whiteSeen` — white's cards are readable; black's awaiting card may be hidden.
- * - anything else the rules publish — the mirror: black is readable, white may be hidden.
+ * - `blackSeen` — the mirror: black is readable, white's awaiting card may be hidden.
+ * - `spectator` — neither seat's awaiting card is readable.
+ * Every regime is named, so a regime added to the rules is a type error here
+ * rather than a silent fallthrough into the wrong one.
  * The `CommandCard` objects are not copied. A hidden selection simply has none.
  * Which belt is drawn nearer the viewer is not decided here.
  */
@@ -122,12 +125,36 @@ function playCardSlotsFromState(
     return slots;
   }
 
-  // The remaining published visibility: black's cards are known.
-  const slots: PlayCardSlotsView = {
-    white: slotFromHidden(cardState.white.awaitingPlay, cardState.white.inPlay),
-    black: slotFromOwned(cardState.black.awaitingPlay, cardState.black.inPlay),
-  };
-  return slots;
+  if (cardState.visibility === 'blackSeen') {
+    const slots: PlayCardSlotsView = {
+      white: slotFromHidden(
+        cardState.white.awaitingPlay,
+        cardState.white.inPlay,
+      ),
+      black: slotFromOwned(
+        cardState.black.awaitingPlay,
+        cardState.black.inPlay,
+      ),
+    };
+    return slots;
+  }
+
+  if (cardState.visibility === 'spectator') {
+    const slots: PlayCardSlotsView = {
+      white: slotFromHidden(
+        cardState.white.awaitingPlay,
+        cardState.white.inPlay,
+      ),
+      black: slotFromHidden(
+        cardState.black.awaitingPlay,
+        cardState.black.inPlay,
+      ),
+    };
+    return slots;
+  }
+
+  const _exhaustive: never = cardState;
+  return _exhaustive;
 }
 
 export { playCardSlotsFromState };
