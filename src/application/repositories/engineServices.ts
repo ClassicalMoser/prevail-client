@@ -1,6 +1,7 @@
 import { createGameStateStore } from '@application/gameState';
 import type { GameStateStore } from '@application/gameState';
 import type { EnginePorts, GameStateSubscriber } from '@domain';
+import { defaultRandom } from '@classicalmoser/prevail-rules/domain';
 import { createEventStreamStorage } from './eventStreamStorage';
 import { createGameStorage } from './gameStorage';
 import { createRoundSnapshotStorage } from './roundSnapshotStorage';
@@ -31,6 +32,8 @@ function createEngineServices(): EngineServicesBundle {
     eventStreamStorage,
     roundSnapshotStorage,
     gameStateSubscribers,
+    // A played game draws for real; only a recorded flow fixes the source.
+    random: defaultRandom,
   };
   const bundle: EngineServicesBundle = { ports, gameStateStore };
   return bundle;
