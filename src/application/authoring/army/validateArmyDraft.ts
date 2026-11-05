@@ -1,6 +1,6 @@
 import {
-  armySchema,
   armySchemaForMode,
+  legalArmySchema,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Army, GameModeName } from '@classicalmoser/prevail-rules/domain';
 import { draftValidationMessages } from '../draftValidationMessages';
@@ -9,9 +9,9 @@ type ArmyDraftValidationResult =
   | { success: true; data: Army }
   | { success: false; messages: string[] };
 
-/** Shape-only validation — use on load / reset. */
+/** Shape plus the rules every army keeps, before a mode is chosen — use on load / reset. */
 function validateArmyShape(army: Army): ArmyDraftValidationResult {
-  const result = armySchema.safeParse(army);
+  const result = legalArmySchema.safeParse(army);
   if (result.success) {
     return { success: true, data: result.data };
   }
