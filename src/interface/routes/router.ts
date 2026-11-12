@@ -1,7 +1,9 @@
 import { createRouter } from '@tanstack/solid-router';
+import { RouteError } from './RouteError';
 import { routeTree } from './routeTree';
 
-const router = createRouter({ routeTree });
+// Every route that throws shows the app's own error view instead of the router's bare default.
+const router = createRouter({ routeTree, defaultErrorComponent: RouteError });
 
 declare module '@tanstack/solid-router' {
   interface Register {
