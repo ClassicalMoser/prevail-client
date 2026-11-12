@@ -207,7 +207,7 @@ export function CardBrowserPage(): JSX.Element {
         <Show
           when={!isError()}
           fallback={
-            <Card class="bg-paper">
+            <Card>
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
                   {errorMessage() ?? 'Failed to load cards.'}
@@ -219,7 +219,7 @@ export function CardBrowserPage(): JSX.Element {
           <Show
             when={galleryCards().length > 0}
             fallback={
-              <Card class="bg-paper">
+              <Card>
                 <CardContent class="py-6">
                   <p class="text-muted-foreground text-sm">
                     {filtersHideEveryCommandCard()

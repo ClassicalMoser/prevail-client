@@ -18,7 +18,7 @@ export const CommandCardUnitSupportSection = (props: {
   unitCatalog: Accessor<UnitType[] | undefined>;
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => (
-  <UiCard class="texture-leather-30 overflow-visible! bg-leather">
+  <UiCard surface="leather" class="overflow-visible!">
     <CardHeader>
       <CardTitle>Unit support</CardTitle>
       <CardDescription>Units this card can support.</CardDescription>

@@ -19,7 +19,7 @@ export const UnitCardArmySection = (props: {
   };
 
   return (
-    <Card class="texture-leather-30 bg-leather">
+    <Card surface="leather">
       <CardHeader>
         <CardTitle>Army</CardTitle>
         <CardDescription>Recruitment and rout behavior.</CardDescription>

@@ -123,7 +123,7 @@ export function PlayLobbyPage(): JSX.Element {
         </p>
       </div>
 
-      <Card class="texture-leather-30 bg-leather">
+      <Card surface="leather">
         <CardHeader>
           <CardTitle>New game</CardTitle>
           <CardDescription>

@@ -37,7 +37,7 @@ export const CommandCardDiscardModifiersSection = (props: {
   };
 
   return (
-    <UiCard class="texture-leather-30 bg-leather">
+    <UiCard surface="leather">
       <CardHeader>
         <CardTitle>Commit modifiers</CardTitle>
         <CardDescription>

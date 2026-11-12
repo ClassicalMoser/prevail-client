@@ -32,7 +32,7 @@ export const CommandCardRoundEffectSection = (props: {
   };
 
   return (
-    <UiCard class="texture-leather-30 bg-leather">
+    <UiCard surface="leather">
       <CardHeader>
         <CardTitle>Round effect</CardTitle>
         <CardDescription>Passive effect for the round.</CardDescription>

@@ -20,7 +20,7 @@ export const CommandCardCommandSection = (props: {
   };
 
   return (
-    <UiCard class="texture-leather-30 bg-leather">
+    <UiCard surface="leather">
       <CardHeader>
         <CardTitle>Command</CardTitle>
         <CardDescription>Primary command issued by this card.</CardDescription>

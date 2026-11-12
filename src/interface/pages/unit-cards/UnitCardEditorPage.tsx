@@ -49,7 +49,7 @@ export function UnitCardEditorPage(): JSX.Element {
         <Show
           when={editor.draft()}
           fallback={
-            <Card class="bg-paper">
+            <Card>
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
                   {editor.loadErrorMessage() ?? 'Unit card not found.'}
@@ -74,7 +74,7 @@ export function UnitCardEditorPage(): JSX.Element {
               />
 
               <Show when={editor.validationErrors().length > 0}>
-                <Card class="bg-paper">
+                <Card>
                   <CardContent class="py-6">
                     <p class="text-destructive text-sm font-medium">
                       Fix these issues before publishing or previewing:

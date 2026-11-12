@@ -140,7 +140,7 @@ export function ArmyEditorPage(): JSX.Element {
         <Show
           when={editor.draft()}
           fallback={
-            <Card class="bg-paper">
+            <Card>
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
                   {editor.loadErrorMessage() ?? 'Army not found.'}
@@ -159,7 +159,7 @@ export function ArmyEditorPage(): JSX.Element {
           {(army) => (
             <>
               <Show when={editor.shapeErrors().length > 0}>
-                <Card class="shrink-0 bg-paper">
+                <Card class="shrink-0">
                   <CardContent class="py-6">
                     <ul class="text-destructive list-disc space-y-1 pl-5 text-sm">
                       <For each={editor.shapeErrors()}>
@@ -171,7 +171,7 @@ export function ArmyEditorPage(): JSX.Element {
               </Show>
 
               <Show when={editor.update.isError}>
-                <Card class="shrink-0 bg-paper">
+                <Card class="shrink-0">
                   <CardContent class="py-6">
                     <p class="text-destructive text-sm">
                       {editor.update.error instanceof Error

@@ -20,7 +20,7 @@ export const UnitCardIdentitySection = (props: {
   };
 
   return (
-    <Card class="texture-leather-30 bg-leather">
+    <Card surface="leather">
       <CardHeader>
         <CardTitle>Identity</CardTitle>
         <CardDescription>Name, version, and card artwork.</CardDescription>
