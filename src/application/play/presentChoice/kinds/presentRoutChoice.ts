@@ -1,5 +1,5 @@
 import type { PlayChoicePresentation } from '@ports';
-import { routDiscardHint } from '@application/play/hints';
+import { routDiscardHint } from '@hints';
 import { textOrEmpty } from '../fill/textOrEmpty';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 

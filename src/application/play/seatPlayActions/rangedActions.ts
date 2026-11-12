@@ -1,4 +1,4 @@
-import { buildPerformRangedAttackSubmit } from '../selection';
+import { buildPerformRangedAttackSubmit } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
 export function createRangedActions(deps: SeatPlayActionsDeps): {

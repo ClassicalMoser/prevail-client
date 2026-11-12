@@ -1,4 +1,4 @@
-import { choiceListItems, commitRefuseEvent } from '../selection';
+import { choiceListItems, commitRefuseEvent } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
 export function createCommitActions(deps: SeatPlayActionsDeps): {

@@ -3,7 +3,7 @@ import {
   buildIssueCommandSubmit,
   issueCommandLabels,
   selectIssueCommand,
-} from '../selection';
+} from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 import { unlockDraft } from './unlockDraft';
 

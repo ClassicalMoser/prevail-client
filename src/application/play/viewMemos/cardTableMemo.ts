@@ -2,20 +2,20 @@ import type { Command, PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import type { PlayRemainingCommandsView } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { combatContextFromState } from '../stateViews/combatContextFromState';
-import type { CombatContextView } from '../stateViews/combatContextFromState';
-import { cardEconomyFromState } from '../stateViews/cardEconomyFromState';
-import type { CardEconomyView } from '../stateViews/cardEconomyFromState';
 import {
+  combatContextFromState,
+  cardEconomyFromState,
   formatCommandLabel,
   issuedCommandsFromState,
   playCardSlotsFromState,
   remainingCommandsBySide,
-} from '../stateViews/playVisibility';
+} from '@stateViews';
 import type {
+  CombatContextView,
+  CardEconomyView,
   IssuedCommandView,
   PlayCardSlotsView,
-} from '../stateViews/playVisibility';
+} from '@stateViews';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**

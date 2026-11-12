@@ -1,5 +1,5 @@
 import type { PlayerChoiceEvent } from '@classicalmoser/prevail-rules/domain';
-import { preflightPlayerChoice } from '../selection';
+import { preflightPlayerChoice } from '@selection';
 import type { SeatSubmission } from './createSeatSubmission';
 
 interface SubmitPlayerChoiceDeps {

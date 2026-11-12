@@ -4,7 +4,7 @@ import type {
   PlayerSide,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
-import { handCardsFromState, isCommitChoiceType } from '../selection';
+import { handCardsFromState, isCommitChoiceType } from '@selection';
 
 /**
  * Unit-support category printed on one hand card.

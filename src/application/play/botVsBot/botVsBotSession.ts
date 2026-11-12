@@ -8,8 +8,7 @@ import type {
   GameBotVsBotOutbound,
   GameSeatConnectionStatus,
 } from '@ports';
-import type { CardFlight } from '../board/cardFlight';
-import type { MovePlayback } from '../board/movePlayback';
+import type { CardFlight, MovePlayback } from '@board';
 import { foldStreamEvent } from '../session/foldStreamEvent';
 
 interface BotVsBotSessionDeps {

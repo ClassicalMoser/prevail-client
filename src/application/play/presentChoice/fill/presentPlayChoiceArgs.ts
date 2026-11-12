@@ -2,11 +2,8 @@ import type {
   Command,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { CombatContextView } from '@application/play/stateViews/combatContextFromState';
-import type {
-  ChoiceListItem,
-  SeatSelection,
-} from '@application/play/selection';
+import type { CombatContextView } from '@stateViews';
+import type { ChoiceListItem, SeatSelection } from '@selection';
 
 /**
  * Everything the choice rail needs besides the rules options themselves.

@@ -1,5 +1,5 @@
 import type { PlayChoicePresentation } from '@ports';
-import { commitHint } from '@application/play/hints';
+import { commitHint } from '@hints';
 import { textOrEmpty } from '../fill/textOrEmpty';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 

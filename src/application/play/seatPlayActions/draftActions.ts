@@ -1,4 +1,4 @@
-import { resetStagedSelection, undoStagedSelection } from '../selection';
+import { resetStagedSelection, undoStagedSelection } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
 export function createDraftActions(deps: SeatPlayActionsDeps): {

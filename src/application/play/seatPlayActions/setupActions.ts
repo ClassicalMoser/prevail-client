@@ -1,5 +1,5 @@
 import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
-import { selectSetupUnit } from '../selection';
+import { selectSetupUnit } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 import { unlockDraft } from './unlockDraft';
 

@@ -7,14 +7,15 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { projectBoardCells } from './boardCellView';
-import type { BoardCellView } from './boardCellView';
-import { gameOutcomeFromState } from './gameOutcome';
-import type { GameOutcome } from './gameOutcome';
+import {
+  projectBoardCells,
+  gameOutcomeFromState,
+  phaseLabel,
+  phaseSummaryFromState,
+  playerSideLabel,
+} from '@gameState';
+import type { BoardCellView, GameOutcome, PhaseSummary } from '@gameState';
 import type { GameStateStore } from './gameStateStore';
-import { phaseLabel, phaseSummaryFromState } from './phaseSummary';
-import type { PhaseSummary } from './phaseSummary';
-import { playerSideLabel } from './playerSideLabel';
 
 interface GameStateProjections {
   state: Accessor<GameState | undefined>;

@@ -3,8 +3,8 @@ import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor } from 'solid-js';
 import { useQuery } from '@tanstack/solid-query';
 import type { UseQueryResult } from '@tanstack/solid-query';
-import { recoverCommandCardDraft } from '@application/authoring/recoverCommandCardDraft';
-import type { RecoveredCommandCardDraft } from '@application/authoring/recoverCommandCardDraft';
+import { recoverCommandCardDraft } from '@authoring';
+import type { RecoveredCommandCardDraft } from '@authoring';
 import { useCommandCards } from '@application/serverPortsContext';
 import { commandCardKeys } from '../keys';
 

@@ -1,7 +1,7 @@
 import type { PlayChoicePresentation, PlaySupportCategory } from '@ports';
-import { assignUnitSupportHint } from '@application/play/hints';
-import { supportCategoryLabel } from '@application/play/labels/supportCategoryLabel';
-import { supportKind } from '@application/play/selection/phases/support/supportKind';
+import { assignUnitSupportHint } from '@hints';
+import { supportCategoryLabel } from '@labels';
+import { supportKind } from '@selection';
 import { textOrEmpty } from '../fill/textOrEmpty';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 

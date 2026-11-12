@@ -6,10 +6,8 @@ import type {
   PlayerChoiceEvent,
   ProjectedPlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
-import { cardFlightsFromEvent } from '../board/cardFlight';
-import type { CardFlight } from '../board/cardFlight';
-import { movePlaybackFromChoice } from '../board/movePlayback';
-import type { MovePlayback } from '../board/movePlayback';
+import { cardFlightsFromEvent, movePlaybackFromChoice } from '@board';
+import type { CardFlight, MovePlayback } from '@board';
 
 /** An event a table's socket delivers, as the server applied it. */
 type StreamEvent =

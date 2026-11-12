@@ -1,6 +1,5 @@
 import type { Accessor } from 'solid-js';
-import type { CardFlight } from '../board/cardFlight';
-import type { MovePlayback } from '../board/movePlayback';
+import type { CardFlight, MovePlayback } from '@board';
 import { foldStreamEvent } from './foldStreamEvent';
 import type {
   FailValidationResult,

@@ -28,54 +28,51 @@ import {
   selectionForOptions,
   toggleRoutDiscardCard,
   undoStagedSelection,
-  unitKey,
-} from './selection';
+} from '@selection';
+import { unitKey } from '@gameState';
 import type {
   CellHighlight,
   ChoiceListItem,
   PlayHighlights,
   SeatSelection,
-} from './selection';
+} from '@selection';
 import {
   boardOrientationForSeat,
   initiativeScreenEdge,
-} from './board/boardOrientation';
+  projectPlayBoardCells,
+} from '@board';
 import type {
   BoardOrientation,
   InitiativeEdge,
-} from './board/boardOrientation';
+  PlayBoardCellView,
+  CardFlight,
+  MovePlayback,
+  MovePlaybackFrame,
+} from '@board';
 import {
   formatCommandLabel,
   issuedCommandsFromState,
   playCardSlotsFromState,
   remainingCommandsBySide,
-} from './stateViews/playVisibility';
-import type {
-  IssuedCommandView,
-  PlayCardSlotView,
-} from './stateViews/playVisibility';
-import {
   cardEconomyFromState,
   formatCardEconomyMeter,
-} from './stateViews/cardEconomyFromState';
-import type {
-  CardEconomyView,
-  SideCardEconomy,
-} from './stateViews/cardEconomyFromState';
-import {
   combatContextFromState,
   engagementLabelAtCoordinate,
   formatCombatEngagementLine,
   formatCommitmentStatus,
   unitLabelsAtCoordinate,
-} from './stateViews/combatContextFromState';
+  setupUnitsByType,
+} from '@stateViews';
 import type {
+  CardEconomyView,
   CombatContextView,
   CombatUnitLabel,
   CommitmentStatusView,
-} from './stateViews/combatContextFromState';
-import { setupUnitsByType } from './stateViews/setupUnitsByType';
-import type { SetupUnitTypeGroup } from './stateViews/setupUnitsByType';
+  IssuedCommandView,
+  PlayCardSlotView,
+  SetupUnitTypeGroup,
+  SideCardEconomy,
+} from '@stateViews';
 import {
   ingestFoldedGameState,
   ingestSeatSnapshot,
@@ -85,10 +82,6 @@ import type {
   GameStateIngestChange,
   GameStateIngestPorts,
 } from './session/gameStateIngest';
-import type { PlayBoardCellView } from './board/playBoardCell';
-import type { CardFlight } from './board/cardFlight';
-import type { MovePlayback, MovePlaybackFrame } from './board/movePlayback';
-import { projectPlayBoardCells } from './board/playBoardProjection';
 import { handStripControl } from './stateViews/handStripControl';
 import type { HandStripControl } from './stateViews/handStripControl';
 import { presentPlayChoice } from './presentChoice';
@@ -109,19 +102,20 @@ import {
   commitHint,
   routDiscardHint,
   waitHint,
-} from './hints';
-import { formatPressureChip } from './labels/formatPressureChip';
-import { connectionStatusLabel } from './labels/connectionStatusLabel';
+} from '@hints';
 import {
+  formatPressureChip,
   armyDisplayName,
   armyLobbyOptionLabel,
-} from './labels/armyLobbyOptionLabel';
-import { lobbyArmyWarnings } from './labels/lobbyArmyWarnings';
+  lobbyArmyWarnings,
+  playerSideFromSelect,
+  cardStackAriaLabel,
+  sideHandLabel,
+} from '@labels';
+import { connectionStatusLabel } from './labels/connectionStatusLabel';
 import { hostedGameModeFromSelect } from './labels/hostedGameModeFromSelect';
-import { playerSideFromSelect } from './labels/playerSideFromSelect';
 import { useBotVsBotTable } from './botVsBot/useBotVsBotTable';
 import type { UseBotVsBotTableResult } from './botVsBot/useBotVsBotTable';
-import { cardStackAriaLabel, sideHandLabel } from './labels/playPileLabels';
 
 export {
   buildAssignUnitSupportSubmit,

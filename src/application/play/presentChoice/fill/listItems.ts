@@ -1,5 +1,5 @@
 import type { PlayChoiceListItem } from '@ports';
-import type { ChoiceListItem } from '@application/play/selection';
+import type { ChoiceListItem } from '@selection';
 
 /**
  * Button labels for a resolve-phase list.

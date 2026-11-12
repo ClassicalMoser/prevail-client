@@ -9,20 +9,19 @@ import {
   usePreviewCommandCardMutation,
   useStoredCommandCardQuery,
 } from '@application/queries';
-import { cloneDraft } from './cloneDraft';
+import { cloneDraft } from '@utils';
 import {
   clearCardEditorSession,
   getCardEditorSession,
   setCardEditorSession,
 } from './cardEditorSession';
-import { defaultCommandCardDraft } from './cardDraftDefaults';
+import { defaultCommandCardDraft, validateCommandCardDraft } from '@authoring';
 import { findCardListItem } from './findCardListItem';
 import {
   cardEditorIsLoading,
   cardEditorLoadError,
   publishedCardFace,
 } from './cardEditorLoad';
-import { validateCommandCardDraft } from './validateCommandCardDraft';
 
 function useCommandCardEditorState(
   cardId: Accessor<string | undefined>,

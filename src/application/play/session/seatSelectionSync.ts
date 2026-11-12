@@ -4,8 +4,8 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createMemo, untrack } from 'solid-js';
 import type { Accessor, Setter } from 'solid-js';
-import { resetStagedSelection } from '../selection';
-import type { SeatSelection } from '../selection';
+import { resetStagedSelection } from '@selection';
+import type { SeatSelection } from '@selection';
 import type { SeatSubmission } from './createSeatSubmission';
 
 function draftAligned(

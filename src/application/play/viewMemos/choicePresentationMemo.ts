@@ -1,11 +1,11 @@
 import type { PlayChoicePresentation } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import type { CombatContextView } from '../stateViews/combatContextFromState';
-import { commitSubjectFromState } from '../stateViews/commitSubjectFromState';
+import type { CombatContextView } from '@stateViews';
+import { commitSubjectFromState } from '@stateViews';
 import { presentPlayChoice } from '../presentChoice';
-import { commanderWithMovingUnit, issueCommandLabels } from '../selection';
-import type { ChoiceListItem } from '../selection';
+import { commanderWithMovingUnit, issueCommandLabels } from '@selection';
+import type { ChoiceListItem } from '@selection';
 import type { ChoiceGatesMemo } from './choiceGatesMemo';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 import type { SetupStripMemo } from './setupStripMemo';

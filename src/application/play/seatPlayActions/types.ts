@@ -7,7 +7,7 @@ import type {
   UnitInstance,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
-import type { ChoiceListItem, SeatSelection } from '../selection';
+import type { ChoiceListItem, SeatSelection } from '@selection';
 import type { SeatSubmission } from '../session/createSeatSubmission';
 
 interface SeatPlayActionsDeps {

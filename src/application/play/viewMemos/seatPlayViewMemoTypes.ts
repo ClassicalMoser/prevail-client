@@ -15,15 +15,14 @@ import type {
   PlaySetupUnitGroup,
 } from '@ports';
 import type { Accessor } from 'solid-js';
-import type { CardEconomyView } from '../stateViews/cardEconomyFromState';
-import type { MovePlayback } from '../board/movePlayback';
-import type { CombatContextView } from '../stateViews/combatContextFromState';
-import type { PlayBoardCellView } from '../board/playBoardCell';
 import type {
+  CardEconomyView,
+  CombatContextView,
   IssuedCommandView,
   PlayCardSlotsView,
-} from '../stateViews/playVisibility';
-import type { ChoiceListItem, SeatSelection } from '../selection';
+} from '@stateViews';
+import type { MovePlayback, PlayBoardCellView } from '@board';
+import type { ChoiceListItem, SeatSelection } from '@selection';
 
 /**
  * Inputs the seat session already owns.

@@ -1,8 +1,7 @@
 import type { GameSeatConnectionStatus } from '@ports';
 import { createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import type { CardFlight } from '../board/cardFlight';
-import type { MovePlayback } from '../board/movePlayback';
+import type { CardFlight, MovePlayback } from '@board';
 
 /**
  * What a table shows about its socket, apart from the game itself: whether it

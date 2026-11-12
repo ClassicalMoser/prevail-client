@@ -1,6 +1,6 @@
 import { coordinateSchema } from '@classicalmoser/prevail-rules/domain';
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
-import { handleCellClick, handleFacingClick } from '../selection';
+import { handleCellClick, handleFacingClick } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 import { unlockDraft } from './unlockDraft';
 

@@ -3,30 +3,29 @@ import {
   boardUnitView,
   projectBoardCells,
   unitInstanceLabel,
-} from './boardCellView';
-import type { BoardCellView, BoardUnitView } from './boardCellView';
-import {
   gameOutcomeDetail,
   gameOutcomeFromState,
   gameOutcomeHeadline,
-} from './gameOutcome';
-import type { GameOutcome } from './gameOutcome';
-import { createGameStateStore, plainGameState } from './gameStateStore';
-import type { GameStateIngest, GameStateStore } from './gameStateStore';
-import { phaseLabel } from './phaseSummary';
-import type { PhaseSummary } from './phaseSummary';
-import { initiativeLabel } from './initiativeLabel';
-import { playerSideLabel } from './playerSideLabel';
-import { createGameStateProjections } from './projections';
-import type { GameStateProjections } from './projections';
-import { unitMarkTemplate } from './unitMarkTemplate';
-import type { UnitMarkTemplate } from './unitMarkTemplate';
-import { unitFacingLabel } from './unitFacingLabel';
-import { commandersClusterLabel } from './commandersClusterLabel';
-import {
+  phaseLabel,
+  initiativeLabel,
+  playerSideLabel,
+  unitMarkTemplate,
+  unitFacingLabel,
+  commandersClusterLabel,
   boardCellAccessibleName,
   boardCoordinateLabel,
-} from './boardCellAccessibleName';
+} from '@gameState';
+import type {
+  BoardCellView,
+  BoardUnitView,
+  GameOutcome,
+  PhaseSummary,
+  UnitMarkTemplate,
+} from '@gameState';
+import { createGameStateStore, plainGameState } from './gameStateStore';
+import type { GameStateIngest, GameStateStore } from './gameStateStore';
+import { createGameStateProjections } from './projections';
+import type { GameStateProjections } from './projections';
 
 export {
   type BoardCellView,

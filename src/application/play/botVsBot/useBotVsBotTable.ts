@@ -11,26 +11,24 @@ import {
   projectBoardCells,
 } from '@application/gameState';
 import type { BoardCellView, GameOutcome } from '@application/gameState';
-import { phaseSummaryFromState } from '@application/gameState/phaseSummary';
+import { phaseSummaryFromState } from '@gameState';
 import { useAuth } from '@application/authContext';
 import { useGameBotVsBot } from '@application/serverPortsContext';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { commandedUnitsFromState } from '../board/commandedUnitsFromState';
-import { markCommandedBoardCells } from '../board/markCommandedBoardCells';
-import { handCardsFromState } from '../selection';
-import { cardEconomyFromState } from '../stateViews/cardEconomyFromState';
-import type { CardEconomyView } from '../stateViews/cardEconomyFromState';
-import { playCardSlotsFromState } from '../stateViews/playVisibility';
-import type { PlayCardSlotsView } from '../stateViews/playVisibility';
-import type { CardFlight } from '../board/cardFlight';
-import { hideAnimatedUnit } from '../board/hideAnimatedUnit';
-import type { MovePlayback } from '../board/movePlayback';
+import {
+  commandedUnitsFromState,
+  markCommandedBoardCells,
+  hideAnimatedUnit,
+} from '@board';
+import { handCardsFromState } from '@selection';
+import { cardEconomyFromState, playCardSlotsFromState } from '@stateViews';
+import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
+import type { CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
 import { createBotVsBotSession } from './botVsBotSession';
-import { botVsBotStepLabel } from './botVsBotStepLabel';
-import type { BotVsBotStepStatus } from './botVsBotStepLabel';
-import { canStepBotVsBot } from './canStepBotVsBot';
+import { botVsBotStepLabel, canStepBotVsBot } from '@botVsBot';
+import type { BotVsBotStepStatus } from '@botVsBot';
 
 /**
  * A bot-vs-bot table.

@@ -1,17 +1,17 @@
-import { cloneDraft } from './cloneDraft';
-import { validateCommandCardDraft } from './validateCommandCardDraft';
-import { useCommandCardEditor } from './useCommandCardEditor';
-import { useUnitCardEditor } from './useUnitCardEditor';
-import { unitArtworkUrlFromInput } from './cardDraftDefaults';
+import { cloneDraft } from '@utils';
 import {
+  validateCommandCardDraft,
+  unitArtworkUrlFromInput,
   isRestrictionType,
   restrictionsWithFilter,
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
   unitRestrictionIdsFromInput,
-} from './restrictionDraft';
-import { gameModeLabel } from './gameModeLabel';
+  gameModeLabel,
+} from '@authoring';
+import { useCommandCardEditor } from './useCommandCardEditor';
+import { useUnitCardEditor } from './useUnitCardEditor';
 import {
   armyUnitRosterChoices,
   armyUnitRosterFromInput,

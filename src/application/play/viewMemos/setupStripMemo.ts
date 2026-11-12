@@ -2,8 +2,8 @@ import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
 import type { PlaySetupUnitGroup } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { setupUnitsByType } from '../stateViews/setupUnitsByType';
-import type { SetupUnitTypeGroup } from '../stateViews/setupUnitsByType';
+import { setupUnitsByType } from '@stateViews';
+import type { SetupUnitTypeGroup } from '@stateViews';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**

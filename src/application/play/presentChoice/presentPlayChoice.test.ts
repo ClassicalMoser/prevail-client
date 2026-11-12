@@ -2,8 +2,8 @@ import type {
   LegalPlayerChoiceOptions,
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
-import { emptySelection } from '../selection';
-import type { ChoiceListItem } from '../selection';
+import { emptySelection } from '@selection';
+import type { ChoiceListItem } from '@selection';
 import type { PresentPlayChoiceArgs } from './fill/presentPlayChoiceArgs';
 import { presentPlayChoice } from './presentPlayChoice';
 

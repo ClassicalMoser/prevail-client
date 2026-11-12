@@ -2,7 +2,7 @@ import type { UnitSupport } from '@classicalmoser/prevail-rules/domain';
 import {
   buildAssignUnitSupportSubmit,
   selectAssignUnitSupportCard,
-} from '../selection';
+} from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 import { unlockDraft } from './unlockDraft';
 

@@ -1,5 +1,5 @@
 import type { PlayChoicePresentation } from '@ports';
-import { isCommitChoiceType } from '../selection';
+import { isCommitChoiceType } from '@selection';
 
 /**
  * Fields the hand strip needs when this choice is resolved on the cards.

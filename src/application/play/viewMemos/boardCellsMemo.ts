@@ -1,14 +1,15 @@
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { commandedUnitsFromState } from '../board/commandedUnitsFromState';
-import { hideAnimatedUnit } from '../board/hideAnimatedUnit';
-import { markCommandedBoardCells } from '../board/markCommandedBoardCells';
-import { movePreviewCoordinates } from '../board/movePreviewCoordinates';
-import type { PlayBoardCellView } from '../board/playBoardCell';
-import { projectPlayBoardCells } from '../board/playBoardProjection';
-import { legalDestinationsForUnit } from '../selection/phases/move/legalDestinationsForUnit';
-import { computeHighlights } from '../selection';
-import type { PlayHighlights } from '../selection';
+import {
+  commandedUnitsFromState,
+  hideAnimatedUnit,
+  markCommandedBoardCells,
+  movePreviewCoordinates,
+  projectPlayBoardCells,
+} from '@board';
+import type { PlayBoardCellView } from '@board';
+import { legalDestinationsForUnit, computeHighlights } from '@selection';
+import type { PlayHighlights } from '@selection';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 interface BoardCellsMemo {

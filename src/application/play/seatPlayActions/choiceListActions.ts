@@ -1,4 +1,4 @@
-import type { ChoiceListItem } from '../selection';
+import type { ChoiceListItem } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
 export function createChoiceListActions(deps: SeatPlayActionsDeps): {

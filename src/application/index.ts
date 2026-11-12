@@ -5,14 +5,8 @@ import {
 import {
   commandCardFaceDetail,
   unitCardFaceDetail,
-} from './cards/cardFaceDetail';
-import { commandCardListMarks, unitCardListMarks } from './cards/cardListMarks';
-import type {
-  CardListIcon,
-  CardListMark,
-  CardListRole,
-} from './cards/cardListMarks';
-import {
+  commandCardListMarks,
+  unitCardListMarks,
   browseCommandCards,
   openCommandCardBrowse,
   commandCardCommandChoices,
@@ -32,8 +26,13 @@ import {
   commandCardUnitTypeFromInput,
   commandCardBrowseActiveLabels,
   commandCardsInInitiativeOrder,
-} from './cards/browseCommandCards';
-import type { CommandCardBrowseQuery } from './cards/browseCommandCards';
+} from '@cards';
+import type {
+  CardListIcon,
+  CardListMark,
+  CardListRole,
+  CommandCardBrowseQuery,
+} from '@cards';
 import { AuthContext, useAuth } from './authContext';
 
 import {

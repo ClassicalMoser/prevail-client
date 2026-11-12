@@ -6,7 +6,7 @@ import {
   canConfirmPerformRangedAttack,
   commitRefuseEvent,
   hasStagedUndo,
-} from '../selection';
+} from '@selection';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**

@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { choiceListItems, isCommitChoiceType } from '../selection';
-import type { ChoiceListItem } from '../selection';
+import { choiceListItems, isCommitChoiceType } from '@selection';
+import type { ChoiceListItem } from '@selection';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**

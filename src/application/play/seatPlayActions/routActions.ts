@@ -1,4 +1,4 @@
-import { toggleRoutDiscardCard } from '../selection';
+import { toggleRoutDiscardCard } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 import { unlockDraft } from './unlockDraft';
 

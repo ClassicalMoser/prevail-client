@@ -17,22 +17,21 @@ import {
   armyWithUnitCount,
   armyWithoutCommandCard,
   armyWithoutUnit,
-} from './armyDraftEdits';
-import {
   armyCardAction,
   commandCardAction,
   commandCardForCard,
   unitTypeForCard,
-} from './armyCardAction';
-import type { ArmyCardAction, ArmyCardCatalogs } from './armyCardAction';
-import type { ArmyLensMode } from './armyLensModes';
-import {
   armyBudgetIsMet,
   isGameModeName,
   projectArmyBudget,
-} from './projectArmyBudget';
-import type { ArmyBudgetProjection } from './projectArmyBudget';
-import { validateArmyShape } from './validateArmyDraft';
+  validateArmyShape,
+} from '@authoring';
+import type {
+  ArmyCardAction,
+  ArmyCardCatalogs,
+  ArmyLensMode,
+  ArmyBudgetProjection,
+} from '@authoring';
 
 /**
  * UI pairing of a persisted {@link Army} with a mode lens for composition

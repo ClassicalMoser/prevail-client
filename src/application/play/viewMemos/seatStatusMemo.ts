@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { formatPressureChip } from '../labels/formatPressureChip';
-import { waitHint } from '../hints';
+import { formatPressureChip } from '@labels';
+import { waitHint } from '@hints';
 import type { CardTableMemo } from './cardTableMemo';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 

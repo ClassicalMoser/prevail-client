@@ -1,8 +1,8 @@
 import type { PlayHandCardView } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { handCardsFromState } from '../selection';
-import type { PlayHighlights } from '../selection';
+import { handCardsFromState } from '@selection';
+import type { PlayHighlights } from '@selection';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**

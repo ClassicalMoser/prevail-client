@@ -1,4 +1,4 @@
-import type { MovePlayback } from '../board/movePlayback';
+import type { MovePlayback } from '@board';
 import { createTableStream } from './createTableStream';
 
 /** A replay in progress. A commander with no frames is enough: the stream only holds it. */

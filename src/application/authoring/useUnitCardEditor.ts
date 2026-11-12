@@ -10,14 +10,13 @@ import {
   usePreviewUnitCardMutation,
   useStoredUnitCardQuery,
 } from '@application/queries';
-import { cloneDraft } from './cloneDraft';
+import { cloneDraft } from '@utils';
 import {
   clearCardEditorSession,
   getCardEditorSession,
   setCardEditorSession,
 } from './cardEditorSession';
-import { defaultUnitCardDraft } from './cardDraftDefaults';
-import { draftValidationMessages } from './draftValidationMessages';
+import { defaultUnitCardDraft, draftValidationMessages } from '@authoring';
 import { findCardListItem } from './findCardListItem';
 import {
   cardEditorIsLoading,

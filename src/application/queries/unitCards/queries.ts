@@ -3,8 +3,8 @@ import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor } from 'solid-js';
 import { useQuery } from '@tanstack/solid-query';
 import type { UseQueryResult } from '@tanstack/solid-query';
-import { recoverUnitCardDraft } from '@application/authoring/recoverUnitCardDraft';
-import type { RecoveredUnitCardDraft } from '@application/authoring/recoverUnitCardDraft';
+import { recoverUnitCardDraft } from '@authoring';
+import type { RecoveredUnitCardDraft } from '@authoring';
 import { useUnitCards } from '@application/serverPortsContext';
 import { unitCardKeys } from '../keys';
 

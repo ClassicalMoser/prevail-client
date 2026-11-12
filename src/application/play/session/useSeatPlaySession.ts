@@ -14,24 +14,25 @@ import type {
   PlaySetupUnitGroup,
   PlayViewIntents,
 } from '@ports';
-import type { PlayBoardCellView } from '../board/playBoardCell';
+import type { PlayBoardCellView, CardFlight, MovePlayback } from '@board';
 import { createMemo, createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import type { CardEconomyView } from '../stateViews/cardEconomyFromState';
-import type { CardFlight } from '../board/cardFlight';
-import type { MovePlayback } from '../board/movePlayback';
-import type { CombatContextView } from '../stateViews/combatContextFromState';
 import type {
+  CardEconomyView,
+  CombatContextView,
   IssuedCommandView,
   PlayCardSlotsView,
-} from '../stateViews/playVisibility';
+} from '@stateViews';
 import { createSeatPlayActions } from '../seatPlayActions';
 import { bindSeatSelection } from './seatSelectionSync';
 import { activateHandCard } from './activateHandCard';
-import { supportKind } from '../selection/phases/support/supportKind';
+import {
+  supportKind,
+  legalOptionsForSeat,
+  resetStagedSelection,
+} from '@selection';
 import { watchSeatStream } from './watchSeatStream';
-import { legalOptionsForSeat, resetStagedSelection } from '../selection';
-import type { SeatSelection } from '../selection';
+import type { SeatSelection } from '@selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
 import { createSeatSubmission } from './createSeatSubmission';
 import { createTableStream } from './createTableStream';

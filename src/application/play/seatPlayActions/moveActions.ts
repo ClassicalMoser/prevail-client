@@ -1,4 +1,4 @@
-import { commanderWithMovingUnit, toggleBringCommander } from '../selection';
+import { commanderWithMovingUnit, toggleBringCommander } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
 export function createMoveActions(deps: SeatPlayActionsDeps): {

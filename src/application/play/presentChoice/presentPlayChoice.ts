@@ -1,6 +1,6 @@
 import type { PlayChoicePresentation } from '@ports';
-import { choiceInstruction } from '../hints';
-import { playerChoiceTitle } from '../labels/playerChoiceTitle';
+import { choiceInstruction } from '@hints';
+import { playerChoiceTitle } from '@labels';
 import { idleChoice } from './fill/idleChoice';
 import type { PresentPlayChoiceArgs } from './fill/presentPlayChoiceArgs';
 import { presentCommitChoice } from './kinds/presentCommitChoice';
