@@ -102,6 +102,7 @@ function useSeatPlaySession(
     ((choice: PlayerChoiceEvent) => boolean) | undefined
   >();
   // A seat snapshot carries no mode; 'mini' stands until the route supplies one.
+  // TODO(misleading): the mode is only half of the key GameStateStore files the seat's state under, and nothing reads it back, so 'mini' is wrong for a standard game without anyone noticing. Settle whether a server seat belongs in the store built for the local engine at all, or the route supplies the mode.
   const [gameMode] = createSignal<GameModeName>('mini');
 
   // Legal options come from the rules snapshot for this side. The hook does not compute them.
