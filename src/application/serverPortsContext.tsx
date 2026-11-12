@@ -1,6 +1,7 @@
 import type {
   Armies,
   CommandCards,
+  GameBotVsBot,
   GameSeat,
   Games,
   ServerPorts,
@@ -30,6 +31,8 @@ const useGames = (): Games => useServerPorts().games;
 
 const useGameSeat = (): GameSeat => useServerPorts().gameSeat;
 
+const useGameBotVsBot = (): GameBotVsBot => useServerPorts().gameBotVsBot;
+
 const useCommandCards = (): CommandCards => useServerPorts().commandCards;
 
 const useUnitCards = (): UnitCards => useServerPorts().unitCards;
@@ -40,6 +43,7 @@ export {
   useArmies,
   useGames,
   useGameSeat,
+  useGameBotVsBot,
   useCommandCards,
   useUnitCards,
 };

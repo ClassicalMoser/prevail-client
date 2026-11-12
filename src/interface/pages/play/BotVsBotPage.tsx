@@ -10,6 +10,7 @@ import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { BotVsBotHeader } from './chrome/BotVsBotHeader';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
+import { useCardFlights } from './table/useCardFlights';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlaySeatPiles } from './table/PlaySeatPiles';
@@ -41,6 +42,7 @@ export function BotVsBotPage(): JSX.Element {
   const params = useParams({ from: '/admin/play/bot-vs-bot/$gameId' });
   const gameId = createMemo(() => params().gameId);
   const table = useBotVsBotTable(gameId);
+  useCardFlights(table.cardFlights);
 
   return (
     <main class="flex h-full min-h-0 flex-col overflow-hidden">
@@ -64,12 +66,14 @@ export function BotVsBotPage(): JSX.Element {
               farPiles={
                 <PlaySeatPiles
                   economy={() => table.cardEconomy().white}
+                  side="white"
                   align="start"
                 />
               }
               nearPiles={
                 <PlaySeatPiles
                   economy={() => table.cardEconomy().black}
+                  side="black"
                   align="start"
                 />
               }
@@ -100,7 +104,12 @@ export function BotVsBotPage(): JSX.Element {
                 />
               }
               board={
-                <BoardComponent board={table.board} cells={table.boardCells} />
+                <BoardComponent
+                  board={table.board}
+                  cells={table.boardCells}
+                  movePlayback={table.movePlayback}
+                  onMovePlaybackDone={table.onMovePlaybackDone}
+                />
               }
               initiative={
                 <PlayInitiativeMark

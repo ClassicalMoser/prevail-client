@@ -51,7 +51,10 @@ export function bindSeatSelection(args: {
     if (options === undefined) {
       return 'none';
     }
-    return `${options.choiceType}:${options.expectedEventNumber}`;
+    // The same choice can be asked twice running, so the choice alone is not an
+    // identity: the log's length says how far the round has come.
+    const round = args.readGameState()?.currentRoundState;
+    return `${options.choiceType}:${round?.roundNumber}:${round?.events.length}`;
   });
 
   createEffect((prevIdentity?: string) => {

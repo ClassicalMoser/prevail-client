@@ -1,89 +1,24 @@
 import type {
-  CardStateForVisibility,
   Game,
-  GameForVisibility,
   GameModeName,
   GameState,
-  GameStateForVisibility,
-  GameStateVisibility,
 } from '@classicalmoser/prevail-rules/domain';
 import type { GameStorage, PortResponse } from '@domain';
 
 /**
- * Copy the shared game-state fields and attach one narrowed card state.
- * Spreading the wide {@link GameState} keeps the union, so the card state is set by name.
- */
-function stateForVisibility<V extends GameStateVisibility>(
-  gameState: GameState,
-  cardState: CardStateForVisibility<V>,
-): GameStateForVisibility<V> {
-  const next: GameStateForVisibility<V> = {
-    currentRoundNumber: gameState.currentRoundNumber,
-    currentRoundState: gameState.currentRoundState,
-    currentInitiative: gameState.currentInitiative,
-    cardState,
-    reservedUnits: gameState.reservedUnits,
-    routedUnits: gameState.routedUnits,
-    lostCommanders: gameState.lostCommanders,
-    boardState: gameState.boardState,
-  };
-  if (gameState.winner !== undefined) {
-    next.winner = gameState.winner;
-  }
-  return next;
-}
-
-/**
- * Replace `existing.gameState` when the next snapshot uses the same card visibility.
- * A mismatch returns undefined.
+ * Replace `existing.gameState` with the next snapshot.
+ * A stored {@link Game} is the authoritative record, so only an authoritative
+ * state may replace its state. Any other visibility returns undefined.
+ *
+ * @param existing - The stored game.
+ * @param gameState - The next state, at any visibility.
+ * @returns The game with its state replaced, or undefined on a visibility mismatch.
  */
 function gameWithState(existing: Game, gameState: GameState): Game | undefined {
-  const cardState = gameState.cardState;
-
-  if (existing.gameState.cardState.visibility === 'authoritative') {
-    if (cardState.visibility !== 'authoritative') {
-      return undefined;
-    }
-    const state = stateForVisibility(gameState, cardState);
-    const next: GameForVisibility<'authoritative'> = {
-      ...existing,
-      gameState: state,
-    };
-    return next;
-  }
-
-  if (existing.gameState.cardState.visibility === 'whiteSeen') {
-    if (cardState.visibility !== 'whiteSeen') {
-      return undefined;
-    }
-    const state = stateForVisibility(gameState, cardState);
-    const next: GameForVisibility<'whiteSeen'> = {
-      ...existing,
-      gameState: state,
-    };
-    return next;
-  }
-
-  if (existing.gameState.cardState.visibility === 'spectator') {
-    if (cardState.visibility !== 'spectator') {
-      return undefined;
-    }
-    const state = stateForVisibility(gameState, cardState);
-    const next: GameForVisibility<'spectator'> = {
-      ...existing,
-      gameState: state,
-    };
-    return next;
-  }
-
-  if (cardState.visibility !== 'blackSeen') {
+  if (gameState.visibility !== 'authoritative') {
     return undefined;
   }
-  const state = stateForVisibility(gameState, cardState);
-  const next: GameForVisibility<'blackSeen'> = {
-    ...existing,
-    gameState: state,
-  };
+  const next: Game = { ...existing, gameState };
   return next;
 }
 

@@ -1,25 +1,26 @@
-import type { BotVsBotStepData } from '@classicalmoser/prevail-contracts';
+/**
+ * Where the watch stands after the last step.
+ * `played` means a choice landed. `refused` means the server had none to play.
+ * No status yet means the board is still the opening position.
+ */
+type BotVsBotStepStatus = 'played' | 'refused';
 
 /**
- * One sentence for the last step this watch page played.
- * No status yet means the board is still the opening position from create or get.
- * `stuck` is the end of useful stepping: another call returns the same board.
+ * One sentence for the last step this watch page asked for.
+ * `refused` is the end of useful stepping: another step plays nothing.
  */
-function botVsBotStepLabel(status?: BotVsBotStepData['status']): string {
+function botVsBotStepLabel(status?: BotVsBotStepStatus): string {
   if (status === undefined) {
     const opening = 'No choice has been played yet.';
     return opening;
   }
-  if (status === 'awaitingChoice') {
+  if (status === 'played') {
     const ready = 'Ready for the next choice.';
     return ready;
   }
-  if (status === 'gameOver') {
-    const over = 'The game is over.';
-    return over;
-  }
-  const stuck = 'No legal choice. The board is unchanged.';
-  return stuck;
+  const refused = 'No legal choice. The board is unchanged.';
+  return refused;
 }
 
 export { botVsBotStepLabel };
+export type { BotVsBotStepStatus };

@@ -18,6 +18,8 @@ import {
   subscribeRouteGame,
 } from './gameStateIngest';
 import type { GameStateIngestPorts } from './gameStateIngest';
+import type { CardFlight } from '../board/cardFlight';
+import type { MovePlayback } from '../board/movePlayback';
 import { createSeatStreamSession } from './seatStreamSession';
 
 /**
@@ -31,13 +33,15 @@ function watchSeatStream(args: {
   gameId: Accessor<string>;
   side: Accessor<PlayerSide>;
   gameMode: Accessor<GameModeName>;
-  setGameMode: Setter<GameModeName>;
   getAccessToken: AccessTokenGetter;
   connect: GameSeat['connect'];
   readGameState: () => GameState | undefined;
   ingestPorts: GameStateIngestPorts;
   setConnectionStatus: Setter<GameSeatConnectionStatus>;
   setChoiceRejected: Setter<FailValidationResult | undefined>;
+  setStreamFault: Setter<string | undefined>;
+  setMovePlayback: Setter<MovePlayback | undefined>;
+  setCardFlights: Setter<CardFlight[]>;
   setChoicePending: Setter<boolean>;
   setLastAttempt: Setter<PlayerChoiceEvent | undefined>;
   setSendChoice: Setter<((choice: PlayerChoiceEvent) => boolean) | undefined>;
@@ -46,15 +50,17 @@ function watchSeatStream(args: {
     const id = args.gameId();
     const humanSide = args.side();
     const getAccessToken = untrack(() => args.getAccessToken);
-    const initialGameMode = untrack(() => args.gameMode());
+    const routeGameMode = untrack(() => args.gameMode());
 
     // Drop anything the previous game left in flight before the socket opens.
     args.setConnectionStatus('connecting');
     args.setChoiceRejected(undefined);
+    args.setStreamFault(undefined);
     args.setChoicePending(false);
+    args.setMovePlayback(undefined);
     args.setLastAttempt(undefined);
     args.setSendChoice(undefined);
-    subscribeRouteGame(args.ingestPorts, id, initialGameMode);
+    subscribeRouteGame(args.ingestPorts, id, routeGameMode);
 
     const session = createSeatStreamSession({
       gameId: id,
@@ -62,17 +68,27 @@ function watchSeatStream(args: {
       connect: (connectArgs) => args.connect(connectArgs),
       getAccessToken: () => getAccessToken(['game:play']),
       readGameState: args.readGameState,
-      initialGameMode,
+      gameMode: routeGameMode,
       onStatus: args.setConnectionStatus,
-      onSnapshot: (game) => {
-        args.setGameMode(game.gameMode);
-        ingestSeatSnapshot(args.ingestPorts, game);
+      onSnapshot: (gameState) => {
+        ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
         args.setChoiceRejected(undefined);
+        // A readable snapshot means the stream is healthy again.
+        args.setStreamFault(undefined);
       },
       onFoldedState: (change) => {
         ingestFoldedGameState(args.ingestPorts, change);
       },
+      onCardFlights: (flights) => {
+        args.setCardFlights(flights);
+      },
+      onMovePlayback: (playback) => {
+        args.setMovePlayback(playback);
+      },
       onRejected: args.setChoiceRejected,
+      onStreamFault: (reason) => {
+        args.setStreamFault(reason);
+      },
       onUnlockPending: () => {
         args.setChoicePending(false);
       },

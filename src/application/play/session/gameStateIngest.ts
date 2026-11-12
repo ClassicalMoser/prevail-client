@@ -2,7 +2,6 @@ import type {
   GameModeName,
   GameState,
 } from '@classicalmoser/prevail-rules/domain';
-import type { SeatGameSnapshot } from './seatStreamSession';
 
 interface GameStateIngestChange {
   gameId: string;
@@ -24,17 +23,18 @@ function subscribeRouteGame(
   ports.setSubscribedGame(gameId, gameMode);
 }
 
-/** Authoritative seat snapshot → subscription + ingest. */
+/**
+ * Seat snapshot → ingest. The snapshot is a bare state, so the route's id and
+ * mode (already bound by {@link subscribeRouteGame}) say which game it is for.
+ */
 function ingestSeatSnapshot(
   ports: GameStateIngestPorts,
-  snapshot: SeatGameSnapshot,
+  gameId: string,
+  gameMode: GameModeName,
+  gameState: GameState,
 ): void {
-  ports.setSubscribedGame(snapshot.id, snapshot.gameMode);
-  ports.ingest({
-    gameId: snapshot.id,
-    gameMode: snapshot.gameMode,
-    gameState: snapshot.gameState,
-  });
+  const change: GameStateIngestChange = { gameId, gameMode, gameState };
+  ports.ingest(change);
 }
 
 /** Folded mid-round event → ingest (subscription already set). */

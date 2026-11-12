@@ -1,10 +1,11 @@
-import type { BoardOrientation } from '@application';
+import type { BoardOrientation, MovePlayback } from '@application';
 import type { Board, UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import { createMemo, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { AnchoredPublishedCardPreview } from '@interface/components';
 import singleTile from '../../assets/singleTile.png';
 import { BoardCell } from './BoardCell';
+import { BoardMoveToken } from './BoardMoveToken';
 import { boardGridClass } from './boardCellClass';
 import { boardGridLayout } from './boardGridLayout';
 import type { BoardCellViewProps } from './types';
@@ -27,6 +28,10 @@ function BoardComponent(props: {
    * Facing art stays in domain orientation; the frame turns the whole grid.
    */
   orientation?: Accessor<BoardOrientation>;
+  /** A move to replay as a travelling token over the grid. */
+  movePlayback?: Accessor<MovePlayback | undefined>;
+  /** The replay ran its course. */
+  onMovePlaybackDone?: () => void;
   onCellClick?: (coordinate: string) => void;
   onFacingClick?: (coordinate: string, facing: UnitFacing) => void;
   onMovePreview?: (coordinate: string) => void;
@@ -87,6 +92,15 @@ function BoardComponent(props: {
                   </div>
                 )}
               </For>
+              <Show when={props.movePlayback}>
+                {(playback) => (
+                  <BoardMoveToken
+                    playback={playback()}
+                    rows={rows}
+                    onDone={() => props.onMovePlaybackDone?.()}
+                  />
+                )}
+              </Show>
             </div>
           </div>
           <Show when={hover.hoverCard()}>

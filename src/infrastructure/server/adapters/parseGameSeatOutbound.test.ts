@@ -1,33 +1,6 @@
 import type { GameSeatOutbound } from '@ports';
 
-import {
-  parseGameSeatOutbound,
-  structuralGameSnapshot,
-} from './parseGameSeatOutbound';
-
-describe('structural game snapshot', () => {
-  it('accepts a payload with id, gameMode, and gameState object', () => {
-    expect.hasAssertions();
-    const payload = {
-      id: 'game-1',
-      gameMode: 'mini',
-      gameState: { currentRoundNumber: 1 },
-    };
-    const snapshot = structuralGameSnapshot(payload);
-
-    expect(snapshot?.id).toBe('game-1');
-  }, 1000);
-
-  it('rejects a payload missing gameState', () => {
-    expect.hasAssertions();
-    const snapshot = structuralGameSnapshot({
-      id: 'game-1',
-      gameMode: 'mini',
-    });
-
-    expect(snapshot).toBeUndefined();
-  }, 1000);
-});
+import { parseGameSeatOutbound } from './parseGameSeatOutbound';
 
 describe('parse game seat outbound', () => {
   it('returns nothing for invalid JSON', () => {
@@ -61,25 +34,23 @@ describe('parse game seat outbound', () => {
     );
   }, 1000);
 
-  it('ingests a structural gameSnapshot when zod rejects the payload', () => {
+  it('raises a stream fault for an unreadable gameSnapshot', () => {
     expect.hasAssertions();
     const message = parseGameSeatOutbound(
       'white',
       JSON.stringify({
         type: 'gameSnapshot',
-        payload: {
-          id: 'game-1',
-          gameMode: 'mini',
-          gameState: { currentRoundNumber: 1 },
-        },
+        payload: { visibility: 'whiteSeen' },
       }),
     );
-    // Narrow the union so the assertion can read the snapshot id.
-    const snapshot = message as
-      | Extract<GameSeatOutbound, { type: 'gameSnapshot' }>
+    // Narrow the union so the assertion can read the fault reason.
+    const fault = message as
+      | Extract<GameSeatOutbound, { type: 'streamFault' }>
       | undefined;
 
-    expect(snapshot?.type).toBe('gameSnapshot');
-    expect(snapshot?.payload.id).toBe('game-1');
+    expect(fault?.type).toBe('streamFault');
+    expect(fault?.payload.reason).toMatch(
+      /^The server sent a game state this client cannot read\. .+/u,
+    );
   }, 1000);
 });

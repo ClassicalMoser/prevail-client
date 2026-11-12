@@ -2,7 +2,7 @@ import { canStepBotVsBot } from './canStepBotVsBot';
 
 /** The step button's gate. Copy for each status lives in `botVsBotStepLabel`. */
 describe('whether a bot-vs-bot watch can step', () => {
-  it('allows the opening position and a waiting game, and refuses the rest', () => {
+  it('allows the opening position and a played step, and refuses the rest', () => {
     expect.hasAssertions();
 
     const open = canStepBotVsBot({
@@ -14,7 +14,7 @@ describe('whether a bot-vs-bot watch can step', () => {
       hasGame: true,
       pending: false,
       outcomeOngoing: true,
-      stepStatus: 'awaitingChoice',
+      stepStatus: 'played',
     });
     const missing = canStepBotVsBot({
       hasGame: false,
@@ -25,19 +25,18 @@ describe('whether a bot-vs-bot watch can step', () => {
       hasGame: true,
       pending: true,
       outcomeOngoing: true,
-      stepStatus: 'awaitingChoice',
+      stepStatus: 'played',
     });
     const stuck = canStepBotVsBot({
       hasGame: true,
       pending: false,
       outcomeOngoing: true,
-      stepStatus: 'stuck',
+      stepStatus: 'refused',
     });
     const over = canStepBotVsBot({
       hasGame: true,
       pending: false,
       outcomeOngoing: false,
-      stepStatus: 'gameOver',
     });
 
     expect([open, ready, missing, pending, stuck, over]).toStrictEqual([

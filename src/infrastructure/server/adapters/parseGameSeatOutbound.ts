@@ -3,12 +3,7 @@ import {
   whiteInGameWsContract,
 } from '@classicalmoser/prevail-contracts';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
-import type { GameSeatOutbound } from '@ports';
-
-type GameSnapshotPayload = Extract<
-  GameSeatOutbound,
-  { type: 'gameSnapshot' }
->['payload'];
+import type { GameSeatOutbound, GameSeatStreamFault } from '@ports';
 
 type SideContract = typeof whiteInGameWsContract | typeof blackInGameWsContract;
 
@@ -19,34 +14,44 @@ function contractForSide(side: PlayerSide): SideContract {
   return blackInGameWsContract;
 }
 
+/** The part of a zod issue the rejection text reads. */
+interface SnapshotIssue {
+  path: PropertyKey[];
+  message: string;
+}
+
+/** How many validation issues the rejection text lists before it elides the rest. */
+const MAX_LISTED_ISSUES = 3;
+
 /**
- * Minimal shape required to paint the board when full zod validation fails.
- * Fields beyond id / gameMode / gameState are trusted from the server envelope.
+ * Build the stream fault for a game snapshot that failed validation.
+ * The seat has no state to paint and the player did nothing wrong, so this is
+ * a server fault with the reason spelled out: which fields the schema
+ * rejected and why.
+ *
+ * @param issues - The schema issues from the failed parse.
+ * @returns A `streamFault` message carrying an explicit reason.
  */
-function structuralGameSnapshot(
-  payload: unknown,
-): GameSnapshotPayload | undefined {
-  if (payload === null || typeof payload !== 'object') {
-    return undefined;
-  }
-  if (
-    !('id' in payload) ||
-    !('gameMode' in payload) ||
-    !('gameState' in payload)
-  ) {
-    return undefined;
-  }
-  const { id, gameMode, gameState } = payload;
-  if (typeof id !== 'string' || typeof gameMode !== 'string') {
-    return undefined;
-  }
-  if (gameState === null || typeof gameState !== 'object') {
-    return undefined;
-  }
-  // Server is source of truth; only the envelope was shape-checked above.
-  // Full GameForVisibility is too large to reconstruct field-by-field here.
-  const snapshot: GameSnapshotPayload = payload as GameSnapshotPayload;
-  return snapshot;
+function unreadableSnapshotFault(
+  issues: readonly SnapshotIssue[],
+): GameSeatStreamFault {
+  // List a few issues as "path: message" so the cause is visible, not just the fact.
+  const listed = issues
+    .slice(0, MAX_LISTED_ISSUES)
+    .map((issue) => {
+      const path = issue.path.map(String).join('.');
+      return `${path === '' ? '(root)' : path}: ${issue.message}`;
+    })
+    .join('; ');
+  const hidden = issues.length - MAX_LISTED_ISSUES;
+  const more = hidden > 0 ? ` (+${hidden} more)` : '';
+  const message: GameSeatStreamFault = {
+    type: 'streamFault',
+    payload: {
+      reason: `The server sent a game state this client cannot read. ${listed}${more}`,
+    },
+  };
+  return message;
 }
 
 function readEnvelope(
@@ -64,8 +69,9 @@ function readEnvelope(
 
 /**
  * Parse a seat WebSocket text frame into a typed outbound message.
- * Undefined when the frame is not usable. Structural gameSnapshot and
- * synthetic choiceRejected keep the seat recoverable when zod rejects.
+ * Undefined when the frame is not usable. An unreadable gameSnapshot becomes a
+ * `streamFault` with an explicit reason; an unreadable choiceRejected becomes a
+ * synthetic `choiceRejected`.
  */
 function parseGameSeatOutbound(
   side: PlayerSide,
@@ -95,11 +101,11 @@ function parseGameSeatOutbound(
         console.error('Seat WS: invalid playerChoice', parsed.error);
         return undefined;
       }
-      const message = {
-        type: 'playerChoice' as const,
+      const message: GameSeatOutbound = {
+        type: 'playerChoice',
         payload: parsed.data,
       };
-      return message as GameSeatOutbound;
+      return message;
     }
     case 'gameEffect': {
       const parsed = outbound.gameEffect.safeParse(payload);
@@ -107,59 +113,45 @@ function parseGameSeatOutbound(
         console.error('Seat WS: invalid gameEffect', parsed.error);
         return undefined;
       }
-      const message = {
-        type: 'gameEffect' as const,
+      const message: GameSeatOutbound = {
+        type: 'gameEffect',
         payload: parsed.data,
       };
-      return message as GameSeatOutbound;
+      return message;
     }
     case 'gameSnapshot': {
       const parsed = outbound.gameSnapshot.safeParse(payload);
       if (parsed.success) {
-        const message = {
-          type: 'gameSnapshot' as const,
+        const message: GameSeatOutbound = {
+          type: 'gameSnapshot',
           payload: parsed.data,
         };
-        return message as GameSeatOutbound;
+        return message;
       }
-      const structural = structuralGameSnapshot(payload);
-      if (structural !== undefined) {
-        console.error(
-          'Seat WS: gameSnapshot failed schema; ingesting structural payload',
-          parsed.error,
-        );
-        const message = {
-          type: 'gameSnapshot' as const,
-          payload: structural,
-        };
-        return message as GameSeatOutbound;
-      }
-      console.error(
-        'Seat WS: invalid gameSnapshot — state will stay empty',
-        parsed.error,
-        payload,
-      );
-      return undefined;
+      // No fallback: a state that fails the schema is surfaced, not painted.
+      console.error('Seat WS: invalid gameSnapshot', parsed.error, payload);
+      const fault = unreadableSnapshotFault(parsed.error.issues);
+      return fault;
     }
     case 'choiceRejected': {
       const parsed = outbound.choiceRejected.safeParse(payload);
       if (!parsed.success) {
         console.error('Seat WS: invalid choiceRejected', parsed.error);
-        const message = {
-          type: 'choiceRejected' as const,
+        const message: GameSeatOutbound = {
+          type: 'choiceRejected',
           payload: {
-            result: false as const,
+            result: false,
             errorReason:
               'Choice rejected (unreadable server payload). You can retry.',
           },
         };
-        return message as GameSeatOutbound;
+        return message;
       }
-      const message = {
-        type: 'choiceRejected' as const,
+      const message: GameSeatOutbound = {
+        type: 'choiceRejected',
         payload: parsed.data,
       };
-      return message as GameSeatOutbound;
+      return message;
     }
     default: {
       console.error('Seat WS: unknown outbound type', type);
@@ -168,4 +160,9 @@ function parseGameSeatOutbound(
   }
 }
 
-export { contractForSide, parseGameSeatOutbound, structuralGameSnapshot };
+export {
+  contractForSide,
+  parseGameSeatOutbound,
+  readEnvelope,
+  unreadableSnapshotFault,
+};

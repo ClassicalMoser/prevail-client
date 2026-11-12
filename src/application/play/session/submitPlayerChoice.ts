@@ -1,13 +1,11 @@
 import type {
   FailValidationResult,
-  GameState,
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
-import { patchEventNumber, preflightPlayerChoice } from '../selection';
+import { preflightPlayerChoice } from '../selection';
 
 interface SubmitPlayerChoiceDeps {
   choicePending: () => boolean;
-  readGameState: () => GameState | undefined;
   sendChoice: () => ((choice: PlayerChoiceEvent) => boolean) | undefined;
   setChoicePending: (pending: boolean) => void;
   setLastAttempt: (choice: PlayerChoiceEvent | undefined) => void;
@@ -25,15 +23,11 @@ function submitPlayerChoice(
   if (deps.choicePending()) {
     return;
   }
-  const state = deps.readGameState();
-  const eventNumber =
-    state?.currentRoundState.events.length ?? choice.eventNumber;
-  const payload = patchEventNumber(choice, eventNumber);
-  const preflight = preflightPlayerChoice(payload);
+  const preflight = preflightPlayerChoice(choice);
   if (!preflight.ok) {
     console.error('Seat WS: local playerChoice schema failed', preflight);
     deps.setChoicePending(false);
-    deps.setLastAttempt(payload);
+    deps.setLastAttempt(choice);
     deps.setChoiceRejected({
       errorReason: preflight.errorReason,
       result: false,

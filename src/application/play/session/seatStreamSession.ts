@@ -1,4 +1,8 @@
 import { plainGameState } from '@application/gameState';
+import { cardFlightsFromEvent } from '../board/cardFlight';
+import type { CardFlight } from '../board/cardFlight';
+import { movePlaybackFromChoice } from '../board/movePlayback';
+import type { MovePlayback } from '../board/movePlayback';
 import { applyEvent } from '@classicalmoser/prevail-rules/domain';
 import type {
   FailValidationResult,
@@ -14,26 +18,28 @@ import type {
   GameSeatOutbound,
 } from '@ports';
 import {
+  logMovePlayback,
   logSeatStreamInbound,
   logSeatStreamOutbound,
   logSeatStreamSnapshotRequest,
 } from './logSeatStream';
 
-interface SeatGameSnapshot {
-  id: string;
-  gameMode: GameModeName;
-  gameState: GameState;
-}
-
 interface SeatStreamSessionCallbacks {
   onStatus: (status: GameSeatConnectionStatus) => void;
-  onSnapshot: (game: SeatGameSnapshot) => void;
+  /** The seat-visible state the server sent on connect or on request. */
+  onSnapshot: (gameState: GameState) => void;
   onFoldedState: (change: {
     gameId: string;
     gameMode: GameModeName;
     gameState: GameState;
   }) => void;
+  /** Cards are about to move: the table still shows where they are. */
+  onCardFlights: (flights: CardFlight[]) => void;
+  /** A move event arrived: replay it. Undefined clears a replay in progress. */
+  onMovePlayback: (playback: MovePlayback | undefined) => void;
   onRejected: (rejection: FailValidationResult) => void;
+  /** The server sent something unreadable. Not a rejection: nothing to retry. */
+  onStreamFault: (reason: string) => void;
   /** Cleared when a snapshot lands or a fold fails open for resync. */
   onUnlockPending: () => void;
   /** Omit or pass `undefined` when the socket cannot send. */
@@ -46,7 +52,8 @@ interface SeatStreamSessionDeps extends SeatStreamSessionCallbacks {
   connect: GameSeat['connect'];
   getAccessToken: () => Promise<string | undefined>;
   readGameState: () => GameState | undefined;
-  initialGameMode: GameModeName;
+  /** The route's game mode. A snapshot carries only state, so it is not updated. */
+  gameMode: GameModeName;
 }
 
 interface SeatStreamSession {
@@ -70,7 +77,6 @@ function createSeatStreamSession(
   let connection: GameSeatConnection | undefined = undefined;
   let unsubStatus = unsubscribeNothing;
   let unsubMessages = unsubscribeNothing;
-  let activeGameMode: GameModeName = deps.initialGameMode;
 
   const requestSnapshot = (): boolean => {
     if (connection === undefined) {
@@ -86,14 +92,10 @@ function createSeatStreamSession(
     }
     switch (message.type) {
       case 'gameSnapshot': {
-        const game = message.payload;
         logSeatStreamInbound(message);
-        activeGameMode = game.gameMode;
-        deps.onSnapshot({
-          id: game.id,
-          gameMode: game.gameMode,
-          gameState: game.gameState as GameState,
-        });
+        // A snapshot is the truth now: drop any replay and show it.
+        deps.onMovePlayback(undefined);
+        deps.onSnapshot(message.payload);
         deps.onUnlockPending();
         break;
       }
@@ -116,11 +118,34 @@ function createSeatStreamSession(
             before: current,
             after: next,
           });
+          // The replay is read from the state before the move, and started
+          // once the move is folded in, so the board can hide the unit's
+          // resting cell the moment it holds the finished move.
+          const payload = message.payload;
+          const playback =
+            payload.eventType === 'playerChoice'
+              ? movePlaybackFromChoice(current, payload)
+              : undefined;
+          // Flights read where cards sit now, so they go out before the fold.
+          const flights = cardFlightsFromEvent(payload);
+          if (flights.length > 0) {
+            deps.onCardFlights(flights);
+          }
           deps.onFoldedState({
             gameId: deps.gameId,
-            gameMode: activeGameMode,
+            gameMode: deps.gameMode,
             gameState: next,
           });
+          if (
+            payload.eventType === 'playerChoice' &&
+            (payload.choiceType === 'moveUnit' ||
+              payload.choiceType === 'moveCommander')
+          ) {
+            logMovePlayback(playback?.frames.length);
+          }
+          if (playback !== undefined) {
+            deps.onMovePlayback(playback);
+          }
         } catch (error) {
           logSeatStreamInbound(message, {
             before: current,
@@ -138,6 +163,13 @@ function createSeatStreamSession(
             });
           }
         }
+        break;
+      }
+      case 'streamFault': {
+        logSeatStreamInbound(message);
+        // Nothing the player sent is pending on a fault, so release the lock.
+        deps.onUnlockPending();
+        deps.onStreamFault(message.payload.reason);
         break;
       }
       case 'choiceRejected': {
@@ -212,7 +244,6 @@ function createSeatStreamSession(
 }
 
 export {
-  type SeatGameSnapshot,
   type SeatStreamSessionCallbacks,
   type SeatStreamSessionDeps,
   type SeatStreamSession,

@@ -2,6 +2,7 @@ import type { AccessTokenGetter, ServerPorts } from '@ports';
 import {
   createArmiesAdapter,
   createCommandCardsAdapter,
+  createGameBotVsBotAdapter,
   createGameSeatAdapter,
   createGamesAdapter,
   createUnitCardsAdapter,
@@ -46,6 +47,7 @@ export function createServerPorts(
     armies: createArmiesAdapter(armyResources),
     games: createGamesAdapter(gameResources),
     gameSeat: createGameSeatAdapter(WS_URL),
+    gameBotVsBot: createGameBotVsBotAdapter(WS_URL),
     commandCards: createCommandCardsAdapter(commandCardResources),
     unitCards: createUnitCardsAdapter(unitCardResources),
   };

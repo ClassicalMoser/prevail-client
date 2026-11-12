@@ -1,26 +1,22 @@
-import type { BotVsBotStepData } from '@classicalmoser/prevail-contracts';
+import type { BotVsBotStepStatus } from './botVsBotStepLabel';
 
 /**
- * Whether the watch page may post another step.
- * A missing game, a request already in flight, a finished match, or a stuck
- * selector all refuse. `awaitingChoice` and the opening position allow it.
- * Do not retry a step that is still running — that call would play the next choice.
+ * Whether the watch page may ask for another step.
+ * A missing game, a step already in flight, a finished match, or a refused
+ * step all say no. The opening position and a played step say yes.
+ * Do not step while one is running — the next step would play the next choice.
  */
 function canStepBotVsBot(args: {
   hasGame: boolean;
   pending: boolean;
   outcomeOngoing: boolean;
-  stepStatus?: BotVsBotStepData['status'];
+  stepStatus?: BotVsBotStepStatus;
 }): boolean {
-  if (!args.hasGame || args.pending || !args.outcomeOngoing) {
-    const blocked = false;
-    return blocked;
-  }
-  if (args.stepStatus === 'stuck' || args.stepStatus === 'gameOver') {
-    const blocked = false;
-    return blocked;
-  }
-  const allowed = true;
+  const allowed =
+    args.hasGame &&
+    !args.pending &&
+    args.outcomeOngoing &&
+    args.stepStatus !== 'refused';
   return allowed;
 }
 

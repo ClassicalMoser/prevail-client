@@ -22,12 +22,10 @@ function eventHead(payload: unknown): string {
   const eventType = record.eventType;
   const choiceType = record.choiceType;
   const effectType = record.effectType;
-  const eventNumber = record.eventNumber;
   const parts = [
     typeof eventType === 'string' ? eventType : undefined,
     typeof choiceType === 'string' ? choiceType : undefined,
     typeof effectType === 'string' ? effectType : undefined,
-    typeof eventNumber === 'number' ? `#${eventNumber}` : undefined,
   ].filter((part): part is string => part !== undefined);
   return parts.length > 0 ? parts.join(' ') : 'event';
 }
@@ -39,9 +37,8 @@ function logSeatStreamInbound(
 ): void {
   switch (message.type) {
     case 'gameSnapshot': {
-      const state = message.payload.gameState as GameState;
+      const state = message.payload;
       console.log('[seat stream] ← snapshot', {
-        gameId: message.payload.id,
         phase: phaseStepLabel(state),
         events: state.currentRoundState.events.length,
         initiative: state.currentInitiative,
@@ -68,6 +65,10 @@ function logSeatStreamInbound(
       console.warn('[seat stream] ← choiceRejected', message.payload);
       break;
     }
+    case 'streamFault': {
+      console.error('[seat stream] ← streamFault', message.payload.reason);
+      break;
+    }
     default: {
       console.log('[seat stream] ←', message);
     }
@@ -82,7 +83,19 @@ function logSeatStreamSnapshotRequest(): void {
   console.log('[seat stream] → requestGameSnapshot');
 }
 
+/** Dev aid: whether a move event produced a replay, and how long it is. */
+function logMovePlayback(frames: number | undefined): void {
+  if (frames === undefined) {
+    console.log(
+      '[seat stream] move replay: none (no movement in progress, empty path, or off-board)',
+    );
+    return;
+  }
+  console.log(`[seat stream] move replay: ${frames} frames`);
+}
+
 export {
+  logMovePlayback,
   logSeatStreamInbound,
   logSeatStreamOutbound,
   logSeatStreamSnapshotRequest,

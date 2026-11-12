@@ -19,6 +19,8 @@ import type { PlayBoardCellView } from '../board/playBoardCell';
 import { createMemo, createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { CardEconomyView } from '../stateViews/cardEconomyFromState';
+import type { CardFlight } from '../board/cardFlight';
+import type { MovePlayback } from '../board/movePlayback';
 import type { CombatContextView } from '../stateViews/combatContextFromState';
 import type {
   IssuedCommandView,
@@ -27,6 +29,7 @@ import type {
 import { createSeatPlayActions } from '../seatPlayActions';
 import { bindSeatSelection } from './seatSelectionSync';
 import { activateHandCard } from './activateHandCard';
+import { supportKind } from '../selection/phases/support/supportKind';
 import { watchSeatStream } from './watchSeatStream';
 import { legalOptionsForSeat, resetStagedSelection } from '../selection';
 import type { SeatSelection } from '../selection';
@@ -36,6 +39,8 @@ import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
 type UseSeatPlaySessionResult = {
   connectionStatus: Accessor<GameSeatConnectionStatus>;
   choiceRejectedMessage: Accessor<string | undefined>;
+  /** A server fault: the stream sent something this client cannot read. */
+  streamFaultMessage: Accessor<string | undefined>;
   choicePending: Accessor<boolean>;
   canRetry: Accessor<boolean>;
   canUndo: Accessor<boolean>;
@@ -52,6 +57,12 @@ type UseSeatPlaySessionResult = {
   cardEconomy: Accessor<CardEconomyView>;
   combatContext: Accessor<CombatContextView | undefined>;
   selection: Accessor<SeatSelection>;
+  /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
+  cardFlights: Accessor<CardFlight[]>;
+  /** A move to replay on the board: the token slides and turns, then clears. */
+  movePlayback: Accessor<MovePlayback | undefined>;
+  /** The board finished (or gave up) the replay. */
+  onMovePlaybackDone: () => void;
   /** Inspect a unit's move range without selecting it. */
   onMovePreview: (coordinate: string) => void;
   onMovePreviewEnd: () => void;
@@ -81,7 +92,12 @@ function useSeatPlaySession(
   const [choiceRejected, setChoiceRejected] = createSignal<
     FailValidationResult | undefined
   >();
+  const [streamFault, setStreamFault] = createSignal<string | undefined>();
   const [choicePending, setChoicePending] = createSignal(false);
+  const [movePlayback, setMovePlayback] = createSignal<
+    MovePlayback | undefined
+  >();
+  const [cardFlights, setCardFlights] = createSignal<CardFlight[]>([]);
   const [lastAttempt, setLastAttempt] = createSignal<
     PlayerChoiceEvent | undefined
   >();
@@ -94,7 +110,8 @@ function useSeatPlaySession(
   const [sendChoice, setSendChoice] = createSignal<
     ((choice: PlayerChoiceEvent) => boolean) | undefined
   >();
-  const [gameMode, setGameMode] = createSignal<GameModeName>('mini');
+  // A seat snapshot carries no mode; 'mini' stands until the route supplies one.
+  const [gameMode] = createSignal<GameModeName>('mini');
 
   // Legal options come from the rules snapshot for this side. The hook does not compute them.
   const legalOptions = createMemo(() =>
@@ -117,13 +134,15 @@ function useSeatPlaySession(
     gameId,
     side,
     gameMode,
-    setGameMode,
     getAccessToken: auth.getAccessToken,
     connect: (connectArgs) => gameSeat.connect(connectArgs),
     readGameState: () => core.game.state(),
     ingestPorts,
     setConnectionStatus,
     setChoiceRejected,
+    setStreamFault,
+    setMovePlayback,
+    setCardFlights,
     setChoicePending,
     setLastAttempt,
     setSendChoice,
@@ -133,7 +152,6 @@ function useSeatPlaySession(
     submitPlayerChoice(
       {
         choicePending,
-        readGameState: () => core.game.state(),
         sendChoice,
         setChoicePending,
         setLastAttempt,
@@ -164,6 +182,7 @@ function useSeatPlaySession(
     choiceRejected,
     lastAttempt,
     side,
+    movePlayback,
     readGameState: () => core.game.state(),
     board: core.game.board,
     phaseSummary: core.game.phaseSummary,
@@ -188,6 +207,22 @@ function useSeatPlaySession(
     }
   };
 
+  // A rail category button names its kind by id; the options hold the support.
+  const onSelectSupportCategory = (id: string): void => {
+    const options = legalOptions();
+    if (options?.choiceType !== 'assignUnitSupport') {
+      return;
+    }
+    const category = options.assignUnitSupport.categories.find(
+      (entry) => supportKind(entry.unitSupport) === id,
+    );
+    if (category !== undefined) {
+      actions.onSelectAssignUnitSupportCard({
+        unitSupport: category.unitSupport,
+      });
+    }
+  };
+
   const onHandCardActivate = (cardId: string): void => {
     activateHandCard({
       cardId,
@@ -203,6 +238,7 @@ function useSeatPlaySession(
   return {
     connectionStatus,
     choiceRejectedMessage: view.choiceRejectedMessage,
+    streamFaultMessage: streamFault,
     choicePending,
     canRetry: view.canRetry,
     canUndo: view.canUndo,
@@ -219,6 +255,11 @@ function useSeatPlaySession(
     cardEconomy: view.cardEconomy,
     combatContext: view.combatContext,
     selection,
+    movePlayback,
+    cardFlights,
+    onMovePlaybackDone: () => {
+      setMovePlayback(undefined);
+    },
     onCellClick: actions.onCellClick,
     onMovePreview: setMovePreviewCoordinate,
     onMovePreviewEnd: () => {
@@ -232,7 +273,9 @@ function useSeatPlaySession(
     onDoneIssuingCommands: actions.onDoneIssuingCommands,
     onRefuseCommit: actions.onRefuseCommit,
     onConfirmPerformRangedAttack: actions.onConfirmPerformRangedAttack,
+    onToggleBringCommander: actions.onToggleBringCommander,
     onConfirmAssignUnitSupport: actions.onConfirmAssignUnitSupport,
+    onSelectSupportCategory,
     onHandCardActivate,
     onUndo: actions.onUndo,
     onResetSelection: actions.onResetSelection,
