@@ -1,4 +1,4 @@
-import { getPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
+import { findPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
@@ -46,11 +46,10 @@ export function applySupportHighlights(
   );
   for (const assignment of selection.assignments) {
     for (const unit of assignment.units) {
-      try {
-        cells[getPositionOfUnit(state.boardState, unit).coordinate] =
-          'selected';
-      } catch {
-        // Unit already off the board.
+      // Unit already off the board: there is no space to mark.
+      const placement = findPositionOfUnit(state.boardState, unit);
+      if (placement !== undefined) {
+        cells[placement.coordinate] = 'selected';
       }
     }
   }
@@ -63,10 +62,10 @@ export function applySupportHighlights(
   }
   for (const unit of activeCategory.eligibleUnits) {
     if (!covered.has(unitKey(unit))) {
-      try {
-        cells[getPositionOfUnit(state.boardState, unit).coordinate] = 'legal';
-      } catch {
-        // Unit already off the board.
+      // Unit already off the board: there is no space to mark.
+      const placement = findPositionOfUnit(state.boardState, unit);
+      if (placement !== undefined) {
+        cells[placement.coordinate] = 'legal';
       }
     }
   }

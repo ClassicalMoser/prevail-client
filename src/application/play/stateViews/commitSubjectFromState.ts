@@ -2,7 +2,7 @@ import {
   findMeleeResolutionState,
   findMovementResolutionState,
   findRangedAttackResolutionState,
-  getPositionOfUnit,
+  findPositionOfUnit,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
@@ -95,16 +95,12 @@ function commitSubjectText(subject: CommitSubject, seat: PlayerSide): string {
 
 /** A unit and where it stands, or no space if it has left the board. */
 function commitUnit(state: GameState, unit: UnitInstance): CommitUnit {
-  let coordinate: Coordinate | undefined = undefined;
-  try {
-    coordinate = getPositionOfUnit(state.boardState, unit).coordinate;
-  } catch {
-    // The unit is off the board; the line then names it without a space.
-  }
+  // The unit is off the board; the line then names it without a space.
+  const placement = findPositionOfUnit(state.boardState, unit);
   const view: CommitUnit = {
     name: unit.unitType.name,
     playerSide: unit.playerSide,
-    coordinate,
+    coordinate: placement?.coordinate,
   };
   return view;
 }
