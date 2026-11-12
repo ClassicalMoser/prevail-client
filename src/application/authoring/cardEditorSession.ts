@@ -9,6 +9,7 @@ const cardEditorSessions = new Map<string, CardEditorSession<unknown>>();
 function getCardEditorSession<T>(
   cardId: string,
 ): CardEditorSession<T> | undefined {
+  // TODO(composition): one map holds drafts of every card kind, so reading one back asserts its kind. A map per kind (command, unit) would let the type say what is stored.
   return cardEditorSessions.get(cardId) as CardEditorSession<T> | undefined;
 }
 
