@@ -35,7 +35,7 @@ function watchSeatStream(args: {
   gameMode: Accessor<GameModeName>;
   getAccessToken: AccessTokenGetter;
   connect: GameSeat['connect'];
-  readGameState: () => GameState | undefined;
+  gameState: Accessor<GameState | undefined>;
   ingestPorts: GameStateIngestPorts;
   setConnectionStatus: Setter<GameSeatConnectionStatus>;
   setStreamFault: Setter<string | undefined>;
@@ -66,7 +66,7 @@ function watchSeatStream(args: {
       side: humanSide,
       connect: (connectArgs) => args.connect(connectArgs),
       getAccessToken: () => getAccessToken(['game:play']),
-      readGameState: args.readGameState,
+      gameState: args.gameState,
       gameMode: routeGameMode,
       onStatus: args.setConnectionStatus,
       onSnapshot: (gameState) => {

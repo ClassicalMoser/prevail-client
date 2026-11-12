@@ -42,7 +42,7 @@ export function bindSeatSelection(args: {
   legalOptions: Accessor<LegalPlayerChoiceOptions | undefined>;
   selection: Accessor<SeatSelection>;
   setSelection: Setter<SeatSelection>;
-  readGameState: () => GameState | undefined;
+  gameState: Accessor<GameState | undefined>;
   submission: Pick<SeatSubmission, 'reset'>;
 }): void {
   const optionsIdentity = createMemo(() => {
@@ -52,7 +52,7 @@ export function bindSeatSelection(args: {
     }
     // The same choice can be asked twice running, so the choice alone is not an
     // identity: the log's length says how far the round has come.
-    const round = args.readGameState()?.currentRoundState;
+    const round = args.gameState()?.currentRoundState;
     return `${options.choiceType}:${round?.roundNumber}:${round?.events.length}`;
   });
 
@@ -65,7 +65,7 @@ export function bindSeatSelection(args: {
       // The choice the last attempt was for has passed, so it cannot be retried.
       args.submission.reset();
       args.setSelection(
-        resetStagedSelection(args.legalOptions(), args.readGameState()),
+        resetStagedSelection(args.legalOptions(), args.gameState()),
       );
     });
     return identity;
@@ -78,7 +78,7 @@ export function bindSeatSelection(args: {
       return;
     }
     if (needsDraft(options) && !draftAligned(options, sel)) {
-      args.setSelection(resetStagedSelection(options, args.readGameState()));
+      args.setSelection(resetStagedSelection(options, args.gameState()));
     }
   });
 }

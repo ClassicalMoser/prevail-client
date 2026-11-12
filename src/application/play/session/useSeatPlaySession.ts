@@ -118,7 +118,7 @@ function useSeatPlaySession(
     legalOptions,
     selection,
     setSelection,
-    readGameState: () => core.game.state(),
+    gameState: core.game.state,
     submission,
   });
 
@@ -129,7 +129,7 @@ function useSeatPlaySession(
     gameMode,
     getAccessToken: auth.getAccessToken,
     connect: (connectArgs) => gameSeat.connect(connectArgs),
-    readGameState: () => core.game.state(),
+    gameState: core.game.state,
     ingestPorts,
     setConnectionStatus,
     submission,
@@ -149,7 +149,7 @@ function useSeatPlaySession(
     legalOptions,
     selection,
     setSelection,
-    readGameState: () => core.game.state(),
+    gameState: core.game.state,
     submit,
   });
 
@@ -162,7 +162,7 @@ function useSeatPlaySession(
     lastAttempt: submission.lastAttempt,
     side,
     movePlayback,
-    readGameState: () => core.game.state(),
+    gameState: core.game.state,
     board: core.game.board,
     phaseSummary: core.game.phaseSummary,
     outcome: core.game.outcome,

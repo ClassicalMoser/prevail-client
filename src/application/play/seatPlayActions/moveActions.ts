@@ -7,7 +7,7 @@ export function createMoveActions(deps: SeatPlayActionsDeps): {
   return {
     onToggleBringCommander: () => {
       // Only a commander standing with the unit can be brought.
-      if (!commanderWithMovingUnit(deps.legalOptions(), deps.readGameState())) {
+      if (!commanderWithMovingUnit(deps.legalOptions(), deps.gameState())) {
         return;
       }
       deps.setSelection(toggleBringCommander(deps.selection()));

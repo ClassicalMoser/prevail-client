@@ -24,7 +24,7 @@ function createChoiceItemsMemo(
       const none: ChoiceListItem[] = [];
       return none;
     }
-    const items = choiceListItems(options, args.readGameState());
+    const items = choiceListItems(options, args.gameState());
     return items;
   });
   return choiceItemsInternal;

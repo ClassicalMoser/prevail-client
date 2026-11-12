@@ -14,7 +14,7 @@ function createHandCardsMemo(
   highlights: Accessor<PlayHighlights>,
 ): Accessor<PlayHandCardView[]> {
   const handCards = createMemo((): PlayHandCardView[] => {
-    const cards = handCardsFromState(args.readGameState(), args.side());
+    const cards = handCardsFromState(args.gameState(), args.side());
     const cardIds = highlights().cardIds;
     const views = cards.map((card) => {
       const marked = cardIds[card.id];

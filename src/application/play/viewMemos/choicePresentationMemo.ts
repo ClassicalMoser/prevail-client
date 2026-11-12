@@ -41,13 +41,13 @@ function createChoicePresentationMemo(args: {
       issueCommands: issueCommands(),
       combatContext: args.combatContext(),
       commitSubject: commitSubjectFromState(
-        args.seat.readGameState(),
+        args.seat.gameState(),
         args.seat.legalOptions()?.choiceType ?? '',
         args.seat.side(),
       ),
       commanderWithMover: commanderWithMovingUnit(
         args.seat.legalOptions(),
-        args.seat.readGameState(),
+        args.seat.gameState(),
       ),
       hasSetupUnits: args.setup.setupUnits().length > 0,
     });

@@ -16,7 +16,7 @@ export function createRoutActions(deps: SeatPlayActionsDeps): {
         options,
         deps.selection(),
         cardId,
-        deps.readGameState(),
+        deps.gameState(),
       );
       deps.setSelection(result.selection);
       if (result.submit !== undefined) {

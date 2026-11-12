@@ -16,7 +16,7 @@ export function createIssueCommandActions(deps: SeatPlayActionsDeps): {
     onSelectIssueCommand: (index) => {
       unlockDraft(deps);
       const options = deps.legalOptions();
-      const state = deps.readGameState();
+      const state = deps.gameState();
       if (options === undefined || state === undefined) {
         return;
       }

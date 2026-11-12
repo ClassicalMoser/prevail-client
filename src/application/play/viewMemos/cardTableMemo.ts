@@ -35,23 +35,23 @@ interface CardTableMemo {
 
 function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
   const cardEconomy = createMemo(() => {
-    const economy = cardEconomyFromState(args.readGameState());
+    const economy = cardEconomyFromState(args.gameState());
     return economy;
   });
   const combatContext = createMemo(() => {
-    const context = combatContextFromState(args.readGameState());
+    const context = combatContextFromState(args.gameState());
     return context;
   });
   const playCardSlots = createMemo(() => {
-    const slots = playCardSlotsFromState(args.readGameState());
+    const slots = playCardSlotsFromState(args.gameState());
     return slots;
   });
   const issuedCommands = createMemo(() => {
-    const issued = issuedCommandsFromState(args.readGameState());
+    const issued = issuedCommandsFromState(args.gameState());
     return issued;
   });
   const remainingBySide = createMemo(() => {
-    const remaining = remainingCommandsBySide(args.readGameState());
+    const remaining = remainingCommandsBySide(args.gameState());
     return remaining;
   });
 

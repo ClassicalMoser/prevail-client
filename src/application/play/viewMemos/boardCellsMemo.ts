@@ -29,11 +29,7 @@ function emptyPreview(): ReadonlySet<string> {
  */
 function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
   const highlights = createMemo(() =>
-    computeHighlights(
-      args.legalOptions(),
-      args.selection(),
-      args.readGameState(),
-    ),
+    computeHighlights(args.legalOptions(), args.selection(), args.gameState()),
   );
 
   // Hover range. Idle, and any choice that is not move-unit, paints nothing.
@@ -44,7 +40,7 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
       const none = emptyPreview();
       return none;
     }
-    const state = args.readGameState();
+    const state = args.gameState();
     if (state === undefined || hovered === undefined) {
       const none = emptyPreview();
       return none;
@@ -76,7 +72,7 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
       previewCoordinates: movePreview(),
     });
     // Both sides' issued units stay marked after the choice rail has moved on.
-    const commands = commandedUnitsFromState(args.readGameState());
+    const commands = commandedUnitsFromState(args.gameState());
     const marked = markCommandedBoardCells(painted, args.board(), commands);
     // A move being replayed travels as a token; its resting cell waits.
     const shown = hideAnimatedUnit(marked, args.movePlayback());

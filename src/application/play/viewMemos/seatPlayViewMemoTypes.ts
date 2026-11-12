@@ -38,7 +38,7 @@ interface SeatPlayViewMemoArgs {
   side: Accessor<PlayerSide>;
   /** The opponent's or own move being replayed on the board, if any. */
   movePlayback: Accessor<MovePlayback | undefined>;
-  readGameState: () => GameState | undefined;
+  gameState: Accessor<GameState | undefined>;
   board: Accessor<Board | undefined>;
   phaseSummary: Accessor<PhaseSummary | undefined>;
   outcome: Accessor<GameOutcome>;

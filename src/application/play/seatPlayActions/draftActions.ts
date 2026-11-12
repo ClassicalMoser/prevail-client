@@ -14,14 +14,14 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
         undoStagedSelection(
           deps.selection(),
           deps.legalOptions(),
-          deps.readGameState(),
+          deps.gameState(),
         ),
       );
     },
     onResetSelection: () => {
       deps.submission.dismiss();
       deps.setSelection(
-        resetStagedSelection(deps.legalOptions(), deps.readGameState()),
+        resetStagedSelection(deps.legalOptions(), deps.gameState()),
       );
     },
     onRetryLastChoice: () => {

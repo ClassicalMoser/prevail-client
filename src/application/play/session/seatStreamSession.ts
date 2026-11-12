@@ -1,3 +1,4 @@
+import type { Accessor } from 'solid-js';
 import { plainGameState } from '@application/gameState';
 import { cardFlightsFromEvent } from '../board/cardFlight';
 import type { CardFlight } from '../board/cardFlight';
@@ -51,7 +52,7 @@ interface SeatStreamSessionDeps extends SeatStreamSessionCallbacks {
   side: PlayerSide;
   connect: GameSeat['connect'];
   getAccessToken: () => Promise<string | undefined>;
-  readGameState: () => GameState | undefined;
+  gameState: Accessor<GameState | undefined>;
   /** The route's game mode. A snapshot carries only state, so it is not updated. */
   gameMode: GameModeName;
 }
@@ -101,7 +102,7 @@ function createSeatStreamSession(
       }
       case 'playerChoice':
       case 'gameEffect': {
-        const current = deps.readGameState();
+        const current = deps.gameState();
         if (current === undefined) {
           logSeatStreamInbound(message, {
             before: undefined,

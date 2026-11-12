@@ -1,3 +1,4 @@
+import type { Accessor } from 'solid-js';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
@@ -15,7 +16,7 @@ interface SeatPlayActionsDeps {
   legalOptions: () => LegalPlayerChoiceOptions | undefined;
   selection: () => SeatSelection;
   setSelection: (selection: SeatSelection) => void;
-  readGameState: () => GameState | undefined;
+  gameState: Accessor<GameState | undefined>;
   submit: (choice: PlayerChoiceEvent) => void;
 }
 

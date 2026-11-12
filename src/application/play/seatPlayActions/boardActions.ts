@@ -13,7 +13,7 @@ export function createBoardActions(deps: SeatPlayActionsDeps): {
   return {
     onCellClick: (coordinate) => {
       unlockDraft(deps);
-      const state = deps.readGameState();
+      const state = deps.gameState();
       if (state === undefined) {
         return;
       }
