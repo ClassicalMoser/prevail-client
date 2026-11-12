@@ -1,5 +1,12 @@
 import type { BoundaryConfig } from 'eslint-plugin-import-boundaries';
 
+/**
+ * The hexagonal dependency rule, as import edges. Domain depends on nothing of
+ * ours. Application depends on domain and ports. Infrastructure implements
+ * ports. Interface depends on application, and reads port types for the
+ * presentation contract. Only composition sees an adapter and the application
+ * it is plugged into. LAYERS.md says what each layer is for.
+ */
 export const boundaries: BoundaryConfig[] = [
   {
     identifier: '@assets',
@@ -15,7 +22,8 @@ export const boundaries: BoundaryConfig[] = [
     identifier: '@ports',
     dir: 'ports',
     alias: '@ports',
-    allowImportsFrom: ['@domain'],
+    // Contracts name domain types; they call nothing.
+    allowTypeImportsFrom: ['@domain'],
   },
   {
     identifier: '@application',
@@ -33,13 +41,9 @@ export const boundaries: BoundaryConfig[] = [
     identifier: '@interface',
     dir: 'interface',
     alias: '@interface',
-    allowImportsFrom: [
-      '@application',
-      '@ports',
-      '@composition',
-      '@domain',
-      '@assets',
-    ],
+    // A presentation adapter: it talks to application, and reads the port types it renders.
+    allowImportsFrom: ['@application', '@assets'],
+    allowTypeImportsFrom: ['@ports'],
   },
   {
     identifier: '@composition',
