@@ -1,4 +1,3 @@
-import { getIssueCommandsPhaseState } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
   GameState,
@@ -19,19 +18,19 @@ function remainingCommandsBySide(
   if (state === undefined) {
     return undefined;
   }
-  try {
-    const phase = getIssueCommandsPhaseState(state);
-    const first = state.currentInitiative;
-    const second = oppositeSide(first);
-    const remaining: Partial<Record<PlayerSide, Command[]>> = {
-      [first]: [...phase.remainingCommandsFirstPlayer],
-      [second]: [...phase.remainingCommandsSecondPlayer],
-    };
-    return remaining;
-  } catch {
-    // getIssueCommandsPhaseState throws outside the issueCommands phase.
+  // Only the issue-commands phase holds unissued commands; any other phase has none to show.
+  // TODO(composition): the rules package has getIssueCommandsPhaseState but no find twin, so this reads the phase slot itself, as phaseSummaryFromState does. A findIssueCommandsPhaseState in the rules package would answer it.
+  const phase = state.currentRoundState.currentPhaseState;
+  if (phase === 'none' || phase.phase !== 'issueCommands') {
     return undefined;
   }
+  const first = state.currentInitiative;
+  const second = oppositeSide(first);
+  const remaining: Partial<Record<PlayerSide, Command[]>> = {
+    [first]: [...phase.remainingCommandsFirstPlayer],
+    [second]: [...phase.remainingCommandsSecondPlayer],
+  };
+  return remaining;
 }
 
 export { remainingCommandsBySide };
