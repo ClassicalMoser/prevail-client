@@ -1,5 +1,3 @@
-import { plainGameState } from '@application/gameState';
-import { applyEvent } from '@classicalmoser/prevail-rules/domain';
 import type {
   FailValidationResult,
   GameState,
@@ -10,10 +8,9 @@ import type {
   GameBotVsBotOutbound,
   GameSeatConnectionStatus,
 } from '@ports';
-import { cardFlightsFromEvent } from '../board/cardFlight';
 import type { CardFlight } from '../board/cardFlight';
-import { movePlaybackFromChoice } from '../board/movePlayback';
 import type { MovePlayback } from '../board/movePlayback';
+import { foldStreamEvent } from '../session/foldStreamEvent';
 
 interface BotVsBotSessionDeps {
   gameId: string;
@@ -81,16 +78,10 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
           return;
         }
         try {
-          const payload = message.payload;
-          const next = applyEvent(payload, plainGameState(current));
-          // The replay reads the state before the move and starts once the
-          // move is folded in, so the board hides the resting cell at once.
-          const playback =
-            payload.eventType === 'playerChoice'
-              ? movePlaybackFromChoice(current, payload)
-              : undefined;
-          // Flights read where cards sit now, so they go out before the fold.
-          const flights = cardFlightsFromEvent(payload);
+          const { next, playback, flights } = foldStreamEvent(
+            current,
+            message.payload,
+          );
           if (flights.length > 0) {
             deps.onCardFlights(flights);
           }

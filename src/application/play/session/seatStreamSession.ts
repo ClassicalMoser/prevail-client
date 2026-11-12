@@ -1,10 +1,7 @@
 import type { Accessor } from 'solid-js';
-import { plainGameState } from '@application/gameState';
-import { cardFlightsFromEvent } from '../board/cardFlight';
 import type { CardFlight } from '../board/cardFlight';
-import { movePlaybackFromChoice } from '../board/movePlayback';
 import type { MovePlayback } from '../board/movePlayback';
-import { applyEvent } from '@classicalmoser/prevail-rules/domain';
+import { foldStreamEvent } from './foldStreamEvent';
 import type {
   FailValidationResult,
   GameModeName,
@@ -113,22 +110,12 @@ function createSeatStreamSession(
           return;
         }
         try {
-          // Rules must see a plain tree — store proxies break apply/fold.
-          const next = applyEvent(message.payload, plainGameState(current));
+          const payload = message.payload;
+          const { next, playback, flights } = foldStreamEvent(current, payload);
           logSeatStreamInbound(message, {
             before: current,
             after: next,
           });
-          // The replay is read from the state before the move, and started
-          // once the move is folded in, so the board can hide the unit's
-          // resting cell the moment it holds the finished move.
-          const payload = message.payload;
-          const playback =
-            payload.eventType === 'playerChoice'
-              ? movePlaybackFromChoice(current, payload)
-              : undefined;
-          // Flights read where cards sit now, so they go out before the fold.
-          const flights = cardFlightsFromEvent(payload);
           if (flights.length > 0) {
             deps.onCardFlights(flights);
           }
