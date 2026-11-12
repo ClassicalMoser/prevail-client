@@ -1,7 +1,5 @@
-import type {
-  Coordinate,
-  UnitFacing,
-} from '@classicalmoser/prevail-rules/domain';
+import { coordinateSchema } from '@classicalmoser/prevail-rules/domain';
+import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import { handleCellClick, handleFacingClick } from '../selection';
 import type { SeatPlayActionsDeps } from './types';
 import { unlockDraft } from './unlockDraft';
@@ -18,7 +16,8 @@ export function createBoardActions(deps: SeatPlayActionsDeps): {
         return;
       }
       const result = handleCellClick({
-        coordinate: coordinate as Coordinate,
+        // The board names its cells as text; read it as a board coordinate, and throw if it is not one.
+        coordinate: coordinateSchema.parse(coordinate),
         options: deps.legalOptions(),
         selection: deps.selection(),
         state,
@@ -31,7 +30,7 @@ export function createBoardActions(deps: SeatPlayActionsDeps): {
     onFacingClick: (coordinate, facing) => {
       unlockDraft(deps);
       const result = handleFacingClick({
-        coordinate: coordinate as Coordinate,
+        coordinate: coordinateSchema.parse(coordinate),
         facing,
         options: deps.legalOptions(),
         selection: deps.selection(),
