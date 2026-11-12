@@ -1,9 +1,15 @@
-import type { AuthPort, ServerPorts } from '@ports';
-import { createAuth0Port, createServerPorts } from '@infrastructure';
+import type { AuthPort, EngineStorage, ServerPorts } from '@ports';
+import {
+  createAuth0Port,
+  createEngineStorage,
+  createServerPorts,
+} from '@infrastructure';
 
 interface AppDependencies {
   authPort: AuthPort;
   serverPorts: ServerPorts;
+  /** Storage for the local rules engine, behind its port. */
+  engineStorage: EngineStorage;
 }
 
 const dependencyHolder: { value?: AppDependencies } = {};
@@ -19,7 +25,9 @@ async function initializeAppDependencies(): Promise<AppDependencies> {
     authPort.getAccessToken(permissions),
   );
 
-  const dependencies = { authPort, serverPorts };
+  const engineStorage = createEngineStorage();
+
+  const dependencies = { authPort, serverPorts, engineStorage };
   dependencyHolder.value = dependencies;
   return dependencies;
 }

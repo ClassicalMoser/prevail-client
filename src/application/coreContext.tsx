@@ -1,12 +1,20 @@
 import { createContext, useContext } from 'solid-js';
+import type { EngineStorage } from '@ports';
 import type { JSX, ParentProps } from 'solid-js';
 import { createCore } from './bootstrap';
 import type { Core } from './bootstrap';
 
 const CoreContext = createContext<Core>();
 
-const CoreProvider = (props: ParentProps): JSX.Element => {
-  const value = createCore();
+/**
+ * Mount the local game core once, on the engine storage composition built.
+ * The storage is session-stable, so it is read once at mount.
+ */
+const CoreProvider = (
+  props: ParentProps<{ engineStorage: EngineStorage }>,
+): JSX.Element => {
+  // eslint-disable-next-line solid/reactivity -- a constant singleton, read once at mount
+  const value = createCore(props.engineStorage);
   return (
     <CoreContext.Provider value={value}>{props.children}</CoreContext.Provider>
   );

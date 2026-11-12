@@ -34,4 +34,4 @@ In an editor that type-checks as you type and applies fixes on save, a lot of th
 - [`boundaries.ts`](./boundaries.ts) — which package may import which
 - [`TESTING.md`](./TESTING.md) — how a spec is written and where it lives
 - [`src/ports/README.md`](./src/ports/README.md) — ports are contracts only
-- [`src/application/repositories/README.md`](./src/application/repositories/README.md) — the in-memory engine binding
+- [`src/infrastructure/engineStorage/README.md`](./src/infrastructure/engineStorage/README.md) — the local engine's in-memory storage

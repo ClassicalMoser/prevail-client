@@ -1,5 +1,15 @@
 export type { AccessTokenGetter, AuthPort, AuthState, AuthUser } from './auth';
 export type {
+  EnginePorts,
+  EngineStorage,
+  EventStreamStorage,
+  GameStateChange,
+  GameStateSubscriber,
+  GameStorage,
+  PortResponse,
+  RoundSnapshotStorage,
+} from './engine';
+export type {
   PlayChoiceListItem,
   PlayChoicePresentation,
   PlayCommandOption,

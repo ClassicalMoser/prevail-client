@@ -6,7 +6,7 @@ How the client is shaped. The layering target, the provider stack, and the curre
 
 Game rules live in `@classicalmoser/prevail-rules`. This repository does not contain a second rules engine.
 
-- `src/domain` builds a `GameRunner` from that package and nothing else
+- Application builds a `GameRunner` from that package (`createCore`), on storage composition hands in through `@ports`
 - Legality, validation of play, expected events, procedures, and state transitions stay in the rules package
 - The client submits a player choice and ingests the snapshot the engine publishes
 - The client does not apply an event, enumerate legal moves, or decide the next phase on its own
@@ -67,4 +67,4 @@ State changes go through the engine:
 - The engine validates, applies or rejects, and publishes a snapshot
 - `GameStateStore.ingest` is the only client write path for that snapshot
 
-Ports are [`src/ports/README.md`](./src/ports/README.md). The in-memory engine binding is [`src/application/repositories/README.md`](./src/application/repositories/README.md).
+Ports are [`src/ports/README.md`](./src/ports/README.md). The local engine's storage adapter is [`src/infrastructure/engineStorage/README.md`](./src/infrastructure/engineStorage/README.md).

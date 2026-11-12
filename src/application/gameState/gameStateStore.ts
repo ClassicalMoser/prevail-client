@@ -2,7 +2,7 @@ import type {
   GameModeName,
   GameState,
 } from '@classicalmoser/prevail-rules/domain';
-import type { GameStateChange, GameStateSubscriber } from '@domain';
+import type { GameStateChange, GameStateSubscriber } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { createStore, reconcile, unwrap } from 'solid-js/store';

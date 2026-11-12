@@ -22,7 +22,7 @@ Schemas, types, and **pure** functions—no `solid-js`, no browser assumptions. 
 
 All **signal composition and derivation** that reflects game/application state is coordinated under `src/application` (bootstrap, context, port implementations, subscribers). The domain is invoked with plain values; the application layer turns engine and storage behavior into reactive values the UI can read.
 
-The in-memory port modules under `application/repositories` allocate new signals and maps **per invocation**; the core stack should be **constructed once** (e.g. at the app root via a provider) and consumed through a single API so there is one source of truth.
+The local engine's storage is an adapter (`infrastructure/engineStorage`). Composition builds it once and passes it to `CoreProvider`; `createCore` builds the runner and the game-state store on it, once, so there is one source of truth.
 
 ### 4. Composition stays readable
 

@@ -1,5 +1,5 @@
 import type { Event } from '@classicalmoser/prevail-rules/domain';
-import type { EventStreamStorage, PortResponse } from '@domain';
+import type { EventStreamStorage, PortResponse } from '@ports';
 import { composeRoundKey } from './composeRoundKey';
 
 /**

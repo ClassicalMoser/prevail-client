@@ -2,11 +2,11 @@
 
 Import as `@domain`.
 
-Builds the rules-package game runner and re-exports the port types that runner needs. It does not contain rules. It does not import `solid-js`.
-
-`createEngine` calls `createGameRunner` from `@classicalmoser/prevail-rules/application`. Callers pass `EnginePorts` in and get a `GameRunner` back.
+Pure functions and types: no state, no I/O, no Solid. The client's own logic of the game and of the player's view of it lives here, built on the rules package. Application calls it with plain values; nothing here knows about ports, adapters, or the page.
 
 This directory depends on the rules package only. It does not import `@application`, `@ports`, `@infrastructure`, or `@interface`.
+
+The rules package's `GameRunner` is not built here: it holds state and runs on ports, so application constructs it (`createCore`). The engine's port types are in `@ports`.
 
 ## What stays out
 

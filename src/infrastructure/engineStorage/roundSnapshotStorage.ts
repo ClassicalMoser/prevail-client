@@ -1,5 +1,5 @@
 import type { GameState } from '@classicalmoser/prevail-rules/domain';
-import type { PortResponse, RoundSnapshotStorage } from '@domain';
+import type { PortResponse, RoundSnapshotStorage } from '@ports';
 import { composeRoundKey } from './composeRoundKey';
 
 /**

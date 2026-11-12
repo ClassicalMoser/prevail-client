@@ -8,13 +8,13 @@ import { appDependencies } from './dependencies';
 import { queryClient } from './queryClient';
 
 export function AppShell(): JSX.Element {
-  const { authPort, serverPorts } = appDependencies();
+  const { authPort, serverPorts, engineStorage } = appDependencies();
 
   return (
     <AuthContext.Provider value={authPort}>
       <QueryClientProvider client={queryClient}>
         <ServerPortsContext.Provider value={serverPorts}>
-          <CoreProvider>
+          <CoreProvider engineStorage={engineStorage}>
             <RouterProvider router={router} />
           </CoreProvider>
           <SolidQueryDevtools initialIsOpen={false} />

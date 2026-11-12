@@ -1,3 +1,6 @@
+import { createGameRunner } from '@classicalmoser/prevail-rules/application';
+import type { GameRunner } from '@classicalmoser/prevail-rules/application';
+import { defaultRandom } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameModeName,
   PlayerChoiceEvent,
@@ -8,11 +11,14 @@ import {
   whiteMiniStarterArmy,
   whiteStandardStarterArmy,
 } from '@classicalmoser/prevail-rules/sampleValues';
-import { createEngine } from '@domain';
-import type { GameStateChange, PortResponse } from '@domain';
-import { createGameStateProjections } from './gameState';
+import type {
+  EnginePorts,
+  EngineStorage,
+  GameStateChange,
+  PortResponse,
+} from '@ports';
+import { createGameStateProjections, createGameStateStore } from './gameState';
 import type { GameStateProjections } from './gameState';
-import { createEngineServices } from './repositories';
 
 /**
  * Must match the game id used when creating a game (see prevail-rules `startNewGame`).
@@ -29,7 +35,7 @@ const TEMP_STUB_BLACK_PLAYER = '00000000-0000-4000-8000-000000000002';
  */
 function localGameFor(
   gameMode: GameModeName,
-): Parameters<ReturnType<typeof createEngine>['startNewGame']>[1] {
+): Parameters<GameRunner['startNewGame']>[1] {
   const small = gameMode === 'tutorial' || gameMode === 'mini';
   return {
     id: TEMP_STUB_GAME_ID,
@@ -54,9 +60,21 @@ interface Core {
   game: GameStateProjections;
 }
 
-const createCore = (): Core => {
-  const { ports, gameStateStore } = createEngineServices();
-  const engine = createEngine(ports);
+/**
+ * Build the local game core on the storage composition hands in.
+ * Application owns the rest of what the rules engine needs: the store that
+ * listens for each new state, and the random source.
+ */
+const createCore = (storage: EngineStorage): Core => {
+  // The authoritative state the page reads; the engine pushes each new state into it.
+  const gameStateStore = createGameStateStore();
+  const ports: EnginePorts = {
+    ...storage,
+    gameStateSubscribers: [gameStateStore.engineSubscriber],
+    // A played game draws for real; only a recorded flow fixes the source.
+    random: defaultRandom,
+  };
+  const engine = createGameRunner(ports);
   const game = createGameStateProjections(gameStateStore);
 
   const startNewGame = async (gameMode: GameModeName): Promise<void> => {

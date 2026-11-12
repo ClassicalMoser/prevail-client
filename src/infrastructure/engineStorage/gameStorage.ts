@@ -3,7 +3,7 @@ import type {
   GameModeName,
   GameState,
 } from '@classicalmoser/prevail-rules/domain';
-import type { GameStorage, PortResponse } from '@domain';
+import type { GameStorage, PortResponse } from '@ports';
 
 /**
  * Replace `existing.gameState` with the next snapshot.
