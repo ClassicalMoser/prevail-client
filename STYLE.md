@@ -14,6 +14,8 @@ An exported function has an explicit return type.
 
 No overloads, unless a single signature cannot say the return. An overload is a second assertion of the type.
 
+A reader that answers `undefined` for an absence is a `find*`; one that throws is a `get*` ([`DESIGN.md`](./DESIGN.md)). A view built from state is named for what it builds (`combatContextFromState`) and says in its header which of the two it is.
+
 ```typescript
 const groups = setupUnitsByType(units, placed);
 const first = groups[0];
@@ -31,6 +33,18 @@ Game shapes and rule schemas come from `@classicalmoser/prevail-rules`. Wire sha
 ## Commentary
 
 Commentary is extensive. 25% comments is not too much. Leave existing function commentary in place, including `@param` and `@returns`. JSDoc-style comments ahead of declarations are good for IDE readability. A shorter header is not a cleanup. When a helper does several steps, comment each step: what it writes, and why.
+
+Every function, component and struct has a JSDoc header. Keep a new header short: what the thing is and why it exists. A module's meaning includes who asks it and what they do with the answer, so read the call sites before writing one.
+
+A comment says what the step is for, in terms of the game or of what the player sees. Where a step serves a rule, the comment names the rule (§4.3.10, "a commander may ride with the unit it stands with"). Where it serves the player, it says what the player gets ("the rail names the engagement so the player knows which melee the card is for"). A comment that names the operation beneath it ("map units to keys") repeats what the reader can see and leaves out the reason.
+
+A comment refers to code by name, so a search finds it. It does not cite a commit, a line number, or "see above".
+
+A comment must match the code beneath it. One that describes a branch, a parameter or a value that is not there is worse than none.
+
+Existing commentary is authored. Do not shorten, rewrite or delete it. Where it looks wrong, leave it and mark it (`TODO(misleading)`). Where you cannot state why a step is there, leave a `TODO(composition)` saying what you could not state rather than guessing.
+
+Write the comment before the code. State the reason for a step, then write the step to match. Done the other way round, the comment describes the code just written.
 
 ## Solid
 
