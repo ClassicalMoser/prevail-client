@@ -8,6 +8,8 @@ The full walk is complete through composition. Suite green (`pnpm test`, `pnpm v
 
 **Last updated:** 2026-10-02
 
+This walk predates the fault and state-ownership rules in `DESIGN.md` and the workflow in `AUDIT_PROCESS.md`. What is open against those is `ASSESSMENT-2026-11-11.md`.
+
 ---
 
 ## Progress order

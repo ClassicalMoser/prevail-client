@@ -1,0 +1,46 @@
+# Current state — 2026-11-11
+
+What is open in `prevail-client` after a cleanup pass against the standards prevail-rules keeps. It lists what is known to be open, not everything that could be found. The work itself is in version control, one kind of change per commit.
+
+The gate: `pnpm validate` clean and `pnpm test` passing. Both hold.
+
+## The standards now written down
+
+- [`DESIGN.md`](./DESIGN.md) gains **Faults and absence** (find/get, do not catch to ask a question, a question that should not be asked throws, no belt and braces, catch only at a boundary) and **Who reads and who writes** (one owner per signal, named writers, pass the accessor, pure first, rules values plain).
+- [`STYLE.md`](./STYLE.md) gains prevail-rules' commentary practice, adapted: a comment says what a step is for in the game or for the player.
+- [`AUDIT_PROCESS.md`](./AUDIT_PROCESS.md) is the rules package's audit workflow, adapted for the client: marks, what a pass may change, commit order.
+
+`src/AUDIT.md` predates these. Its boxes record the earlier conventions walk, not these rules.
+
+## What changed in the code
+
+- **Faults are loud.** Every `try { get…() } catch { return nothing }` in application is gone. Each now asks with the rules package's `find*` (`findMeleeResolutionState`, `findOwnedPlayerCardState`, `findPositionOfUnit`) or lets a real fault throw (`legalOptionsForSeat`, `legalDestinationsForUnit`, off-board coordinates). A route that throws shows `RouteError` instead of a blank page.
+- **The seat's state has owners.** The choice in flight (`createSeatSubmission`) and a table's socket view (`createTableStream`) each own their signals and expose named transitions. Raw setters are no longer handed between modules. The seat and the bot-vs-bot watch share the socket view, and they fold events in one place (`foldStreamEvent`).
+- **Accessors are passed, not wrapped.** `readGameState: () => core.game.state()` is now `gameState: core.game.state`.
+- **`@application` exports what other layers use.** 79 of its 197 exports were used only inside application.
+- `format` checks and `format:fix` rewrites; they were swapped.
+
+Reactivity is unchanged: the same signals, memos and effects. Behaviour is unchanged, except where a fault that was hidden now surfaces, and a new bot-vs-bot game resets its status to connecting.
+
+## Open: marks in the code
+
+Eight `TODO(…)` marks, each where the question sits. `grep -rn "TODO(" src` lists them.
+
+1. **A failed fold on a socket.** Both sessions catch a fold that throws and ask for a snapshot. On a seat that covers events a seat's view cannot fold, but it also hides a real fault (`seatStreamSession`). On a bot-vs-bot watch, which holds the authoritative state, a failed fold is always a fault (`botVsBotSession`, marked `wrong`).
+2. **A failed connect** keeps its reason in the console; the page says "not available". Both sessions.
+3. **Store values reaching the rules.** Each call clones on its own (`cloneDraft`, `plainGameState`) because Solid store proxies break rules equality. DESIGN asks for one unwrap where state leaves the store. `cloneDraft` also lives in `authoring` and is used by play.
+4. **The seat's game mode** is a stand-in `'mini'`. It is half of the key `GameStateStore` files the seat under, and nothing reads it back. This is part of a larger question: the seat's server state lives in the store built for the local engine (`TEMP_STUB_GAME_ID` in `bootstrap.ts`).
+5. **The issue-commands phase** has no `find` reader in the rules package, so `remainingCommandsBySide` reads the phase slot itself.
+6. **The editor session map** holds every card kind, so reading a draft back asserts its type.
+
+## Open: not yet walked
+
+These were seen but not worked, and are where the next pass should look.
+
+- **Silent guards in `seatPlayActions`.** `if (options === undefined) return;` sits in most handlers. On the board and the hand that is a fair absence (a click when it is not the seat's turn). On a rail control that only shows during a choice it is a soft second guard. Each one needs deciding.
+- **Socket frames that fail their schema** are logged and dropped (`parseGameSeatOutbound`, `parseGameBotVsBotOutbound`). Only an unreadable snapshot becomes a stream fault.
+- **Type assertions in the interface**, mostly `event.currentTarget.value as X` in the authoring forms and `props as XProps` around Kobalte. The form ones would become parses. `fetchRouteResponse` asserts its media payloads.
+- **Large modules.** `browseCommandCards.ts` (428 lines), `army-card-browser.tsx` (379), `fetchRouteResponse.ts` (373), `useArmyEditor.ts` (372), `useSeatPlaySession.ts`, `useBotVsBotTable.ts`.
+- **The three authoring editors** (`useArmyEditor`, `useCommandCardEditor`, `useUnitCardEditor`) each hold their own signals in their own way.
+- **Filename case** is mixed: kebab-case under `interface/components`, PascalCase pages, camelCase elsewhere. STYLE names PascalCase components and camelCase modules; the lint rule is off.
+- **Specs.** `interface` has one spec for 136 modules, `application/queries` none, `infrastructure` two. TESTING asks for the pure function to be pulled out and tested, so a spec here usually starts as an extraction.
