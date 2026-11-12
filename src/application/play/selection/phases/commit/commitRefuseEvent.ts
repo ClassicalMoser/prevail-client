@@ -14,7 +14,8 @@ export function commitRefuseEvent(
   if (
     options.choiceType !== 'commitToMelee' &&
     options.choiceType !== 'commitToMovement' &&
-    options.choiceType !== 'commitToRangedAttack'
+    options.choiceType !== 'commitToRangedAttack' &&
+    options.choiceType !== 'commitToRangedDefense'
   ) {
     return undefined;
   }

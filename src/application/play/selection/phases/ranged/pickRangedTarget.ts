@@ -1,10 +1,8 @@
-import {
-  getLegalRangedAttackSupporters,
-  getLegalRangedAttackTargets,
-} from '@classicalmoser/prevail-rules/domain';
+import { getLegalRangedAttackSupporters } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
   GameState,
+  LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   CellClickResult,
@@ -15,14 +13,18 @@ type RangedSelection = Extract<SeatSelection, { kind: 'performRangedAttack' }>;
 
 export function pickRangedTarget(args: {
   coordinate: Coordinate;
+  options: Extract<
+    LegalPlayerChoiceOptions,
+    { choiceType: 'performRangedAttack' }
+  >;
   selection: RangedSelection;
   state: GameState;
 }): CellClickResult {
-  const { coordinate, selection, state } = args;
+  const { coordinate, options, selection, state } = args;
   if (selection.attacker === undefined) {
     return { selection };
   }
-  const targets = getLegalRangedAttackTargets(selection.attacker, state);
+  const targets = options.targets;
   const target = targets.find(
     (candidate) => candidate.placement.coordinate === coordinate,
   );

@@ -1,7 +1,4 @@
-import {
-  getLegalLineEndsForIssueCommand,
-  getLegalUnitsForIssueCommand,
-} from '@classicalmoser/prevail-rules/domain';
+import { getLegalLines } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
   Coordinate,
@@ -12,9 +9,15 @@ import type {
   CellClickResult,
   SeatSelection,
 } from '@application/play/selection/core/types';
+import { linesWithEnd, otherEnd } from './lineEnds';
 
 type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
 
+/**
+ * Choose the first end of a line. The legal second ends are the other ends of
+ * the lines the rules list for this order; a unit may be its own second end
+ * when it makes a line of one.
+ */
 export function pickLineStart(args: {
   coordinate: Coordinate;
   command: Command;
@@ -23,18 +26,22 @@ export function pickLineStart(args: {
   state: GameState;
 }): CellClickResult {
   const { coordinate, command, player, issueSelection, state } = args;
-  const starts = getLegalUnitsForIssueCommand(command, player, state);
-  const start = starts.find((u) => u.placement.coordinate === coordinate);
+  const lines = getLegalLines(command, player, state);
+  const start = lines
+    .flatMap((line) => line.ends)
+    .find((end) => end.placement.coordinate === coordinate);
   if (start === undefined) {
     return { selection: issueSelection };
   }
-  const ends = getLegalLineEndsForIssueCommand(command, player, state, start);
+  const open = linesWithEnd(lines, start);
   return {
     selection: {
       ...issueSelection,
       lineStart: start,
       selected: [],
-      legalUnitCoordinates: ends.map((u) => u.placement.coordinate),
+      legalUnitCoordinates: open.map(
+        (line) => otherEnd(line, start).placement.coordinate,
+      ),
     },
   };
 }

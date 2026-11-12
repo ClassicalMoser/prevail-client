@@ -31,11 +31,11 @@ describe('board progress hints', () => {
       blockedIssue({
         restrictionType: 'trait',
         inspirationRangeRestriction: -1,
-        traitRestrictions: ['bow', 'missile'],
+        traitRestrictions: ['javelin', 'missile'],
       }),
     );
 
-    expect(hint).toBe('No eligible units (traits: bow, missile · up to 2)');
+    expect(hint).toBe('No eligible units (traits: javelin, missile · up to 2)');
   }, 1000);
 
   it('counts named unit types without mentioning traits', () => {

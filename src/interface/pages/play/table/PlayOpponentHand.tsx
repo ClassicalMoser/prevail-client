@@ -16,6 +16,7 @@ export function PlayOpponentHand(props: {
   return (
     <div
       class="pointer-events-none relative z-2 inline-flex shrink-0 items-center justify-center gap-2 py-0.5"
+      data-hand={props.side()}
       aria-label={sideHandLabel(props.side(), props.count())}
     >
       <div class="w-[clamp(3rem,7.5cqw,6rem)]">

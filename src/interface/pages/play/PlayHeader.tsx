@@ -1,29 +1,23 @@
 import {
   connectionStatusLabel,
-  formatCombatEngagementLine,
-  gameOutcomeDetail,
   gameOutcomeHeadline,
   playerSideLabel,
 } from '@application';
 import type { GameOutcome, UseSeatPlaySessionResult } from '@application';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
-import { Button } from '@interface/components';
 import { Link } from '@tanstack/solid-router';
-import { PlayChoicePanel } from './choices/PlayChoicePanel';
 import { X } from 'lucide-solid';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
 /**
- * Status line and the choice rail for this seat.
+ * Status line for this seat: round, phase, connection, and outcome.
+ * The choice rail lives in `PlayActionBar`, under the table.
  * A hide band between the stone app bar and the wood table. The arris is a
  * short squared lip, inside the padding, so it does not sit under the glyphs.
  * The page passes the session whole so this header can read the accessors it
  * needs without the page listing every one. Nothing here decides legality.
- * `choiceType` stays on the presentation the rail already built.
  * Round, phase, and outcome come from the core game projection, not the session.
- * Combat is one engagement line from `combatContext`. The rules objects inside
- * that view are formatted by `formatCombatEngagementLine` before they reach JSX.
  */
 export function PlayHeader(props: {
   humanSide: Accessor<PlayerSide>;
@@ -35,16 +29,6 @@ export function PlayHeader(props: {
 }): JSX.Element {
   const outcomeLabel = (): string | undefined =>
     gameOutcomeHeadline(props.outcome());
-  const outcomeDetail = (): string | undefined =>
-    gameOutcomeDetail(props.outcome());
-  const engagement = (): string | undefined => {
-    const combat = props.session.combatContext();
-    if (combat === undefined) {
-      return undefined;
-    }
-    const line = formatCombatEngagementLine(combat);
-    return line;
-  };
   return (
     <header class="texture-leather texture-opacity-16 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
@@ -84,59 +68,6 @@ export function PlayHeader(props: {
         >
           <X class="size-4" />
         </Link>
-      </div>
-      <div class="flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto border-t border-ink/10 px-2">
-        <Show when={engagement()}>
-          {(line) => <span class="text-xs text-ink-muted">{line()}</span>}
-        </Show>
-        <Show when={outcomeDetail()}>
-          {(detail) => <span class="text-xs text-ink-muted">{detail()}</span>}
-        </Show>
-        <PlayChoicePanel
-          presentation={props.session.choicePresentation}
-          onChoiceItem={props.session.onChoiceItem}
-          onConfirmAssignUnitSupport={props.session.onConfirmAssignUnitSupport}
-          onConfirmIssueCommand={props.session.onConfirmIssueCommand}
-          onConfirmPerformRangedAttack={
-            props.session.onConfirmPerformRangedAttack
-          }
-          onDoneIssuingCommands={props.session.onDoneIssuingCommands}
-          onRefuseCommit={props.session.onRefuseCommit}
-        />
-        <Show when={props.session.canUndo()}>
-          <Button type="button" variant="iron" onClick={props.session.onUndo}>
-            Undo
-          </Button>
-          <Button
-            type="button"
-            variant="iron"
-            onClick={props.session.onResetSelection}
-          >
-            Cancel
-          </Button>
-        </Show>
-        <Show when={props.session.choiceRejectedMessage()}>
-          {(message) => (
-            <>
-              <p class="text-destructive text-xs">Rejected: {message()}</p>
-              <Button
-                type="button"
-                variant="bronze"
-                disabled={!props.session.canRetry()}
-                onClick={props.session.onRetryLastChoice}
-              >
-                Retry
-              </Button>
-              <Button
-                type="button"
-                variant="iron"
-                onClick={props.session.clearRejection}
-              >
-                Dismiss
-              </Button>
-            </>
-          )}
-        </Show>
       </div>
     </header>
   );

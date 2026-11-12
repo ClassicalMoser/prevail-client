@@ -1,19 +1,16 @@
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import {
   createEmptyGameState,
-  tempCommandCards,
-  toHiddenCardState,
+  projectGameStateForVisibility,
 } from '@classicalmoser/prevail-rules/domain';
-import type {
-  CardState,
-  GameState,
-} from '@classicalmoser/prevail-rules/domain';
+import type { AuthoritativeGameState } from '@classicalmoser/prevail-rules/domain';
 
 import {
   cardEconomyFromState,
   formatCardEconomyMeter,
 } from './cardEconomyFromState';
 
-const withAuthoritativePiles = (): GameState => {
+const withAuthoritativePiles = (): AuthoritativeGameState => {
   const base = createEmptyGameState('mini');
   const cardState = base.cardState;
   // Empty games are authoritative. Keep their absent awaiting/in-play cards,
@@ -43,19 +40,6 @@ const withAuthoritativePiles = (): GameState => {
   };
 };
 
-const toWhiteSeen = (state: GameState): GameState => {
-  const auth = state.cardState;
-  if (auth.visibility !== 'authoritative') {
-    throw new Error('expected authoritative');
-  }
-  const cardState: CardState = {
-    visibility: 'whiteSeen',
-    white: auth.white,
-    black: toHiddenCardState(auth.black),
-  };
-  return { ...state, cardState };
-};
-
 describe('card economy counts', () => {
   it('returns zeros when state is missing', () => {
     expect.hasAssertions();
@@ -76,7 +60,10 @@ describe('card economy counts', () => {
 
   it('counts a hidden side by pile length', () => {
     expect.hasAssertions();
-    const state = toWhiteSeen(withAuthoritativePiles());
+    const state = projectGameStateForVisibility(
+      withAuthoritativePiles(),
+      'whiteSeen',
+    );
     expect(cardEconomyFromState(state)).toStrictEqual({
       white: { hand: 2, played: 1, discarded: 1, burnt: 0 },
       black: { hand: 1, played: 0, discarded: 0, burnt: 2 },

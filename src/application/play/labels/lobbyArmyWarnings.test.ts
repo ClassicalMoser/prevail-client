@@ -1,4 +1,4 @@
-import { whiteTinyStarterArmy } from '@classicalmoser/prevail-rules/domain';
+import { whiteMiniStarterArmy } from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { lobbyArmyWarnings } from './lobbyArmyWarnings';
 
@@ -17,7 +17,7 @@ describe('lobby army warnings', () => {
   it('names an empty list before the mode failure', () => {
     expect.hasAssertions();
     const empty: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [],
       commandCards: [],
     };
@@ -31,12 +31,10 @@ describe('lobby army warnings', () => {
     );
   }, 1000);
 
-  it('reports the first mode message for a populated list, and does not call it empty', () => {
+  it('has no warning for a list that satisfies the mode', () => {
     expect.hasAssertions();
-    const warnings = lobbyArmyWarnings(whiteTinyStarterArmy, 'mini');
+    const warnings = lobbyArmyWarnings(whiteMiniStarterArmy, 'mini');
 
-    expect(warnings).toStrictEqual([
-      'May not satisfy Mini composition: Invalid UUID',
-    ]);
+    expect(warnings).toStrictEqual([]);
   }, 1000);
 });

@@ -1,20 +1,20 @@
-import { whiteTinyStarterArmy } from '@classicalmoser/prevail-rules/domain';
+import { whiteMiniStarterArmy } from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { armyLobbyOptionLabel } from './armyLobbyOptionLabel';
 
 describe('army lobby option labels', () => {
   it('names the army from its name, not the id', () => {
     expect.hasAssertions();
-    const label = armyLobbyOptionLabel(whiteTinyStarterArmy);
+    const label = armyLobbyOptionLabel(whiteMiniStarterArmy);
 
-    expect(label.startsWith(`${whiteTinyStarterArmy.name} (`)).toBe(true);
-    expect(label).not.toContain(whiteTinyStarterArmy.id.slice(0, 8));
+    expect(label.startsWith(`${whiteMiniStarterArmy.name} (`)).toBe(true);
+    expect(label).not.toContain(whiteMiniStarterArmy.id.slice(0, 8));
   }, 1000);
 
   it('uses Untitled army when the name is blank', () => {
     expect.hasAssertions();
     const empty: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       name: '   ',
       id: 'secret-army-id-abcdef',
       units: [],

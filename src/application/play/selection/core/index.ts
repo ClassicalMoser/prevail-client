@@ -4,7 +4,6 @@ import { emptySelection } from './emptySelection';
 import { emptyHighlightDraft, finalizeHighlights } from './highlightDraft';
 import type { HighlightDraft } from './highlightDraft';
 import { isHumanTurn } from './isHumanTurn';
-import { lineUnitsFromStartToEnd } from './lineUnitsFromStartToEnd';
 import {
   facingsForCoordinate,
   placementForCoordinate,
@@ -12,7 +11,6 @@ import {
 } from './placementHelpers';
 import {
   formatPlayerChoiceZodIssues,
-  patchEventNumber,
   preflightPlayerChoice,
 } from './preflight';
 import type {
@@ -32,12 +30,10 @@ export {
   finalizeHighlights,
   type HighlightDraft,
   isHumanTurn,
-  lineUnitsFromStartToEnd,
   facingsForCoordinate,
   placementForCoordinate,
   placementForCoordinateAndFacing,
   formatPlayerChoiceZodIssues,
-  patchEventNumber,
   preflightPlayerChoice,
   type CellClickResult,
   type CellHighlight,

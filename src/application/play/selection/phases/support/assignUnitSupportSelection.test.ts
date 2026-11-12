@@ -1,9 +1,11 @@
 import {
+  tempCommandCards,
+  tempUnits,
+} from '@classicalmoser/prevail-rules/sampleValues';
+import {
   addUnitToBoard,
   createEmptyGameState,
   createUnitInstance,
-  tempCommandCards,
-  tempUnits,
   updateBoardState,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
@@ -15,6 +17,8 @@ import type {
 
 import { emptyHighlightDraft } from '@application/play/selection/core/highlightDraft';
 import type { SeatSelection } from '@application/play/selection/core/types';
+import type { PresentPlayChoiceArgs } from '@application/play/presentChoice/fill/presentPlayChoiceArgs';
+import { presentSupportChoice } from '@application/play/presentChoice/kinds/presentSupportChoice';
 import { applySupportHighlights } from './applySupportHighlights';
 import { buildAssignUnitSupportSubmit } from './buildAssignUnitSupportSubmit';
 import { canConfirmAssignUnitSupport } from './canConfirmAssignUnitSupport';
@@ -52,7 +56,6 @@ function supportOptions(
   return {
     assignUnitSupport: { categories, player: 'white' },
     choiceType: 'assignUnitSupport',
-    expectedEventNumber: 4,
     playerSource: 'white',
   };
 }
@@ -214,17 +217,18 @@ describe('assign unit support selection', () => {
     expect(canConfirmAssignUnitSupport(maximal, options)).toBe(true);
 
     expect(buildAssignUnitSupportSubmit(options, maximal)).toStrictEqual({
+      // The draft groups units by support; the event names one entry per unit.
       assignments: [
-        { unitSupport: genericSupport(2), units: [skirmisher, heavy] },
+        { unitSupport: genericSupport(2), unit: skirmisher },
+        { unitSupport: genericSupport(2), unit: heavy },
       ],
       choiceType: 'assignUnitSupport',
-      eventNumber: 4,
       eventType: 'playerChoice',
       player: 'white',
     });
   }, 1000);
 
-  it('lights hand cards of a category and uncovered units of the active one', () => {
+  it('lights uncovered units of the active category and no hand card', () => {
     expect.hasAssertions();
     const options = supportOptions([
       { eligibleUnits: [skirmisher, heavy], unitSupport: genericSupport(2) },
@@ -254,8 +258,58 @@ describe('assign unit support selection', () => {
 
     applySupportHighlights(draftHighlights, { options, selection, state });
 
-    expect(draftHighlights.cardIds[genericCard.id]).toBe('selected');
-    expect(draftHighlights.cardIds[velitesCard.id]).toBe('legal');
+    // The hand sums into categories, so no single card is lit.
+    expect(draftHighlights.cardIds).toStrictEqual({});
     expect(draftHighlights.cells['E-5']).toBe('legal');
+  }, 1000);
+
+  it('presents each category with its places filled and the active one marked', () => {
+    expect.hasAssertions();
+    const options = supportOptions([
+      { eligibleUnits: [skirmisher, heavy], unitSupport: genericSupport(2) },
+      { eligibleUnits: [skirmisher], unitSupport: velitesSupport(1) },
+    ]);
+    const selection = draft(velitesSupport(1), [
+      { unitSupport: genericSupport(2), units: [heavy] },
+    ]);
+
+    const presentation = presentSupportChoice(
+      {
+        awaitingCommander: false,
+        canConfirm: false,
+        canDoneIssuing: false,
+        canRefuseCommit: false,
+        canUndo: false,
+        choicePending: false,
+        commanderRide: undefined,
+        commands: [],
+        detail: '',
+        hasSetupUnits: false,
+        instruction: '',
+        items: [],
+        options,
+        supportCategories: [],
+        title: 'Assign support',
+      },
+      // The presenter reads only the selection; the other args are unused here.
+      { selection } as PresentPlayChoiceArgs,
+    );
+
+    expect(presentation.supportCategories).toStrictEqual([
+      {
+        active: false,
+        filled: 1,
+        id: 'generic',
+        label: 'Any unit ×2',
+        places: 2,
+      },
+      {
+        active: true,
+        filled: 0,
+        id: `unitType:${velites.id}`,
+        label: `${velites.name} ×1`,
+        places: 1,
+      },
+    ]);
   }, 1000);
 });

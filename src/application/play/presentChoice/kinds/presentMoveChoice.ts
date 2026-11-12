@@ -16,6 +16,10 @@ function presentMoveChoice(
     ...base,
     detail,
     canUndo: args.canUndo,
+    commanderRide:
+      args.commanderWithMover && args.selection.kind === 'moveUnit'
+        ? { bringing: args.selection.bringCommander }
+        : undefined,
   };
   return move;
 }

@@ -7,7 +7,6 @@ import type {
   CellClickResult,
   SeatSelection,
 } from '@application/play/selection/core/types';
-import { clearRangedAttacker, pickRangedAttacker } from './pickRangedAttacker';
 import { pickRangedTarget } from './pickRangedTarget';
 import { switchRangedTargetOrToggleSupporter } from './toggleRangedSupporter';
 
@@ -25,17 +24,19 @@ export function handleRangedCellClick(args: {
     return { selection };
   }
 
-  if (selection.attacker === undefined) {
-    return pickRangedAttacker({ coordinate, options, selection, state });
-  }
-  if (selection.attacker.placement.coordinate === coordinate) {
-    return clearRangedAttacker({ options });
+  // The shooter was named before; its own cell is not a target.
+  if (
+    selection.attacker === undefined ||
+    selection.attacker.placement.coordinate === coordinate
+  ) {
+    return { selection };
   }
   if (selection.target === undefined) {
-    return pickRangedTarget({ coordinate, selection, state });
+    return pickRangedTarget({ coordinate, options, selection, state });
   }
   return switchRangedTargetOrToggleSupporter({
     coordinate,
+    options,
     selection,
     state,
   });

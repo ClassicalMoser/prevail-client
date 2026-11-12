@@ -52,12 +52,6 @@ function boardProgressHint(selection: SeatSelection): string | undefined {
     return hint;
   }
   if (selection.kind === 'moveUnit') {
-    if (selection.unit === undefined) {
-      return 'Click a commanded unit to move';
-    }
-    if (selection.destinations.length === 0) {
-      return 'No legal destinations for that unit — pick another';
-    }
     return 'Choose a facing on a destination cell';
   }
   if (selection.kind === 'performRangedAttack') {

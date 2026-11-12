@@ -12,7 +12,10 @@ export function legalDestinationsForUnit(
 ): UnitPlacement[] {
   try {
     // Plain clone — Solid store proxies can break engine equality checks.
-    return [...getLegalUnitMoves(cloneDraft(unit), state)];
+    return Array.from(
+      getLegalUnitMoves(cloneDraft(unit), state),
+      (move) => move.placement,
+    );
   } catch (error) {
     console.error(error);
     return [];

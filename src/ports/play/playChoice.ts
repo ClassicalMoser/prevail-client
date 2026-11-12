@@ -1,6 +1,7 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import type { PlayChoiceListItem } from './choiceListItem';
 import type { PlayCommandOption } from './commands';
+import type { PlaySupportCategory } from './supportCategory';
 
 /**
  * Seat play rail for the current legal options.
@@ -19,12 +20,22 @@ interface PlayChoicePresentation {
   canRefuseCommit: boolean;
   canConfirm: boolean;
   canDoneIssuing: boolean;
+  /**
+   * Set when the mover's commander stands in its space and may ride along
+   * (§4.3.10); `bringing` is the current choice. Absent when there is none.
+   */
+  commanderRide: { bringing: boolean } | undefined;
   /** All units are down; the next board click stacks the commander. */
   awaitingCommander: boolean;
   /** False when the seat has an empty setup roster. */
   hasSetupUnits: boolean;
   commands: PlayCommandOption[];
   items: PlayChoiceListItem[];
+  /**
+   * The unit-support kinds on offer, each with its places filled. Empty
+   * outside assign-unit-support.
+   */
+  supportCategories: PlaySupportCategory[];
 }
 
 export type { PlayChoicePresentation };

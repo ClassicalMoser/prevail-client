@@ -28,7 +28,6 @@ export function handleMoveCommanderCellClick(args: {
     submit: {
       eventType: PLAYER_CHOICE_EVENT_TYPE,
       choiceType: 'moveCommander',
-      eventNumber: options.expectedEventNumber,
       player: concretePlayer(options, state),
       from: options.startingCoordinate,
       to: coordinate,

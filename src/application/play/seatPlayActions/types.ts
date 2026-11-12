@@ -31,6 +31,7 @@ interface SeatPlayActions {
   onDoneIssuingCommands: () => void;
   onRefuseCommit: () => void;
   onConfirmPerformRangedAttack: () => void;
+  onToggleBringCommander: () => void;
   onConfirmAssignUnitSupport: () => void;
   onSelectAssignUnitSupportCard: (card: { unitSupport: UnitSupport }) => void;
   onToggleRoutCard: (cardId: string) => void;

@@ -2,8 +2,6 @@ import {
   defaultFacingForSide,
   emptySelection,
   formatPlayerChoiceZodIssues,
-  lineUnitsFromStartToEnd,
-  patchEventNumber,
   preflightPlayerChoice,
   unitKey,
 } from './core';
@@ -37,6 +35,7 @@ import {
   buildPerformRangedAttackSubmit,
   canConfirmPerformRangedAttack,
 } from './phases/ranged';
+import { commanderWithMovingUnit, toggleBringCommander } from './phases/move';
 import { toggleRoutDiscardCard } from './phases/rout';
 import { selectSetupUnit } from './phases/setup';
 import {
@@ -51,8 +50,6 @@ export {
   defaultFacingForSide,
   emptySelection,
   formatPlayerChoiceZodIssues,
-  lineUnitsFromStartToEnd,
-  patchEventNumber,
   preflightPlayerChoice,
   unitKey,
   type CellClickResult,
@@ -76,6 +73,8 @@ export {
   issueCommandLabels,
   selectIssueCommand,
   buildPerformRangedAttackSubmit,
+  commanderWithMovingUnit,
+  toggleBringCommander,
   canConfirmPerformRangedAttack,
   toggleRoutDiscardCard,
   selectSetupUnit,

@@ -1,3 +1,4 @@
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import {
   boardCoordinateLabel,
   projectBoardCells,
@@ -7,7 +8,6 @@ import {
   addUnitToBoard,
   createEmptyGameState,
   createUnitInstance,
-  tempUnits,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Board,
@@ -96,10 +96,9 @@ describe('command marks on board cells', () => {
       {
         eventType: 'playerChoice',
         choiceType: 'issueCommand',
-        eventNumber: 0,
         player: 'white',
         command: command('movement', 'units', 2),
-        units: [white],
+        selection: { selectionType: 'units', units: [white] },
       },
     ]);
     const cells = markCommandedBoardCells(
@@ -140,10 +139,9 @@ describe('command marks on board cells', () => {
       {
         eventType: 'playerChoice',
         choiceType: 'issueCommand',
-        eventNumber: 0,
         player: 'black',
-        command: command('rangedAttack', 'lines', 1),
-        units: [black],
+        command: command('rangedAttack', 'units', 1),
+        selection: { selectionType: 'units', units: [black] },
       },
     ]);
     const cells = markCommandedBoardCells(
@@ -160,7 +158,7 @@ describe('command marks on board cells', () => {
     }).toStrictEqual({
       whiteCommanded: false,
       blackCommanded: true,
-      name: `${boardCoordinateLabel(at)}, ${unitInstanceLabel(white)} facing north and ${unitInstanceLabel(black)} facing south, commanded to Ranged attack 1 line`,
+      name: `${boardCoordinateLabel(at)}, ${unitInstanceLabel(white)} facing north and ${unitInstanceLabel(black)} facing south, commanded to Ranged attack 1 unit`,
     });
   }, 1000);
 });

@@ -16,7 +16,6 @@ export function buildSetupSubmit(
   return cloneDraft({
     eventType: PLAYER_CHOICE_EVENT_TYPE,
     choiceType: 'setupUnits' as const,
-    eventNumber: options.expectedEventNumber,
     player: options.setupUnits.player,
     unitPlacements: placements,
     commanderCoordinate,

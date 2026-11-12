@@ -1,7 +1,5 @@
-import {
-  createEmptyGameState,
-  tempCommandCards,
-} from '@classicalmoser/prevail-rules/domain';
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
+import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '@application/play/selection/core/types';
 import { initialIssueCommandSelection } from './initialSelection';

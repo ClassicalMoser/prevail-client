@@ -5,7 +5,11 @@ export function itemsForCommit(
   options: Extract<
     LegalPlayerChoiceOptions,
     {
-      choiceType: 'commitToMelee' | 'commitToMovement' | 'commitToRangedAttack';
+      choiceType:
+        | 'commitToMelee'
+        | 'commitToMovement'
+        | 'commitToRangedAttack'
+        | 'commitToRangedDefense';
     }
   >,
 ): ChoiceListItem[] {

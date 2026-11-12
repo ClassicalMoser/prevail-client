@@ -1,8 +1,10 @@
 import {
-  createEmptyGameState,
-  createUnitInstance,
   tempCommandCards,
   tempUnits,
+} from '@classicalmoser/prevail-rules/sampleValues';
+import {
+  createEmptyGameState,
+  createUnitInstance,
   updatePhaseState,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
@@ -31,11 +33,11 @@ function withRevealedCommitments(state: GameState): GameState {
     ...phase,
     currentMeleeResolutionState: {
       ...phase.currentMeleeResolutionState,
-      whiteCommitment: {
+      firstPlayerCommitment: {
         commitmentType: 'completed',
         card: tempCommandCards[0],
       },
-      blackCommitment: { commitmentType: 'declined' },
+      secondPlayerCommitment: { commitmentType: 'declined' },
     },
   });
 }
@@ -87,7 +89,7 @@ const meleeState = (): GameState => {
   const location = firstCoord(base.boardState);
   const board = placeEngagedPair(base.boardState, location);
   return updatePhaseState(
-    { ...base, boardState: board },
+    { ...base, boardState: board, currentInitiative: 'white' },
     {
       phase: 'resolveMelee',
       step: 'resolveMelee',
@@ -95,10 +97,10 @@ const meleeState = (): GameState => {
       currentMeleeResolutionState: {
         substepType: 'meleeResolution',
         location,
-        whiteAttackApplyState: 'pending',
-        blackAttackApplyState: 'pending',
-        whiteCommitment: { commitmentType: 'pending' },
-        blackCommitment: {
+        firstPlayerAttackApplyState: 'pending',
+        secondPlayerAttackApplyState: 'pending',
+        firstPlayerCommitment: { commitmentType: 'pending' },
+        secondPlayerCommitment: {
           commitmentType: 'completed',
           card: tempCommandCards[1],
         },
@@ -140,6 +142,20 @@ describe('melee context derived from game state', () => {
       cardLabel: tempCommandCards[0].name,
     });
     expect(context?.blackCommitment).toStrictEqual({ kind: 'declined' });
+  }, 1000);
+
+  it('reads the first player slot as black when black holds initiative', () => {
+    expect.hasAssertions();
+    const context = combatContextFromState({
+      ...withRevealedCommitments(meleeState()),
+      currentInitiative: 'black',
+    });
+
+    expect(context?.blackCommitment).toStrictEqual({
+      kind: 'completed',
+      cardLabel: tempCommandCards[0].name,
+    });
+    expect(context?.whiteCommitment).toStrictEqual({ kind: 'declined' });
   }, 1000);
 });
 

@@ -1,12 +1,8 @@
 import type { SeatSelection } from '@application/play/selection/core/types';
 
+/** The unit and path are each one submitted choice; undo only drops the ride. */
 export function undoMoveUnit(
-  _selection: Extract<SeatSelection, { kind: 'moveUnit' }>,
+  selection: Extract<SeatSelection, { kind: 'moveUnit' }>,
 ): SeatSelection {
-  const cleared: SeatSelection = {
-    kind: 'moveUnit',
-    unit: undefined,
-    destinations: [],
-  };
-  return cleared;
+  return { ...selection, bringCommander: false };
 }

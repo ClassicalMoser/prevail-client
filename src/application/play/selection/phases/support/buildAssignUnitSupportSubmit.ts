@@ -20,10 +20,13 @@ export function buildAssignUnitSupportSubmit(
   return {
     eventType: PLAYER_CHOICE_EVENT_TYPE,
     choiceType: 'assignUnitSupport',
-    eventNumber: options.expectedEventNumber,
     player: options.assignUnitSupport.player,
-    assignments: selection.assignments.filter(
-      (assignment) => assignment.units.length > 0,
+    // The draft groups units under the support they fill; the event names one entry per unit.
+    assignments: selection.assignments.flatMap((assignment) =>
+      assignment.units.map((unit) => ({
+        unitSupport: assignment.unitSupport,
+        unit,
+      })),
     ),
   };
 }

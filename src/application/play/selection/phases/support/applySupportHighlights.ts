@@ -1,7 +1,4 @@
-import {
-  getOwnedPlayerCardState,
-  getPositionOfUnit,
-} from '@classicalmoser/prevail-rules/domain';
+import { getPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
@@ -28,32 +25,15 @@ export function applySupportHighlights(
   }
 
   const support = options.assignUnitSupport;
-  const { cardIds, cells } = draft;
+  const { cells } = draft;
   const activeKind =
     selection.kind === 'assignUnitSupport' &&
     selection.activeSupport !== undefined
       ? supportKind(selection.activeSupport)
       : undefined;
 
-  try {
-    const hand = getOwnedPlayerCardState(
-      state.cardState,
-      support.player,
-    ).inHand;
-    for (const card of hand) {
-      if (card.unitSupport.count >= 1) {
-        const kind = supportKind(card.unitSupport);
-        const offered = support.categories.some(
-          (category) => supportKind(category.unitSupport) === kind,
-        );
-        if (offered) {
-          cardIds[card.id] = kind === activeKind ? 'selected' : 'legal';
-        }
-      }
-    }
-  } catch {
-    // Opponent view hides this hand.
-  }
+  // Hand cards are not highlighted: the hand sums into categories, so no
+  // single card is used. The rail's category buttons carry that state.
 
   if (selection.kind !== 'assignUnitSupport') {
     return;

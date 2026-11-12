@@ -22,7 +22,6 @@ export function buildDoneIssuingSubmit(
     return {
       eventType: PLAYER_CHOICE_EVENT_TYPE,
       choiceType: 'doneIssuingCommands',
-      eventNumber: options.expectedEventNumber,
       player: options.issueCommands.player,
     };
   }

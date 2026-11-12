@@ -13,7 +13,7 @@ function presentCommitChoice(
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
   const options = base.options;
-  const detail = textOrEmpty(commitHint(options, args.combatContext));
+  const detail = textOrEmpty(commitHint(options, args.commitSubject));
   const commit: PlayChoicePresentation = {
     ...base,
     detail,

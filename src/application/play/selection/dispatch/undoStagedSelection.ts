@@ -31,7 +31,7 @@ export function undoStagedSelection(
       return undoIssueCommand(selection, options, state);
     }
     case 'performRangedAttack': {
-      return undoRanged(selection, options, state);
+      return undoRanged(selection, options);
     }
     case 'moveUnit': {
       return undoMoveUnit(selection);

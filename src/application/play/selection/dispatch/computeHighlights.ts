@@ -7,10 +7,14 @@ import type { PlayHighlights, SeatSelection } from '../core/types';
 import { applyCommitCardHighlights } from '../phases/commit';
 import { applyIssueCommandHighlights } from '../phases/issueCommand';
 import {
+  applyChooseMovingUnitHighlights,
   applyMoveCommanderHighlights,
   applyMoveUnitHighlights,
 } from '../phases/move';
-import { applyRangedHighlights } from '../phases/ranged';
+import {
+  applyChooseShooterHighlights,
+  applyRangedHighlights,
+} from '../phases/ranged';
 import {
   applyChooseCardHighlights,
   applyMeleeResolutionHighlights,
@@ -39,8 +43,16 @@ export function computeHighlights(
       applyMoveCommanderHighlights(draft, options);
       break;
     }
+    case 'chooseShooter': {
+      applyChooseShooterHighlights(draft, options);
+      break;
+    }
+    case 'chooseMovingUnit': {
+      applyChooseMovingUnitHighlights(draft, options);
+      break;
+    }
     case 'moveUnit': {
-      applyMoveUnitHighlights(draft, options, selection);
+      applyMoveUnitHighlights(draft, options);
       break;
     }
     case 'chooseMeleeResolution': {
@@ -48,7 +60,7 @@ export function computeHighlights(
       break;
     }
     case 'chooseRetreatOption': {
-      applyRetreatOptionHighlights(draft, options);
+      applyRetreatOptionHighlights(draft, options, state);
       break;
     }
     case 'chooseCard': {
@@ -57,7 +69,8 @@ export function computeHighlights(
     }
     case 'commitToMelee':
     case 'commitToMovement':
-    case 'commitToRangedAttack': {
+    case 'commitToRangedAttack':
+    case 'commitToRangedDefense': {
       applyCommitCardHighlights(draft, options);
       break;
     }

@@ -1,4 +1,8 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type {
+  GameState,
+  LegalPlayerChoiceOptions,
+} from '@classicalmoser/prevail-rules/domain';
+import { retreatDestination } from './retreatDestination';
 import type { HighlightDraft } from '@application/play/selection/core/highlightDraft';
 
 function applyMeleeResolutionHighlights(
@@ -19,9 +23,16 @@ function applyRetreatOptionHighlights(
     LegalPlayerChoiceOptions,
     { choiceType: 'chooseRetreatOption' }
   >,
+  state?: GameState,
 ): void {
+  if (state === undefined) {
+    return;
+  }
   for (const event of options.events) {
-    draft.cells[event.retreatOption.coordinate] = 'legal';
+    const destination = retreatDestination(state, event);
+    if (destination !== undefined) {
+      draft.cells[destination] = 'legal';
+    }
   }
 }
 

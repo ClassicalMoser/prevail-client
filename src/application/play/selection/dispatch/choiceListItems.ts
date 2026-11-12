@@ -1,5 +1,5 @@
 import type {
-  Board,
+  GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '../core/types';
@@ -14,7 +14,7 @@ import {
 
 export function choiceListItems(
   options: LegalPlayerChoiceOptions | undefined,
-  board?: Board,
+  state?: GameState,
 ): ChoiceListItem[] {
   if (options === undefined) {
     return [];
@@ -25,20 +25,21 @@ export function choiceListItems(
       return itemsForChooseCard(options);
     }
     case 'chooseMeleeResolution': {
-      return itemsForMeleeResolution(options, board);
+      return itemsForMeleeResolution(options, state?.boardState);
     }
     case 'chooseRally': {
       return itemsForRally(options);
     }
     case 'chooseRetreatOption': {
-      return itemsForRetreatOption(options);
+      return itemsForRetreatOption(options, state);
     }
     case 'chooseWhetherToRetreat': {
       return itemsForWhetherToRetreat(options);
     }
     case 'commitToMelee':
     case 'commitToMovement':
-    case 'commitToRangedAttack': {
+    case 'commitToRangedAttack':
+    case 'commitToRangedDefense': {
       return itemsForCommit(options);
     }
     default: {

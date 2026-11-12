@@ -108,12 +108,20 @@ function combatContextFromState(
   }
   try {
     const melee = getMeleeResolutionState(state);
+    // Slots are named for initiative order, not colour.
+    const whiteFirst = state.currentInitiative === 'white';
+    const whiteCommitment = whiteFirst
+      ? melee.firstPlayerCommitment
+      : melee.secondPlayerCommitment;
+    const blackCommitment = whiteFirst
+      ? melee.secondPlayerCommitment
+      : melee.firstPlayerCommitment;
     return {
       kind: 'melee',
       location: melee.location,
       units: unitLabelsAtCoordinate(state.boardState, melee.location),
-      whiteCommitment: commitmentStatus(melee.whiteCommitment),
-      blackCommitment: commitmentStatus(melee.blackCommitment),
+      whiteCommitment: commitmentStatus(whiteCommitment),
+      blackCommitment: commitmentStatus(blackCommitment),
     };
   } catch {
     // getMeleeResolutionState throws when the phase is not resolveMelee.

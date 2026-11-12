@@ -22,9 +22,7 @@ export function buildPerformRangedAttackSubmit(
   return {
     eventType: PLAYER_CHOICE_EVENT_TYPE,
     choiceType: 'performRangedAttack',
-    eventNumber: options.expectedEventNumber,
-    player: options.rangedAttackers.player,
-    unit: selection.attacker,
+    player: selection.attacker.unit.playerSide,
     targetUnit: selection.target,
     supportingUnits: selection.supporters,
   };

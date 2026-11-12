@@ -33,7 +33,7 @@ export function toggleUnitOnActiveCategory(args: {
     .map((assignment) => ({
       unitSupport: assignment.unitSupport,
       units: assignment.units.filter(
-        (unit) => !isSameUnitInstance(unit, spaceUnit).result,
+        (unit) => !isSameUnitInstance(unit, spaceUnit),
       ),
     }))
     .filter((assignment) => assignment.units.length > 0);
@@ -44,8 +44,7 @@ export function toggleUnitOnActiveCategory(args: {
         (assignment) =>
           supportKind(assignment.unitSupport) === supportKind(active),
       )
-      ?.units.some((unit) => isSameUnitInstance(unit, spaceUnit).result) ===
-    true;
+      ?.units.some((unit) => isSameUnitInstance(unit, spaceUnit)) === true;
 
   if (wasOnActive) {
     return { selection: { ...selection, assignments: withoutUnit } };

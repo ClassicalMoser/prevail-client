@@ -18,10 +18,12 @@ function presentation(
     canRefuseCommit: false,
     canConfirm: false,
     canDoneIssuing: false,
+    commanderRide: undefined,
     awaitingCommander: false,
     hasSetupUnits: false,
     commands: [],
     items: [],
+    supportCategories: [],
     ...overrides,
   };
   return view;

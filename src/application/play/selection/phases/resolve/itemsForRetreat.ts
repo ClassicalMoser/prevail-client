@@ -1,4 +1,8 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type {
+  GameState,
+  LegalPlayerChoiceOptions,
+} from '@classicalmoser/prevail-rules/domain';
+import { retreatDestination } from './retreatDestination';
 import type { ChoiceListItem } from '@application/play/selection/core/types';
 
 function itemsForRetreatOption(
@@ -6,12 +10,18 @@ function itemsForRetreatOption(
     LegalPlayerChoiceOptions,
     { choiceType: 'chooseRetreatOption' }
   >,
+  state?: GameState,
 ): ChoiceListItem[] {
-  return options.events.map((event) => ({
-    id: event.retreatOption.coordinate,
-    label: `Retreat to ${event.retreatOption.coordinate}`,
-    event,
-  }));
+  return options.events.map((event) => {
+    const destination =
+      state === undefined ? undefined : retreatDestination(state, event);
+    return {
+      id: `retreat-${event.path.join('-')}`,
+      label:
+        destination === undefined ? 'Retreat' : `Retreat to ${destination}`,
+      event,
+    };
+  });
 }
 
 function itemsForWhetherToRetreat(

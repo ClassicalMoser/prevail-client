@@ -12,7 +12,12 @@ export function createRoutActions(deps: SeatPlayActionsDeps): {
       if (options === undefined) {
         return;
       }
-      const result = toggleRoutDiscardCard(options, deps.selection(), cardId);
+      const result = toggleRoutDiscardCard(
+        options,
+        deps.selection(),
+        cardId,
+        deps.readGameState(),
+      );
       deps.setSelection(result.selection);
       if (result.submit !== undefined) {
         deps.submit(result.submit);

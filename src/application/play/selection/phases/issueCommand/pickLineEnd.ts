@@ -1,6 +1,6 @@
 import {
-  getLegalLineEndsForIssueCommand,
-  getLineSegmentFromStart,
+  findLegalLine,
+  getLegalLines,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
@@ -8,14 +8,19 @@ import type {
   GameState,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
-import { lineUnitsFromStartToEnd } from '@application/play/selection/core';
 import type {
   CellClickResult,
   SeatSelection,
 } from '@application/play/selection/core/types';
+import { linesWithEnd, otherEnd } from './lineEnds';
 
 type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
 
+/**
+ * Choose the second end of a line. The two ends name the line, and the rules
+ * give back the legal line they name with every unit of it in rank order.
+ * Clicking an end that names no legal line leaves the draft as it was.
+ */
 export function pickLineEnd(args: {
   coordinate: Coordinate;
   command: Command;
@@ -28,35 +33,25 @@ export function pickLineEnd(args: {
   if (lineStart === undefined) {
     return { selection: issueSelection };
   }
-  const ends = getLegalLineEndsForIssueCommand(
-    command,
-    player,
-    state,
-    lineStart,
-  );
-  if (lineStart.placement.coordinate === coordinate) {
-    return {
-      selection: {
-        ...issueSelection,
-        selected: [lineStart],
-        legalUnitCoordinates: ends.map((u) => u.placement.coordinate),
-      },
-    };
-  }
-  const end = ends.find((u) => u.placement.coordinate === coordinate);
-  if (end === undefined) {
+  const lines = getLegalLines(command, player, state);
+  const open = linesWithEnd(lines, lineStart);
+  const second = open
+    .map((line) => otherEnd(line, lineStart))
+    .find((end) => end.placement.coordinate === coordinate);
+  if (second === undefined) {
     return { selection: issueSelection };
   }
-  const segment = getLineSegmentFromStart(command, state, lineStart);
-  const selected = lineUnitsFromStartToEnd(segment, lineStart, end);
-  if (selected === undefined) {
+  const line = findLegalLine(lines, [lineStart.unit, second.unit]);
+  if (line === undefined) {
     return { selection: issueSelection };
   }
   return {
     selection: {
       ...issueSelection,
-      selected,
-      legalUnitCoordinates: ends.map((u) => u.placement.coordinate),
+      selected: line.units,
+      legalUnitCoordinates: open.map(
+        (candidate) => otherEnd(candidate, lineStart).placement.coordinate,
+      ),
     },
   };
 }

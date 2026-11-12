@@ -45,7 +45,9 @@ function baseArgs(
     choiceItems: [],
     issueCommands: [],
     combatContext: undefined,
+    commitSubject: undefined,
     hasSetupUnits: false,
+    commanderWithMover: false,
     ...overrides,
   };
   return args;
@@ -58,6 +60,8 @@ function baseArgs(
 const knownChoiceTypes = {
   assignUnitSupport: true,
   chooseCard: true,
+  chooseShooter: true,
+  chooseMovingUnit: true,
   chooseMeleeResolution: true,
   chooseRally: true,
   chooseRoutDiscard: true,
@@ -66,6 +70,7 @@ const knownChoiceTypes = {
   commitToMelee: true,
   commitToMovement: true,
   commitToRangedAttack: true,
+  commitToRangedDefense: true,
   doneIssuingCommands: true,
   issueCommand: true,
   moveCommander: true,
@@ -179,7 +184,6 @@ describe('present play choice', () => {
     // Event payload is opaque to the button; the view still carries the event.
     const event = {
       type: 'chooseRally',
-      eventNumber: 1,
     } as unknown as PlayerChoiceEvent;
     const item: ChoiceListItem = {
       id: 'item-1',
@@ -223,7 +227,6 @@ describe('present play choice', () => {
     // Event payload is opaque to the button; the view still carries the event.
     const event = {
       type: 'chooseRally',
-      eventNumber: 1,
     } as unknown as PlayerChoiceEvent;
     const item: ChoiceListItem = {
       id: 'rally-1',

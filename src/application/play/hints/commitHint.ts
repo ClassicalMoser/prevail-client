@@ -1,12 +1,14 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import { formatCombatEngagementLine } from '../stateViews/combatContextFromState';
-import type { CombatContextView } from '../stateViews/combatContextFromState';
 import { isCommitChoiceType } from '../selection';
 
-/** Copy for a commit choice, or undefined when the seat is not committing. */
+/**
+ * Copy for a commit choice, or undefined when the seat is not committing.
+ * It leads with what the card is for ("Enemy Velites at C-2 is shooting your
+ * Legion at B-3") when the state names it, then says what to do.
+ */
 function commitHint(
   options: LegalPlayerChoiceOptions | undefined,
-  combat?: CombatContextView,
+  subject?: string,
 ): string | undefined {
   if (options === undefined || !isCommitChoiceType(options.choiceType)) {
     return undefined;
@@ -17,16 +19,9 @@ function commitHint(
   } else if (options.choiceType === 'commitToMovement') {
     phase = 'movement';
   }
-  if (
-    options.choiceType === 'commitToMelee' &&
-    combat !== undefined &&
-    combat.kind === 'melee'
-  ) {
-    const engagement = formatCombatEngagementLine(combat);
-    const hint = `Commit a highlighted hand card to ${engagement}.`;
-    return hint;
-  }
-  const hint = `Commit a highlighted hand card to ${phase}.`;
+  const instruction = `Commit a highlighted hand card to ${phase}.`;
+  const hint =
+    subject === undefined ? instruction : `${subject}. ${instruction}`;
   return hint;
 }
 

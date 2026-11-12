@@ -30,6 +30,10 @@ interface PresentPlayChoiceArgs {
     command: Command;
   }[];
   combatContext: CombatContextView | undefined;
+  /** What a commit choice is for, in words; undefined outside a commit. */
+  commitSubject: string | undefined;
+  /** The mover's commander stands in its space and may ride along. */
+  commanderWithMover: boolean;
   /** True when the setup roster still has units to place. */
   hasSetupUnits: boolean;
 }

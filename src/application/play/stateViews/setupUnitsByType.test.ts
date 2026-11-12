@@ -1,7 +1,5 @@
-import {
-  createUnitInstance,
-  tempUnits,
-} from '@classicalmoser/prevail-rules/domain';
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
+import { createUnitInstance } from '@classicalmoser/prevail-rules/domain';
 import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
 
 import { setupUnitsByType } from './setupUnitsByType';

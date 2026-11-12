@@ -2,7 +2,6 @@ import type {
   Command,
   Coordinate,
   UnitInstance,
-  UnitPlacement,
   UnitSupport,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
@@ -19,8 +18,8 @@ export type SeatSelection =
     }
   | {
       kind: 'moveUnit';
-      unit: UnitWithPlacement | undefined;
-      destinations: UnitPlacement[];
+      /** Whether the commander in the unit's space rides along (§4.3.10). */
+      bringCommander: boolean;
     }
   | {
       kind: 'issueCommand';

@@ -1,17 +1,15 @@
 import type {
-  Event,
   GameState,
-  IssueCommandEvent,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
 import { playerSideLabel, unitInstanceLabel } from '@application/gameState';
 import { formatCommandLabel } from './formatCommandLabel';
+import { issuedOrdersFromState } from './issuedOrdersFromState';
 
 /**
  * One command already issued this round, as the log shows it.
  * `player` is the rules side. The label and the unit names are words for the log.
- * `id` is stable for a list key: event number plus index, because one event number
- * can appear beside another in the same folded list.
+ * `id` is stable for a list key: the order's place in this round's log.
  */
 interface IssuedCommandView {
   id: string;
@@ -22,42 +20,26 @@ interface IssuedCommandView {
 }
 
 /**
- * True for a folded event that is an issue-command choice.
- * Other player choices and engine events are not rows in the issued log.
- */
-function isIssueCommandEvent(event: Event): event is IssueCommandEvent {
-  const issued =
-    event.eventType === 'playerChoice' && event.choiceType === 'issueCommand';
-  return issued;
-}
-
-/**
- * Issued commands this round, in fold order.
- * Read from `currentRoundState.events`. An empty or missing game is an empty log.
+ * Issued commands this round, in the order they were given.
+ * An empty or missing game is an empty log.
  * Unit names come from `unitInstanceLabel`, the same words the board uses.
  */
 function issuedCommandsFromState(
   state: GameState | undefined,
 ): IssuedCommandView[] {
-  if (state === undefined) {
-    const none: IssuedCommandView[] = [];
-    return none;
-  }
-  const issued = state.currentRoundState.events
-    .filter(isIssueCommandEvent)
-    .map((event, index) => {
-      const view: IssuedCommandView = {
-        id: `issue-${event.eventNumber}-${index}`,
-        player: event.player,
-        playerLabel: playerSideLabel(event.player),
-        commandLabel: formatCommandLabel(event.command),
-        unitLabels: event.units.map((unit) => {
-          const label = unitInstanceLabel(unit);
-          return label;
-        }),
-      };
-      return view;
-    });
+  const issued = issuedOrdersFromState(state).map(({ event, units }, index) => {
+    const view: IssuedCommandView = {
+      id: `issue-${index}`,
+      player: event.player,
+      playerLabel: playerSideLabel(event.player),
+      commandLabel: formatCommandLabel(event.command),
+      unitLabels: units.map((unit) => {
+        const label = unitInstanceLabel(unit);
+        return label;
+      }),
+    };
+    return view;
+  });
   return issued;
 }
 

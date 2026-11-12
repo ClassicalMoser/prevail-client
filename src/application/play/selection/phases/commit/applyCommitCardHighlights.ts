@@ -6,7 +6,11 @@ export function applyCommitCardHighlights(
   options: Extract<
     LegalPlayerChoiceOptions,
     {
-      choiceType: 'commitToMelee' | 'commitToMovement' | 'commitToRangedAttack';
+      choiceType:
+        | 'commitToMelee'
+        | 'commitToMovement'
+        | 'commitToRangedAttack'
+        | 'commitToRangedDefense';
     }
   >,
 ): void {

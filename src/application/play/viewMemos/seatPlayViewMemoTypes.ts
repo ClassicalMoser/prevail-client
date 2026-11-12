@@ -16,6 +16,7 @@ import type {
 } from '@ports';
 import type { Accessor } from 'solid-js';
 import type { CardEconomyView } from '../stateViews/cardEconomyFromState';
+import type { MovePlayback } from '../board/movePlayback';
 import type { CombatContextView } from '../stateViews/combatContextFromState';
 import type { PlayBoardCellView } from '../board/playBoardCell';
 import type {
@@ -35,6 +36,8 @@ interface SeatPlayViewMemoArgs {
   choiceRejected: Accessor<FailValidationResult | undefined>;
   lastAttempt: Accessor<PlayerChoiceEvent | undefined>;
   side: Accessor<PlayerSide>;
+  /** The opponent's or own move being replayed on the board, if any. */
+  movePlayback: Accessor<MovePlayback | undefined>;
   readGameState: () => GameState | undefined;
   board: Accessor<Board | undefined>;
   phaseSummary: Accessor<PhaseSummary | undefined>;

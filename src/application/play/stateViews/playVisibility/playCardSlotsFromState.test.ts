@@ -1,14 +1,12 @@
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import {
-  blackTinyStarterArmy,
   createEmptyGameState,
-  projectGameForVisibility,
-  tempCommandCards,
+  projectGameStateForVisibility,
   updatePlayerCardState,
-  whiteTinyStarterArmy,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
+  AuthoritativeGameState,
   CommandCard,
-  GameForVisibility,
   GameState,
 } from '@classicalmoser/prevail-rules/domain';
 
@@ -21,15 +19,14 @@ const selected: CommandCard = tempCommandCards[0];
 const emptySlot = { kind: 'empty', label: 'No card yet' };
 
 /**
- * An authoritative game with a card awaiting play on both sides.
+ * An authoritative state with a card awaiting play on both sides.
  *
  * Both seats select, so each projection below differs only in which side it
- * is allowed to read. `projectGameForVisibility` takes a whole game rather
- * than a bare state, so the armies and seats are filled in too.
+ * is allowed to read.
  *
- * @returns The authoritative game both projections are taken from.
+ * @returns The authoritative state every projection is taken from.
  */
-function gameWithBothSeatsSelected(): GameForVisibility<'authoritative'> {
+function stateWithBothSeatsSelected(): AuthoritativeGameState {
   const empty = createEmptyGameState('standard');
   // Set each owned slice in turn: the transform writes one player per call.
   const withWhite = updatePlayerCardState(empty, 'white', {
@@ -40,15 +37,7 @@ function gameWithBothSeatsSelected(): GameForVisibility<'authoritative'> {
     ...withWhite.cardState.black,
     awaitingPlay: selected,
   });
-  return {
-    id: 'game-1',
-    gameMode: 'standard',
-    gameState,
-    blackPlayer: 'black-player',
-    whitePlayer: 'white-player',
-    blackArmy: blackTinyStarterArmy,
-    whiteArmy: whiteTinyStarterArmy,
-  };
+  return gameState;
 }
 
 describe('playCardSlotsFromState function', () => {
@@ -66,7 +55,7 @@ describe('playCardSlotsFromState function', () => {
   it('reads both selected cards on an authoritative state', () => {
     expect.hasAssertions();
 
-    const slots = playCardSlotsFromState(gameWithBothSeatsSelected().gameState);
+    const slots = playCardSlotsFromState(stateWithBothSeatsSelected());
 
     expect(slots).toStrictEqual({
       white: { kind: 'card', label: 'Selected', card: selected },
@@ -76,12 +65,12 @@ describe('playCardSlotsFromState function', () => {
 
   it('reads white and hides black on a white-seen state', () => {
     expect.hasAssertions();
-    const projected = projectGameForVisibility(
-      gameWithBothSeatsSelected(),
+    const projected = projectGameStateForVisibility(
+      stateWithBothSeatsSelected(),
       'whiteSeen',
     );
 
-    const slots = playCardSlotsFromState(projected.gameState);
+    const slots = playCardSlotsFromState(projected);
 
     expect(slots).toStrictEqual({
       white: { kind: 'card', label: 'Selected', card: selected },
@@ -91,12 +80,12 @@ describe('playCardSlotsFromState function', () => {
 
   it('reads black and hides white on a black-seen state', () => {
     expect.hasAssertions();
-    const projected = projectGameForVisibility(
-      gameWithBothSeatsSelected(),
+    const projected = projectGameStateForVisibility(
+      stateWithBothSeatsSelected(),
       'blackSeen',
     );
 
-    const slots = playCardSlotsFromState(projected.gameState);
+    const slots = playCardSlotsFromState(projected);
 
     expect(slots).toStrictEqual({
       white: { kind: 'facedown', label: 'Selected (hidden)' },
@@ -106,12 +95,12 @@ describe('playCardSlotsFromState function', () => {
 
   it('hides both seats on a spectator state', () => {
     expect.hasAssertions();
-    const projected = projectGameForVisibility(
-      gameWithBothSeatsSelected(),
+    const projected = projectGameStateForVisibility(
+      stateWithBothSeatsSelected(),
       'spectator',
     );
 
-    const slots = playCardSlotsFromState(projected.gameState);
+    const slots = playCardSlotsFromState(projected);
 
     expect(slots).toStrictEqual({
       white: { kind: 'facedown', label: 'Selected (hidden)' },

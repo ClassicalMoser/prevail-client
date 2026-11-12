@@ -47,7 +47,8 @@ function presentPlayChoice(
     }
     case 'commitToMelee':
     case 'commitToMovement':
-    case 'commitToRangedAttack': {
+    case 'commitToRangedAttack':
+    case 'commitToRangedDefense': {
       const commit = presentCommitChoice(base, args);
       return commit;
     }
@@ -71,6 +72,21 @@ function presentPlayChoice(
     case 'moveCommander': {
       const move = presentMoveChoice(base, args);
       return move;
+    }
+    case 'chooseMovingUnit': {
+      // The board is the control: click one of the ordered units.
+      const choose: PlayChoicePresentation = {
+        ...base,
+        detail: 'Click an ordered unit to move',
+      };
+      return choose;
+    }
+    case 'chooseShooter': {
+      const choose: PlayChoicePresentation = {
+        ...base,
+        detail: 'Click an ordered unit to fire',
+      };
+      return choose;
     }
     case 'performRangedAttack': {
       const ranged = presentRangedChoice(base, args);

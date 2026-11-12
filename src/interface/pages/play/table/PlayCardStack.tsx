@@ -8,10 +8,13 @@ import { CardBackPile } from './CardBackPile';
 export function PlayCardStack(props: {
   label: Accessor<string>;
   count: Accessor<number>;
+  /** Names the pile for the card flights that land on it. */
+  pile?: string;
 }): JSX.Element {
   return (
     <section
       class="flex min-w-0 flex-1 flex-col items-center gap-1"
+      data-pile={props.pile}
       aria-label={cardStackAriaLabel(props.label(), props.count())}
     >
       <div class="w-2/3 max-w-24">

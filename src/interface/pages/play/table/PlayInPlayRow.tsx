@@ -42,11 +42,15 @@ function SlotView(props: {
     <div class="@container-size flex min-h-0 flex-1 items-center justify-center">
       <div
         class={`${sidePlate[props.side()]} aspect-5/7 w-[min(100%,calc(100cqh*5/7))] max-h-full`}
+        data-in-play={props.side()}
       >
         <span class="sr-only">
           {playerSideLabel(props.side())}. {props.slot().label}
         </span>
-        <div class="absolute inset-[6%] min-h-0">
+        <div
+          class="absolute inset-[6%] min-h-0"
+          data-in-play-card={props.side()}
+        >
           <Show when={cardOf(props.slot())}>
             {(revealed) => (
               <PublishedCardThumb

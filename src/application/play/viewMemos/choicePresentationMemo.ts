@@ -2,8 +2,9 @@ import type { PlayChoicePresentation } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { CombatContextView } from '../stateViews/combatContextFromState';
+import { commitSubjectFromState } from '../stateViews/commitSubjectFromState';
 import { presentPlayChoice } from '../presentChoice';
-import { issueCommandLabels } from '../selection';
+import { commanderWithMovingUnit, issueCommandLabels } from '../selection';
 import type { ChoiceListItem } from '../selection';
 import type { ChoiceGatesMemo } from './choiceGatesMemo';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
@@ -39,6 +40,15 @@ function createChoicePresentationMemo(args: {
       choiceItems: args.choiceItems(),
       issueCommands: issueCommands(),
       combatContext: args.combatContext(),
+      commitSubject: commitSubjectFromState(
+        args.seat.readGameState(),
+        args.seat.legalOptions()?.choiceType ?? '',
+        args.seat.side(),
+      ),
+      commanderWithMover: commanderWithMovingUnit(
+        args.seat.legalOptions(),
+        args.seat.readGameState(),
+      ),
       hasSetupUnits: args.setup.setupUnits().length > 0,
     });
     return presentation;

@@ -1,5 +1,4 @@
-import { tempCommandCards } from '@classicalmoser/prevail-rules/domain';
-
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import type { SeatSelection } from '../core/types';
 import { hasStagedUndo } from './hasStagedUndo';
 

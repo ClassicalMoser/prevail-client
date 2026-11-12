@@ -6,6 +6,7 @@ export function isCommitChoiceType(
   return (
     choiceType === 'commitToMelee' ||
     choiceType === 'commitToMovement' ||
-    choiceType === 'commitToRangedAttack'
+    choiceType === 'commitToRangedAttack' ||
+    choiceType === 'commitToRangedDefense'
   );
 }

@@ -6,10 +6,13 @@ import type {
 import type { CellClickResult, SeatSelection } from '../core/types';
 import { handleIssueCommandCellClick } from '../phases/issueCommand';
 import {
+  handleChooseMovingUnitCellClick,
   handleMoveCommanderCellClick,
-  handleMoveUnitCellClick,
 } from '../phases/move';
-import { handleRangedCellClick } from '../phases/ranged';
+import {
+  handleChooseShooterCellClick,
+  handleRangedCellClick,
+} from '../phases/ranged';
 import {
   chooseMeleeCellClick,
   chooseRetreatCellClick,
@@ -40,13 +43,23 @@ export function handleCellClick(args: {
         state,
       });
     }
-    case 'moveUnit': {
-      return handleMoveUnitCellClick({
+    case 'chooseShooter': {
+      return handleChooseShooterCellClick({
         coordinate,
         options,
         selection,
-        state,
       });
+    }
+    case 'chooseMovingUnit': {
+      return handleChooseMovingUnitCellClick({
+        coordinate,
+        options,
+        selection,
+      });
+    }
+    case 'moveUnit': {
+      // The unit is named already; the path is chosen on facing arrows.
+      return { selection };
     }
     case 'assignUnitSupport': {
       return handleSupportCellClick({
@@ -60,7 +73,7 @@ export function handleCellClick(args: {
       return chooseMeleeCellClick({ coordinate, options, selection });
     }
     case 'chooseRetreatOption': {
-      return chooseRetreatCellClick({ coordinate, options, selection });
+      return chooseRetreatCellClick({ coordinate, options, selection, state });
     }
     case 'issueCommand': {
       return handleIssueCommandCellClick({

@@ -17,7 +17,7 @@ export function hasStagedUndo(selection: SeatSelection): boolean {
       );
     }
     case 'moveUnit': {
-      return selection.unit !== undefined;
+      return false;
     }
     case 'routDiscard': {
       return selection.selectedCardIds.length > 0;

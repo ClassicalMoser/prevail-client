@@ -16,7 +16,11 @@ interface PlayViewIntents {
   onDoneIssuingCommands: () => void;
   onRefuseCommit: () => void;
   onConfirmPerformRangedAttack: () => void;
+  /** Bring or leave the commander standing with the unit being moved. */
+  onToggleBringCommander: () => void;
   onConfirmAssignUnitSupport: () => void;
+  /** Make this unit-support kind the one the next unit click fills. */
+  onSelectSupportCategory: (id: string) => void;
   /**
    * Activate a hand card by id.
    * Application routes to choose / commit / rout / support.

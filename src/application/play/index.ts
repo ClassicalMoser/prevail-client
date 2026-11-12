@@ -19,9 +19,7 @@ import {
   isListChoiceType,
   issueCommandLabels,
   legalOptionsForSeat,
-  lineUnitsFromStartToEnd,
   formatPlayerChoiceZodIssues,
-  patchEventNumber,
   preflightPlayerChoice,
   resetStagedSelection,
   selectAssignUnitSupportCard,
@@ -88,6 +86,8 @@ import type {
   GameStateIngestPorts,
 } from './session/gameStateIngest';
 import type { PlayBoardCellView } from './board/playBoardCell';
+import type { CardFlight } from './board/cardFlight';
+import type { MovePlayback, MovePlaybackFrame } from './board/movePlayback';
 import { projectPlayBoardCells } from './board/playBoardProjection';
 import { handStripControl } from './stateViews/handStripControl';
 import type { HandStripControl } from './stateViews/handStripControl';
@@ -96,7 +96,6 @@ import { createSeatPlayActions } from './seatPlayActions';
 import type { SeatPlayActions, SeatPlayActionsDeps } from './seatPlayActions';
 import { createSeatStreamSession } from './session/seatStreamSession';
 import type {
-  SeatGameSnapshot,
   SeatStreamSession,
   SeatStreamSessionDeps,
 } from './session/seatStreamSession';
@@ -145,9 +144,7 @@ export {
   isListChoiceType,
   issueCommandLabels,
   legalOptionsForSeat,
-  lineUnitsFromStartToEnd,
   formatPlayerChoiceZodIssues,
-  patchEventNumber,
   preflightPlayerChoice,
   resetStagedSelection,
   selectAssignUnitSupportCard,
@@ -186,6 +183,9 @@ export {
   subscribeRouteGame,
   type GameStateIngestChange,
   type GameStateIngestPorts,
+  type CardFlight,
+  type MovePlayback,
+  type MovePlaybackFrame,
   type PlayBoardCellView,
   projectPlayBoardCells,
   presentPlayChoice,
@@ -195,7 +195,6 @@ export {
   type SeatPlayActions,
   type SeatPlayActionsDeps,
   createSeatStreamSession,
-  type SeatGameSnapshot,
   type SeatStreamSession,
   type SeatStreamSessionDeps,
   submitPlayerChoice,

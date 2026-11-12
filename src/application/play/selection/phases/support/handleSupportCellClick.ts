@@ -47,8 +47,8 @@ export function handleSupportCellClick(args: {
   if (spaceUnit === undefined) {
     return { selection };
   }
-  const eligible = category.eligibleUnits.some(
-    (unit) => isSameUnitInstance(unit, spaceUnit).result,
+  const eligible = category.eligibleUnits.some((unit) =>
+    isSameUnitInstance(unit, spaceUnit),
   );
   if (!eligible) {
     return { selection };

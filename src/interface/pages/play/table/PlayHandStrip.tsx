@@ -59,6 +59,7 @@ export function PlayHandStrip(props: {
       <section
         class={sectionClass()}
         style={{ '--hand-count': handCount() }}
+        data-hand={props.side()}
         aria-label={`${playerSideLabel(props.side())} hand`}
       >
         <div class={handRow}>
@@ -101,6 +102,7 @@ export function PlayHandStrip(props: {
                   {(view) => (
                     <div
                       class={handCard}
+                      data-hand-card={id}
                       data-lit={selected() || legal() ? '' : undefined}
                     >
                       <div class={handLift} aria-hidden="true">

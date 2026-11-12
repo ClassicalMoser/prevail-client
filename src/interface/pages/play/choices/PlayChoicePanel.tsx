@@ -22,6 +22,8 @@ type PlayChoiceBarIntents = Pick<
   | 'onConfirmPerformRangedAttack'
   | 'onDoneIssuingCommands'
   | 'onRefuseCommit'
+  | 'onSelectSupportCategory'
+  | 'onToggleBringCommander'
 >;
 
 /** The decision controls for the current legal options. */
@@ -52,6 +54,7 @@ function PlayChoicePanel(
 
             <Show when={isCommitChoiceType(choiceType())}>
               <CommitChoice
+                hint={() => view().detail}
                 canRefuseCommit={() => view().canRefuseCommit}
                 choicePending={() => view().choicePending}
                 onRefuseCommit={props.onRefuseCommit}
@@ -65,7 +68,9 @@ function PlayChoicePanel(
             <Show when={choiceType() === 'assignUnitSupport'}>
               <SupportChoice
                 hint={() => view().detail}
+                categories={() => view().supportCategories}
                 canConfirm={() => view().canConfirm}
+                onSelectCategory={props.onSelectSupportCategory}
                 onConfirm={props.onConfirmAssignUnitSupport}
               />
             </Show>
@@ -93,13 +98,24 @@ function PlayChoicePanel(
 
             <Show
               when={
-                choiceType() === 'moveUnit' || choiceType() === 'moveCommander'
+                choiceType() === 'chooseMovingUnit' ||
+                choiceType() === 'moveUnit' ||
+                choiceType() === 'moveCommander'
               }
             >
-              <MoveUnitChoice progress={() => view().detail} />
+              <MoveUnitChoice
+                progress={() => view().detail}
+                commanderRide={() => view().commanderRide}
+                onToggleBringCommander={props.onToggleBringCommander}
+              />
             </Show>
 
-            <Show when={choiceType() === 'performRangedAttack'}>
+            <Show
+              when={
+                choiceType() === 'chooseShooter' ||
+                choiceType() === 'performRangedAttack'
+              }
+            >
               <RangedChoice
                 progress={() => view().detail}
                 canConfirm={() => view().canConfirm}

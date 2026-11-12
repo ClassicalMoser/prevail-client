@@ -13,11 +13,13 @@ import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
+import { PlayActionBar } from './PlayActionBar';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlayOpponentHand } from './table/PlayOpponentHand';
 import { parseSide } from './playPageHelpers';
 import { PlaySeatPiles } from './table/PlaySeatPiles';
+import { useCardFlights } from './table/useCardFlights';
 import { PlaySetupUnitStrip } from './table/PlaySetupUnitStrip';
 import { PlayTableFrame } from './table/PlayTableFrame';
 
@@ -44,6 +46,8 @@ export function PlayPage(): JSX.Element {
     () => gameId(),
     () => side() ?? 'white',
   );
+
+  useCardFlights(session.cardFlights);
 
   const gameFinished = createMemo(
     () => core.game.outcome().status !== 'ongoing',
@@ -82,12 +86,14 @@ export function PlayPage(): JSX.Element {
                   farPiles={
                     <PlaySeatPiles
                       economy={() => session.cardEconomy()[farSide()]}
+                      side={farSide()}
                       align="start"
                     />
                   }
                   nearPiles={
                     <PlaySeatPiles
                       economy={() => session.cardEconomy()[humanSide()]}
+                      side={humanSide()}
                       align="start"
                     />
                   }
@@ -134,6 +140,8 @@ export function PlayPage(): JSX.Element {
                       board={core.game.board}
                       cells={session.boardCells}
                       orientation={() => boardOrientationForSeat(humanSide())}
+                      movePlayback={session.movePlayback}
+                      onMovePlaybackDone={session.onMovePlaybackDone}
                       onCellClick={
                         gameFinished() ? undefined : session.onCellClick
                       }
@@ -161,6 +169,8 @@ export function PlayPage(): JSX.Element {
                   }
                 />
               </div>
+
+              <PlayActionBar session={session} outcome={core.game.outcome} />
             </>
           );
         }}

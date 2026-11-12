@@ -1,6 +1,7 @@
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { commandedUnitsFromState } from '../board/commandedUnitsFromState';
+import { hideAnimatedUnit } from '../board/hideAnimatedUnit';
 import { markCommandedBoardCells } from '../board/markCommandedBoardCells';
 import { movePreviewCoordinates } from '../board/movePreviewCoordinates';
 import type { PlayBoardCellView } from '../board/playBoardCell';
@@ -39,7 +40,7 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
   const movePreview = createMemo((): ReadonlySet<string> => {
     const options = args.legalOptions();
     const hovered = args.movePreviewCoordinate();
-    if (options === undefined || options.choiceType !== 'moveUnit') {
+    if (options === undefined || options.choiceType !== 'chooseMovingUnit') {
       const none = emptyPreview();
       return none;
     }
@@ -55,17 +56,12 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
       const none = emptyPreview();
       return none;
     }
-    const selection = args.selection();
-    const selectedCoordinate =
-      selection.kind === 'moveUnit'
-        ? selection.unit?.placement.coordinate
-        : undefined;
     const destinations = legalDestinationsForUnit(unit, state).map(
       (placement) => placement.coordinate,
     );
     const coordinates = movePreviewCoordinates({
       hoveredCoordinate: hovered,
-      selectedCoordinate,
+      selectedCoordinate: undefined,
       destinations,
     });
     const preview = new Set(coordinates);
@@ -82,7 +78,9 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
     // Both sides' issued units stay marked after the choice rail has moved on.
     const commands = commandedUnitsFromState(args.readGameState());
     const marked = markCommandedBoardCells(painted, args.board(), commands);
-    return marked;
+    // A move being replayed travels as a token; its resting cell waits.
+    const shown = hideAnimatedUnit(marked, args.movePlayback());
+    return shown;
   });
 
   const memo: BoardCellsMemo = {
