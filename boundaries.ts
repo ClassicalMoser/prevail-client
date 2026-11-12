@@ -124,20 +124,8 @@ export const boundaries: BoundaryConfig[] = [
     identifier: '@infrastructure',
     dir: 'infrastructure',
     alias: '@infrastructure',
-    allowImportsFrom: [
-      '@utils',
-      '@gameState',
-      '@authoring',
-      '@cards',
-      '@botVsBot',
-      '@stateViews',
-      '@selection',
-      '@board',
-      '@hints',
-      '@labels',
-      '@ports',
-      '@testing',
-    ],
+    // An adapter implements a port and knows nothing else of ours.
+    allowImportsFrom: ['@ports'],
   },
   {
     identifier: '@interface',
