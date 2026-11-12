@@ -51,7 +51,7 @@ const createGameStateProjections = (
 
   const boardCells = createMemo(() => projectBoardCells(board()));
 
-  const roundNumber = createMemo(() => state()?.currentRoundNumber);
+  const roundNumber = createMemo(() => state()?.currentRoundState.roundNumber);
 
   const initiative = createMemo(() => state()?.currentInitiative);
 

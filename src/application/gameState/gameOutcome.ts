@@ -1,4 +1,4 @@
-import { getGameOverWinner } from '@classicalmoser/prevail-rules/domain';
+import { findGameOverWinner } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   PlayerSide,
@@ -9,15 +9,16 @@ import { playerSideLabel } from './playerSideLabel';
  * Client-facing endgame readout from authoritative state.
  * - `ongoing` — play continues
  * - `ending` — loss conditions met; `gameOver` effect not applied yet
- * - `finished` — `GameState.winner` set (`null` = draw)
+ * - `finished` — `GameState.winner` set
  *
- * The winner is a `PlayerSide`. Copy names White or Black. A spectator and
+ * Every ending names a winner: a game cannot be drawn (§11.3). Copy names
+ * White or Black. A spectator and
  * both seats read the same sentence.
  */
 type GameOutcome =
   | { status: 'ongoing' }
-  | { status: 'ending'; winner: PlayerSide | null }
-  | { status: 'finished'; winner: PlayerSide | null };
+  | { status: 'ending'; winner: PlayerSide }
+  | { status: 'finished'; winner: PlayerSide };
 
 function gameOutcomeFromState(state?: GameState): GameOutcome {
   if (state === undefined) {
@@ -26,29 +27,19 @@ function gameOutcomeFromState(state?: GameState): GameOutcome {
   if (state.winner !== undefined) {
     return { status: 'finished', winner: state.winner };
   }
-  const pending = getGameOverWinner(state);
+  const pending = findGameOverWinner(state);
   if (pending !== undefined) {
     return { status: 'ending', winner: pending };
   }
   return { status: 'ongoing' };
 }
 
-function outcomeWinner(
-  outcome: Extract<GameOutcome, { status: 'ending' | 'finished' }>,
-): PlayerSide | null {
-  return outcome.winner;
-}
-
-/** Short title. Names the winning side, or draw. Ongoing has no title. */
+/** Short title. Names the winning side. Ongoing has no title. */
 function gameOutcomeHeadline(outcome: GameOutcome): string | undefined {
   if (outcome.status === 'ongoing') {
     return undefined;
   }
-  const winner = outcomeWinner(outcome);
-  if (winner === null) {
-    return 'Draw';
-  }
-  const headline = `${playerSideLabel(winner)} wins`;
+  const headline = `${playerSideLabel(outcome.winner)} wins`;
   return headline;
 }
 
@@ -57,16 +48,7 @@ function gameOutcomeDetail(outcome: GameOutcome): string | undefined {
   if (outcome.status === 'ongoing') {
     return undefined;
   }
-  const winner = outcomeWinner(outcome);
-  if (winner === null) {
-    if (outcome.status === 'ending') {
-      const resolvingDraw = 'Resolving a draw…';
-      return resolvingDraw;
-    }
-    const draw = 'The match ends in a draw.';
-    return draw;
-  }
-  const side = playerSideLabel(winner);
+  const side = playerSideLabel(outcome.winner);
   if (outcome.status === 'ending') {
     const resolving = `${side} wins — resolving final result…`;
     return resolving;

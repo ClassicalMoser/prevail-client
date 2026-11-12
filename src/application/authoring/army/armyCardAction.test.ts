@@ -1,8 +1,8 @@
 import {
   tempCommandCards,
   tempUnits,
-  whiteTinyStarterArmy,
-} from '@classicalmoser/prevail-rules/domain';
+  whiteMiniStarterArmy,
+} from '@classicalmoser/prevail-rules/sampleValues';
 import type {
   Army,
   CommandCard,
@@ -32,7 +32,7 @@ describe('army card action', () => {
     expect.hasAssertions();
     const unit = unitNamed('Hastati', 8, 2);
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [],
     };
     const action = unitCardAction(army, 'mini', unit);
@@ -52,7 +52,7 @@ describe('army card action', () => {
     expect.hasAssertions();
     const unit = unitNamed('Hastati', 8, 2);
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [{ unitType: unit, count: 1 }],
     };
     const open = unitCardAction(army, 'mini', unit);
@@ -76,7 +76,7 @@ describe('army card action', () => {
       unitNamed(`Filler ${index}`, 3, 1),
     );
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: fillers.map((unitType) => ({ unitType, count: 1 })),
     };
     const action = unitCardAction(army, 'mini', target);
@@ -94,7 +94,7 @@ describe('army card action', () => {
       name: 'Other',
     };
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       commandCards: [first, second],
     };
     const action = commandCardAction(army, 'mini', second);
@@ -109,7 +109,7 @@ describe('army card action', () => {
     expect.hasAssertions();
     const card = tempCommandCards[0];
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       commandCards: [],
     };
     const action = commandCardAction(army, 'mini', card);
@@ -128,7 +128,7 @@ describe('army card action', () => {
     const catalogUnit = unitNamed('Hastati', 5, 3);
     const armyUnit: UnitType = { ...catalogUnit, cost: 9 };
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [{ unitType: armyUnit, count: 2 }],
     };
     const action = armyCardAction({
@@ -145,7 +145,7 @@ describe('army card action', () => {
   it('returns nothing when neither the army nor the catalog has the card', () => {
     expect.hasAssertions();
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [],
       commandCards: [],
     };

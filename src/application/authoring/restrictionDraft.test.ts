@@ -11,7 +11,7 @@ import {
 const rangedTraits = (): Restrictions => ({
   restrictionType: 'trait',
   inspirationRangeRestriction: 2,
-  traitRestrictions: ['bow'],
+  traitRestrictions: ['missile'],
 });
 
 describe('restriction drafts', () => {
@@ -22,7 +22,7 @@ describe('restriction drafts', () => {
     expect(next).toStrictEqual({
       restrictionType: 'trait',
       inspirationRangeRestriction: -1,
-      traitRestrictions: ['bow'],
+      traitRestrictions: ['missile'],
     });
   }, 1000);
 
@@ -77,25 +77,25 @@ describe('restriction drafts', () => {
       inspirationRangeRestriction: -1,
       unitRestrictions: ['00000000-0000-4000-8000-000000000001'],
     };
-    const next = restrictionsWithTrait(current, 'pike', true);
+    const next = restrictionsWithTrait(current, 'phalanx', true);
 
     expect(next).toStrictEqual({
       restrictionType: 'trait',
       inspirationRangeRestriction: -1,
-      traitRestrictions: ['pike'],
+      traitRestrictions: ['phalanx'],
     });
   }, 1000);
 
   it('does not list the same trait twice', () => {
     expect.hasAssertions();
-    const next = restrictionsWithTrait(rangedTraits(), 'bow', true);
+    const next = restrictionsWithTrait(rangedTraits(), 'missile', true);
 
     expect(next).toStrictEqual(rangedTraits());
   }, 1000);
 
   it('removes a trait and stays on the trait filter', () => {
     expect.hasAssertions();
-    const next = restrictionsWithTrait(rangedTraits(), 'bow', false);
+    const next = restrictionsWithTrait(rangedTraits(), 'missile', false);
 
     expect(next).toStrictEqual({
       restrictionType: 'trait',

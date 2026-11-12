@@ -1,8 +1,8 @@
 import {
   tempCommandCards,
   tempUnits,
-  whiteTinyStarterArmy,
-} from '@classicalmoser/prevail-rules/domain';
+  whiteMiniStarterArmy,
+} from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { armyListCost } from './armyListCost';
 
@@ -12,7 +12,7 @@ describe('army list cost', () => {
     const unit = { ...tempUnits[0], cost: 7 };
     const card = { ...tempCommandCards[0], cost: 3 };
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [{ unitType: unit, count: 2 }],
       commandCards: [card],
     };

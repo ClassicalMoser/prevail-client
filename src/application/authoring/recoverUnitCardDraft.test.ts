@@ -1,4 +1,4 @@
-import { tempUnits } from '@classicalmoser/prevail-rules/domain';
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import { recoverUnitCardDraft } from './recoverUnitCardDraft';
 
 /** A stored unit the current schema rejects still opens as a draft. */

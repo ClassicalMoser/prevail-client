@@ -1,4 +1,4 @@
-import { tempCommandCards } from '@classicalmoser/prevail-rules/domain';
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import { recoverCommandCardDraft } from './recoverCommandCardDraft';
 
 function withLegacyRestrictions(
@@ -39,7 +39,7 @@ describe('recover command card draft', () => {
     const stored = withLegacyRestrictions(
       {
         inspirationRangeRestriction: 2,
-        traitRestrictions: ['bow'],
+        traitRestrictions: ['missile'],
         unitRestrictions: [],
       },
       {
@@ -53,7 +53,7 @@ describe('recover command card draft', () => {
     expect(recovered.card.command.restrictions).toStrictEqual({
       restrictionType: 'trait',
       inspirationRangeRestriction: 2,
-      traitRestrictions: ['bow'],
+      traitRestrictions: ['missile'],
     });
     expect(recovered.card.roundEffect.restrictions).toStrictEqual({
       restrictionType: 'none',
@@ -93,7 +93,7 @@ describe('recover command card draft', () => {
     const stored = withLegacyRestrictions(
       {
         inspirationRangeRestriction: 1,
-        traitRestrictions: ['pike'],
+        traitRestrictions: ['phalanx'],
         unitRestrictions: [unitTypeId],
       },
       {
@@ -107,7 +107,7 @@ describe('recover command card draft', () => {
     expect(recovered.card.command.restrictions).toStrictEqual({
       restrictionType: 'trait',
       inspirationRangeRestriction: 1,
-      traitRestrictions: ['pike'],
+      traitRestrictions: ['phalanx'],
     });
     expect(recovered.messages).toStrictEqual([]);
     expect(recovered.notices).toStrictEqual([

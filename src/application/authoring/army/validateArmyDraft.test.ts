@@ -1,4 +1,4 @@
-import { tempUnits } from '@classicalmoser/prevail-rules/domain';
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 
 import { validateArmyShape } from './validateArmyDraft';

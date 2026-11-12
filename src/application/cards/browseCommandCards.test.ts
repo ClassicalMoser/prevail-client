@@ -1,4 +1,4 @@
-import { tempCommandCards } from '@classicalmoser/prevail-rules/domain';
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import {
   browseCommandCards,
@@ -74,7 +74,7 @@ describe('browse command cards', () => {
     const cards = [
       cardNamed('Open', { unitSupport: { supportType: 'generic', count: 1 } }),
       cardNamed('Bow', {
-        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+        unitSupport: { supportType: 'trait', trait: 'missile', count: 1 },
       }),
     ];
     const browsed = browseCommandCards(cards, {
@@ -89,7 +89,7 @@ describe('browse command cards', () => {
     expect.hasAssertions();
     const cards = [
       cardNamed('Bow', {
-        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+        unitSupport: { supportType: 'trait', trait: 'missile', count: 1 },
       }),
       cardNamed('Cavalry', {
         unitSupport: { supportType: 'trait', trait: 'cavalry', count: 1 },
@@ -98,7 +98,7 @@ describe('browse command cards', () => {
     const browsed = browseCommandCards(cards, {
       ...openQuery,
       support: 'trait',
-      trait: 'bow',
+      trait: 'missile',
     });
 
     expect(browsed.map((card) => card.name)).toStrictEqual(['Bow']);
@@ -109,12 +109,12 @@ describe('browse command cards', () => {
     const cards = [
       cardNamed('Open', { unitSupport: { supportType: 'generic', count: 1 } }),
       cardNamed('Bow', {
-        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+        unitSupport: { supportType: 'trait', trait: 'missile', count: 1 },
       }),
     ];
     const browsed = browseCommandCards(cards, {
       ...openQuery,
-      trait: 'bow',
+      trait: 'missile',
     });
 
     expect(browsed.map((card) => card.name)).toStrictEqual(['Bow', 'Open']);
@@ -239,7 +239,7 @@ describe('army trait and unit filter choices', () => {
   const velites = {
     id: 'velites',
     name: 'Velites',
-    traits: ['skirmisher', 'bow'] as const,
+    traits: ['skirmisher', 'missile'] as const,
   };
   const equites = {
     id: 'equites',
@@ -253,7 +253,7 @@ describe('army trait and unit filter choices', () => {
 
     expect(choices.map((choice) => choice.value)).toStrictEqual([
       'any',
-      'bow',
+      'missile',
       'cavalry',
       'skirmisher',
     ]);
@@ -335,7 +335,7 @@ describe('army trait and unit filter choices', () => {
         },
       }),
       cardNamed('Bow order', {
-        unitSupport: { supportType: 'trait', trait: 'bow', count: 1 },
+        unitSupport: { supportType: 'trait', trait: 'missile', count: 1 },
       }),
     ];
     const browsed = browseCommandCards(cards, {

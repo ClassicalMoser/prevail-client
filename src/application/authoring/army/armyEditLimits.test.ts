@@ -1,8 +1,8 @@
 import {
   tempCommandCards,
   tempUnits,
-  whiteTinyStarterArmy,
-} from '@classicalmoser/prevail-rules/domain';
+  whiteMiniStarterArmy,
+} from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 
 import {
@@ -24,7 +24,7 @@ describe('army edit limits', () => {
   it('allows another unit type while under the mode cap', () => {
     expect.hasAssertions();
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       units: [],
     };
     const allowed = canAddUnitType(army, 'mini');
@@ -36,7 +36,7 @@ describe('army edit limits', () => {
     expect.hasAssertions();
     const card = tempCommandCards[0];
     const army: Army = {
-      ...whiteTinyStarterArmy,
+      ...whiteMiniStarterArmy,
       commandCards: [card],
     };
     const allowed = canAddCommandCard(army, 'mini', card);

@@ -1,35 +1,40 @@
 import {
-  blackTinyStarterArmy,
+  blackMiniStarterArmy,
+  whiteMiniStarterArmy,
+} from '@classicalmoser/prevail-rules/sampleValues';
+import {
   createEmptyGameState,
-  projectGameForVisibility,
-  whiteTinyStarterArmy,
+  projectGameStateForVisibility,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
+  AuthoritativeGameState,
   Game,
-  GameForVisibility,
-  GameState,
 } from '@classicalmoser/prevail-rules/domain';
 
 import { createGameStorage } from './gameStorage';
 
-function authoritativeGame(id: string): GameForVisibility<'authoritative'> {
+function authoritativeGame(id: string): Game {
   const gameState = createEmptyGameState('standard');
-  const game: GameForVisibility<'authoritative'> = {
+  const game: Game = {
     id,
     gameMode: 'standard',
     gameState,
     blackPlayer: 'black-player',
     whitePlayer: 'white-player',
-    blackArmy: blackTinyStarterArmy,
-    whiteArmy: whiteTinyStarterArmy,
+    blackArmy: blackMiniStarterArmy,
+    whiteArmy: whiteMiniStarterArmy,
   };
   return game;
 }
 
-function nextRound(gameState: GameState): GameState {
-  const next: GameState = {
+/** The same state one round on. The round number is stored on the round. */
+function nextRound(gameState: AuthoritativeGameState): AuthoritativeGameState {
+  const next: AuthoritativeGameState = {
     ...gameState,
-    currentRoundNumber: gameState.currentRoundNumber + 1,
+    currentRoundState: {
+      ...gameState.currentRoundState,
+      roundNumber: gameState.currentRoundState.roundNumber + 1,
+    },
   };
   return next;
 }
@@ -94,31 +99,13 @@ describe('in-memory game storage', () => {
     });
   }, 1000);
 
-  it('rejects an update whose visibility differs from the stored game', async () => {
+  it('rejects a seat-visible update to the stored authoritative game', async () => {
     expect.hasAssertions();
     const storage = createGameStorage();
     const game = authoritativeGame('game-1');
     await storage.saveNewGame(game);
-    const seen: Game = projectGameForVisibility(game, 'whiteSeen');
-    const response = await storage.updateGameState(game.id, seen.gameState);
-
-    expect(response).toStrictEqual({
-      result: false,
-      errorReason: 'Game state visibility mismatch',
-    });
-  }, 1000);
-
-  it('rejects a black-seen update to a stored spectator game', async () => {
-    expect.hasAssertions();
-    const storage = createGameStorage();
-    const game = authoritativeGame('game-1');
-    const spectator: Game = projectGameForVisibility(game, 'spectator');
-    await storage.saveNewGame(spectator);
-    const seen: Game = projectGameForVisibility(game, 'blackSeen');
-    const response = await storage.updateGameState(
-      spectator.id,
-      seen.gameState,
-    );
+    const seen = projectGameStateForVisibility(game.gameState, 'whiteSeen');
+    const response = await storage.updateGameState(game.id, seen);
 
     expect(response).toStrictEqual({
       result: false,
@@ -140,7 +127,9 @@ describe('in-memory game storage', () => {
       result: true,
       data: {
         gameState: {
-          currentRoundNumber: gameState.currentRoundNumber,
+          currentRoundState: {
+            roundNumber: gameState.currentRoundState.roundNumber,
+          },
           cardState: { visibility: 'authoritative' },
         },
       },

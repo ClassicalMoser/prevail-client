@@ -2,16 +2,16 @@ import {
   GAME_EFFECT_EVENT_TYPE,
   GAME_OVER_EFFECT_TYPE,
 } from '@classicalmoser/prevail-rules/domain';
-import type { Event } from '@classicalmoser/prevail-rules/domain';
+import type { Event, PlayerSide } from '@classicalmoser/prevail-rules/domain';
 
 import { createEventStreamStorage } from './eventStreamStorage';
 
-function gameOver(eventNumber: number): Event {
+/** A game-over event. The winner tells two of them apart. */
+function gameOver(winner: PlayerSide): Event {
   const event: Event = {
     eventType: GAME_EFFECT_EVENT_TYPE,
     effectType: GAME_OVER_EFFECT_TYPE,
-    eventNumber,
-    winner: 'white',
+    winner,
   };
   return event;
 }
@@ -40,8 +40,8 @@ describe('in-memory event stream storage', () => {
   it('appends onto a stream created by the first event', async () => {
     expect.hasAssertions();
     const storage = createEventStreamStorage();
-    const first = gameOver(0);
-    const second = gameOver(1);
+    const first = gameOver('white');
+    const second = gameOver('black');
     await storage.addEventToStream('game-1', 1, first);
     const response = await storage.addEventToStream('game-1', 1, second);
 
@@ -65,7 +65,7 @@ describe('in-memory event stream storage', () => {
   it('rejects a truncate index past the end of the stream', async () => {
     expect.hasAssertions();
     const storage = createEventStreamStorage();
-    await storage.addEventToStream('game-1', 1, gameOver(0));
+    await storage.addEventToStream('game-1', 1, gameOver('white'));
     const response = await storage.truncateEventStream('game-1', 1, 2);
 
     expect(response).toStrictEqual({
@@ -77,8 +77,8 @@ describe('in-memory event stream storage', () => {
   it('drops events from the truncate index through the end', async () => {
     expect.hasAssertions();
     const storage = createEventStreamStorage();
-    const first = gameOver(0);
-    const second = gameOver(1);
+    const first = gameOver('white');
+    const second = gameOver('black');
     await storage.addEventToStream('game-1', 1, first);
     await storage.addEventToStream('game-1', 1, second);
     const response = await storage.truncateEventStream('game-1', 1, 1);

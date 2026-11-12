@@ -1,7 +1,7 @@
 import {
   tempCommandCards,
   tempUnits,
-} from '@classicalmoser/prevail-rules/domain';
+} from '@classicalmoser/prevail-rules/sampleValues';
 import {
   commandCardFaceDetail,
   unitCardFaceDetail,

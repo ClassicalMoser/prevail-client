@@ -1,8 +1,8 @@
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import {
   addUnitToBoard,
   createEmptyStandardBoard,
   createUnitInstance,
-  tempUnits,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Board, Coordinate } from '@classicalmoser/prevail-rules/domain';
 

@@ -22,14 +22,15 @@ describe('game outcome labels', () => {
     expect(gameOutcomeDetail(outcome)).toBeUndefined();
   }, 1000);
 
-  it('reads two empty hands as a draw that is still resolving', () => {
+  it('reads two empty hands as the initiative holder winning, still resolving', () => {
     expect.hasAssertions();
     const state = createEmptyGameState('standard');
     const outcome = gameOutcomeFromState(state);
 
-    expect(outcome).toStrictEqual({ status: 'ending', winner: null });
-    expect(gameOutcomeHeadline(outcome)).toBe('Draw');
-    expect(gameOutcomeDetail(outcome)).toBe('Resolving a draw…');
+    expect(outcome).toStrictEqual({
+      status: 'ending',
+      winner: state.currentInitiative,
+    });
   }, 1000);
 
   it('names the winning side the same way for every viewer', () => {

@@ -1,4 +1,4 @@
-import { tempUnits } from '@classicalmoser/prevail-rules/domain';
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import {
   armyUnitBrowseActiveLabels,
