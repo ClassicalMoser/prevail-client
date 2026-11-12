@@ -18,10 +18,10 @@ function eventHead(payload: unknown): string {
   if (payload === null || typeof payload !== 'object') {
     return typeof payload;
   }
-  const record = payload as Record<string, unknown>;
-  const eventType = record.eventType;
-  const choiceType = record.choiceType;
-  const effectType = record.effectType;
+  // The log names an event by whichever of its type fields it carries.
+  const eventType = 'eventType' in payload ? payload.eventType : undefined;
+  const choiceType = 'choiceType' in payload ? payload.choiceType : undefined;
+  const effectType = 'effectType' in payload ? payload.effectType : undefined;
   const parts = [
     typeof eventType === 'string' ? eventType : undefined,
     typeof choiceType === 'string' ? choiceType : undefined,
