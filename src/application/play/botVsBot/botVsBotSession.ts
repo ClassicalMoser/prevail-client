@@ -102,6 +102,7 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
             deps.onStepSettled();
           }
         } catch (error) {
+          // TODO(wrong): this watch holds the authoritative state and gets every event whole, so a fold that throws means client and server rules disagree. Logging and resyncing hides that; settle whether it should raise a stream fault the page shows (the table shows a fault only before the first snapshot).
           console.error('Bot-vs-bot fold failed', error, message.payload);
           deps.onStepSettled();
           requestSnapshot();
@@ -157,6 +158,7 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
       unsubMessages = connected.subscribe(handleMessage);
       requestSnapshot();
     } catch (error) {
+      // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.
       console.error(error);
       if (!disposed) {
         deps.onStatus('error');

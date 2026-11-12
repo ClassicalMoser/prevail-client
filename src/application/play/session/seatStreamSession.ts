@@ -154,6 +154,7 @@ function createSeatStreamSession(
           console.error('Seat stream fold failed', error, message.payload);
           deps.onUnlockPending();
           // Visibility-limited applies cannot fold onto seat state — resync.
+          // TODO(composition): the same catch also takes a real fault (client and server rules disagreeing) and turns it into a resync. Settle which events cannot fold on a seat's view, ask that before applying, and let anything else throw.
           const requested = requestSnapshot();
           if (!requested) {
             deps.onRejected({
@@ -223,6 +224,7 @@ function createSeatStreamSession(
       // Reconcile after subscribe — do not rely on the open-time push alone.
       requestSnapshot();
     } catch (error) {
+      // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.
       console.error(error);
       if (!disposed) {
         deps.onStatus('error');
