@@ -49,6 +49,7 @@ export default defineConfig({
       '@hints': path.resolve(import.meta.dirname, 'src/domain/hints/'),
       '@labels': path.resolve(import.meta.dirname, 'src/domain/labels/'),
       '@interface': path.resolve(import.meta.dirname, 'src/interface/'),
+      '@testing': path.resolve(import.meta.dirname, 'src/testing/'),
       '@composition': path.resolve(import.meta.dirname, 'src/composition/'),
       '@infrastructure': path.resolve(
         import.meta.dirname,

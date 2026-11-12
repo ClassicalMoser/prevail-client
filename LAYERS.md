@@ -10,6 +10,7 @@ Each directory under `src/` is one layer. Import edges are enforced from [`bound
 | [Infrastructure](./src/infrastructure/README.md) | `@infrastructure` | Adapters that implement the ports: Auth0, HTTP, WebSocket, the local engine's storage.                  |
 | [Interface](./src/interface/README.md)           | `@interface`      | Presentation. Renders what application gives it and forwards intents to application.                    |
 | [Composition](./src/composition/README.md)       | `@composition`    | The root: builds each adapter once and hands it to application through its port.                        |
+| [Testing](./src/testing/README.md)               | `@testing`        | Test doubles for every port. Imported by specs only.                                                    |
 | [Assets](./src/assets/README.md)                 | `@assets`         | Fonts, icons, card layouts. No TypeScript of its own.                                                   |
 
 The dependency rule is hexagonal. Domain depends on nothing of ours. Application depends on domain and ports. Infrastructure depends on ports. Interface depends on application. Only composition sees both an adapter and the application it is plugged into.

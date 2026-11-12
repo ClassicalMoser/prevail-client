@@ -117,6 +117,7 @@ export const boundaries: BoundaryConfig[] = [
       '@hints',
       '@labels',
       '@ports',
+      '@testing',
     ],
   },
   {
@@ -135,6 +136,7 @@ export const boundaries: BoundaryConfig[] = [
       '@hints',
       '@labels',
       '@ports',
+      '@testing',
     ],
   },
   {
@@ -142,8 +144,15 @@ export const boundaries: BoundaryConfig[] = [
     dir: 'interface',
     alias: '@interface',
     // A presentation adapter: it talks to application, and reads the port types it renders.
-    allowImportsFrom: ['@application', '@assets'],
+    allowImportsFrom: ['@application', '@assets', '@testing'],
     allowTypeImportsFrom: ['@ports'],
+  },
+  {
+    identifier: '@testing',
+    dir: 'testing',
+    alias: '@testing',
+    // Test doubles for the ports. Specs only (lint); the engine-storage double delegates to its adapter.
+    allowImportsFrom: ['@ports', '@infrastructure'],
   },
   {
     identifier: '@composition',

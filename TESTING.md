@@ -20,6 +20,12 @@ Do not give two of them the same job. If a factory or a transform can do it, the
 
 `tempUnits` and `tempCommandCards` are stand-ins from the rules package until a catalog is wired through. Use them. Do not invent a second catalog in a test file.
 
+## Ports and test doubles
+
+Application is tested against its ports, never against an adapter. [`src/testing`](./src/testing/README.md) (`@testing`) has a double for every port: stubs for the request ports, where any method a test did not pass in throws, naming itself; fakes for the two sockets, which the test plays as the server; a settable auth session; and the engine's in-memory storage itself. Only a spec may import `@testing`; lint refuses it elsewhere.
+
+A double implements the port's interface, so a change to a port breaks its double at compile time. Do not hand-build a port object in a spec: extend the double instead.
+
 ## Shape
 
 A test should be almost as easy to read as its name. The `it` title states the fact. The body shows that fact and little else. Do not start a title with "given" or "should".

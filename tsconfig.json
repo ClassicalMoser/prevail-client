@@ -38,6 +38,8 @@
       "@labels/*": ["./src/domain/labels/*"],
       "@infrastructure": ["./src/infrastructure/index"],
       "@infrastructure/*": ["./src/infrastructure/*"],
+      "@testing": ["./src/testing/index"],
+      "@testing/*": ["./src/testing/*"],
       "@interface": ["./src/interface/index"],
       "@interface/*": ["./src/interface/*"]
     },
