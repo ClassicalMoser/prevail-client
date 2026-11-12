@@ -8,22 +8,19 @@ import { isHumanTurn } from '../core';
 
 /**
  * Read the engine's legal choice and drop its null.
- * A throw is the same as "no choice" for the seat: the phase helper rejects
- * states that are not in a choosable phase.
+ * The rules answer null when nothing is owed a choice (the game is over, or the
+ * engine applies the next effect itself). A throw is an enumerator's fault and
+ * is left to reach the page.
  */
 function legalOptionsFromEngine(
   state: GameState,
 ): LegalPlayerChoiceOptions | undefined {
-  try {
-    const options = getLegalPlayerChoiceOptions(state);
-    // getLegalPlayerChoiceOptions returns null when the phase offers no choice.
-    if (options === null) {
-      return undefined;
-    }
-    return options;
-  } catch {
+  const options = getLegalPlayerChoiceOptions(state);
+  // Null and undefined both mean "no choice"; the seat speaks only undefined.
+  if (options === null) {
     return undefined;
   }
+  return options;
 }
 
 /**
