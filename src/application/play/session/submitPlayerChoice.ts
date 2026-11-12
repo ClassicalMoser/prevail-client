@@ -1,15 +1,10 @@
-import type {
-  FailValidationResult,
-  PlayerChoiceEvent,
-} from '@classicalmoser/prevail-rules/domain';
+import type { PlayerChoiceEvent } from '@classicalmoser/prevail-rules/domain';
 import { preflightPlayerChoice } from '../selection';
+import type { SeatSubmission } from './createSeatSubmission';
 
 interface SubmitPlayerChoiceDeps {
-  choicePending: () => boolean;
+  submission: Pick<SeatSubmission, 'pending' | 'sent' | 'refused'>;
   sendChoice: () => ((choice: PlayerChoiceEvent) => boolean) | undefined;
-  setChoicePending: (pending: boolean) => void;
-  setLastAttempt: (choice: PlayerChoiceEvent | undefined) => void;
-  setChoiceRejected: (rejection: FailValidationResult | undefined) => void;
 }
 
 /**
@@ -20,40 +15,33 @@ function submitPlayerChoice(
   deps: SubmitPlayerChoiceDeps,
   choice: PlayerChoiceEvent,
 ): void {
-  if (deps.choicePending()) {
+  // One choice at a time: the server answers each before the seat sends the next.
+  if (deps.submission.pending()) {
     return;
   }
   const preflight = preflightPlayerChoice(choice);
   if (!preflight.ok) {
     console.error('Seat WS: local playerChoice schema failed', preflight);
-    deps.setChoicePending(false);
-    deps.setLastAttempt(choice);
-    deps.setChoiceRejected({
-      errorReason: preflight.errorReason,
-      result: false,
-    });
+    deps.submission.refused(choice, preflight.errorReason);
     return;
   }
   const send = deps.sendChoice();
   if (send === undefined) {
     console.error('Seat WS: send while not connected');
-    deps.setLastAttempt(preflight.choice);
-    deps.setChoiceRejected({
-      errorReason: 'Not connected — choice was not sent. Draft kept.',
-      result: false,
-    });
+    deps.submission.refused(
+      preflight.choice,
+      'Not connected — choice was not sent. Draft kept.',
+    );
     return;
   }
-  deps.setLastAttempt(preflight.choice);
-  deps.setChoiceRejected(undefined);
-  deps.setChoicePending(true);
-  const sent = send(preflight.choice);
-  if (!sent) {
-    deps.setChoicePending(false);
-    deps.setChoiceRejected({
-      errorReason: 'Socket not open — choice was not sent. Draft kept.',
-      result: false,
-    });
+  deps.submission.sent(preflight.choice);
+  const delivered = send(preflight.choice);
+  // The socket refused the frame, so no answer is coming: release the wait and say so.
+  if (!delivered) {
+    deps.submission.refused(
+      preflight.choice,
+      'Socket not open — choice was not sent. Draft kept.',
+    );
   }
 }
 

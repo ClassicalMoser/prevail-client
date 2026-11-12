@@ -9,7 +9,7 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
 } {
   return {
     onUndo: () => {
-      deps.setChoicePending(false);
+      deps.submission.release();
       deps.setSelection(
         undoStagedSelection(
           deps.selection(),
@@ -19,24 +19,21 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
       );
     },
     onResetSelection: () => {
-      deps.setChoicePending(false);
-      deps.setChoiceRejected(undefined);
+      deps.submission.dismiss();
       deps.setSelection(
         resetStagedSelection(deps.legalOptions(), deps.readGameState()),
       );
     },
     onRetryLastChoice: () => {
-      const attempt = deps.lastAttempt();
-      deps.setChoicePending(false);
-      deps.setChoiceRejected(undefined);
+      const attempt = deps.submission.lastAttempt();
+      deps.submission.dismiss();
       if (attempt === undefined) {
         return;
       }
       deps.submit(attempt);
     },
     clearRejection: () => {
-      deps.setChoicePending(false);
-      deps.setChoiceRejected(undefined);
+      deps.submission.dismiss();
     },
   };
 }

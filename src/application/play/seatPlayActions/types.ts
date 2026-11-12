@@ -1,5 +1,4 @@
 import type {
-  FailValidationResult,
   GameState,
   LegalPlayerChoiceOptions,
   PlayerChoiceEvent,
@@ -8,16 +7,15 @@ import type {
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem, SeatSelection } from '../selection';
+import type { SeatSubmission } from '../session/createSeatSubmission';
 
 interface SeatPlayActionsDeps {
-  choicePending: () => boolean;
-  setChoicePending: (pending: boolean) => void;
-  setChoiceRejected: (rejection: FailValidationResult | undefined) => void;
+  /** The choice in flight: a click on the draft stops waiting, and retry resends the last attempt. */
+  submission: Pick<SeatSubmission, 'lastAttempt' | 'release' | 'dismiss'>;
   legalOptions: () => LegalPlayerChoiceOptions | undefined;
   selection: () => SeatSelection;
   setSelection: (selection: SeatSelection) => void;
   readGameState: () => GameState | undefined;
-  lastAttempt: () => PlayerChoiceEvent | undefined;
   submit: (choice: PlayerChoiceEvent) => void;
 }
 

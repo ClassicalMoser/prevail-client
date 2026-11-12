@@ -6,6 +6,7 @@ import { createEffect, createMemo, untrack } from 'solid-js';
 import type { Accessor, Setter } from 'solid-js';
 import { resetStagedSelection } from '../selection';
 import type { SeatSelection } from '../selection';
+import type { SeatSubmission } from './createSeatSubmission';
 
 function draftAligned(
   options: LegalPlayerChoiceOptions,
@@ -42,9 +43,7 @@ export function bindSeatSelection(args: {
   selection: Accessor<SeatSelection>;
   setSelection: Setter<SeatSelection>;
   readGameState: () => GameState | undefined;
-  setChoicePending: (pending: boolean) => void;
-  setChoiceRejected: (rejection: undefined) => void;
-  setLastAttempt: (attempt: undefined) => void;
+  submission: Pick<SeatSubmission, 'reset'>;
 }): void {
   const optionsIdentity = createMemo(() => {
     const options = args.legalOptions();
@@ -63,9 +62,8 @@ export function bindSeatSelection(args: {
       return identity;
     }
     untrack(() => {
-      args.setChoicePending(false);
-      args.setChoiceRejected(undefined);
-      args.setLastAttempt(undefined);
+      // The choice the last attempt was for has passed, so it cannot be retried.
+      args.submission.reset();
       args.setSelection(
         resetStagedSelection(args.legalOptions(), args.readGameState()),
       );

@@ -1,5 +1,4 @@
 import type {
-  FailValidationResult,
   GameModeName,
   GameState,
   PlayerChoiceEvent,
@@ -21,6 +20,7 @@ import type { GameStateIngestPorts } from './gameStateIngest';
 import type { CardFlight } from '../board/cardFlight';
 import type { MovePlayback } from '../board/movePlayback';
 import { createSeatStreamSession } from './seatStreamSession';
+import type { SeatSubmission } from './createSeatSubmission';
 
 /**
  * Open the seat socket for the current game id and side, and close it on change.
@@ -38,12 +38,13 @@ function watchSeatStream(args: {
   readGameState: () => GameState | undefined;
   ingestPorts: GameStateIngestPorts;
   setConnectionStatus: Setter<GameSeatConnectionStatus>;
-  setChoiceRejected: Setter<FailValidationResult | undefined>;
   setStreamFault: Setter<string | undefined>;
   setMovePlayback: Setter<MovePlayback | undefined>;
   setCardFlights: Setter<CardFlight[]>;
-  setChoicePending: Setter<boolean>;
-  setLastAttempt: Setter<PlayerChoiceEvent | undefined>;
+  submission: Pick<
+    SeatSubmission,
+    'reset' | 'rejected' | 'release' | 'clearRejection'
+  >;
   setSendChoice: Setter<((choice: PlayerChoiceEvent) => boolean) | undefined>;
 }): void {
   createEffect(() => {
@@ -54,11 +55,9 @@ function watchSeatStream(args: {
 
     // Drop anything the previous game left in flight before the socket opens.
     args.setConnectionStatus('connecting');
-    args.setChoiceRejected(undefined);
+    args.submission.reset();
     args.setStreamFault(undefined);
-    args.setChoicePending(false);
     args.setMovePlayback(undefined);
-    args.setLastAttempt(undefined);
     args.setSendChoice(undefined);
     subscribeRouteGame(args.ingestPorts, id, routeGameMode);
 
@@ -72,7 +71,7 @@ function watchSeatStream(args: {
       onStatus: args.setConnectionStatus,
       onSnapshot: (gameState) => {
         ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
-        args.setChoiceRejected(undefined);
+        args.submission.clearRejection();
         // A readable snapshot means the stream is healthy again.
         args.setStreamFault(undefined);
       },
@@ -85,13 +84,11 @@ function watchSeatStream(args: {
       onMovePlayback: (playback) => {
         args.setMovePlayback(playback);
       },
-      onRejected: args.setChoiceRejected,
+      onRejected: args.submission.rejected,
       onStreamFault: (reason) => {
         args.setStreamFault(reason);
       },
-      onUnlockPending: () => {
-        args.setChoicePending(false);
-      },
+      onUnlockPending: args.submission.release,
       onSendReady: (send) => {
         args.setSendChoice(() => send);
       },
@@ -102,7 +99,7 @@ function watchSeatStream(args: {
     onCleanup(() => {
       session.dispose();
       args.setSendChoice(undefined);
-      args.setChoicePending(false);
+      args.submission.release();
     });
   });
 }

@@ -1,5 +1,4 @@
 import type {
-  FailValidationResult,
   GameModeName,
   PlayerChoiceEvent,
   PlayerSide,
@@ -34,6 +33,7 @@ import { watchSeatStream } from './watchSeatStream';
 import { legalOptionsForSeat, resetStagedSelection } from '../selection';
 import type { SeatSelection } from '../selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
+import { createSeatSubmission } from './createSeatSubmission';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
 
 type UseSeatPlaySessionResult = {
@@ -89,18 +89,13 @@ function useSeatPlaySession(
 
   const [connectionStatus, setConnectionStatus] =
     createSignal<GameSeatConnectionStatus>('connecting');
-  const [choiceRejected, setChoiceRejected] = createSignal<
-    FailValidationResult | undefined
-  >();
   const [streamFault, setStreamFault] = createSignal<string | undefined>();
-  const [choicePending, setChoicePending] = createSignal(false);
+  // The choice in flight. Its three parts change together, through named transitions.
+  const submission = createSeatSubmission();
   const [movePlayback, setMovePlayback] = createSignal<
     MovePlayback | undefined
   >();
   const [cardFlights, setCardFlights] = createSignal<CardFlight[]>([]);
-  const [lastAttempt, setLastAttempt] = createSignal<
-    PlayerChoiceEvent | undefined
-  >();
   const [selection, setSelection] = createSignal<SeatSelection>(
     resetStagedSelection(),
   );
@@ -124,9 +119,7 @@ function useSeatPlaySession(
     selection,
     setSelection,
     readGameState: () => core.game.state(),
-    setChoicePending,
-    setChoiceRejected,
-    setLastAttempt,
+    submission,
   });
 
   // Socket lifetime follows game id and side. Token refresh does not reconnect.
@@ -139,38 +132,24 @@ function useSeatPlaySession(
     readGameState: () => core.game.state(),
     ingestPorts,
     setConnectionStatus,
-    setChoiceRejected,
+    submission,
     setStreamFault,
     setMovePlayback,
     setCardFlights,
-    setChoicePending,
-    setLastAttempt,
     setSendChoice,
   });
 
   const submit = (choice: PlayerChoiceEvent): void => {
-    submitPlayerChoice(
-      {
-        choicePending,
-        sendChoice,
-        setChoicePending,
-        setLastAttempt,
-        setChoiceRejected,
-      },
-      choice,
-    );
+    submitPlayerChoice({ submission, sendChoice }, choice);
   };
 
   // Intents turn a click into the next SeatSelection, or into a player-choice event.
   const actions = createSeatPlayActions({
-    choicePending,
-    setChoicePending,
-    setChoiceRejected,
+    submission,
     legalOptions,
     selection,
     setSelection,
     readGameState: () => core.game.state(),
-    lastAttempt,
     submit,
   });
 
@@ -178,9 +157,9 @@ function useSeatPlaySession(
   const view = createSeatPlayViewMemos({
     legalOptions,
     selection,
-    choicePending,
-    choiceRejected,
-    lastAttempt,
+    choicePending: submission.pending,
+    choiceRejected: submission.rejection,
+    lastAttempt: submission.lastAttempt,
     side,
     movePlayback,
     readGameState: () => core.game.state(),
@@ -239,7 +218,7 @@ function useSeatPlaySession(
     connectionStatus,
     choiceRejectedMessage: view.choiceRejectedMessage,
     streamFaultMessage: streamFault,
-    choicePending,
+    choicePending: submission.pending,
     canRetry: view.canRetry,
     canUndo: view.canUndo,
     choicePresentation: view.choicePresentation,
