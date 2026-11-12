@@ -29,7 +29,8 @@ The tree now follows the hexagonal rule in [`LAYERS.md`](./LAYERS.md), and lint 
 - **Domain** holds the client's pure logic in ten inner layers ([`src/domain/README.md`](./src/domain/README.md)). It imports only the rules package; Solid and TanStack are forbidden there. 167 modules moved here from application.
 - **Application** keeps state and use cases: hooks, stores, sessions, seat actions, view memos, the presenters that build `@ports/play` values, and queries. It reaches the outside only through ports.
 - **Infrastructure** now includes the local engine's in-memory storage (`engineStorage`), which application used to build itself. Composition builds it and hands it to `CoreProvider`.
-- **Interface** may import application and port types only. The eight files that still import rules-package values to fill form controls are listed in `oxlint/legacyDebt.config.ts`.
+- **Interface** may import application and port types only, with no exceptions. The authoring forms read labelled choices (`traitChoices`, `statModifierChoices`, …) from domain's `@authoring` through application, instead of rules-package lists shown as raw keys.
+- **Infrastructure** may import ports only.
 
 ## Test doubles
 
@@ -51,9 +52,8 @@ Eight `TODO(…)` marks, each where the question sits. `grep -rn "TODO(" src` li
 These were seen but not worked, and are where the next pass should look.
 
 - **Silent guards in `seatPlayActions`.** `if (options === undefined) return;` sits in most handlers. On the board and the hand that is a fair absence (a click when it is not the seat's turn). On a rail control that only shows during a choice it is a soft second guard. Each one needs deciding.
-- **Socket frames that fail their schema** are logged and dropped (`parseGameSeatOutbound`, `parseGameBotVsBotOutbound`). Only an unreadable snapshot becomes a stream fault.
-- **Type assertions in the interface**, mostly `event.currentTarget.value as X` in the authoring forms and `props as XProps` around Kobalte. The form ones would become parses. `fetchRouteResponse` asserts its media payloads.
-- **`logSeatStream` logs every frame** to the console, in production and in specs. It is called a dev aid; nothing gates it.
+- **A stream fault on a bot-vs-bot watch** shows only before the first snapshot (`useBotVsBotTable`'s placeholder). Every unreadable frame is now a fault rather than a dropped message, so a fault mid-game on a watch reaches the table and is not shown. The seat page shows its faults.
+- **Type assertions in the interface**, mostly `event.currentTarget.value as X` in the authoring forms (the labelled choices now give each form a list to read the value back against) and `props as XProps` around Kobalte. The form ones would become parses. `fetchRouteResponse` asserts its media payloads.
 - **Large modules.** `browseCommandCards.ts` (428 lines), `army-card-browser.tsx` (379), `fetchRouteResponse.ts` (373), `useArmyEditor.ts` (372), `useSeatPlaySession.ts`, `useBotVsBotTable.ts`.
 - **Application barrels re-export domain names for interface.** `application/index.ts`, `play/index.ts`, `gameState/index.ts` and `authoring/index.ts` pass pure functions through to interface (labels, accessible names). Interface may only import application, so this is the route; whether interface should receive the finished strings from application hooks instead is open.
 - **The domain barrels** were generated from what other layers import. Each is a layer's public surface now, and wants a read for what belongs in it.
