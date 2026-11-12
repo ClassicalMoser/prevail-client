@@ -1,4 +1,4 @@
-import type { GameSeatConnectionStatus, PlayHandCardView } from '@ports';
+import type { PlayHandCardView } from '@ports';
 import type {
   Board,
   CommandCard,
@@ -26,6 +26,7 @@ import type { PlayCardSlotsView } from '../stateViews/playVisibility';
 import type { CardFlight } from '../board/cardFlight';
 import { hideAnimatedUnit } from '../board/hideAnimatedUnit';
 import type { MovePlayback } from '../board/movePlayback';
+import { createTableStream } from '../session/createTableStream';
 import { createBotVsBotSession } from './botVsBotSession';
 import { botVsBotStepLabel } from './botVsBotStepLabel';
 import type { BotVsBotStepStatus } from './botVsBotStepLabel';
@@ -88,29 +89,23 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   const auth = useAuth();
 
   const [state, setState] = createSignal<GameState | undefined>();
-  const [status, setStatus] =
-    createSignal<GameSeatConnectionStatus>('connecting');
+  // What the table shows about its socket: status, fault, and motion from the last event.
+  const stream = createTableStream();
   const [stepStatus, setStepStatus] = createSignal<
     BotVsBotStepStatus | undefined
   >();
-  const [fault, setFault] = createSignal<string | undefined>();
   const [refusal, setRefusal] = createSignal<string | undefined>();
   const [stepPendingNow, setStepPendingNow] = createSignal(false);
   const [sendStep, setSendStep] = createSignal<(() => boolean) | undefined>();
-  const [cardFlights, setCardFlights] = createSignal<CardFlight[]>([]);
-  const [movePlayback, setMovePlayback] = createSignal<
-    MovePlayback | undefined
-  >();
 
   // Socket lifetime follows the game id. A new game starts from nothing.
   createEffect(() => {
     const id = gameId();
     setState(undefined);
     setStepStatus(undefined);
-    setFault(undefined);
     setRefusal(undefined);
     setStepPendingNow(false);
-    setMovePlayback(undefined);
+    stream.connecting();
     if (id.length === 0) {
       return;
     }
@@ -119,23 +114,23 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       connect: (args) => botVsBot.connect(args),
       getAccessToken: () => auth.getAccessToken(['game:play']),
       readState: state,
-      onStatus: setStatus,
+      onStatus: stream.statusChanged,
       onSnapshot: (snapshot) => {
         setState(snapshot);
-        setFault(undefined);
+        stream.recovered();
       },
       onFolded: (next) => {
         setState(next);
         setStepStatus('played');
         setRefusal(undefined);
       },
-      onCardFlights: setCardFlights,
-      onMovePlayback: setMovePlayback,
+      onCardFlights: stream.fly,
+      onMovePlayback: stream.replay,
       onStepRejected: (rejection) => {
         setStepStatus('refused');
         setRefusal(rejection.errorReason);
       },
-      onStreamFault: setFault,
+      onStreamFault: stream.faulted,
       onStepSettled: () => {
         setStepPendingNow(false);
       },
@@ -157,11 +152,11 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     if (state() !== undefined) {
       return undefined;
     }
-    const reason = fault();
+    const reason = stream.fault();
     if (reason !== undefined) {
       return reason;
     }
-    if (status() === 'error' || status() === 'closed') {
+    if (stream.status() === 'error' || stream.status() === 'closed') {
       const unavailable = 'This game is not available.';
       return unavailable;
     }
@@ -177,7 +172,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     const painted = projectBoardCells(board());
     const commands = commandedUnitsFromState(state());
     const marked = markCommandedBoardCells(painted, board(), commands);
-    const shown = hideAnimatedUnit(marked, movePlayback());
+    const shown = hideAnimatedUnit(marked, stream.movePlayback());
     return shown;
   });
 
@@ -221,7 +216,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
 
   const canStep = createMemo((): boolean => {
     const allowed =
-      status() === 'open' &&
+      stream.status() === 'open' &&
       canStepBotVsBot({
         hasGame: hasGame(),
         pending: stepPendingNow(),
@@ -264,11 +259,9 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     stepPending: stepPendingNow,
     stepError,
     step,
-    movePlayback,
-    cardFlights,
-    onMovePlaybackDone: () => {
-      setMovePlayback(undefined);
-    },
+    movePlayback: stream.movePlayback,
+    cardFlights: stream.cardFlights,
+    onMovePlaybackDone: stream.playbackDone,
   };
   return table;
 }

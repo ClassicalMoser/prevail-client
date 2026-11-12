@@ -4,11 +4,7 @@ import type {
   PlayerChoiceEvent,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
-import type {
-  AccessTokenGetter,
-  GameSeat,
-  GameSeatConnectionStatus,
-} from '@ports';
+import type { AccessTokenGetter, GameSeat } from '@ports';
 import { createEffect, onCleanup, untrack } from 'solid-js';
 import type { Accessor, Setter } from 'solid-js';
 import {
@@ -17,10 +13,9 @@ import {
   subscribeRouteGame,
 } from './gameStateIngest';
 import type { GameStateIngestPorts } from './gameStateIngest';
-import type { CardFlight } from '../board/cardFlight';
-import type { MovePlayback } from '../board/movePlayback';
 import { createSeatStreamSession } from './seatStreamSession';
 import type { SeatSubmission } from './createSeatSubmission';
+import type { TableStream } from './createTableStream';
 
 /**
  * Open the seat socket for the current game id and side, and close it on change.
@@ -37,10 +32,10 @@ function watchSeatStream(args: {
   connect: GameSeat['connect'];
   gameState: Accessor<GameState | undefined>;
   ingestPorts: GameStateIngestPorts;
-  setConnectionStatus: Setter<GameSeatConnectionStatus>;
-  setStreamFault: Setter<string | undefined>;
-  setMovePlayback: Setter<MovePlayback | undefined>;
-  setCardFlights: Setter<CardFlight[]>;
+  stream: Omit<
+    TableStream,
+    'status' | 'fault' | 'movePlayback' | 'cardFlights'
+  >;
   submission: Pick<
     SeatSubmission,
     'reset' | 'rejected' | 'release' | 'clearRejection'
@@ -54,10 +49,8 @@ function watchSeatStream(args: {
     const routeGameMode = untrack(() => args.gameMode());
 
     // Drop anything the previous game left in flight before the socket opens.
-    args.setConnectionStatus('connecting');
+    args.stream.connecting();
     args.submission.reset();
-    args.setStreamFault(undefined);
-    args.setMovePlayback(undefined);
     args.setSendChoice(undefined);
     subscribeRouteGame(args.ingestPorts, id, routeGameMode);
 
@@ -68,26 +61,20 @@ function watchSeatStream(args: {
       getAccessToken: () => getAccessToken(['game:play']),
       gameState: args.gameState,
       gameMode: routeGameMode,
-      onStatus: args.setConnectionStatus,
+      onStatus: args.stream.statusChanged,
       onSnapshot: (gameState) => {
         ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
         args.submission.clearRejection();
         // A readable snapshot means the stream is healthy again.
-        args.setStreamFault(undefined);
+        args.stream.recovered();
       },
       onFoldedState: (change) => {
         ingestFoldedGameState(args.ingestPorts, change);
       },
-      onCardFlights: (flights) => {
-        args.setCardFlights(flights);
-      },
-      onMovePlayback: (playback) => {
-        args.setMovePlayback(playback);
-      },
+      onCardFlights: args.stream.fly,
+      onMovePlayback: args.stream.replay,
       onRejected: args.submission.rejected,
-      onStreamFault: (reason) => {
-        args.setStreamFault(reason);
-      },
+      onStreamFault: args.stream.faulted,
       onUnlockPending: args.submission.release,
       onSendReady: (send) => {
         args.setSendChoice(() => send);

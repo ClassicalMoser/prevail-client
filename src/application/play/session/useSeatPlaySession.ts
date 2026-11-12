@@ -34,6 +34,7 @@ import { legalOptionsForSeat, resetStagedSelection } from '../selection';
 import type { SeatSelection } from '../selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
 import { createSeatSubmission } from './createSeatSubmission';
+import { createTableStream } from './createTableStream';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
 
 type UseSeatPlaySessionResult = {
@@ -87,15 +88,10 @@ function useSeatPlaySession(
     ingest: core.ingestGameState,
   };
 
-  const [connectionStatus, setConnectionStatus] =
-    createSignal<GameSeatConnectionStatus>('connecting');
-  const [streamFault, setStreamFault] = createSignal<string | undefined>();
+  // What the table shows about its socket: status, fault, and motion from the last event.
+  const stream = createTableStream();
   // The choice in flight. Its three parts change together, through named transitions.
   const submission = createSeatSubmission();
-  const [movePlayback, setMovePlayback] = createSignal<
-    MovePlayback | undefined
-  >();
-  const [cardFlights, setCardFlights] = createSignal<CardFlight[]>([]);
   const [selection, setSelection] = createSignal<SeatSelection>(
     resetStagedSelection(),
   );
@@ -131,11 +127,8 @@ function useSeatPlaySession(
     connect: (connectArgs) => gameSeat.connect(connectArgs),
     gameState: core.game.state,
     ingestPorts,
-    setConnectionStatus,
+    stream,
     submission,
-    setStreamFault,
-    setMovePlayback,
-    setCardFlights,
     setSendChoice,
   });
 
@@ -161,7 +154,7 @@ function useSeatPlaySession(
     choiceRejected: submission.rejection,
     lastAttempt: submission.lastAttempt,
     side,
-    movePlayback,
+    movePlayback: stream.movePlayback,
     gameState: core.game.state,
     board: core.game.board,
     phaseSummary: core.game.phaseSummary,
@@ -215,9 +208,9 @@ function useSeatPlaySession(
   };
 
   return {
-    connectionStatus,
+    connectionStatus: stream.status,
     choiceRejectedMessage: view.choiceRejectedMessage,
-    streamFaultMessage: streamFault,
+    streamFaultMessage: stream.fault,
     choicePending: submission.pending,
     canRetry: view.canRetry,
     canUndo: view.canUndo,
@@ -234,11 +227,9 @@ function useSeatPlaySession(
     cardEconomy: view.cardEconomy,
     combatContext: view.combatContext,
     selection,
-    movePlayback,
-    cardFlights,
-    onMovePlaybackDone: () => {
-      setMovePlayback(undefined);
-    },
+    movePlayback: stream.movePlayback,
+    cardFlights: stream.cardFlights,
+    onMovePlaybackDone: stream.playbackDone,
     onCellClick: actions.onCellClick,
     onMovePreview: setMovePreviewCoordinate,
     onMovePreviewEnd: () => {
