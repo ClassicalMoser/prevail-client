@@ -31,6 +31,10 @@ The tree now follows the hexagonal rule in [`LAYERS.md`](./LAYERS.md), and lint 
 - **Infrastructure** now includes the local engine's in-memory storage (`engineStorage`), which application used to build itself. Composition builds it and hands it to `CoreProvider`.
 - **Interface** may import application and port types only. The eight files that still import rules-package values to fill form controls are listed in `oxlint/legacyDebt.config.ts`.
 
+## Test doubles
+
+Every port has a double in `src/testing` (`@testing`), importable by specs only. The seat and bot-vs-bot socket sessions are covered against the socket fakes. The hooks that wire those sessions into signals (`useSeatPlaySession`, `useBotVsBotTable`), the query hooks, and the authoring editors are not yet; they need a Solid root in the spec as well as the doubles.
+
 ## Open: marks in the code
 
 Eight `TODO(…)` marks, each where the question sits. `grep -rn "TODO(" src` lists them.
@@ -49,6 +53,7 @@ These were seen but not worked, and are where the next pass should look.
 - **Silent guards in `seatPlayActions`.** `if (options === undefined) return;` sits in most handlers. On the board and the hand that is a fair absence (a click when it is not the seat's turn). On a rail control that only shows during a choice it is a soft second guard. Each one needs deciding.
 - **Socket frames that fail their schema** are logged and dropped (`parseGameSeatOutbound`, `parseGameBotVsBotOutbound`). Only an unreadable snapshot becomes a stream fault.
 - **Type assertions in the interface**, mostly `event.currentTarget.value as X` in the authoring forms and `props as XProps` around Kobalte. The form ones would become parses. `fetchRouteResponse` asserts its media payloads.
+- **`logSeatStream` logs every frame** to the console, in production and in specs. It is called a dev aid; nothing gates it.
 - **Large modules.** `browseCommandCards.ts` (428 lines), `army-card-browser.tsx` (379), `fetchRouteResponse.ts` (373), `useArmyEditor.ts` (372), `useSeatPlaySession.ts`, `useBotVsBotTable.ts`.
 - **Application barrels re-export domain names for interface.** `application/index.ts`, `play/index.ts`, `gameState/index.ts` and `authoring/index.ts` pass pure functions through to interface (labels, accessible names). Interface may only import application, so this is the route; whether interface should receive the finished strings from application hooks instead is open.
 - **The domain barrels** were generated from what other layers import. Each is a layer's public surface now, and wants a read for what belongs in it.
