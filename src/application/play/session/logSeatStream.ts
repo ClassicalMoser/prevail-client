@@ -3,6 +3,13 @@
 import type { GameState } from '@classicalmoser/prevail-rules/domain';
 import type { GameSeatOutbound } from '@ports';
 
+/**
+ * The stream log is a development aid: it runs in the dev server and nowhere
+ * else, so a production build stays quiet and specs do not print every frame.
+ * TODO(composition): this is the one environment read outside infrastructure. If the log is wanted elsewhere (a report, a replay), it becomes a port composition supplies.
+ */
+const STREAM_LOG_ON = import.meta.env.DEV && import.meta.env.MODE !== 'test';
+
 function phaseStepLabel(state: GameState | undefined): string {
   if (state === undefined) {
     return '(no state)';
@@ -35,6 +42,9 @@ function logSeatStreamInbound(
   message: GameSeatOutbound,
   fold?: { before: GameState | undefined; after?: GameState; error?: unknown },
 ): void {
+  if (!STREAM_LOG_ON) {
+    return;
+  }
   switch (message.type) {
     case 'gameSnapshot': {
       const state = message.payload;
@@ -76,15 +86,24 @@ function logSeatStreamInbound(
 }
 
 function logSeatStreamOutbound(choice: unknown): void {
+  if (!STREAM_LOG_ON) {
+    return;
+  }
   console.log('[seat stream] → playerChoice', eventHead(choice), choice);
 }
 
 function logSeatStreamSnapshotRequest(): void {
+  if (!STREAM_LOG_ON) {
+    return;
+  }
   console.log('[seat stream] → requestGameSnapshot');
 }
 
 /** Dev aid: whether a move event produced a replay, and how long it is. */
 function logMovePlayback(frames: number | undefined): void {
+  if (!STREAM_LOG_ON) {
+    return;
+  }
   if (frames === undefined) {
     console.log(
       '[seat stream] move replay: none (no movement in progress, empty path, or off-board)',
