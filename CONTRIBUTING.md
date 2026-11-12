@@ -16,9 +16,9 @@ pnpm validate
 
 `pnpm lint` runs Oxlint. `pnpm lint:fix` applies Oxlint fixes, including import order. It cannot fix an import that is circular or that names a module which does not exist.
 
-`pnpm format` runs Oxfmt and rewrites files. `pnpm format:fix` runs Oxfmt with `--check` and does not rewrite.
+`pnpm format` runs Oxfmt with `--check` and does not rewrite. `pnpm format:fix` runs Oxfmt and rewrites files.
 
-`pnpm validate` is lint, format (the rewriting step), and typecheck. It does not run tests. Run `pnpm test` and `pnpm validate` often, and both before a commit.
+`pnpm validate` is lint, format (the check), and typecheck; `pnpm validate:fix` runs the rewriting variants. It does not run tests. Run `pnpm test` and `pnpm validate` often, and both before a commit.
 
 Lint config is [`oxlint.config.ts`](./oxlint.config.ts), built from `classicalmoser-oxlint-config` with `jsx: 'solid'` and import boundaries from [`boundaries.ts`](./boundaries.ts). Filename case is off. Format config is [`oxfmt.config.ts`](./oxfmt.config.ts): single quotes, trailing commas, print width 80.
 
