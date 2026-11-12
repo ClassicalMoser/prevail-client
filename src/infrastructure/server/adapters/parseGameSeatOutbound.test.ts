@@ -3,18 +3,56 @@ import type { GameSeatOutbound } from '@ports';
 import { parseGameSeatOutbound } from './parseGameSeatOutbound';
 
 describe('parse game seat outbound', () => {
-  it('returns nothing for invalid JSON', () => {
+  it('raises a stream fault for a frame that is not JSON', () => {
     expect.hasAssertions();
     const message = parseGameSeatOutbound('white', 'not-json');
 
-    expect(message).toBeUndefined();
+    expect(message).toStrictEqual({
+      type: 'streamFault',
+      payload: {
+        reason:
+          'The server sent a message this client cannot read. It is not JSON.',
+      },
+    });
   }, 1000);
 
-  it('returns nothing when the envelope lacks type and payload', () => {
+  it('raises a stream fault when the envelope lacks type and payload', () => {
     expect.hasAssertions();
     const message = parseGameSeatOutbound('white', JSON.stringify({ x: 1 }));
 
-    expect(message).toBeUndefined();
+    expect(message).toStrictEqual({
+      type: 'streamFault',
+      payload: {
+        reason:
+          'The server sent a message this client cannot read. It has no type and payload.',
+      },
+    });
+  }, 1000);
+
+  it('raises a stream fault for an event that fails its schema, rather than dropping it', () => {
+    expect.hasAssertions();
+    const message = parseGameSeatOutbound(
+      'white',
+      JSON.stringify({ type: 'gameEffect', payload: { broken: true } }),
+    );
+
+    expect(message?.type).toBe('streamFault');
+  }, 1000);
+
+  it('raises a stream fault for a message type a seat does not receive', () => {
+    expect.hasAssertions();
+    const message = parseGameSeatOutbound(
+      'white',
+      JSON.stringify({ type: 'somethingNew', payload: {} }),
+    );
+
+    expect(message).toStrictEqual({
+      type: 'streamFault',
+      payload: {
+        reason:
+          'The server sent a message this client cannot read. Its type "somethingNew" is not one this socket receives.',
+      },
+    });
   }, 1000);
 
   it('synthesizes a readable choiceRejected when the payload fails schema', () => {

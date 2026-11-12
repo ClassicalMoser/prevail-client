@@ -89,9 +89,7 @@ export function createGameBotVsBotAdapter(wsBaseUrl: string): GameBotVsBot {
         const raw =
           typeof event.data === 'string' ? event.data : String(event.data);
         const message = parseGameBotVsBotOutbound(raw);
-        if (message !== undefined) {
-          dispatch(message);
-        }
+        dispatch(message);
       });
 
       await waitForWebSocketOpen(socket, setStatus);

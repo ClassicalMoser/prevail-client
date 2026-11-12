@@ -1,29 +1,23 @@
 import { botVsBotInGameWsContract } from '@classicalmoser/prevail-contracts';
 import type { GameBotVsBotOutbound } from '@ports';
-import { readEnvelope, unreadableSnapshotFault } from './parseGameSeatOutbound';
+import { readFrame } from './readFrame';
+import {
+  schemaIssuesDetail,
+  unreadableFrameFault,
+} from './unreadableFrameFault';
 
 /**
  * Parse a watch-socket text frame into a typed outbound message.
- * Undefined when the frame is not usable. An unreadable snapshot becomes a
- * `streamFault` with the reason spelled out; an unreadable `stepRejected`
- * becomes a synthetic one.
+ * Every frame becomes a message: one this client cannot read becomes a
+ * `streamFault` with the reason spelled out, never a silent drop, and an
+ * unreadable `stepRejected` becomes a synthetic one.
  */
-function parseGameBotVsBotOutbound(
-  raw: string,
-): GameBotVsBotOutbound | undefined {
-  let json: unknown = undefined;
-  try {
-    json = JSON.parse(raw);
-  } catch {
-    console.error('Bot-vs-bot WS: invalid JSON', raw);
-    return undefined;
+function parseGameBotVsBotOutbound(raw: string): GameBotVsBotOutbound {
+  const frame = readFrame(raw);
+  if (!frame.read) {
+    return frame.fault;
   }
-  const envelope = readEnvelope(json);
-  if (envelope === undefined) {
-    console.error('Bot-vs-bot WS: envelope missing type/payload', json);
-    return undefined;
-  }
-  const { type, payload } = envelope;
+  const { type, payload } = frame;
   const outbound = botVsBotInGameWsContract.validators.outbound;
 
   switch (type) {
@@ -31,7 +25,11 @@ function parseGameBotVsBotOutbound(
       const parsed = outbound.playerChoice.safeParse(payload);
       if (!parsed.success) {
         console.error('Bot-vs-bot WS: invalid playerChoice', parsed.error);
-        return undefined;
+        const fault = unreadableFrameFault(
+          'a player choice',
+          schemaIssuesDetail(parsed.error.issues),
+        );
+        return fault;
       }
       const message: GameBotVsBotOutbound = {
         type: 'playerChoice',
@@ -43,7 +41,11 @@ function parseGameBotVsBotOutbound(
       const parsed = outbound.gameEffect.safeParse(payload);
       if (!parsed.success) {
         console.error('Bot-vs-bot WS: invalid gameEffect', parsed.error);
-        return undefined;
+        const fault = unreadableFrameFault(
+          'a game effect',
+          schemaIssuesDetail(parsed.error.issues),
+        );
+        return fault;
       }
       const message: GameBotVsBotOutbound = {
         type: 'gameEffect',
@@ -61,7 +63,10 @@ function parseGameBotVsBotOutbound(
         return message;
       }
       console.error('Bot-vs-bot WS: invalid gameSnapshot', parsed.error);
-      const fault = unreadableSnapshotFault(parsed.error.issues);
+      const fault = unreadableFrameFault(
+        'a game state',
+        schemaIssuesDetail(parsed.error.issues),
+      );
       return fault;
     }
     case 'stepRejected': {
@@ -79,7 +84,11 @@ function parseGameBotVsBotOutbound(
     }
     default: {
       console.error('Bot-vs-bot WS: unknown outbound type', type);
-      return undefined;
+      const fault = unreadableFrameFault(
+        'a message',
+        `Its type "${String(type)}" is not one this socket receives.`,
+      );
+      return fault;
     }
   }
 }

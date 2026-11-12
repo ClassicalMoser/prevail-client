@@ -115,9 +115,6 @@ export function createGameSeatAdapter(wsBaseUrl: string): GameSeat {
         const raw =
           typeof event.data === 'string' ? event.data : String(event.data);
         const message = parseGameSeatOutbound(side, raw);
-        if (message === undefined) {
-          return;
-        }
         dispatch(message);
       });
 
