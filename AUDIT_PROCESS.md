@@ -19,7 +19,7 @@ Those docs own the rules. This one owns the workflow.
 
 ## Scope order
 
-Dependency order: `ports`, then `application` (`gameState`, `play/selection`, `play/stateViews`, `play/presentChoice`, `play/session`, `play/botVsBot`, `authoring`, `cards`, `queries`), then `infrastructure`, `interface`, `composition`. A module is read after what it imports.
+Dependency order: the domain layers in the order [`src/domain/README.md`](./src/domain/README.md) lists them, then `ports`, then `application` (`gameState`, `play/presentChoice`, `play/session`, `play/seatPlayActions`, `play/viewMemos`, `play/botVsBot`, `authoring`, `queries`), then `infrastructure`, `interface`, `composition`. A module is read after what it imports.
 
 Before opening a scope, check whether its module names describe the game or the player's view of it, or only a path through state. A scope of the second kind will yield a design finding rather than comprehension; mark it rather than grinding.
 

@@ -16,11 +16,11 @@ Presentation-only derivation (sorting keys for a grid, CSS variables from props)
 
 ### 2. Domain stays pure
 
-Schemas, types, and **pure** functions—no `solid-js`, no browser assumptions. The rules package and shared domain code remain testable and portable without the UI runtime.
+Schemas, types, and **pure** functions—no `solid-js`, no browser assumptions. The rules package and shared domain code remain testable and portable without the UI runtime. The client's domain is split into inner layers ([`domain/README.md`](./domain/README.md)); lint forbids Solid and TanStack there and enforces the layer order.
 
 ### 3. Application manages state
 
-All **signal composition and derivation** that reflects game/application state is coordinated under `src/application` (bootstrap, context, port implementations, subscribers). The domain is invoked with plain values; the application layer turns engine and storage behavior into reactive values the UI can read.
+All **signal composition and derivation** that reflects game/application state is coordinated under `src/application` (bootstrap, contexts, sessions, subscribers). Application calls out only through `@ports`; it never imports an adapter, and composition hands each adapter in. The domain is invoked with plain values; the application layer turns engine and storage behavior into reactive values the UI can read.
 
 The local engine's storage is an adapter (`infrastructure/engineStorage`). Composition builds it once and passes it to `CoreProvider`; `createCore` builds the runner and the game-state store on it, once, so there is one source of truth.
 
