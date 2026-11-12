@@ -36,6 +36,19 @@ The tree now follows the hexagonal rule in [`LAYERS.md`](./LAYERS.md), and lint 
 
 Every port has a double in `src/testing` (`@testing`), importable by specs only. The seat and bot-vs-bot socket sessions are covered against the socket fakes. The hooks that wire those sessions into signals (`useSeatPlaySession`, `useBotVsBotTable`), the query hooks, and the authoring editors are not yet; they need a Solid root in the spec as well as the doubles.
 
+## Look and feel
+
+The material vocabulary is decided: the app bar on dark stone, catalogs on cloth, card forms on buff leather, the table and the army shelves on wood, the play bars on leather, actions on iron and bronze plates, gold for the one invitation. Buttons hold to it everywhere (`Button`'s `bronze`, `iron`, `gold`). Cards now do too (`Card`'s `surface`: paper, leather, wood; paper by default, never flat).
+
+Open:
+
+- **`texture-opacity-16` and `texture-opacity-40` do nothing.** Eight places use them (the app bar, the three play bars, the in-play row, the card backs and flying cards), and no utility defines them; the built CSS has no rule for them. Each surface shows the texture at its computed strength instead. Either define `texture-opacity-*` (it would change how those surfaces look today) or drop the classes.
+- **Two generations of texture utilities.** `texture-leather`, `texture-wood`, `texture-fabric` compute their opacity from the ground's lightness; `texture-leather-30` and the others are baked at fixed strengths. Call sites use both for the same material. One of the two should go.
+- **The rest of the base components are still the vega preset**: `Input`, `NativeSelect`, `Checkbox`, `Badge`, `Separator`. Inputs and selects already sit on `bg-paper-deep`; checkboxes and badges have no material. The card browser's initiative badges show it.
+- **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `iron`.
+- **The play bars spell their leather by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` now does.
+- Only the public pages (home, cards, the admin sign-in) were seen in a browser during this pass. The editors, lobby, armies and the table sit behind Auth0, so the paper surface's faint weave on the editor pages' cards has not been looked at.
+
 ## Open: marks in the code
 
 Eight `TODO(…)` marks, each where the question sits. `grep -rn "TODO(" src` lists them.
