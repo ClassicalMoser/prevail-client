@@ -1,6 +1,6 @@
 import {
   getBoardSpace,
-  getMeleeResolutionState,
+  findMeleeResolutionState,
   hasEngagedUnits,
   hasSingleUnit,
 } from '@classicalmoser/prevail-rules/domain';
@@ -52,33 +52,34 @@ function unitLabelsAtCoordinate(
   if (board === undefined) {
     return [];
   }
-  try {
-    const space = getBoardSpace(board, coordinate);
-    const presence = space.unitPresence;
-    if (hasSingleUnit(presence)) {
-      return [
-        {
-          name: presence.unit.unitType.name,
-          playerSide: presence.unit.playerSide,
-        },
-      ];
-    }
-    if (hasEngagedUnits(presence)) {
-      return [
-        {
-          name: presence.primaryUnit.unitType.name,
-          playerSide: presence.primaryUnit.playerSide,
-        },
-        {
-          name: presence.secondaryUnit.unitType.name,
-          playerSide: presence.secondaryUnit.playerSide,
-        },
-      ];
-    }
-  } catch {
-    return [];
+  // The coordinate is a melee location or a placed unit's space, so it is on
+  // the board; getBoardSpace throws for one that is not, and that is a fault.
+  const presence = getBoardSpace(board, coordinate).unitPresence;
+  if (hasSingleUnit(presence)) {
+    const single: CombatUnitLabel[] = [
+      {
+        name: presence.unit.unitType.name,
+        playerSide: presence.unit.playerSide,
+      },
+    ];
+    return single;
   }
-  return [];
+  if (hasEngagedUnits(presence)) {
+    const engaged: CombatUnitLabel[] = [
+      {
+        name: presence.primaryUnit.unitType.name,
+        playerSide: presence.primaryUnit.playerSide,
+      },
+      {
+        name: presence.secondaryUnit.unitType.name,
+        playerSide: presence.secondaryUnit.playerSide,
+      },
+    ];
+    return engaged;
+  }
+  // An empty space: nobody stands there to name.
+  const none: CombatUnitLabel[] = [];
+  return none;
 }
 
 function engagementLabelAtCoordinate(
@@ -106,27 +107,27 @@ function combatContextFromState(
   if (state === undefined) {
     return undefined;
   }
-  try {
-    const melee = getMeleeResolutionState(state);
-    // Slots are named for initiative order, not colour.
-    const whiteFirst = state.currentInitiative === 'white';
-    const whiteCommitment = whiteFirst
-      ? melee.firstPlayerCommitment
-      : melee.secondPlayerCommitment;
-    const blackCommitment = whiteFirst
-      ? melee.secondPlayerCommitment
-      : melee.firstPlayerCommitment;
-    return {
-      kind: 'melee',
-      location: melee.location,
-      units: unitLabelsAtCoordinate(state.boardState, melee.location),
-      whiteCommitment: commitmentStatus(whiteCommitment),
-      blackCommitment: commitmentStatus(blackCommitment),
-    };
-  } catch {
-    // getMeleeResolutionState throws when the phase is not resolveMelee.
+  // No melee is under way outside Phase 4, or between one melee and the next.
+  const melee = findMeleeResolutionState(state);
+  if (melee === undefined) {
     return undefined;
   }
+  // Slots are named for initiative order, not colour.
+  const whiteFirst = state.currentInitiative === 'white';
+  const whiteCommitment = whiteFirst
+    ? melee.firstPlayerCommitment
+    : melee.secondPlayerCommitment;
+  const blackCommitment = whiteFirst
+    ? melee.secondPlayerCommitment
+    : melee.firstPlayerCommitment;
+  const context: CombatContextView = {
+    kind: 'melee',
+    location: melee.location,
+    units: unitLabelsAtCoordinate(state.boardState, melee.location),
+    whiteCommitment: commitmentStatus(whiteCommitment),
+    blackCommitment: commitmentStatus(blackCommitment),
+  };
+  return context;
 }
 
 function formatCombatEngagementLine(context: CombatContextView): string {
