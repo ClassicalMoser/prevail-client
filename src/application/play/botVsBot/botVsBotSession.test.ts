@@ -31,7 +31,7 @@ async function watching(fake: FakeGameBotVsBot): Promise<{
     connect: fake.gameBotVsBot.connect,
     getAccessToken: () => Promise.resolve('token'),
     // No state yet: these specs never fold an event.
-    readState: (): GameState | undefined => undefined,
+    gameState: (): GameState | undefined => undefined,
     onStatus: () => {
       /* Status is the table stream's; these specs do not read it. */
     },

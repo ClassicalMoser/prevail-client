@@ -1,3 +1,4 @@
+import type { Accessor } from 'solid-js';
 import type {
   FailValidationResult,
   GameState,
@@ -15,7 +16,7 @@ interface BotVsBotSessionDeps {
   gameId: string;
   connect: GameBotVsBot['connect'];
   getAccessToken: () => Promise<string | undefined>;
-  readState: () => GameState | undefined;
+  gameState: Accessor<GameState | undefined>;
   onStatus: (status: GameSeatConnectionStatus) => void;
   /** The authoritative state the server sent on connect or on request. */
   onSnapshot: (state: GameState) => void;
@@ -71,7 +72,7 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
       }
       case 'playerChoice':
       case 'gameEffect': {
-        const current = deps.readState();
+        const current = deps.gameState();
         if (current === undefined) {
           requestSnapshot();
           return;

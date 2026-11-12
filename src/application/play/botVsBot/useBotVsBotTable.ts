@@ -111,7 +111,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       gameId: id,
       connect: (args) => botVsBot.connect(args),
       getAccessToken: () => auth.getAccessToken(['game:play']),
-      readState: state,
+      gameState: state,
       onStatus: stream.statusChanged,
       onSnapshot: (snapshot) => {
         setState(snapshot);
