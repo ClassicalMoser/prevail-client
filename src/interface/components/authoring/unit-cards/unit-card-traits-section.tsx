@@ -1,4 +1,4 @@
-import { traits } from '@classicalmoser/prevail-rules/domain';
+import { traitChoices } from '@application';
 import type { Trait, UnitType } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -32,16 +32,16 @@ export const UnitCardTraitsSection = (props: {
       </CardHeader>
       <CardContent>
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <For each={[...traits]}>
-            {(trait) => (
+          <For each={traitChoices}>
+            {(choice) => (
               <label class="flex items-center gap-2 text-sm">
                 <Checkbox
-                  checked={props.unit().traits.includes(trait)}
+                  checked={props.unit().traits.includes(choice.value)}
                   onChange={(checked) => {
-                    toggleTrait(trait, checked);
+                    toggleTrait(choice.value, checked);
                   }}
                 />
-                <span class="capitalize">{trait}</span>
+                <span>{choice.label}</span>
               </label>
             )}
           </For>

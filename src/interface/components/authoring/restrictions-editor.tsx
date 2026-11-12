@@ -1,4 +1,3 @@
-import { traits } from '@classicalmoser/prevail-rules/domain';
 import type { Restrictions, Trait } from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -9,6 +8,7 @@ import {
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
   unitRestrictionIdsFromInput,
+  traitChoices,
 } from '@application';
 import { Checkbox } from '../checkbox';
 import { FormField } from '../form-field';
@@ -95,21 +95,21 @@ export const RestrictionsEditor = (props: {
         <fieldset class="flex flex-col gap-2">
           <legend class="text-sm font-medium">Trait restrictions</legend>
           <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <For each={[...traits]}>
-              {(trait) => (
+            <For each={traitChoices}>
+              {(choice) => (
                 <label class="flex items-center gap-2 text-sm">
                   <Checkbox
-                    checked={traitChecked(trait)}
+                    checked={traitChecked(choice.value)}
                     onChange={(checked) => {
                       const next = restrictionsWithTrait(
                         props.restrictions(),
-                        trait,
+                        choice.value,
                         checked,
                       );
                       props.onChange(next);
                     }}
                   />
-                  <span class="capitalize">{trait}</span>
+                  <span>{choice.label}</span>
                 </label>
               )}
             </For>

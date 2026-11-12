@@ -1,4 +1,4 @@
-import { statModifiers } from '@classicalmoser/prevail-rules/domain';
+import { statModifierChoices } from '@application';
 import type {
   CommandCard,
   StatModifier,
@@ -46,20 +46,20 @@ export const CommandCardDiscardModifiersSection = (props: {
       </CardHeader>
       <CardContent>
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <For each={[...statModifiers]}>
-            {(stat) => (
+          <For each={statModifierChoices}>
+            {(choice) => (
               <label class="flex items-center gap-2 text-sm">
                 <Checkbox
-                  checked={props.card().modifiers.includes(stat)}
+                  checked={props.card().modifiers.includes(choice.value)}
                   disabled={
                     props.card().modifiers.length >= 2 &&
-                    !props.card().modifiers.includes(stat)
+                    !props.card().modifiers.includes(choice.value)
                   }
                   onChange={(checked) => {
-                    toggleModifier(stat, checked);
+                    toggleModifier(choice.value, checked);
                   }}
                 />
-                <span class="capitalize">{stat}</span>
+                <span>{choice.label}</span>
               </label>
             )}
           </For>

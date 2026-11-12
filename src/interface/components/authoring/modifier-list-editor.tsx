@@ -1,4 +1,4 @@
-import { statModifiers } from '@classicalmoser/prevail-rules/domain';
+import { statModifierChoices } from '@application';
 import type {
   Modifier,
   StatModifier,
@@ -61,9 +61,9 @@ export const ModifierListEditor = (props: {
                     });
                   }}
                 >
-                  <For each={[...statModifiers]}>
-                    {(statModifier) => (
-                      <option value={statModifier}>{statModifier}</option>
+                  <For each={statModifierChoices}>
+                    {(choice) => (
+                      <option value={choice.value}>{choice.label}</option>
                     )}
                   </For>
                 </NativeSelect>

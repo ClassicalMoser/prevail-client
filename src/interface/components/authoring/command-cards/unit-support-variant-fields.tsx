@@ -1,4 +1,4 @@
-import { traits } from '@classicalmoser/prevail-rules/domain';
+import { traitChoices } from '@application';
 import type {
   Trait,
   UnitSupport,
@@ -59,9 +59,11 @@ export const UnitSupportVariantFields = (props: {
                 });
               }}
             >
-              <For each={[...traits]}>
-                {(trait) => (
-                  <NativeSelectOption value={trait}>{trait}</NativeSelectOption>
+              <For each={traitChoices}>
+                {(choice) => (
+                  <NativeSelectOption value={choice.value}>
+                    {choice.label}
+                  </NativeSelectOption>
                 )}
               </For>
             </NativeSelect>

@@ -70,3 +70,11 @@ export {
   unitRestrictionIdsFromInput,
 } from './restrictionDraft';
 export { validateCommandCardDraft } from './validateCommandCardDraft';
+export {
+  commandSizeChoices,
+  commandTypeChoices,
+  statModifierChoices,
+  traitChoices,
+  unitStatChoices,
+} from './authoringChoices';
+export type { AuthoringChoice } from './authoringChoices';

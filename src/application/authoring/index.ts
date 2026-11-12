@@ -9,6 +9,11 @@ import {
   restrictionsWithUnitTypes,
   unitRestrictionIdsFromInput,
   gameModeLabel,
+  commandSizeChoices,
+  commandTypeChoices,
+  statModifierChoices,
+  traitChoices,
+  unitStatChoices,
 } from '@authoring';
 import { useCommandCardEditor } from './useCommandCardEditor';
 import { useUnitCardEditor } from './useUnitCardEditor';
@@ -82,4 +87,9 @@ export {
   useArmyEditor,
   validateArmyForMode,
   validateArmyShape,
+  commandSizeChoices,
+  commandTypeChoices,
+  statModifierChoices,
+  traitChoices,
+  unitStatChoices,
 };

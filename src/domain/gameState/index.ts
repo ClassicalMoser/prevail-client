@@ -25,3 +25,4 @@ export { unitFacingLabel } from './unitFacingLabel';
 export { unitKey } from './unitKey';
 export { unitMarkTemplate } from './unitMarkTemplate';
 export type { UnitMarkTemplate } from './unitMarkTemplate';
+export { everyUnitFacing } from './everyUnitFacing';

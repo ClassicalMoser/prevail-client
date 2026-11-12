@@ -56,6 +56,11 @@ import {
   armyUnitSortFromInput,
   browseArmyUnits,
   openArmyUnitBrowse,
+  commandSizeChoices,
+  commandTypeChoices,
+  statModifierChoices,
+  traitChoices,
+  unitStatChoices,
 } from './authoring';
 import type {
   ArmyUnitBrowseQuery,
@@ -74,6 +79,7 @@ import {
   initiativeLabel,
   playerSideLabel,
   unitFacingLabel,
+  everyUnitFacing,
 } from './gameState';
 import type {
   BoardCellView,
@@ -255,4 +261,10 @@ export {
   type RouteResponseError,
   createRouteResponseError,
   isRouteResponseError,
+  commandSizeChoices,
+  commandTypeChoices,
+  statModifierChoices,
+  traitChoices,
+  unitStatChoices,
+  everyUnitFacing,
 };

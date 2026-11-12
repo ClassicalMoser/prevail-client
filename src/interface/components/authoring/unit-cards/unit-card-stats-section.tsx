@@ -1,4 +1,4 @@
-import { unitStatNames } from '@classicalmoser/prevail-rules/domain';
+import { unitStatChoices } from '@application';
 import type { UnitStats, UnitType } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -33,15 +33,15 @@ export const UnitCardStatsSection = (props: {
         <CardDescription>Combat and movement values.</CardDescription>
       </CardHeader>
       <CardContent class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <For each={[...unitStatNames]}>
-          {(statName) => (
-            <FormField label={statName} for={`unit-stat-${statName}`}>
+        <For each={unitStatChoices}>
+          {(choice) => (
+            <FormField label={choice.label} for={`unit-stat-${choice.value}`}>
               <Input
-                id={`unit-stat-${statName}`}
+                id={`unit-stat-${choice.value}`}
                 type="number"
-                value={props.unit().stats[statName]}
+                value={props.unit().stats[choice.value]}
                 onInput={(event) => {
-                  updateStat(statName, Number(event.currentTarget.value));
+                  updateStat(choice.value, Number(event.currentTarget.value));
                 }}
               />
             </FormField>

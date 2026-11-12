@@ -1,7 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 import { createOxlintConfig } from 'classicalmoser-oxlint-config';
 import { boundaries } from './boundaries.ts';
-import { interfaceRulesValueDebt } from './oxlint/legacyDebt.config.ts';
 
 const base = createOxlintConfig({
   jsx: 'solid',
@@ -48,7 +47,6 @@ const config: OxlintConfig = {
       files: ['src/interface/**'],
       rules: restrict([testDoubles, rulesValues]),
     },
-    { files: interfaceRulesValueDebt, rules: restrict([testDoubles]) },
     // A spec may use the doubles; the doubles are built from the ports.
     {
       files: ['src/**/*.test.ts', 'src/testing/**'],

@@ -1,7 +1,4 @@
-import {
-  commandSizes,
-  commandTypes,
-} from '@classicalmoser/prevail-rules/domain';
+import { commandSizeChoices, commandTypeChoices } from '@application';
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -29,8 +26,8 @@ export const CommandCardCommandFields = (props: {
             });
           }}
         >
-          <For each={[...commandSizes]}>
-            {(size) => <option value={size}>{size}</option>}
+          <For each={commandSizeChoices}>
+            {(size) => <option value={size.value}>{size.label}</option>}
           </For>
         </NativeSelect>
       </FormField>
@@ -44,8 +41,8 @@ export const CommandCardCommandFields = (props: {
             });
           }}
         >
-          <For each={[...commandTypes]}>
-            {(type) => <option value={type}>{type}</option>}
+          <For each={commandTypeChoices}>
+            {(type) => <option value={type.value}>{type.label}</option>}
           </For>
         </NativeSelect>
       </FormField>
