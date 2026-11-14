@@ -30,7 +30,7 @@ const ArmyNameControl = (props: {
   const stopEditing = (): void => {
     setEditing(false);
     queueMicrotask(() => {
-      document.getElementById(EDIT_NAME_ID)?.focus();
+      document.querySelector<HTMLElement>(`#${EDIT_NAME_ID}`)?.focus();
     });
   };
 

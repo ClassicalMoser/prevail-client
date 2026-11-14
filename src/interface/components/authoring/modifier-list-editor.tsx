@@ -41,10 +41,12 @@ export const ModifierListEditor = (props: {
     props.onChange(
       props.modifiers().filter((_, modifierIndex) => modifierIndex !== index),
     );
+    const nextRemove = `#${CSS.escape(removeId(index))}`;
+    const add = `#${CSS.escape(addId())}`;
     queueMicrotask(() => {
       const next =
-        document.getElementById(removeId(index)) ??
-        document.getElementById(addId());
+        document.querySelector<HTMLElement>(nextRemove) ??
+        document.querySelector<HTMLElement>(add);
       next?.focus();
     });
   };
