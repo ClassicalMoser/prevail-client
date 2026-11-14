@@ -62,20 +62,27 @@ const CardHeader = (props: CardHeaderProps): JSX.Element => {
   );
 };
 
-type CardTitleProps = ComponentProps<'div'>;
+type CardTitleProps = ComponentProps<'h2'>;
 
+/**
+ * A card's title is a heading: each card is a section of its page, so a
+ * screen reader's heading list finds it. Every card sits directly under the
+ * page's h1, so it is an h2.
+ */
 const CardTitle = (props: CardTitleProps): JSX.Element => {
-  const [local, others] = splitProps(props, ['class']);
+  const [local, others] = splitProps(props, ['class', 'children']);
 
   return (
-    <div
+    <h2
       data-slot="card-title"
       class={cx(
         'caps text-base leading-normal font-medium group-data-[size=sm]/card:text-sm',
         local.class,
       )}
       {...others}
-    />
+    >
+      {local.children}
+    </h2>
   );
 };
 
