@@ -13,7 +13,7 @@ const Input = (props: InputProps): JSX.Element => {
     <input
       data-slot="input"
       class={cx(
-        'sunk h-9 w-full min-w-0 rounded-md px-2.5 py-1 text-base text-side-black transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-ink-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-ink-muted md:text-sm',
+        'sunk h-9 w-full min-w-0 rounded-md px-2.5 py-1 text-base text-side-black transition-[color,box-shadow]  file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-ink-muted   disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-ink-muted md:text-sm',
         local.class,
       )}
       {...others}

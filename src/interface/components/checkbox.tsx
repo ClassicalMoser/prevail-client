@@ -40,7 +40,7 @@ const Checkbox = <T extends ValidComponent = 'div'>(
       />
       <CheckboxControl
         class={cx(
-          'sunk relative flex size-4 shrink-0 items-center justify-center rounded-sm outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-checked:bg-bronze data-checked:text-side-white',
+          'sunk peer-focus-visible:focus-ring relative flex size-4 shrink-0 items-center justify-center rounded-sm after:absolute after:-inset-x-3 after:-inset-y-2 data-checked:bg-bronze data-checked:text-side-white',
           local.class,
         )}
       >

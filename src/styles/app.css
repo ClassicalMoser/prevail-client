@@ -524,6 +524,17 @@
 }
 
 /*
+ * The focus indicator, the same on every ground: a light ring against the
+ * edge and a dark outline beyond it. One of the two always contrasts, so no
+ * control has to pick a colour for the ground it happens to sit on.
+ */
+@utility focus-ring {
+  outline: 2px solid var(--color-shade);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-halo);
+}
+
+/*
  * Small lettering: Pagella in its true small caps. Cinzel holds up on an
  * inscription and on a plate's few words at size; below about 0.8rem, or
  * in anything read rather than glanced at, it costs legibility.
@@ -751,6 +762,17 @@
   [aria-disabled='true'],
   [data-disabled] {
     cursor: not-allowed;
+  }
+
+  /*
+   * Every focused control shows the same indicator. It is important because
+   * raised pieces and plates set their own shadow in the utilities layer,
+   * which would otherwise take the indicator's light ring away.
+   */
+  :focus-visible {
+    outline: 2px solid var(--color-shade) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px var(--color-halo) !important;
   }
 
   /*

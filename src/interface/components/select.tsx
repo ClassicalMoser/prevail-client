@@ -82,7 +82,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
+        class="raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>

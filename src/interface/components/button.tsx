@@ -26,15 +26,13 @@ import { cva } from '@interface/lib';
  * A disabled plate stays opaque; `metal-plate` dulls it instead.
  */
 const buttonVariants = cva({
-  base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium outline-none transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium  transition-all    active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   variants: {
     variant: {
-      iron: 'metal-plate metal-iron font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
-      silver:
-        'metal-plate metal-silver font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
-      bronze:
-        'metal-plate metal-bronze font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
-      gold: 'metal-plate metal-gold font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
+      iron: 'metal-plate metal-iron font-display tracking-wide  ',
+      silver: 'metal-plate metal-silver font-display tracking-wide  ',
+      bronze: 'metal-plate metal-bronze font-display tracking-wide  ',
+      gold: 'metal-plate metal-gold font-display tracking-wide  ',
     },
     size: {
       default:
