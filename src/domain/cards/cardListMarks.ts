@@ -81,10 +81,14 @@ const cardListGroupOrder: readonly CardListGroup[] = [
 
 /**
  * A column's heading: a word, or for a stat its icon, named by `text`.
+ * `length` is how much room the group's facts take: `short` for a figure or
+ * an icon, which sit side by side; `long` for a phrase, which takes a line
+ * of its own where the row is narrow, led by the heading's words.
  */
 interface CardListHeading {
   text: string;
   icon: CardListIcon;
+  length: 'short' | 'long';
 }
 
 const statHeadingText: Record<UnitRowStat, string> = {
@@ -102,14 +106,14 @@ const wordHeadings: Record<
   Exclude<CardListGroup, UnitRowStat>,
   CardListHeading
 > = {
-  initiative: { text: 'Initiative', icon: 'none' },
-  commit: { text: 'Commit', icon: 'none' },
-  command: { text: 'Command', icon: 'none' },
-  traits: { text: 'Traits', icon: 'none' },
-  support: { text: 'Support', icon: 'none' },
-  round: { text: 'Round effect', icon: 'none' },
-  count: { text: 'Copies', icon: 'none' },
-  cost: { text: 'Cost', icon: 'none' },
+  initiative: { text: 'Initiative', icon: 'none', length: 'short' },
+  commit: { text: 'Commit', icon: 'none', length: 'short' },
+  command: { text: 'Command', icon: 'none', length: 'long' },
+  traits: { text: 'Traits', icon: 'none', length: 'long' },
+  support: { text: 'Support', icon: 'none', length: 'long' },
+  round: { text: 'Round effect', icon: 'none', length: 'long' },
+  count: { text: 'Copies', icon: 'none', length: 'short' },
+  cost: { text: 'Cost', icon: 'none', length: 'short' },
 };
 
 const isUnitRowStat = (group: CardListGroup): group is UnitRowStat =>
@@ -118,7 +122,7 @@ const isUnitRowStat = (group: CardListGroup): group is UnitRowStat =>
 /** The heading over a group's column. A stat is headed by its icon. */
 function cardListHeading(group: CardListGroup): CardListHeading {
   if (isUnitRowStat(group)) {
-    return { text: statHeadingText[group], icon: group };
+    return { text: statHeadingText[group], icon: group, length: 'short' };
   }
   return wordHeadings[group];
 }
@@ -133,11 +137,6 @@ interface CardListMark {
   icon: CardListIcon;
   text: string;
   label: string;
-  /**
-   * Words before the text that the column's heading already says ("Round:").
-   * Shown only where the list has no headings.
-   */
-  lead?: string;
 }
 
 /** A rules key in the words the authoring controls use for it, so a row and the editor agree. */
@@ -276,7 +275,6 @@ const commandCardListMarks = (
       : [
           {
             ...detail('round', roundEffect),
-            lead: 'Round:',
             label: `Round effect: ${roundEffect}`,
           },
         ]),

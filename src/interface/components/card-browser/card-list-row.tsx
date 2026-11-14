@@ -1,19 +1,83 @@
+import { cardListHeading } from '@application';
 import type { CardListGroup, CardListMark } from '@application';
-import { Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import {
   CardListCost,
-  CardListFacts,
-  CardListHeadings,
+  CardListGroupCell,
+  CardListHeadingCell,
 } from './card-list-marks';
 
+/*
+ * A card row has the same parts at every width: the name, the short facts (a
+ * figure or an icon each), the long facts (a phrase each), the cost, and the
+ * action. The two container breakpoints only move them.
+ *
+ * - Stacked, below split: the name and cost on the first line, the short
+ *   facts side by side under them, then each long fact on its own line, led
+ *   by its heading's words. The action sits under the row.
+ * - Two lines, from split: a table. The first line is the name, a column per
+ *   short fact, the cost, and the action; the second, under the name, splits
+ *   evenly among the long facts. The list has headings for both lines.
+ * - One line, from wide: the long facts join the first line as columns.
+ *
+ * Rows and headings lay their parts out with the same `CardRowParts`, so a
+ * heading always sits over its column. The list's columns are custom
+ * properties set by `CardRows`; each row is a subgrid of them.
+ */
+
+/** The cell classes for each part, shared by a row and the headings. */
+const partClass = {
+  // A two-column grid while stacked (the name and the cost); from split, a
+  // subgrid of the list's columns, spanning all but the action.
+  layout:
+    'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 @split:col-span-(--card-row-facts) @split:grid-cols-subgrid @split:gap-y-2',
+  name: 'min-w-0 truncate',
+  // While stacked the short facts share one line; from split each is a column.
+  short:
+    'col-span-full flex flex-wrap items-center gap-x-3 gap-y-1 @split:contents',
+  // While stacked, one line each; from split, a second line split evenly; from
+  // wide, columns on the first line.
+  long: 'col-span-full flex flex-col gap-1 @split:row-start-2 @split:grid @split:grid-cols-(--card-row-longs) @split:gap-x-5 @wide:contents',
+  // Always the last column of the first line.
+  cost: 'col-[-2/-1] row-start-1 text-right',
+} as const;
+
+/** The parts of a row in their places: a row of facts, or the headings over them. */
+const CardRowParts = (props: {
+  groups: readonly CardListGroup[];
+  class?: string;
+  name: JSX.Element;
+  cell: (group: CardListGroup) => JSX.Element;
+  cost: JSX.Element;
+}): JSX.Element => {
+  const short = (): CardListGroup[] =>
+    props.groups.filter((group) => cardListHeading(group).length === 'short');
+  const long = (): CardListGroup[] =>
+    props.groups.filter((group) => cardListHeading(group).length === 'long');
+
+  return (
+    <span class={`${partClass.layout} ${props.class ?? ''}`}>
+      <span class={partClass.name}>{props.name}</span>
+      <span class={partClass.short}>
+        <For each={short()}>{(group) => props.cell(group)}</For>
+      </span>
+      <Show when={long().length > 0}>
+        <span class={partClass.long}>
+          <For each={long()}>{(group) => props.cell(group)}</For>
+        </span>
+      </Show>
+      <span class={partClass.cost}>{props.cost}</span>
+    </span>
+  );
+};
+
 /**
- * The rows of a card list, set as a table where there is room: one column
- * for the name, one per group of facts (`groups`), one for cost, and one for
- * the action if the rows have one. Each row is a subgrid of those columns,
- * so the same fact lines up down the list, under a row of headings. Where
- * the list is narrow there are no headings, and a row's groups wrap as units,
- * each carrying its own icon or lead word.
+ * The rows of a card list, with its headings. From split the list is a grid
+ * of the name, one column per short fact, any long facts (as columns from
+ * wide), the cost, and the action; the headings and each row are subgrids of
+ * it. The headings are for the eye: each fact already names itself to
+ * assistive technology, so they are hidden from it.
  */
 const CardRows = (props: {
   groups: readonly CardListGroup[];
@@ -21,10 +85,14 @@ const CardRows = (props: {
   listRef?: (element: HTMLUListElement) => void;
   children: JSX.Element;
 }): JSX.Element => {
-  const columns = (): string =>
+  const count = (length: 'short' | 'long'): number =>
+    props.groups.filter((group) => cardListHeading(group).length === length)
+      .length;
+  const columns = (longs: number): string =>
     [
       'minmax(7rem, 14rem)',
-      ...props.groups.map(() => 'auto'),
+      ...Array.from({ length: count('short') }, () => 'auto'),
+      ...Array.from({ length: longs }, () => 'minmax(0, 1fr)'),
       'auto',
       ...(props.hasAction ? ['auto'] : []),
     ].join(' ');
@@ -33,15 +101,28 @@ const CardRows = (props: {
     <div class="@container w-full min-w-0">
       <div
         style={{
-          '--card-row-columns': columns(),
-          '--card-row-facts': String(props.groups.length + 2),
+          '--card-row-columns': columns(0),
+          '--card-row-columns-wide': columns(count('long')),
+          '--card-row-facts-split': String(count('short') + 2),
+          '--card-row-facts-wide': String(count('short') + count('long') + 2),
+          '--card-row-longs': `repeat(${Math.max(count('long'), 1)}, minmax(0, 1fr))`,
         }}
-        class="flex w-full min-w-0 flex-col gap-1.5 @3xl:grid @3xl:grid-cols-(--card-row-columns) @3xl:gap-x-5"
+        class="flex w-full min-w-0 flex-col gap-1.5 [--card-row-facts:var(--card-row-facts-split)] @split:grid @split:grid-cols-(--card-row-columns) @split:gap-x-4 @wide:grid-cols-(--card-row-columns-wide) @wide:[--card-row-facts:var(--card-row-facts-wide)]"
       >
-        <CardListHeadings groups={props.groups} hasAction={props.hasAction} />
+        <div
+          aria-hidden="true"
+          class="caps hidden px-3 text-xs text-muted-foreground @split:col-span-full @split:grid @split:grid-cols-subgrid"
+        >
+          <CardRowParts
+            groups={props.groups}
+            name="Name"
+            cell={(group) => <CardListHeadingCell group={group} />}
+            cost={cardListHeading('cost').text}
+          />
+        </div>
         <ul
           ref={props.listRef}
-          class="flex w-full min-w-0 flex-col gap-1.5 @3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid"
+          class="flex w-full min-w-0 flex-col gap-1.5 @split:col-span-full @split:grid @split:grid-cols-subgrid"
         >
           {props.children}
         </ul>
@@ -72,13 +153,13 @@ const CardListRow = (props: {
 }): JSX.Element => (
   <li
     ref={props.rowRef}
-    class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-center @3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
+    class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @split:col-span-full @split:grid @split:grid-cols-subgrid @split:items-center ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
   >
     <button
       type="button"
       id={props.buttonId}
       ref={props.buttonRef}
-      class="flex w-full min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-1.5 p-3 text-left @3xl:col-span-(--card-row-facts) @3xl:grid @3xl:grid-cols-subgrid"
+      class="w-full min-w-0 p-3 text-left @split:col-span-(--card-row-facts) @split:grid @split:grid-cols-subgrid"
       aria-expanded={props.pinned}
       aria-controls={props.controls}
       onClick={() => {
@@ -86,14 +167,18 @@ const CardListRow = (props: {
       }}
     >
       <span class="sr-only">Pin this card at full size. </span>
-      <span class="w-full truncate text-sm font-medium @md:w-auto">
-        {props.name}
-      </span>
-      <CardListFacts marks={props.marks} groups={props.groups} />
-      <CardListCost marks={props.marks} />
+      <CardRowParts
+        groups={props.groups}
+        class="text-sm"
+        name={<span class="font-medium">{props.name}</span>}
+        cell={(group) => (
+          <CardListGroupCell marks={props.marks} group={group} />
+        )}
+        cost={<CardListCost marks={props.marks} />}
+      />
     </button>
     <Show when={props.action !== undefined}>
-      <div class="flex shrink-0 items-center px-3 pb-3 @md:py-3 @md:pl-0">
+      <div class="flex items-center px-3 pb-3 @split:py-3 @split:pl-0">
         {props.action}
       </div>
     </Show>

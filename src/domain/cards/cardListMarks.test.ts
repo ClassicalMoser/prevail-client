@@ -163,16 +163,18 @@ describe('card list marks', () => {
     ).toStrictEqual([...stats, 'traits', 'count']);
   }, 1000);
 
-  it('heads a stat column with its icon and the rest with words', () => {
+  it('heads a stat column with its icon and the rest with words, and says which take a line', () => {
     expect.hasAssertions();
 
     expect(cardListHeading('attack')).toStrictEqual({
       text: 'Attack',
       icon: 'attack',
+      length: 'short',
     });
     expect(cardListHeading('round')).toStrictEqual({
       text: 'Round effect',
       icon: 'none',
+      length: 'long',
     });
   }, 1000);
 });

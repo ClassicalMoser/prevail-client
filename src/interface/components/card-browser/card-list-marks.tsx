@@ -1,13 +1,13 @@
-import type { CardListGroup, CardListMark, CardListRole } from '@application';
 import { cardListHeading } from '@application';
+import type { CardListGroup, CardListMark, CardListRole } from '@application';
 import { markIconSrc } from '@interface/statIcon';
 import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /**
- * How a row draws each mark: initiative is a raised cloth tag, the rest small
- * muted figures. The tag has a least height, not a fixed one, so larger text
- * grows it rather than spilling out (UI.md Layout).
+ * How a row draws each mark: initiative is a raised cloth tag, the rest
+ * muted figures and phrases. The tag has a least height, not a fixed one, so
+ * larger text grows it rather than spilling out (UI.md Layout).
  */
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
@@ -20,9 +20,9 @@ function markClass(role: CardListRole): string {
 }
 
 /**
- * One mark: an icon, a figure, or a phrase, read by its label. Where the list
- * shows its headings, a stat's icon and a mark's lead words are the
- * heading's to say, so the row drops them.
+ * One mark: an icon, a figure, or a phrase, read by its label. Where the
+ * list has headings (from `@split`), a stat's icon is its heading's to show,
+ * so the row shows only the figure.
  */
 const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
   const src = (): string | undefined => markIconSrc(props.mark.icon);
@@ -34,15 +34,8 @@ const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
           <img
             src={icon()}
             alt=""
-            class={`size-4 object-contain ${props.mark.role === 'stat' ? '@3xl:hidden' : ''}`}
+            class={`size-4 object-contain ${props.mark.role === 'stat' ? '@split:hidden' : ''}`}
           />
-        )}
-      </Show>
-      <Show when={props.mark.lead}>
-        {(lead) => (
-          <span aria-hidden="true" class="@3xl:hidden">
-            {lead()}{' '}
-          </span>
         )}
       </Show>
       <Show when={props.mark.text !== ''}>
@@ -53,38 +46,56 @@ const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
 };
 
 /**
- * A row's facts, one cell per group of the list (`groups`), so each group
- * lines up down the list; a row without a group leaves its cell empty. A
- * group's marks wrap together inside their cell. Each mark is read by its
- * label ("Attack 3"); its icon and figure are hidden from assistive
- * technology so it is not said twice.
+ * One group's cell on a row: its marks, wrapping together. A row without the
+ * group leaves the cell empty, so the columns still line up. A long group
+ * (a phrase) is led by its heading's words where the list has no headings.
  */
-/** A stat's column holds one figure, centred under its icon. */
-const isStat = (group: CardListGroup): boolean =>
-  cardListHeading(group).icon !== 'none';
-
-const CardListFacts = (props: {
+const CardListGroupCell = (props: {
   marks: readonly CardListMark[];
-  groups: readonly CardListGroup[];
-}): JSX.Element => (
-  <For each={props.groups}>
-    {(group) => (
-      <span
-        class={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${isStat(group) ? '@3xl:justify-center' : ''}`}
-      >
-        <For each={props.marks.filter((mark) => mark.group === group)}>
-          {(mark) => <CardListMarkView mark={mark} />}
-        </For>
-      </span>
-    )}
-  </For>
-);
+  group: CardListGroup;
+}): JSX.Element => {
+  const heading = (): ReturnType<typeof cardListHeading> =>
+    cardListHeading(props.group);
+  const marks = (): CardListMark[] =>
+    props.marks.filter((mark) => mark.group === props.group);
+  return (
+    <span
+      class={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${heading().icon === 'none' ? '' : '@split:justify-center'}`}
+    >
+      <Show when={heading().length === 'long' && marks().length > 0}>
+        <span
+          aria-hidden="true"
+          class="caps text-xs text-muted-foreground @split:hidden"
+        >
+          {heading().text}
+        </span>
+      </Show>
+      <For each={marks()}>{(mark) => <CardListMarkView mark={mark} />}</For>
+    </span>
+  );
+};
 
-/** A row's cost, at the row's end. Read by its label, like the other marks. */
+/** A heading's cell: its words, or a stat's icon centred over its figures. */
+const CardListHeadingCell = (props: { group: CardListGroup }): JSX.Element => {
+  const heading = (): ReturnType<typeof cardListHeading> =>
+    cardListHeading(props.group);
+  const src = (): string | undefined => markIconSrc(heading().icon);
+  return (
+    <Show when={src()} fallback={<span>{heading().text}</span>}>
+      {(icon) => (
+        <span class="flex justify-center" title={heading().text}>
+          <img src={icon()} alt="" class="size-4 object-contain" />
+        </span>
+      )}
+    </Show>
+  );
+};
+
+/** A row's cost. Read by its label, like the other marks. */
 const CardListCost = (props: {
   marks: readonly CardListMark[];
 }): JSX.Element => (
-  <span class="shrink-0 text-right text-sm font-medium tabular-nums whitespace-nowrap">
+  <span class="text-right text-sm font-medium tabular-nums whitespace-nowrap">
     <For each={props.marks.filter((mark) => mark.role === 'cost')}>
       {(mark) => (
         <>
@@ -96,39 +107,4 @@ const CardListCost = (props: {
   </span>
 );
 
-/**
- * The headings over a card list's columns, where it is set as a table: the
- * name, each group, and cost. A stat is headed by its icon. The headings are
- * for the eye; each mark already says what it is to assistive technology,
- * so they are hidden from it.
- */
-const CardListHeadings = (props: {
-  groups: readonly CardListGroup[];
-  hasAction: boolean;
-}): JSX.Element => (
-  <div
-    aria-hidden="true"
-    class="caps hidden px-3 text-xs text-muted-foreground @3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid"
-  >
-    <span>Name</span>
-    <For each={props.groups}>
-      {(group) => {
-        const heading = cardListHeading(group);
-        const src = markIconSrc(heading.icon);
-        return src === undefined ? (
-          <span>{heading.text}</span>
-        ) : (
-          <span class="flex justify-center" title={heading.text}>
-            <img src={src} alt="" class="size-4 object-contain" />
-          </span>
-        );
-      }}
-    </For>
-    <span class="text-right">{cardListHeading('cost').text}</span>
-    <Show when={props.hasAction}>
-      <span />
-    </Show>
-  </div>
-);
-
-export { CardListCost, CardListFacts, CardListHeadings };
+export { CardListCost, CardListGroupCell, CardListHeadingCell };
