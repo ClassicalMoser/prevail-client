@@ -30,23 +30,23 @@ export function PlayHeader(props: {
   const outcomeLabel = (): string | undefined =>
     gameOutcomeHeadline(props.outcome());
   return (
-    <header class="texture-leather-15 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
+    <header class="ground-dark texture-leather-30 edge-square flex shrink-0 flex-col bg-woad text-sm">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
         <Show when={props.hasGameState()}>
           <span
-            class="min-w-0 truncate font-display text-xs tracking-wide whitespace-nowrap text-side-black"
+            class="min-w-0 truncate font-display text-xs tracking-wide whitespace-nowrap text-foreground"
             title={props.phaseLabel()}
           >
             R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
           </span>
         </Show>
-        <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-ink-muted">
+        <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-muted-foreground">
           {playerSideLabel(props.humanSide())} ·{' '}
           {connectionStatusLabel(props.session.connectionStatus())}
         </span>
         <Show when={props.session.pressure()}>
           {(chip) => (
-            <span class="groove-left pl-3 text-xs text-ink-muted">
+            <span class="groove-left pl-3 text-xs text-muted-foreground">
               {chip()}
             </span>
           )}
@@ -55,14 +55,16 @@ export function PlayHeader(props: {
           {(label) => <span class="text-xs font-medium">{label()}</span>}
         </Show>
         <Show when={props.session.choicePending()}>
-          <span class="text-xs text-ink-muted">Waiting for server…</span>
+          <span class="text-xs text-muted-foreground">Waiting for server…</span>
         </Show>
         <Show when={props.session.waitHint()}>
-          {(hint) => <span class="text-xs text-ink-muted">{hint()}</span>}
+          {(hint) => (
+            <span class="text-xs text-muted-foreground">{hint()}</span>
+          )}
         </Show>
         <Link
           to="/play"
-          class="ml-auto inline-flex size-8 shrink-0 items-center justify-center text-ink-muted hover:text-side-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-side-black"
+          class="ml-auto inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           aria-label="Leave game"
           title="Leave game"
         >

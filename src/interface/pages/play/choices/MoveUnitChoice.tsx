@@ -22,7 +22,9 @@ export function MoveUnitChoice(props: {
         )}
       </Show>
       <Show when={props.progress()}>
-        {(progress) => <p class="text-xs text-ink-muted">{progress()}</p>}
+        {(progress) => (
+          <p class="text-xs text-muted-foreground">{progress()}</p>
+        )}
       </Show>
     </>
   );

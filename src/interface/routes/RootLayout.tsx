@@ -7,7 +7,7 @@ import type { JSX } from 'solid-js';
  * Full-table routes hide the app nav.
  * A seat is `/play/:gameId/white|black`.
  * A bot-vs-bot watch is `/play/bot-vs-bot/:gameId`.
- * The ground is light limestone. A page that paints its own surface covers it.
+ * The ground is lime plaster. A page that paints its own surface covers it.
  */
 const isImmersivePlayPath = (pathname: string): boolean => {
   const seat = /^\/play\/[^/]+\/(?:white|black)\/?$/u.test(pathname);
@@ -21,7 +21,7 @@ export function RootLayout(): JSX.Element {
   });
 
   return (
-    <div class="texture-stone-60 flex h-dvh flex-col overflow-hidden bg-limestone text-foreground">
+    <div class="texture-stone-60 flex h-dvh flex-col overflow-hidden bg-plaster text-foreground">
       <Show when={!hideAppNav()}>
         <AppNav />
       </Show>

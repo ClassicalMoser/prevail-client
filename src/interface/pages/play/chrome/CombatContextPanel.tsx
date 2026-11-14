@@ -12,9 +12,11 @@ function commitmentLine(
   status: CombatContextView['whiteCommitment'],
 ): JSX.Element {
   const line = (
-    <p class="m-0.5 flex justify-between gap-2 text-xs text-ink/70">
+    <p class="m-0.5 flex justify-between gap-2 text-xs text-muted-foreground">
       <span>{label}</span>
-      <span class="font-medium text-ink">{formatCommitmentStatus(status)}</span>
+      <span class="font-medium text-foreground">
+        {formatCommitmentStatus(status)}
+      </span>
     </p>
   );
   return line;
@@ -31,7 +33,7 @@ export function CombatContextPanel(props: {
           class="raised rounded-md bg-bronze/10 px-3 py-2.5"
           aria-label="Melee context"
         >
-          <p class="m-0 font-display text-xs tracking-widest text-side-black uppercase">
+          <p class="m-0 font-display text-xs tracking-widest text-foreground uppercase">
             Melee
           </p>
           <p class="mt-1 mb-2 text-sm font-medium">

@@ -146,7 +146,7 @@ const CardList = (props: {
               activeFace = element;
             }}
             aria-label="Pinned card"
-            class="raised texture-stone-60 flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg bg-limestone p-3"
+            class="raised texture-stone-60 flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg bg-plaster p-3"
           >
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 truncate text-sm font-medium">{card().name}</p>

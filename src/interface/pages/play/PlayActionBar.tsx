@@ -28,13 +28,17 @@ export function PlayActionBar(props: {
     return line;
   };
   return (
-    <footer class="texture-leather-15 edge-square shrink-0 bg-leather text-sm text-side-black">
+    <footer class="ground-dark texture-leather-30 edge-square shrink-0 bg-woad text-sm">
       <div class="flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto groove-top px-2">
         <Show when={engagement()}>
-          {(line) => <span class="text-xs text-ink-muted">{line()}</span>}
+          {(line) => (
+            <span class="text-xs text-muted-foreground">{line()}</span>
+          )}
         </Show>
         <Show when={outcomeDetail()}>
-          {(detail) => <span class="text-xs text-ink-muted">{detail()}</span>}
+          {(detail) => (
+            <span class="text-xs text-muted-foreground">{detail()}</span>
+          )}
         </Show>
         <PlayChoicePanel
           presentation={props.session.choicePresentation}

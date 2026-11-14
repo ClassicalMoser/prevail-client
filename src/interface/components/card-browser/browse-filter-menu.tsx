@@ -24,7 +24,7 @@ const BrowseFilterMenu = (props: {
         Filters
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content class="raised texture-leather-15 z-50 w-64 rounded-xl bg-leather p-4 text-side-black focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+        <Popover.Content class="raised ground-light texture-leather-15 z-50 w-64 rounded-xl bg-leather p-4 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
           {props.children}
         </Popover.Content>
       </Popover.Portal>

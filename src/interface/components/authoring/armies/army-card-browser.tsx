@@ -219,7 +219,7 @@ export const ArmyCardBrowser = (props: {
 
   return (
     <section
-      class="raised texture-stone-60 flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-xl bg-limestone p-3"
+      class="raised texture-stone-60 flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-xl bg-plaster p-3"
       aria-labelledby="army-browser-heading"
     >
       <h2 id="army-browser-heading" class="sr-only">

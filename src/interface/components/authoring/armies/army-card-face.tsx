@@ -58,7 +58,7 @@ const ArmyCardFace = (props: {
       }}
     >
       <Dialog.Content
-        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 texture-leather-15 bg-leather p-4 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 ground-light texture-leather-15 bg-leather p-4 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onInteractOutside={(event) => {
           event.preventDefault();
         }}

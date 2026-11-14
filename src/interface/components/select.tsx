@@ -94,7 +94,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Description>
       </Show>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content class="raised texture-stone-60 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-limestone text-side-black">
+        <SelectPrimitive.Content class="raised texture-stone-60 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-plaster text-side-black">
           <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>

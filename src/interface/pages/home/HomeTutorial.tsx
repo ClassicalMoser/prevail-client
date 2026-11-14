@@ -14,17 +14,17 @@ export function HomeTutorial(props: {
 }): JSX.Element {
   return (
     <section
-      class="texture-wood-15 edge-top edge-bottom flex flex-col gap-6 bg-wood px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-side-black"
+      class="ground-dark texture-wood-15 edge-top edge-bottom flex flex-col gap-6 bg-wood px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-foreground"
       aria-labelledby="home-tutorial-heading"
     >
       <div class="flex max-w-160 flex-col gap-3">
         <h2
           id="home-tutorial-heading"
-          class="m-0 font-display text-[clamp(1.4rem,2.8vw,1.85rem)] tracking-wide text-side-black"
+          class="m-0 font-display text-[clamp(1.4rem,2.8vw,1.85rem)] tracking-wide text-foreground"
         >
           Local tutorial mode
         </h2>
-        <p class="m-0 font-body text-[1.05rem] leading-normal text-ink-muted">
+        <p class="m-0 font-body text-[1.05rem] leading-normal text-muted-foreground">
           Runs the rules engine in this browser with the built-in tutorial game
           mode. Not a guided lesson, and not a server match.
         </p>

@@ -9,7 +9,7 @@ const ctaPlay = `${cta} metal-plate metal-gold focus-visible:outline-side-black`
 const ctaBrowse = `${cta} metal-plate metal-iron focus-visible:outline-side-white`;
 
 /**
- * First screen. The limestone is the page ground, so this section paints none.
+ * First screen. The plaster is the page ground, so this section paints none.
  * Play is the reserved gold plate. Browsing the cards is iron.
  */
 export function HomeHero(): JSX.Element {

@@ -11,7 +11,7 @@ export function CommitChoice(props: {
   return (
     <>
       <Show when={props.hint()}>
-        {(hint) => <p class="text-xs text-ink-muted">{hint()}</p>}
+        {(hint) => <p class="text-xs text-muted-foreground">{hint()}</p>}
       </Show>
       <Show when={props.canRefuseCommit()}>
         <Button

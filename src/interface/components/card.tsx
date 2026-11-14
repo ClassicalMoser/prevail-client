@@ -5,14 +5,15 @@ import { cx } from '@interface/lib';
 /**
  * What a card is made of, by the role it plays. Each role is written here
  * once, so a page names the role and every card in that role looks alike.
- * - `notice` — an error, a list of issues, an empty state: a stone plaque
- * - `leather` — a section of a card form, in buff leather
- * - `wood` — a shelf of armies, on the table's wood
+ * - `notice` — an error, a list of issues, an empty state: lettered on plaster
+ * - `leather` — a section of a card form: pale undyed hide, dark letters
+ * - `wood` — a shelf of armies: oiled wood, light letters
+ * Each sets its own inks, so a light card on a dark one reads, and back.
  */
 const CARD_SURFACES = {
-  notice: 'texture-stone-60 bg-limestone',
-  leather: 'texture-leather-30 bg-leather',
-  wood: 'texture-wood-15 bg-wood',
+  notice: 'ground-light texture-stone-60 bg-plaster',
+  leather: 'ground-light texture-leather-15 bg-leather',
+  wood: 'ground-dark texture-wood-15 bg-wood',
 } as const;
 
 type CardSurface = keyof typeof CARD_SURFACES;

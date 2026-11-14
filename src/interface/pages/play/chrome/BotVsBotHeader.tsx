@@ -32,14 +32,14 @@ export function BotVsBotHeader(props: {
     gameOutcomeDetail(props.outcome());
 
   return (
-    <header class="texture-leather-15 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
+    <header class="ground-dark texture-leather-30 edge-square flex shrink-0 flex-col bg-woad text-sm">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
-        <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-ink-muted">
+        <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-muted-foreground">
           Bot vs bot
         </span>
-        <p class="min-w-0 flex-1 truncate text-xs text-ink-muted">
+        <p class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           <Show when={props.hasGame()}>
-            <span class="font-display tracking-wide text-side-black">
+            <span class="font-display tracking-wide text-foreground">
               R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
               {' · '}
             </span>
@@ -47,7 +47,7 @@ export function BotVsBotHeader(props: {
           {props.stepLabel()}
           <Show when={outcomeLabel()}>
             {(label) => (
-              <span class="font-medium text-side-black"> · {label()}</span>
+              <span class="font-medium text-foreground"> · {label()}</span>
             )}
           </Show>
         </p>
@@ -63,7 +63,7 @@ export function BotVsBotHeader(props: {
           </Button>
           <Link
             to="/play"
-            class="inline-flex size-8 items-center justify-center text-ink-muted hover:text-side-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-side-black"
+            class="inline-flex size-8 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             aria-label="Leave game"
             title="Leave game"
           >
@@ -74,7 +74,9 @@ export function BotVsBotHeader(props: {
       <Show when={outcomeDetail() || props.stepError()}>
         <div class="groove-top flex min-h-11 shrink-0 items-center gap-x-3 px-2">
           <Show when={outcomeDetail()}>
-            {(detail) => <span class="text-xs text-ink-muted">{detail()}</span>}
+            {(detail) => (
+              <span class="text-xs text-muted-foreground">{detail()}</span>
+            )}
           </Show>
           <Show when={props.stepError()}>
             {(message) => <p class="text-destructive text-xs">{message()}</p>}
