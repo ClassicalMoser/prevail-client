@@ -75,14 +75,14 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-paper-deep py-1 pr-2.5 pl-2.5 text-left text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
+        class="sunk flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pr-2.5 pl-2.5 text-left text-sm text-side-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
-        > class="truncate data-placeholder-shown:text-muted-foreground">
+        > class="truncate data-placeholder-shown:text-ink-muted">
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
-        <SelectPrimitive.Icon class="text-muted-foreground">
+        <SelectPrimitive.Icon class="text-ink-muted">
           <ChevronDown class="size-4" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
@@ -92,7 +92,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Description>
       </Show>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content class="texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-paper text-side-black shadow-md ring-1 ring-ink/15">
+        <SelectPrimitive.Content class="texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-paper text-side-black shadow-md">
           <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>

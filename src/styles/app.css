@@ -288,6 +288,41 @@
 }
 
 /*
+ * A well cut into whatever it sits on. The background stays clear, so the
+ * host's own colour and grain show through, one step darker under a tint.
+ * Light from the upper left: the top and left walls are in shade, the
+ * bottom and right lips catch the light. No stroke. Invalid tints the
+ * floor with the destructive colour instead of outlining it.
+ */
+@utility sunk {
+  @apply surface;
+  --sunk-shade:
+    color-mix(in oklab, var(--color-shade) 45%, transparent) 0,
+    color-mix(in oklab, var(--color-shade) 22%, transparent) 0.12rem,
+    color-mix(in oklab, var(--color-shade) 8%, transparent) 0.26rem,
+    transparent 0.4rem;
+  --sunk-lit:
+    color-mix(in oklab, var(--color-halo) 60%, transparent) 0,
+    color-mix(in oklab, var(--color-halo) 20%, transparent) 0.06rem,
+    transparent 0.18rem;
+  --sunk-floor: color-mix(in oklab, var(--color-shade) 9%, transparent);
+  --edge-top: linear-gradient(to bottom, var(--sunk-shade));
+  --edge-left: linear-gradient(to right, var(--sunk-shade));
+  --edge-bottom: linear-gradient(to top, var(--sunk-lit));
+  --edge-right: linear-gradient(to left, var(--sunk-lit));
+  --face: linear-gradient(var(--sunk-floor), var(--sunk-floor));
+  background-color: transparent;
+
+  &:is([aria-invalid='true'], [data-invalid]) {
+    --sunk-floor: color-mix(
+      in oklab,
+      var(--color-destructive) 14%,
+      transparent
+    );
+  }
+}
+
+/*
  * Button plate. Same height map on either ground; the utility carries the colour.
  * Five bands, top to bottom: a short white edge, a dark contrast, the plate,
  * a light contrast toward white, a short black edge. The edges are sharper
