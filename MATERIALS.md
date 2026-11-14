@@ -44,7 +44,7 @@ From most lasting to least: stone and plaster, metal, wood, leather, cloth.
 Colour is a substance: an earth, a dye, a mineral, a metal. How rare it was carries meaning.
 
 - **Earths and raw materials**: the everyday. Plaster, oak, undyed hide
-- **Dyes**: identity and category. Madder (the banner, card backs), woad (command cards, the play bars), shellfish purple (unit cards), iron-gall black (army folios, the select), kermes (initiative), weld (a selected row)
+- **Dyes**: identity and category. Madder (the banner, card backs, initiative tags), woad (command cards, the play bars), shellfish purple (unit cards), iron-gall black (army folios, the select), weld (a selected row)
 - **Minium**: the red painted into cut letters. Inscriptions are filled with it
 - **Metals**: actions, ranked by worth. See [Controls](#controls)
 
@@ -74,8 +74,8 @@ How a letter was made decides where it may go.
 - On bare wood, nothing. Lettering on the table goes on a record or tag laid on it
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
 - Three faces, each kept to its job:
-  - Cinzel: inscriptions, titles, a card's name, and the few words of a plate or a tab. A card's name on a row is written in iron-gall ink (`gall`)
-- On a card row the command is rubricated: Ysabeau a step larger, at medium, in minium, as instructions were lettered in red
+  - Cinzel: inscriptions, titles, a card's name, and the few words of a plate or a tab. A card's name on a row is lettered in minium
+- On a card row the name and the command are both rubricated in minium; the typeface tells them apart, Cinzel for the name and Ysabeau a step larger, at medium, for the command
 - Lettering takes the colour of an ink or a pigment, never a dye: iron-gall and carbon black for writing, minium for rubrics and inscriptions. A dye colours cloth and hide, not letters
   - Ysabeau Office: the page's face, everything read, every value a reader writes or chooses. Its figures are lining and tabular, so values line up. Never a heading, and never heavier than medium: set large or bold it turns cartoonish. Counts and figures, a tag's number included, are Ysabeau at medium
   - Pagella, regular only (its bold is heavy and its bold figures worse): the form's own words, its labels, legends, and hints, set apart from the values in Ysabeau; and its true small caps (`caps`) for headers: a section's title, a table's column headings, a lead word

@@ -224,7 +224,7 @@ const CardListRow = (props: {
   action?: JSX.Element;
 }): JSX.Element => {
   const name = (): JSX.Element => (
-    <span class="min-w-0 font-display text-base tracking-wide text-gall">
+    <span class="min-w-0 font-display text-base tracking-wide text-minium">
       {props.name}
     </span>
   );
