@@ -21,15 +21,19 @@ export function RootLayout(): JSX.Element {
   });
 
   return (
-    // The frame and its scroller are positioned so that every absolutely
-    // positioned descendant (each visually hidden label is one) is placed and
-    // clipped inside them. Unpositioned, those were placed against the page,
-    // past the frame's bottom, and gave the document a second scrollbar.
-    <div class="texture-stone-60 relative flex h-dvh flex-col overflow-hidden bg-plaster text-foreground">
+    // One scrollbar, the window's full height: the frame itself scrolls, and
+    // the banner sticks to its top. A page that fills the window (the play
+    // table, the army builder) gets exactly the height under the banner. The
+    // frame is positioned, so every absolutely positioned descendant (each
+    // visually hidden label is one) is placed and clipped inside it rather
+    // than against the page, where it gave the document a second scrollbar.
+    <div class="texture-stone-60 relative flex h-dvh flex-col overflow-y-auto bg-plaster text-foreground">
       <Show when={!hideAppNav()}>
-        <AppNav />
+        <div class="sticky top-0 z-40 shrink-0">
+          <AppNav />
+        </div>
       </Show>
-      <div class="relative min-h-0 flex-1 overflow-y-auto">
+      <div class="min-h-0 flex-1">
         <Outlet />
       </div>
     </div>
