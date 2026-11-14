@@ -26,7 +26,7 @@ export function HomeHero(): JSX.Element {
         <p class="m-0 max-w-[22ch] animate-rise font-display text-[clamp(1.35rem,3vw,1.85rem)] leading-snug font-normal tracking-wide text-side-black [animation-delay:120ms] motion-reduce:animate-none">
           Ancient Battles
         </p>
-        <p class="m-0 max-w-[38ch] animate-rise font-body text-[clamp(1.05rem,2vw,1.2rem)] leading-snug text-side-black [animation-delay:220ms] motion-reduce:animate-none">
+        <p class="m-0 max-w-[38ch] animate-rise text-[clamp(1.05rem,2vw,1.2rem)] leading-snug text-side-black [animation-delay:220ms] motion-reduce:animate-none">
           A square-grid wargame driven by command cards — author units and
           armies, then take a seat against the bot.
         </p>

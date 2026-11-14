@@ -24,7 +24,7 @@ export function HomeTutorial(props: {
         >
           Local tutorial mode
         </h2>
-        <p class="m-0 font-body text-[1.05rem] leading-normal text-muted-foreground">
+        <p class="m-0 text-[1.05rem] leading-normal text-muted-foreground">
           Runs the rules engine in this browser with the built-in tutorial game
           mode. Not a guided lesson, and not a server match.
         </p>

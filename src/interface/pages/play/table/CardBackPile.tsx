@@ -24,7 +24,7 @@ export function CardBackPile(props: {
         <span class="texture-leather-30 absolute top-0 left-[6%] h-[88%] w-[88%] rounded-[0.15rem] border border-bronze/40 bg-card-back-edge" />
       </Show>
       <span
-        class={`absolute bottom-0 left-[6%] grid h-[88%] w-[88%] place-items-center rounded-[0.15rem] border font-body font-bold text-base shadow-sm ${front()}`}
+        class={`absolute bottom-0 left-[6%] grid h-[88%] w-[88%] place-items-center rounded-[0.15rem] border font-bold text-base shadow-sm ${front()}`}
       >
         <span class="pointer-events-none absolute inset-[0.2rem] rounded-[0.08rem] border border-bronze/45" />
         <Show when={showCount()}>

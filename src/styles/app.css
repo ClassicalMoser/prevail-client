@@ -651,8 +651,12 @@
   --font-display: 'Cinzel', serif;
   --font-heading: 'Cinzel', serif;
   --font-body: 'Pagella', serif;
-  /* The page's face is Pagella. Ysabeau is opted into, by controls, through font-sans. */
-  --default-font-family: var(--font-body);
+  /*
+   * The page's face is Ysabeau (font-sans), for everything read. Cinzel
+   * letters titles, names, plates, and tabs (font-display); Pagella is kept
+   * for its true small caps, the headers (caps).
+   */
+  --default-font-family: var(--font-sans);
   /*
    * The interface's two container breakpoints, named for what they make room
    * for (UI.md Layout). Below split, everything stacks.

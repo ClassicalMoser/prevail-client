@@ -73,11 +73,10 @@ How a letter was made decides where it may go.
 - On bare stone or plaster, only inscriptions: page titles and headings, in Cinzel, filled with minium
 - On bare wood, nothing. Lettering on the table goes on a record or tag laid on it
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
-- Three faces, each kept to its job, with Pagella the most of the page:
-  - Cinzel: inscriptions, and the few words of a plate or a tab
-  - Pagella: everything read, and the labels, legends, and hints of a form. Below about 0.8rem, Pagella in its true small caps (`caps`). Cinzel costs legibility there
-  - Ysabeau Office (`font-sans`): what you type or choose (the value in a field, select, combobox, or number field, an option, a checkbox's choice), and the facts on a card list's rows. Its figures are lining and tabular, so values line up
-- Counts and numerals elsewhere are Pagella bold
+- Three faces, each kept to its job:
+  - Cinzel: inscriptions, titles, a card's name, and the few words of a plate or a tab. On a card row, the card's orders (its command and its support) too
+  - Ysabeau Office: the page's face, everything read, every value and label. Its figures are lining and tabular, so values line up
+  - Pagella: only its true small caps (`caps`), for headers: a section's title, a table's column headings, a lead word
 - Centred, tracked text takes an indent equal to its letter-spacing, which otherwise trails after the last letter
 - Light letters on a dark ground look heavier than dark letters on a light one. Dark letters on silver and gold take a hairline stroke in their own colour; Cinzel has no heavier cut
 

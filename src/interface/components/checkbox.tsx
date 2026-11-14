@@ -39,7 +39,7 @@ const Checkbox = <T extends ValidComponent = 'div'>(
   return (
     <CheckboxRoot
       data-slot="checkbox"
-      class="peer flex items-center gap-2 font-sans text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50"
+      class="peer flex items-center gap-2 text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50"
       {...others}
     >
       <CheckboxInput

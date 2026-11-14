@@ -237,7 +237,7 @@ const CardListRow = (props: {
         type="button"
         id={props.buttonId}
         ref={props.buttonRef}
-        class="min-w-0 py-3 pl-3 text-left font-sans text-sm @wide:col-[1/-2] @wide:grid @wide:grid-cols-subgrid @wide:items-center"
+        class="min-w-0 py-3 pl-3 text-left text-sm @wide:col-[1/-2] @wide:grid @wide:grid-cols-subgrid @wide:items-center"
         aria-expanded={props.pinned}
         aria-controls={props.controls}
         onClick={() => {
