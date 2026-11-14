@@ -96,7 +96,7 @@ Use the primitives in `src/interface/components` first.
 These exist in the code now. Do not copy them. Fix one only when your task already touches that file. Do not start a sweep.
 
 - The facing-picker cell is a `<div>` with `aria-label` (`board.tsx`)
-- Unit and card previews are hover-only (`board.tsx`, `published-card-thumb.tsx`)
+- Unit previews are hover-only (`board.tsx`). Card thumbs (`published-card-thumb.tsx`) open on hover and focus, but have no explicit action and no Escape
 - Hand cards use `aria-pressed` for "legal" (`PlayHandStrip.tsx`)
 - Tauri template leftovers: the `greet` command and the unused dialog plugin
 

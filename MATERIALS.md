@@ -90,6 +90,8 @@ One light, from the upper left, everywhere. An edge is shade, never a stroke.
 - `edge-square`: a thin arris for a band, such as a bar
 - Lighting is gradient layers under the texture, so the grain carves it. Never an inset shadow: it paints above the background, where the grain can't reach it
 - No `border` or `ring` for structure. A focus ring is not structure, and it stays
+- Focus is one indicator everywhere (`focus-ring`): a light ring against the edge and a dark outline beyond it, so one of the two contrasts on any ground. A control does not choose its own focus colour
+- In forced colours (Windows High Contrast) shadows and backgrounds are replaced, so every edge would vanish. Plates, fields, panels, and tabs draw a system-colour outline there instead
 - A lit surface is square: a straight gradient can't follow a radius. A round one lights with off-centre radial gradients (`metal-round`)
 - Corners are cut edges (`--radius` 0.125rem), not soft app corners
 - Relief stays below the grain in weight. If the shading reads before the material, it is too strong
