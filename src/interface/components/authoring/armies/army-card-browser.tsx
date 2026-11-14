@@ -15,11 +15,7 @@ import {
   openArmyUnitBrowse,
   openCommandCardBrowse,
 } from '@application';
-import type {
-  ArmyCardAction,
-  ArmyUnitBrowseQuery,
-  CommandCardBrowseQuery,
-} from '@application';
+import type { ArmyUnitBrowseQuery, CommandCardBrowseQuery } from '@application';
 import type {
   CommandCard,
   UnitCount,
@@ -32,6 +28,7 @@ import { CARD_KIND_DYES, FolioTabs } from '@interface/components/folio-tabs';
 import type { FolioTab } from '@interface/components/folio-tabs';
 import type { PublishedCardKind } from '@interface/lib';
 import { ArmyCardActionButtons } from './army-card-actions';
+import type { ArmyRowActions } from './army-card-actions';
 import type { ArmyPinnedCard } from './army-card-face';
 import {
   ArmyCardList,
@@ -65,13 +62,7 @@ export const ArmyCardBrowser = (props: {
   pinned: Accessor<ArmyPinnedCard | undefined>;
   onPin: (card: ArmyPinnedCard) => void;
   onClosePin: () => void;
-  cardAction: (
-    kind: 'unit' | 'command',
-    id: string,
-  ) => ArmyCardAction | undefined;
-  onSetUnitCount: (id: string, count: number) => void;
-  onAddCommandCard: (id: string) => void;
-  onRemoveCommandCard: (id: string) => void;
+  actions: ArmyRowActions;
 }): JSX.Element => {
   const [unitBrowse, setUnitBrowse] =
     createSignal<ArmyUnitBrowseQuery>(openArmyUnitBrowse);
@@ -220,12 +211,7 @@ export const ArmyCardBrowser = (props: {
   };
 
   const rowControls = (card: Accessor<ArmyListCard>): JSX.Element => (
-    <ArmyCardActionButtons
-      action={() => props.cardAction(card().kind, card().id)}
-      onSetUnitCount={props.onSetUnitCount}
-      onAddCommandCard={props.onAddCommandCard}
-      onRemoveCommandCard={props.onRemoveCommandCard}
-    />
+    <ArmyCardActionButtons card={card} actions={props.actions} />
   );
 
   return (

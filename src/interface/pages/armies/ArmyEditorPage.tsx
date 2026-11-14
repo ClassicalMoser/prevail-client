@@ -15,6 +15,7 @@ import {
   Select,
   buttonVariants,
 } from '@interface/components';
+import type { ArmyRowActions } from '@interface/components/authoring/armies/army-card-actions';
 import type { PublishedCardKind } from '@interface/lib';
 import { Link, useParams } from '@tanstack/solid-router';
 import { createSignal, For, Show } from 'solid-js';
@@ -56,6 +57,13 @@ export function ArmyEditorPage(): JSX.Element {
 
   const removeCommandCard = (id: string): void => {
     editor.removeCommandCardById(id);
+  };
+
+  const rowActions: ArmyRowActions = {
+    view: cardAction,
+    setUnitCount,
+    addCommandCard,
+    removeCommandCard,
   };
 
   // What the page's live region says: a load or save failure. The notices
@@ -164,10 +172,7 @@ export function ArmyEditorPage(): JSX.Element {
                 isCommandCatalogLoading={() => commandCatalog.isLoading}
                 browserKind={browserKind}
                 onBrowserKind={setBrowserKind}
-                cardAction={cardAction}
-                onSetUnitCount={setUnitCount}
-                onAddCommandCard={addCommandCard}
-                onRemoveCommandCard={removeCommandCard}
+                actions={rowActions}
               />
             </>
           )}

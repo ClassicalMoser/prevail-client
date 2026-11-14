@@ -98,119 +98,138 @@ const ArmyCommandToggle = (props: {
 );
 
 /**
+ * What every row's buttons read and do, as one object. The page builds it
+ * once; the lists hand it to each row, rather than four props apiece.
+ */
+interface ArmyRowActions {
+  /** The action view for one card, built in the application. */
+  view: (kind: 'unit' | 'command', id: string) => ArmyCardAction | undefined;
+  setUnitCount: (id: string, count: number) => void;
+  addCommandCard: (id: string) => void;
+  removeCommandCard: (id: string) => void;
+}
+
+/**
  * Renders the action view for one card.
  * The view is built in the application. This only chooses the buttons.
  */
 const ArmyCardActionButtons = (props: {
-  action: Accessor<ArmyCardAction | undefined>;
+  card: Accessor<{ kind: 'unit' | 'command'; id: string }>;
+  actions: ArmyRowActions;
   showCost?: boolean;
-  onSetUnitCount: (id: string, count: number) => void;
-  onAddCommandCard: (id: string) => void;
-  onRemoveCommandCard: (id: string) => void;
-}): JSX.Element => (
-  <Show when={props.action()}>
-    <div
-      class={
-        props.showCost === true
-          ? 'flex w-full items-center justify-between gap-3'
-          : 'contents'
-      }
-    >
-      <Show when={props.showCost === true}>
-        <p class="text-sm">
-          <span class="text-muted-foreground">Cost </span>
-          <span class="font-medium tabular-nums">{props.action()?.cost}</span>
-        </p>
-      </Show>
-      <Show
-        when={unitView(props.action())}
-        fallback={
-          <ArmyCommandToggle
-            name={() => {
-              const view = commandView(props.action());
+}): JSX.Element => {
+  const action = (): ArmyCardAction | undefined =>
+    props.actions.view(props.card().kind, props.card().id);
+  return (
+    <Show when={action()}>
+      <div
+        class={
+          props.showCost === true
+            ? 'flex w-full items-center justify-between gap-3'
+            : 'contents'
+        }
+      >
+        <Show when={props.showCost === true}>
+          <p class="text-sm">
+            <span class="text-muted-foreground">Cost </span>
+            <span class="font-medium tabular-nums">{action()?.cost}</span>
+          </p>
+        </Show>
+        <Show
+          when={unitView(action())}
+          fallback={
+            <ArmyCommandToggle
+              name={() => {
+                const view = commandView(action());
+                if (view === undefined) {
+                  return '';
+                }
+                return view.toggleName;
+              }}
+              inArmy={() => {
+                const view = commandView(action());
+                if (view === undefined) {
+                  return false;
+                }
+                return view.inArmy;
+              }}
+              canAdd={() => {
+                const view = commandView(action());
+                if (view === undefined) {
+                  return false;
+                }
+                return view.canAdd;
+              }}
+              onAdd={() => {
+                const view = commandView(action());
+                if (view === undefined) {
+                  return;
+                }
+                props.actions.addCommandCard(view.id);
+              }}
+              onRemove={() => {
+                const view = commandView(action());
+                if (view === undefined) {
+                  return;
+                }
+                props.actions.removeCommandCard(view.id);
+              }}
+            />
+          }
+        >
+          <ArmyUnitCount
+            decreaseName={() => {
+              const view = unitView(action());
               if (view === undefined) {
                 return '';
               }
-              return view.toggleName;
+              return view.decreaseName;
             }}
-            inArmy={() => {
-              const view = commandView(props.action());
+            increaseName={() => {
+              const view = unitView(action());
+              if (view === undefined) {
+                return '';
+              }
+              return view.increaseName;
+            }}
+            count={() => {
+              const view = unitView(action());
+              if (view === undefined) {
+                return 0;
+              }
+              return view.count;
+            }}
+            canDecrease={() => {
+              const view = unitView(action());
               if (view === undefined) {
                 return false;
               }
-              return view.inArmy;
+              return view.canDecrease;
             }}
-            canAdd={() => {
-              const view = commandView(props.action());
+            canIncrease={() => {
+              const view = unitView(action());
               if (view === undefined) {
                 return false;
               }
-              return view.canAdd;
+              return view.canIncrease;
             }}
-            onAdd={() => {
-              const view = commandView(props.action());
+            onSetCount={(count) => {
+              const view = unitView(action());
               if (view === undefined) {
                 return;
               }
-              props.onAddCommandCard(view.id);
-            }}
-            onRemove={() => {
-              const view = commandView(props.action());
-              if (view === undefined) {
-                return;
-              }
-              props.onRemoveCommandCard(view.id);
+              props.actions.setUnitCount(view.id, count);
             }}
           />
-        }
-      >
-        <ArmyUnitCount
-          decreaseName={() => {
-            const view = unitView(props.action());
-            if (view === undefined) {
-              return '';
-            }
-            return view.decreaseName;
-          }}
-          increaseName={() => {
-            const view = unitView(props.action());
-            if (view === undefined) {
-              return '';
-            }
-            return view.increaseName;
-          }}
-          count={() => {
-            const view = unitView(props.action());
-            if (view === undefined) {
-              return 0;
-            }
-            return view.count;
-          }}
-          canDecrease={() => {
-            const view = unitView(props.action());
-            if (view === undefined) {
-              return false;
-            }
-            return view.canDecrease;
-          }}
-          canIncrease={() => {
-            const view = unitView(props.action());
-            if (view === undefined) {
-              return false;
-            }
-            return view.canIncrease;
-          }}
-          onSetCount={(count) => {
-            const view = unitView(props.action());
-            if (view === undefined) {
-              return;
-            }
-            props.onSetUnitCount(view.id, count);
-          }}
-        />
-      </Show>
-    </div>
-  </Show>
-);
+        </Show>
+      </div>
+    </Show>
+  );
+};
 
-export { ArmyCardActionButtons, ArmyCommandToggle, ArmyUnitCount };
+export {
+  ArmyCardActionButtons,
+  ArmyCommandToggle,
+  type ArmyRowActions,
+  ArmyUnitCount,
+};

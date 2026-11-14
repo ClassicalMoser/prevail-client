@@ -3,12 +3,13 @@ import type {
   CommandCard,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import type { ArmyBudgetProjection, ArmyCardAction } from '@application';
+import type { ArmyBudgetProjection } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
 import { createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { ArmyCardBrowser } from './army-card-browser';
 import { ArmyCardActionButtons } from './army-card-actions';
+import type { ArmyRowActions } from './army-card-actions';
 import { ArmyCardFace } from './army-card-face';
 import type { ArmyPinnedCard } from './army-card-face';
 import { ArmyCompositionPanel } from './army-composition-panel';
@@ -20,7 +21,6 @@ import { ArmyCompositionPanel } from './army-composition-panel';
  * Each pane is a list. One magnified card opens in a drawer on the right of the lists.
  * The army's cards share one scroll. The browser's catalog scrolls on its own.
  */
-// TODO(composition): cardAction, onSetUnitCount, onAddCommandCard, and onRemoveCommandCard pass through three levels to every row. Settle whether one row-actions object carries them.
 export const ArmyEditorForm = (props: {
   army: Accessor<Army>;
   budget: Accessor<ArmyBudgetProjection | undefined>;
@@ -31,13 +31,7 @@ export const ArmyEditorForm = (props: {
   isCommandCatalogLoading: Accessor<boolean>;
   browserKind: Accessor<PublishedCardKind>;
   onBrowserKind: (kind: PublishedCardKind) => void;
-  cardAction: (
-    kind: 'unit' | 'command',
-    id: string,
-  ) => ArmyCardAction | undefined;
-  onSetUnitCount: (id: string, count: number) => void;
-  onAddCommandCard: (id: string) => void;
-  onRemoveCommandCard: (id: string) => void;
+  actions: ArmyRowActions;
 }): JSX.Element => {
   const [pinned, setPinned] = createSignal<ArmyPinnedCard | undefined>();
 
@@ -70,10 +64,7 @@ export const ArmyEditorForm = (props: {
         pinned={pinned}
         onPin={pinCard}
         onClosePin={closePin}
-        cardAction={props.cardAction}
-        onSetUnitCount={props.onSetUnitCount}
-        onAddCommandCard={props.onAddCommandCard}
-        onRemoveCommandCard={props.onRemoveCommandCard}
+        actions={props.actions}
       />
       <ArmyCardBrowser
         units={() => props.army().units}
@@ -87,10 +78,7 @@ export const ArmyEditorForm = (props: {
         pinned={pinned}
         onPin={pinCard}
         onClosePin={closePin}
-        cardAction={props.cardAction}
-        onSetUnitCount={props.onSetUnitCount}
-        onAddCommandCard={props.onAddCommandCard}
-        onRemoveCommandCard={props.onRemoveCommandCard}
+        actions={props.actions}
       />
       <Show when={pinned()}>
         {(card) => (
@@ -99,11 +87,9 @@ export const ArmyEditorForm = (props: {
             onClose={closePin}
             controls={() => (
               <ArmyCardActionButtons
-                action={() => props.cardAction(card().kind, card().id)}
+                card={card}
+                actions={props.actions}
                 showCost
-                onSetUnitCount={props.onSetUnitCount}
-                onAddCommandCard={props.onAddCommandCard}
-                onRemoveCommandCard={props.onRemoveCommandCard}
               />
             )}
           />

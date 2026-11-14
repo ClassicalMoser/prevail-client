@@ -3,7 +3,7 @@ import {
   commandCardsInInitiativeOrder,
 } from '@application';
 import { Check } from 'lucide-solid';
-import type { ArmyBudgetProjection, ArmyCardAction } from '@application';
+import type { ArmyBudgetProjection } from '@application';
 import type {
   Army,
   CommandCard,
@@ -12,6 +12,7 @@ import type {
 import { createEffect, createMemo, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { ArmyCardActionButtons } from './army-card-actions';
+import type { ArmyRowActions } from './army-card-actions';
 import type { ArmyPinnedCard } from './army-card-face';
 import {
   ArmyCardList,
@@ -66,13 +67,7 @@ export const ArmyCompositionPanel = (props: {
   pinned: Accessor<ArmyPinnedCard | undefined>;
   onPin: (card: ArmyPinnedCard) => void;
   onClosePin: () => void;
-  cardAction: (
-    kind: 'unit' | 'command',
-    id: string,
-  ) => ArmyCardAction | undefined;
-  onSetUnitCount: (id: string, count: number) => void;
-  onAddCommandCard: (id: string) => void;
-  onRemoveCommandCard: (id: string) => void;
+  actions: ArmyRowActions;
 }): JSX.Element => {
   const commandCards = createMemo(() => {
     const ordered = commandCardsInInitiativeOrder(props.army().commandCards);
@@ -140,12 +135,7 @@ export const ArmyCompositionPanel = (props: {
   };
 
   const rowControls = (card: Accessor<ArmyListCard>): JSX.Element => (
-    <ArmyCardActionButtons
-      action={() => props.cardAction(card().kind, card().id)}
-      onSetUnitCount={props.onSetUnitCount}
-      onAddCommandCard={props.onAddCommandCard}
-      onRemoveCommandCard={props.onRemoveCommandCard}
-    />
+    <ArmyCardActionButtons card={card} actions={props.actions} />
   );
 
   return (
