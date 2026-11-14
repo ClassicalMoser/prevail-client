@@ -20,6 +20,10 @@ interface UnitCardAction {
   count: number;
   canDecrease: boolean;
   canIncrease: boolean;
+  /** The − button's name. It carries the unit, so a list of them is not "Decrease, Decrease". */
+  decreaseName: string;
+  /** The + button's name. */
+  increaseName: string;
 }
 
 /**
@@ -34,6 +38,8 @@ interface CommandCardAction {
   inArmy: boolean;
   canAdd: boolean;
   listIndex: number;
+  /** The add-or-remove button's name: its word, then the card, so a list is not "Add, Add, Add". */
+  toggleName: string;
 }
 
 type ArmyCardAction = UnitCardAction | CommandCardAction;
@@ -106,6 +112,8 @@ function unitCardAction(
     count,
     canDecrease: count > 0,
     canIncrease,
+    decreaseName: `Remove one ${unit.name}`,
+    increaseName: `Add one ${unit.name}`,
   };
   return action;
 }
@@ -133,6 +141,9 @@ function commandCardAction(
     inArmy,
     canAdd,
     listIndex,
+    toggleName: inArmy
+      ? `Remove ${card.name} from the army`
+      : `Add ${card.name} to the army`,
   };
   return action;
 }

@@ -45,6 +45,8 @@ describe('army card action', () => {
       count: 0,
       canDecrease: false,
       canIncrease: true,
+      decreaseName: 'Remove one Hastati',
+      increaseName: 'Add one Hastati',
     });
   }, 1000);
 
@@ -103,6 +105,7 @@ describe('army card action', () => {
     expect(action.canAdd).toBe(false);
     expect(action.listIndex).toBe(1);
     expect(action.cost).toBe(second.cost);
+    expect(action.toggleName).toBe('Remove Other from the army');
   }, 1000);
 
   it('allows a command card that is not in the army', () => {
@@ -120,6 +123,7 @@ describe('army card action', () => {
       inArmy: false,
       canAdd: true,
       listIndex: -1,
+      toggleName: `Add ${card.name} to the army`,
     });
   }, 1000);
 

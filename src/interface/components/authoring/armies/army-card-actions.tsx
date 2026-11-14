@@ -28,11 +28,11 @@ const commandView = (
 /**
  * The same unit count on the army and in the browser.
  * Zero stays a count. There is no separate add control.
- * Whether the buttons are enabled comes from the action view.
+ * Whether the buttons are enabled, and their names, come from the action view.
  */
-// TODO(composition): these names are built here from the card name, and Add and Remove carry none, so a list reads "Add, Add, Add" (UI.md Names). Settle with names on ArmyCardAction from application.
 const ArmyUnitCount = (props: {
-  name: Accessor<string>;
+  decreaseName: Accessor<string>;
+  increaseName: Accessor<string>;
   count: Accessor<number>;
   canDecrease: Accessor<boolean>;
   canIncrease: Accessor<boolean>;
@@ -43,7 +43,7 @@ const ArmyUnitCount = (props: {
       type="button"
       variant="bronze"
       size="icon-sm"
-      aria-label={`Decrease ${props.name()} count`}
+      aria-label={props.decreaseName()}
       disabled={!props.canDecrease()}
       onClick={() => {
         props.onSetCount(props.count() - 1);
@@ -56,7 +56,7 @@ const ArmyUnitCount = (props: {
       type="button"
       variant="silver"
       size="icon-sm"
-      aria-label={`Increase ${props.name()} count`}
+      aria-label={props.increaseName()}
       disabled={!props.canIncrease()}
       onClick={() => {
         props.onSetCount(props.count() + 1);
@@ -73,6 +73,7 @@ const ArmyUnitCount = (props: {
  * two buttons unmounted the one pressed and dropped focus to the page.
  */
 const ArmyCommandToggle = (props: {
+  name: Accessor<string>;
   inArmy: Accessor<boolean>;
   canAdd: Accessor<boolean>;
   onAdd: () => void;
@@ -82,6 +83,7 @@ const ArmyCommandToggle = (props: {
     type="button"
     variant={props.inArmy() ? 'bronze' : 'silver'}
     size="sm"
+    aria-label={props.name()}
     disabled={!props.inArmy() && !props.canAdd()}
     onClick={() => {
       if (props.inArmy()) {
@@ -124,6 +126,13 @@ const ArmyCardActionButtons = (props: {
         when={unitView(props.action())}
         fallback={
           <ArmyCommandToggle
+            name={() => {
+              const view = commandView(props.action());
+              if (view === undefined) {
+                return '';
+              }
+              return view.toggleName;
+            }}
             inArmy={() => {
               const view = commandView(props.action());
               if (view === undefined) {
@@ -156,12 +165,19 @@ const ArmyCardActionButtons = (props: {
         }
       >
         <ArmyUnitCount
-          name={() => {
+          decreaseName={() => {
             const view = unitView(props.action());
             if (view === undefined) {
               return '';
             }
-            return view.name;
+            return view.decreaseName;
+          }}
+          increaseName={() => {
+            const view = unitView(props.action());
+            if (view === undefined) {
+              return '';
+            }
+            return view.increaseName;
           }}
           count={() => {
             const view = unitView(props.action());
