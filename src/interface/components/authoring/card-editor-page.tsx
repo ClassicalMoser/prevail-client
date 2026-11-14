@@ -4,7 +4,7 @@ import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Card, CardContent, CardHeader, CardTitle } from '../card';
 import { Notice, NoticeList } from '../notice';
-import { BackLink, Page } from '../page';
+import { BackLink, Page, TableTop } from '../page';
 import { CardPreviewPanel } from './card-preview-panel';
 import { DraftErrorSummary, withDraftErrorFocus } from './draft-error-summary';
 import { EditorToolbar } from './editor-toolbar';
@@ -107,7 +107,7 @@ const CardEditorPage = <
 
               <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 {props.children(draft)}
-                <div class="flex flex-col gap-4 lg:sticky lg:top-4">
+                <TableTop class="flex flex-col gap-4 lg:sticky lg:top-4">
                   <CardPreviewPanel
                     svg={props.editor.previewSvg}
                     alt={words().preview}
@@ -132,7 +132,7 @@ const CardEditorPage = <
                       </Card>
                     )}
                   </Show>
-                </div>
+                </TableTop>
               </div>
             </>
           )}

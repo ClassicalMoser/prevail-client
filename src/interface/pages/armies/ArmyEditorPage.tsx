@@ -14,6 +14,7 @@ import {
   Notice,
   NoticeList,
   Select,
+  TableTop,
 } from '@interface/components';
 import type { ArmyRowActions } from '@interface/components/authoring/armies/army-card-actions';
 import type { PublishedCardKind } from '@interface/lib';
@@ -145,18 +146,20 @@ export function ArmyEditorPage(): JSX.Element {
                 )}
               </Show>
 
-              <ArmyEditorForm
-                army={army}
-                budget={editor.budget}
-                isModeValid={editor.isModeValid}
-                unitCatalog={() => unitCatalog.data}
-                isUnitCatalogLoading={() => unitCatalog.isLoading}
-                commandCatalog={() => commandCatalog.data}
-                isCommandCatalogLoading={() => commandCatalog.isLoading}
-                browserKind={browserKind}
-                onBrowserKind={setBrowserKind}
-                actions={rowActions}
-              />
+              <TableTop class="flex min-h-0 flex-1 flex-col">
+                <ArmyEditorForm
+                  army={army}
+                  budget={editor.budget}
+                  isModeValid={editor.isModeValid}
+                  unitCatalog={() => unitCatalog.data}
+                  isUnitCatalogLoading={() => unitCatalog.isLoading}
+                  commandCatalog={() => commandCatalog.data}
+                  isCommandCatalogLoading={() => commandCatalog.isLoading}
+                  browserKind={browserKind}
+                  onBrowserKind={setBrowserKind}
+                  actions={rowActions}
+                />
+              </TableTop>
             </>
           )}
         </Show>

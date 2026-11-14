@@ -69,4 +69,25 @@ const BackLink = (props: {
   </Link>
 );
 
-export { BackLink, Page, PageHeader };
+/**
+ * A table top: a board of natural oak that work is laid out on, such as the
+ * card browser's folio, the army builder's roster and catalog, or a card
+ * editor's preview. Wood is furniture, so it is bounded, never the page
+ * ground, and it carries no lettering itself: what lies on it does. Hide and
+ * cloth lie on wood, the less lasting on the more.
+ */
+const TableTop = (props: {
+  class?: string;
+  children: JSX.Element;
+}): JSX.Element => (
+  <div
+    class={cx(
+      'raised texture-wood-15 rounded-xl bg-wood p-3 sm:p-4',
+      props.class,
+    )}
+  >
+    {props.children}
+  </div>
+);
+
+export { BackLink, Page, PageHeader, TableTop };

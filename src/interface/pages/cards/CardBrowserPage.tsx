@@ -25,6 +25,7 @@ import {
   buttonVariants,
   Page,
   PageHeader,
+  TableTop,
 } from '@interface/components';
 import type { CardListItem, FolioTab } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
@@ -250,14 +251,16 @@ export function CardBrowserPage(): JSX.Element {
     <Page class="min-h-full">
       <PageHeader title="Card Browser" />
 
-      <FolioTabs
-        label="Card kind"
-        tabs={cardKindTabs}
-        value={kind()}
-        onChange={setKind}
-      >
-        {folio()}
-      </FolioTabs>
+      <TableTop>
+        <FolioTabs
+          label="Card kind"
+          tabs={cardKindTabs}
+          value={kind()}
+          onChange={setKind}
+        >
+          {folio()}
+        </FolioTabs>
+      </TableTop>
     </Page>
   );
 }

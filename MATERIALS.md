@@ -28,15 +28,15 @@ From most lasting to least: stone and plaster, metal, wood, leather, cloth.
 | Material  | Made with                                         | Role                                                             | Letters           |
 | --------- | ------------------------------------------------- | ---------------------------------------------------------------- | ----------------- |
 | Plaster   | `texture-stone-60` on `bg-plaster`                | The page ground, and a notice (`Card` `notice`)                  | Inscriptions only |
-| Wood      | `texture-wood-15` on `bg-wood`                    | The play table, and furniture (`Card` `table`)                   | None on bare wood |
+| Wood      | `texture-wood-15` on `bg-wood`                    | The play table, and furniture (`Card` `table`, `TableTop`)       | None on bare wood |
 | Pale hide | `texture-leather-30` on `bg-leather`, or `record` | Anything read: running text, list rows, forms (`Card` `leather`) | Dark              |
-| Dyed hide | `texture-leather-15` or `-30` on a dye            | Folios and bars: woad, purple, sable (`Card` `folio`)            | Light             |
+| Dyed hide | `texture-leather-15` or `-30` on a dye            | Folios and bars: woad, purple, madder (`Card` `folio`)           | Light             |
 | Cloth     | `texture-fabric-*` on a dye                       | The banner nav, the select list, seat mats, initiative tags      | By its dye        |
 | Metal     | `metal-plate` and a metal                         | Instruments: plates, studs, the coin                             | By its metal      |
 | Paper     | `bg-paper`                                        | A printed card. Nothing else                                     | Ink               |
 
 - Wood is natural oak: a working table before stain and varnish. Not blond, which reads as a modern floor, and not dark stained, which is furniture from after the period
-- Wood is always bounded, sized like furniture. It is never a page ground
+- Wood is always bounded, sized like furniture. It is never a page ground. Work is laid out on it: the card browser, the army builder, and a card editor's preview each lie on a table top (`TableTop`)
 - Paper is not a default ground. Tan paper everywhere is monotonous, cliché, and hard to read
 
 ## Colour
@@ -44,7 +44,7 @@ From most lasting to least: stone and plaster, metal, wood, leather, cloth.
 Colour is a substance: an earth, a dye, a mineral, a metal. How rare it was carries meaning.
 
 - **Earths and raw materials**: the everyday. Plaster, oak, undyed hide
-- **Dyes**: identity and category. Madder (the banner, card backs, initiative tags), woad (command cards, the play bars), shellfish purple (unit cards), iron-gall black (army folios, the select), weld (a selected row)
+- **Dyes**: identity and category. Madder, the house red (the banner, card backs, initiative tags, army folios), woad (command cards, the play bars), shellfish purple (unit cards), iron-gall black (the select), weld (a selected row)
 - **Minium**: the red painted into cut letters. Inscriptions are filled with it
 - **Metals**: actions, ranked by worth. See [Controls](#controls)
 

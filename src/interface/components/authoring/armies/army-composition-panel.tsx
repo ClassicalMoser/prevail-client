@@ -140,7 +140,7 @@ export const ArmyCompositionPanel = (props: {
 
   return (
     <section
-      class="ground-dark texture-leather-15 flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-xl bg-sable p-3 raised"
+      class="ground-dark texture-leather-15 flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-xl bg-madder p-3 raised"
       aria-labelledby="army-roster-heading"
     >
       <h2 id="army-roster-heading" class="sr-only">
