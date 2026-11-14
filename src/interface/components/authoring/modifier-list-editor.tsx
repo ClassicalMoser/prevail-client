@@ -45,7 +45,7 @@ export const ModifierListEditor = (props: {
         {/* TODO(wrong): rows are divs, not a list, and every row repeats Type, Value, and Remove with no modifier in the name. Whether Remove is iron depends on whether removing a modifier from a draft counts as destroying it. */}
         <For each={props.modifiers()}>
           {(modifier, index) => (
-            <div class="raised grid gap-3 rounded-lg p-3 sm:grid-cols-[1fr_1fr_auto]">
+            <div class="raised grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto]">
               <Select
                 label="Type"
                 id={`${props.idPrefix}-modifier-type-${index()}`}
