@@ -67,40 +67,32 @@ const ArmyUnitCount = (props: {
   </div>
 );
 
-/** The same add or remove on the army and in the browser. */
+/**
+ * The same add or remove on the army and in the browser. One button whose
+ * word, metal, and action follow whether the card is in the army: swapping
+ * two buttons unmounted the one pressed and dropped focus to the page.
+ */
 const ArmyCommandToggle = (props: {
   inArmy: Accessor<boolean>;
   canAdd: Accessor<boolean>;
   onAdd: () => void;
   onRemove: () => void;
 }): JSX.Element => (
-  <Show
-    when={props.inArmy()}
-    fallback={
-      <Button
-        type="button"
-        variant="silver"
-        size="sm"
-        disabled={!props.canAdd()}
-        onClick={() => {
-          props.onAdd();
-        }}
-      >
-        Add
-      </Button>
-    }
-  >
-    <Button
-      type="button"
-      variant="bronze"
-      size="sm"
-      onClick={() => {
+  <Button
+    type="button"
+    variant={props.inArmy() ? 'bronze' : 'silver'}
+    size="sm"
+    disabled={!props.inArmy() && !props.canAdd()}
+    onClick={() => {
+      if (props.inArmy()) {
         props.onRemove();
-      }}
-    >
-      Remove
-    </Button>
-  </Show>
+        return;
+      }
+      props.onAdd();
+    }}
+  >
+    {props.inArmy() ? 'Remove' : 'Add'}
+  </Button>
 );
 
 /**
