@@ -258,7 +258,8 @@ function commandCardBrowseActiveLabels(
   query: CommandCardBrowseQuery,
   unitChoices: readonly CommandCardBrowseChoice<string>[] = [],
 ): string[] {
-  const labels = [choiceLabel(commandCardSortChoices, query.sort)];
+  // The sort is not a filter; it has its own control on the bar.
+  const labels: string[] = [];
   if (query.initiative !== 'any') {
     const initiative = choiceLabel(
       commandCardInitiativeChoices,

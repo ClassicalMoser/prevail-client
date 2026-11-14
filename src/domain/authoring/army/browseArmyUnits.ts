@@ -68,7 +68,8 @@ const armyUnitChoiceLabel = <TValue extends string>(
  * Sort is always listed. The roster filter is listed only when it narrows the catalog.
  */
 const armyUnitBrowseActiveLabels = (query: ArmyUnitBrowseQuery): string[] => {
-  const labels = [armyUnitChoiceLabel(armyUnitSortChoices, query.sort)];
+  // The sort is not a filter; it has its own control on the bar.
+  const labels: string[] = [];
   if (query.roster !== 'any') {
     const roster = armyUnitChoiceLabel(armyUnitRosterChoices, query.roster);
     labels.push(roster);

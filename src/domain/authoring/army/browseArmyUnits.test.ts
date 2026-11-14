@@ -71,11 +71,11 @@ describe('browse army units', () => {
 });
 
 describe('army unit browse labels', () => {
-  it('shows the sort and hides the open roster', () => {
+  it('names no filter when the roster is open, and never the sort', () => {
     expect.hasAssertions();
     const labels = armyUnitBrowseActiveLabels(openArmyUnitBrowse);
 
-    expect(labels).toStrictEqual(['Name']);
+    expect(labels).toStrictEqual([]);
   }, 1000);
 
   it('names the roster when it narrows the catalog', () => {
@@ -86,6 +86,6 @@ describe('army unit browse labels', () => {
       roster: 'in-army',
     });
 
-    expect(labels).toStrictEqual(['Cost, high to low', 'In this army']);
+    expect(labels).toStrictEqual(['In this army']);
   }, 1000);
 });

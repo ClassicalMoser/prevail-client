@@ -13,7 +13,7 @@ import type { Accessor, JSX } from 'solid-js';
 import { Select } from '../select';
 import { BrowseFilterMenu } from './browse-filter-menu';
 
-/** Sort and filter controls for command cards, in the browser's filter panel. The army builder passes its own traits and units. */
+/** Sort and filter controls for command cards: the sort on the bar, the filters in its panel. The army builder passes its own traits and units. */
 const CommandCardBrowseBar = (props: {
   idPrefix: string;
   query: () => CommandCardBrowseQuery;
@@ -33,17 +33,19 @@ const CommandCardBrowseBar = (props: {
     labels={() =>
       commandCardBrowseActiveLabels(props.query(), props.unitChoices?.() ?? [])
     }
-  >
-    <fieldset class="flex flex-col gap-3">
-      <legend class="text-sm font-medium">Sort and filter</legend>
+    sort={
       <Select
-        label="Sort"
+        aria-label="Sort"
         id={`${props.idPrefix}-sort`}
         size="sm"
         choices={commandCardSortChoices}
         value={props.query().sort}
         onChange={props.onSort}
       />
+    }
+  >
+    <fieldset class="flex flex-col gap-3">
+      <legend class="text-sm font-medium">Filter</legend>
       <Select
         label="Initiative"
         id={`${props.idPrefix}-initiative`}

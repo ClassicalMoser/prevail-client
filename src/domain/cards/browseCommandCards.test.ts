@@ -166,7 +166,7 @@ describe('command card browse labels', () => {
     expect.hasAssertions();
     const labels = commandCardBrowseActiveLabels(openCommandCardBrowse);
 
-    expect(labels).toStrictEqual(['Initiative, high to low']);
+    expect(labels).toStrictEqual([]);
   }, 1000);
 
   it('names a chosen trait and skips the trait-support label', () => {
@@ -177,7 +177,7 @@ describe('command card browse labels', () => {
       trait: 'shock',
     });
 
-    expect(labels).toStrictEqual(['Initiative, high to low', 'Shock']);
+    expect(labels).toStrictEqual(['Shock']);
   }, 1000);
 
   it('names trait support when no single trait is chosen', () => {
@@ -187,7 +187,7 @@ describe('command card browse labels', () => {
       support: 'trait',
     });
 
-    expect(labels).toStrictEqual(['Initiative, high to low', 'Trait']);
+    expect(labels).toStrictEqual(['Trait']);
   }, 1000);
 
   it('ignores a stored trait unless support is trait', () => {
@@ -197,7 +197,7 @@ describe('command card browse labels', () => {
       trait: 'shock',
     });
 
-    expect(labels).toStrictEqual(['Initiative, high to low']);
+    expect(labels).toStrictEqual([]);
   }, 1000);
 
   it('names initiative, commit, and command when they narrow the list', () => {
@@ -209,12 +209,7 @@ describe('command card browse labels', () => {
       command: 'movement',
     });
 
-    expect(labels).toStrictEqual([
-      'Initiative, high to low',
-      'Initiative 2',
-      'Commit Attack',
-      'Move',
-    ]);
+    expect(labels).toStrictEqual(['Initiative 2', 'Commit Attack', 'Move']);
   }, 1000);
 
   it('names the army unit a unit-type filter selected', () => {
@@ -231,7 +226,7 @@ describe('command card browse labels', () => {
       ],
     );
 
-    expect(labels).toStrictEqual(['Initiative, high to low', 'Velites']);
+    expect(labels).toStrictEqual(['Velites']);
   }, 1000);
 });
 
