@@ -2,8 +2,6 @@
  * UI primitives. Behavior from Kobalte where a widget needs it.
  * Visuals are Tailwind on the component, using theme tokens from app.css.
  */
-import { Badge, badgeVariants } from './badge';
-import type { BadgeProps } from './badge';
 import { Button, buttonVariants } from './button';
 import type { ButtonProps } from './button';
 import {
@@ -45,9 +43,6 @@ import {
 import type { PublishedCardFaceSize } from './authoring';
 
 export {
-  Badge,
-  badgeVariants,
-  type BadgeProps,
   Button,
   buttonVariants,
   type ButtonProps,
