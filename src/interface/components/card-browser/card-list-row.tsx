@@ -1,25 +1,36 @@
 import type { CardListGroup, CardListMark } from '@application';
-import { For, Show } from 'solid-js';
+import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
-import {
-  CardListGroupCell,
-  CardListHeadingCell,
-  nameClass,
-} from './card-list-marks';
+import { CardListGroupCell, CardListHeadingCell } from './card-list-marks';
 
 /*
- * A card row is its name, its groups of facts, and its cost, wrapping like
- * words in a line, then its action in a column of its own. Each part takes a
- * size from the spacing scale by what it holds, never from its content, so
- * every row of a list, and the headings over them, wrap at the same points:
- * one line where there is room, then a group at a time onto the next, down
- * to a stack. Nothing switches layout at a breakpoint. The one container
- * query hides the headings where a list is too narrow for them to help
- * (below split); there, a phrase that needs it carries its lead word.
+ * A card list is a table of four columns: the name, the facts, the cost,
+ * and the action. The name has a set width; the cost and the action take the
+ * width of their widest; the facts have the rest. Every row and the headings
+ * are subgrids of those columns, so the columns never move.
+ *
+ * Only the facts wrap, inside their own column. Each group of facts has a
+ * size by what it holds, never its content (`groupClass`), and every row has
+ * the same groups, so every row's facts and the headings over them wrap at
+ * the same points: one line where there is room, a group at a time onto the
+ * next, always to the right of the name.
+ *
+ * Below split the name, the cost, and the action share the first line and
+ * the facts take the full width under them. That is the one breakpoint; the
+ * headings are hidden there, and a phrase that needs it carries its lead word.
  */
-const partsClass = 'flex flex-wrap items-center gap-x-5 gap-y-2';
+const listColumns =
+  'grid-cols-[minmax(0,1fr)_auto_auto] @split:grid-cols-[--spacing(40)_minmax(0,1fr)_auto_auto]';
 
-/** The parts of a row in order: the name, each group, and the cost. */
+/** The row's parts in their columns: the name, the facts, the cost. */
+const partsClass =
+  'col-span-2 grid grid-cols-subgrid items-center gap-y-2 @split:col-span-3';
+const nameClass = 'col-start-1 row-start-1 min-w-0';
+const factsClass =
+  'col-span-full row-start-2 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 @split:col-span-1 @split:col-start-2 @split:row-start-1';
+const costClass = 'col-[-2/-1] row-start-1 flex justify-end';
+
+/** The parts of a row, or the headings over them. */
 const CardRowParts = (props: {
   groups: readonly CardListGroup[];
   name: JSX.Element;
@@ -27,16 +38,17 @@ const CardRowParts = (props: {
 }): JSX.Element => (
   <>
     <span class={nameClass}>{props.name}</span>
-    <For each={props.groups}>{(group) => props.cell(group)}</For>
-    {props.cell('cost')}
+    <span class={factsClass}>
+      <For each={props.groups}>{(group) => props.cell(group)}</For>
+    </span>
+    <span class={costClass}>{props.cell('cost')}</span>
   </>
 );
 
 /**
- * The rows of a card list, under their headings. The list is two columns:
- * the rows' parts, and their actions, so every action lines up whatever its
- * width. The headings are for the eye: each fact already names itself to
- * assistive technology, so they are hidden from it.
+ * The rows of a card list, under their headings. The headings are for the
+ * eye: each fact already names itself to assistive technology, so they are
+ * hidden from it.
  */
 const CardRows = (props: {
   groups: readonly CardListGroup[];
@@ -44,10 +56,10 @@ const CardRows = (props: {
   children: JSX.Element;
 }): JSX.Element => (
   <div class="@container w-full min-w-0">
-    <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-y-1.5">
+    <div class={`grid w-full min-w-0 gap-x-5 gap-y-1.5 ${listColumns}`}>
       <div
         aria-hidden="true"
-        class={`caps hidden px-3 text-xs text-muted-foreground @split:col-span-full @split:grid @split:grid-cols-subgrid`}
+        class="caps hidden px-3 text-xs text-muted-foreground @split:col-span-full @split:grid @split:grid-cols-subgrid"
       >
         <span class={partsClass}>
           <CardRowParts
@@ -71,8 +83,8 @@ const CardRows = (props: {
  * One card in a list: a record of pale hide, dyed weld while its card is
  * pinned. The row's padding belongs to its pin button, which shows the card
  * at full size in the panel it controls; the action, if any, stays its own
- * control in the list's last column. The card browser and the army builder
- * both list cards with it, inside `CardRows`.
+ * control in the last column. The card browser and the army builder both
+ * list cards with it, inside `CardRows`.
  */
 const CardListRow = (props: {
   name: string;
@@ -95,7 +107,7 @@ const CardListRow = (props: {
       type="button"
       id={props.buttonId}
       ref={props.buttonRef}
-      class={`${partsClass} min-w-0 p-3 text-left text-sm`}
+      class={`${partsClass} min-w-0 py-3 pl-3 text-left text-sm`}
       aria-expanded={props.pinned}
       aria-controls={props.controls}
       onClick={() => {
@@ -111,9 +123,7 @@ const CardListRow = (props: {
         )}
       />
     </button>
-    <Show when={props.action !== undefined}>
-      <div class="flex items-center py-3 pr-3">{props.action}</div>
-    </Show>
+    <div class="flex items-center justify-end py-3 pr-3">{props.action}</div>
   </li>
 );
 

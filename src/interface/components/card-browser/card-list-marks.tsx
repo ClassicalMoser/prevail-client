@@ -28,17 +28,16 @@ function markClass(role: CardListRole): string {
 }
 
 /*
- * The room each part of a row takes, by what it holds, in steps of the
- * spacing scale. Every row in a list has the same parts at the same sizes,
- * and none sizes to its content, so all the rows, and the headings over
- * them, wrap at the same points and stay aligned at any width.
- * - The name keeps a set width; a phrase starts from one and shares what is
- *   left, each of its facts on a line of its own
+ * The room each group of facts takes, by what it holds, in steps of the
+ * spacing scale. Every row in a list has the same groups at the same sizes,
+ * and none sizes to its content, so the facts of every row, and the headings
+ * over them, wrap at the same points and stay aligned at any width.
  * - A figure takes one cell (`--spacing(12)`), centred
- * - Figures take a cell each, side by side; when the row is too narrow for
- *   all of them they wrap within their group, still on the same cells
+ * - Figures take a cell each, side by side; when there is no room for all of
+ *   them they wrap within their group, still on the same cells
+ * - A phrase starts from a set width and shares what is left, each of its
+ *   facts on a line of its own
  */
-const nameClass = 'min-w-0 shrink-0 basis-40';
 
 const groupClass = (heading: CardListHeading): string => {
   if (heading.kind === 'figure') {
@@ -114,4 +113,4 @@ const CardListHeadingCell = (props: { group: CardListGroup }): JSX.Element => {
   );
 };
 
-export { CardListGroupCell, CardListHeadingCell, nameClass };
+export { CardListGroupCell, CardListHeadingCell };
