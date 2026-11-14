@@ -2,6 +2,12 @@ import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Button } from '../button';
 
+/**
+ * A card editor's title and its two actions, Preview and Publish. While an
+ * action runs, its button is aria-disabled rather than disabled: it stays
+ * focusable, so the focus that pressed it is not dropped to the page
+ * (UI.md ARIA), and a press while it runs does nothing.
+ */
 export const EditorToolbar = (props: {
   title: Accessor<string>;
   subtitle?: Accessor<string | undefined>;
@@ -26,8 +32,12 @@ export const EditorToolbar = (props: {
         <Button
           type="button"
           variant="bronze"
-          disabled={props.isPreviewing?.()}
-          onClick={() => props.onPreview?.()}
+          aria-disabled={props.isPreviewing?.() === true}
+          onClick={() => {
+            if (props.isPreviewing?.() !== true) {
+              props.onPreview?.();
+            }
+          }}
         >
           {props.isPreviewing?.() ? 'Previewing…' : 'Preview'}
         </Button>
@@ -35,8 +45,12 @@ export const EditorToolbar = (props: {
       <Button
         type="button"
         variant="silver"
-        disabled={props.isSaving?.()}
-        onClick={props.onSave}
+        aria-disabled={props.isSaving?.() === true}
+        onClick={() => {
+          if (props.isSaving?.() !== true) {
+            props.onSave();
+          }
+        }}
       >
         {props.isSaving?.()
           ? (props.savingLabel?.() ?? 'Publishing…')
