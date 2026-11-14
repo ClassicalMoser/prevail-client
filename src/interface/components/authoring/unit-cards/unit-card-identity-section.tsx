@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@interface/card';
-import { FormField } from '@interface/form-field';
+import { FormField, fieldDescriptionId } from '@interface/form-field';
 import { Input } from '@interface/input';
 
 export const UnitCardIdentitySection = (props: {
@@ -52,6 +52,7 @@ export const UnitCardIdentitySection = (props: {
           >
             <Input
               id="unit-artwork-url"
+              aria-describedby={fieldDescriptionId('unit-artwork-url')}
               type="url"
               value={props.unit().imageUrl ?? ''}
               onInput={(event) => {

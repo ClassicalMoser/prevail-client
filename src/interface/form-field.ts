@@ -1,1 +1,1 @@
-export { FormField } from './components/form-field';
+export { FormField, fieldDescriptionId } from './components/form-field';

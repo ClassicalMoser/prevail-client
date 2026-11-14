@@ -11,7 +11,7 @@ import {
   traitChoices,
 } from '@application';
 import { Checkbox } from '../checkbox';
-import { FormField } from '../form-field';
+import { FormField, fieldDescriptionId } from '../form-field';
 import { Input } from '../input';
 import { Select } from '../select';
 
@@ -48,6 +48,9 @@ export const RestrictionsEditor = (props: {
         {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
         <Input
           id={`${props.idPrefix}-inspiration-range`}
+          aria-describedby={fieldDescriptionId(
+            `${props.idPrefix}-inspiration-range`,
+          )}
           type="number"
           min={0}
           max={10}
@@ -114,6 +117,9 @@ export const RestrictionsEditor = (props: {
         >
           <Input
             id={`${props.idPrefix}-unit-restrictions`}
+            aria-describedby={fieldDescriptionId(
+              `${props.idPrefix}-unit-restrictions`,
+            )}
             value={unitRestrictionText()}
             onInput={(event) => {
               const unitRestrictions = unitRestrictionIdsFromInput(
