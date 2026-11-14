@@ -1,4 +1,8 @@
-import { commandCardsInInitiativeOrder } from '@application';
+import {
+  armyCompositionNotes,
+  commandCardsInInitiativeOrder,
+} from '@application';
+import { Check } from 'lucide-solid';
 import type { ArmyBudgetProjection, ArmyCardAction } from '@application';
 import type {
   Army,
@@ -18,61 +22,34 @@ import {
 import type { ArmyListCard } from './army-card-list';
 
 /*
- * A met rule is quiet; an unmet one is in full ink, since it is what is left
- * to do. Not red: the budget cannot yet tell a shortfall, which is normal
- * while building, from an excess, which is a real breach.
+ * A met rule is quiet and carries a check; an unmet one is in full ink with
+ * no check, since it is what is left to do. Shape tells them apart as well as
+ * ink, and each is read with its state in words. Not red: the budget cannot
+ * yet tell a shortfall, which is normal while building, from an excess, which
+ * is a real breach.
  */
-const noteClass = (ok: boolean): string => {
-  if (ok) {
-    return 'text-muted-foreground';
-  }
-  return 'text-foreground';
-};
-
-// TODO(wrong): met and unmet differ only by ink (muted against full), a colour-only signal with nothing for a screen reader, and the note strings are built here from budget values (UI.md: names come from application). Settle with application strings that carry the state, and a visible mark for unmet.
 const CompositionNotes = (props: {
   budget: Accessor<ArmyBudgetProjection>;
   isModeValid: Accessor<boolean>;
 }): JSX.Element => (
-  <p class="flex flex-wrap gap-x-2 gap-y-1 text-xs">
-    <Show when={props.budget().rules.maxArmyCost !== null}>
-      <span class={noteClass(props.budget().satisfied.cost)}>
-        Cost {props.budget().totalCost}/{props.budget().rules.maxArmyCost}
-      </span>
-    </Show>
-    <Show when={props.budget().rules.minMoraleValue !== null}>
-      <span class={noteClass(props.budget().satisfied.morale)}>
-        Morale {props.budget().totalMorale}/
-        {props.budget().rules.minMoraleValue}+
-      </span>
-    </Show>
-    <span class={noteClass(props.budget().satisfied.unitTypes)}>
-      Types {props.budget().unitTypeSlotsUsed}/{props.budget().unitTypeSlotsMax}
-    </span>
-    <Show when={props.budget().commandCardMax !== undefined}>
-      <span class={noteClass(props.budget().satisfied.commandTotal)}>
-        Commands {props.budget().commandCardCount}/
-        {props.budget().commandCardMax}
-      </span>
-    </Show>
-    <Show when={props.budget().rules.cardsPerInitiative !== null}>
-      <For each={Object.entries(props.budget().cardsByInitiative)}>
-        {([initiative, count]) => (
-          <span
-            class={noteClass(
-              props.budget().satisfied.byInitiative[Number(initiative)] ===
-                true,
-            )}
-          >
-            Init {initiative}: {count}/{props.budget().rules.cardsPerInitiative}
-          </span>
-        )}
-      </For>
-    </Show>
+  <ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+    <For each={armyCompositionNotes(props.budget())}>
+      {(note) => (
+        <li
+          class={`inline-flex items-center gap-0.5 ${note.met ? 'text-muted-foreground' : 'text-foreground'}`}
+        >
+          <Show when={note.met}>
+            <Check class="size-3" aria-hidden="true" />
+          </Show>
+          <span aria-hidden="true">{note.text}</span>
+          <span class="sr-only">{note.label}</span>
+        </li>
+      )}
+    </For>
     <Show when={!props.isModeValid()}>
-      <span class="font-medium text-foreground">Not legal yet</span>
+      <li class="font-medium text-foreground">Not legal yet</li>
     </Show>
-  </p>
+  </ul>
 );
 
 /**

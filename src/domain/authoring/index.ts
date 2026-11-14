@@ -39,6 +39,8 @@ export {
   openArmyUnitBrowse,
 } from './army/browseArmyUnits';
 export type { ArmyUnitBrowseQuery } from './army/browseArmyUnits';
+export { armyCompositionNotes } from './army/armyCompositionNotes';
+export type { ArmyCompositionNote } from './army/armyCompositionNotes';
 export {
   armyBudgetIsMet,
   isGameModeName,
