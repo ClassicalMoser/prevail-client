@@ -473,7 +473,8 @@
 
 /*
  * Shared plate. Iron, bronze, and gold only set the colour and the ink.
- * Small Cinzel is `--metal-ink`: white on iron, black on bronze and gold.
+ * Small Cinzel is `--metal-ink`: white on iron and bronze, as on worked
+ * metal. Gold keeps black: white on gold is metal on metal, against the tincture.
  * The full map: the grain is the metal's specularity. One tier for every
  * metal face, so a view decodes it once.
  */
@@ -529,8 +530,8 @@
 
 @utility metal-bronze {
   --plate: var(--color-bronze);
-  --metal-ink: var(--color-side-black);
-  --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 40%, transparent);
+  --metal-ink: var(--color-side-white);
+  --metal-lip: 0 -1px 0 color-mix(in oklab, var(--color-shade) 55%, transparent);
 
   &:hover {
     --plate: color-mix(in oklab, var(--color-bronze) 88%, var(--color-halo));
@@ -686,8 +687,8 @@
   --color-ink: oklch(0.24 0.02 75);
   /* Secondary ink. Dark enough to survive the wood grain. */
   --color-ink-muted: oklch(0.34 0.015 85);
-  /* Polished bronze: copper-gold, off red and off gold, light enough to shine. Black Cinzel. */
-  --color-bronze: oklch(0.63 0.09 64);
+  /* Bronze: copper-gold, off red and off gold, dark as worked metal is. White Cinzel. */
+  --color-bronze: oklch(0.48 0.08 62);
   --color-bronze-ink: #2a2418;
   /* Wrought iron, cool and dark: the everyday plate. White Cinzel. Gold is the reserved bright one. */
   --color-iron: oklch(0.4 0.016 245);

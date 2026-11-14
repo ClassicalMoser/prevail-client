@@ -12,7 +12,7 @@ import { cva } from '@interface/lib';
  * The rims are straight gradients, so a radius clips them before they meet.
  * The size utilities set their own radius after the variant, and the compound
  * class puts the square plate back last.
- * Cinzel at this size is white on iron, and black on bronze and gold.
+ * Cinzel at this size is white on iron and bronze, and black on gold.
  * A disabled plate stays opaque; `metal-plate` dulls it instead.
  */
 const buttonVariants = cva({
@@ -31,7 +31,7 @@ const buttonVariants = cva({
       link: 'text-primary underline-offset-4 hover:underline',
       iron: 'metal-plate metal-iron font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
       bronze:
-        'metal-plate metal-bronze font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
+        'metal-plate metal-bronze font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
       gold: 'metal-plate metal-gold font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
     },
     size: {
