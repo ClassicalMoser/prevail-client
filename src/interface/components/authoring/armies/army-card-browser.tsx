@@ -48,9 +48,8 @@ const browserTabs: readonly FolioTab<PublishedCardKind>[] = [
   { value: 'command', label: 'Command cards', dye: CARD_KIND_DYES.command },
 ];
 
-// TODO(misleading): the catalog sits on a dyed hide folio, not cloth, and FolioTabs inside it chooses units or command cards, not the page bar.
 /**
- * Catalog beside the roster, on cloth. The page bar chooses units or command cards.
+ * Catalog beside the roster, on a dyed hide folio. Its tabs choose units or command cards.
  * Active filters stay put. The catalog scrolls on its own.
  * Counts and add/remove match the army. The magnified card lives in the page drawer.
  */

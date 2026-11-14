@@ -76,8 +76,7 @@ const CompositionNotes = (props: {
 );
 
 /**
- // TODO(misleading): the panel is sable-dyed hide (bg-sable texture-leather-15), not wood.
- * The army as it stands, on a wood panel. The name and army type live in the page bar.
+ * The army as it stands, on a sable-dyed hide folio. The name and army type live in the page bar.
  * Legality stays put. Units and command cards share one scroll.
  * Counts match the browser. The magnified card lives in the page drawer.
  */

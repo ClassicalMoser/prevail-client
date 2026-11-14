@@ -15,8 +15,8 @@ import { ArmyCompositionPanel } from './army-composition-panel';
 
 /**
  * Composition beside the browser, both filling the page.
- // TODO(misleading): the catalog switch is FolioTabs inside ArmyCardBrowser now, not the page bar.
- * Legality and the active filters stay put. The name, army type, and catalog switch live in the page bar.
+ * Legality and the active filters stay put. The name and army type live in the page bar.
+ * The catalog switch is a pair of folio tabs on the browser, since it changes only that panel.
  * Each pane is a list. One magnified card opens in a drawer on the right of the lists.
  * The army's cards share one scroll. The browser's catalog scrolls on its own.
  */
