@@ -127,7 +127,7 @@ export const PublishedCardThumb = (props: {
           disabled={props.disabled}
           aria-pressed={props.selected === true}
           class={cx(
-            'group/thumb  relative flex max-w-full flex-col gap-1 overflow-visible rounded-md text-left   disabled:pointer-events-none disabled:opacity-40',
+            'group/thumb relative flex max-w-full flex-col gap-1 overflow-visible rounded-md text-left disabled:pointer-events-none disabled:opacity-40',
             props.size === 'inPlay' ? 'h-full w-full' : 'w-fit',
             props.selected === true
               ? 'ring-ring ring-2'

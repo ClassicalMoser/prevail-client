@@ -62,7 +62,7 @@ const ArmyCardFace = (props: {
     >
       <Dialog.Content
         id={ARMY_PINNED_CARD_ID}
-        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 ground-light texture-leather-30 bg-leather p-4 shadow-lg   "
+        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 lifted ground-light texture-leather-30 bg-leather p-4"
         onInteractOutside={(event) => {
           event.preventDefault();
         }}
@@ -91,7 +91,7 @@ const ArmyCardFace = (props: {
               props.card().version,
             )}
             alt=""
-            class="aspect-5/7 w-[min(18rem,calc(100cqh*5/7))] max-h-full max-w-full rounded-md bg-paper object-contain shadow-sm"
+            class="aspect-5/7 w-[min(18rem,calc(100cqh*5/7))] max-h-full max-w-full raised bg-paper object-contain"
           />
         </div>
         <div class="shrink-0">{props.controls()}</div>

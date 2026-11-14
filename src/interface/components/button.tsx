@@ -28,10 +28,10 @@ const buttonVariants = cva({
   base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap text-sm font-medium transition-[translate] active:not-aria-[haspopup]:translate-y-px motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   variants: {
     variant: {
-      iron: 'metal-plate metal-iron font-display tracking-wide  ',
-      silver: 'metal-plate metal-silver font-display tracking-wide  ',
-      bronze: 'metal-plate metal-bronze font-display tracking-wide  ',
-      gold: 'metal-plate metal-gold font-display tracking-wide  ',
+      iron: 'metal-plate metal-iron font-display tracking-wide',
+      silver: 'metal-plate metal-silver font-display tracking-wide',
+      bronze: 'metal-plate metal-bronze font-display tracking-wide',
+      gold: 'metal-plate metal-gold font-display tracking-wide',
     },
     size: {
       default: 'h-9 gap-1.5 px-2.5',

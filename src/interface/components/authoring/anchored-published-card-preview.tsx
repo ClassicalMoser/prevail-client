@@ -74,7 +74,7 @@ export function AnchoredPublishedCardPreview(props: {
               left: `${pos().left}px`,
               top: `${pos().top}px`,
             }}
-            role="presentation"
+            aria-hidden="true"
           >
             <PublishedCardFace
               kind={props.kind}
@@ -82,7 +82,7 @@ export function AnchoredPublishedCardPreview(props: {
               version={props.version}
               name={props.name}
               size="md"
-              class="shadow-lg"
+              class="lifted"
             />
           </div>
         </Portal>

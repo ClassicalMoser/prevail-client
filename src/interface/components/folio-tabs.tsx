@@ -29,7 +29,7 @@ interface FolioTab<T extends string> {
  * lower edge, no shadow, full height. The other sits lower and in shade.
  */
 const tabClass =
-  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide    data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
+  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
 
 /**
  * A folio with fore-edge tabs: for a switch that changes what a whole panel

@@ -104,7 +104,7 @@ const ArmyCardList = (props: {
                 version: card().version,
                 name: card().name,
               })}
-              class=" grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left  "
+              class="grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left"
               aria-expanded={pinned()}
               aria-controls={ARMY_PINNED_CARD_ID}
               onClick={() => {
