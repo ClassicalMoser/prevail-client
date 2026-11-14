@@ -466,10 +466,10 @@
   --font-heading: 'Cinzel', serif;
   --font-body: 'Pagella', serif;
   --font-sans: 'Pagella', serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) / 2);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --radius-xl: calc(var(--radius) * 2);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -588,7 +588,8 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  /* A cut edge, not a soft app corner. Materials are worked, not moulded. */
+  --radius: 0.125rem;
   --background: oklch(0.96 0.012 95);
   --foreground: #000000;
   --card: oklch(0.97 0.012 95);
