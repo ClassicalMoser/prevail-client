@@ -110,12 +110,12 @@ describe('card list marks', () => {
     expect(shown('command')).toStrictEqual([
       ['0', 'none', 'Move 3 units'],
       ['1', 'attack', '+1'],
-      ['1', 'none', 'Melee or Shock'],
-      ['1', 'commander', '2'],
+      ['2', 'none', 'Melee or Shock'],
+      ['2', 'commander', '2'],
     ]);
     expect(shown('round')).toStrictEqual([
       ['0', 'defense', '+1'],
-      ['0', 'none', 'Velites'],
+      ['1', 'none', 'Velites'],
     ]);
   }, 1000);
 

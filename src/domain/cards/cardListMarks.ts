@@ -151,9 +151,12 @@ function reachNames(
 }
 
 /**
- * An effect as marks on one line: each change as its stat's icon and the
- * signed value, whom it reaches in words, and its range as the commander's
- * icon and the distance. Empty when the effect does nothing.
+ * An effect as marks on two lines, from `line`: its changes, each its stat's
+ * icon and signed value; then whom it reaches in words, and its range as the
+ * commander's icon and the distance. Empty when the effect does nothing.
+ *
+ * The lines stay apart where there is room and run together, with a
+ * separator, where there is not; the row decides.
  */
 function effectMarks(
   group: CardListGroup,
@@ -180,7 +183,7 @@ function effectMarks(
           {
             role: 'detail',
             group,
-            line,
+            line: line + 1,
             icon: 'none',
             text: reach.join(' or '),
             label: `${reach.join(' or ')} units`,
@@ -194,7 +197,7 @@ function effectMarks(
           {
             role: 'stat',
             group,
-            line,
+            line: line + 1,
             icon: 'commander',
             text: String(range),
             label: `within ${range} of the commander`,

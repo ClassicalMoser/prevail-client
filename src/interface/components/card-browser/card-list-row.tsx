@@ -91,7 +91,7 @@ const CommandFacts = (props: {
     <FiguresCell
       marks={props.marks}
       group="cost"
-      class={`${area.cost} justify-end`}
+      class={`${area.cost} justify-end @wide:justify-center`}
     />
   </span>
 );
@@ -119,7 +119,7 @@ const UnitFacts = (props: {
     <FiguresCell
       marks={props.marks}
       group="cost"
-      class={`${area.cost} justify-end`}
+      class={`${area.cost} justify-end @wide:justify-center`}
     />
   </span>
 );
@@ -142,7 +142,7 @@ const headings: Record<PublishedCardKind, () => JSX.Element> = {
       <Heading group="command" />
       <Heading group="round" />
       <Heading group="support" />
-      <Heading group="cost" class="text-right" />
+      <Heading group="cost" class="text-center" />
     </>
   ),
   unit: () => (
@@ -154,7 +154,7 @@ const headings: Record<PublishedCardKind, () => JSX.Element> = {
         )}
       </For>
       <Heading group="limit" class="text-center" />
-      <Heading group="cost" class="text-right" />
+      <Heading group="cost" class="text-center" />
     </>
   ),
 };

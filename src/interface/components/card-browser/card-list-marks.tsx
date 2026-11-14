@@ -79,10 +79,12 @@ const FiguresCell = (props: {
 );
 
 /**
- * A phrase group: its lines, each its marks side by side (a command, then on
- * the line under it what the command changes and for whom). Below wide it
- * is a line of the effects, its lead in their first column and its lines in
- * the second; from wide, a column under its heading.
+ * A phrase group: its parts, each its marks side by side (a command, its
+ * changes, and whom they reach). From wide the group is a column under its
+ * heading and each part takes a line of its own. Below wide the group is one
+ * line of the effects, its lead in their first column and its parts run
+ * together in the second, a separator between them: apart on lines, or
+ * together with a separator, never both.
  */
 const PhraseCell = (props: {
   marks: readonly CardListMark[];
@@ -101,12 +103,22 @@ const PhraseCell = (props: {
   return (
     <span class="col-span-2 grid grid-cols-subgrid items-baseline @wide:col-span-1 @wide:block">
       <Lead marks={props.marks} group={props.group} />
-      <span class="flex min-w-0 flex-col gap-0.5">
+      <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 @wide:flex-col @wide:items-start">
         <For each={lines()}>
-          {(line) => (
-            <span class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-              <For each={line}>{(mark) => <MarkView mark={mark} />}</For>
-            </span>
+          {(line, index) => (
+            <>
+              <Show when={index() > 0}>
+                <span
+                  aria-hidden="true"
+                  class="text-muted-foreground @wide:hidden"
+                >
+                  ·
+                </span>
+              </Show>
+              <span class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                <For each={line}>{(mark) => <MarkView mark={mark} />}</For>
+              </span>
+            </>
           )}
         </For>
       </span>
