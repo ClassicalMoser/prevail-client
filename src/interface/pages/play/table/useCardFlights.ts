@@ -56,7 +56,7 @@ function ghostOf(source: HTMLElement): {
   }
   const back = document.createElement('div');
   back.className =
-    'texture-leather texture-opacity-40 rounded-[0.15rem] border border-bronze/60 bg-card-back';
+    'texture-leather-30 rounded-[0.15rem] border border-bronze/60 bg-card-back';
   return { ghost: back, box: source.getBoundingClientRect() };
 }
 

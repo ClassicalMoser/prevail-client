@@ -42,8 +42,6 @@ The material vocabulary is decided: the app bar on dark stone, catalogs on cloth
 
 Open:
 
-- **`texture-opacity-16` and `texture-opacity-40` do nothing.** Eight places use them (the app bar, the three play bars, the in-play row, the card backs and flying cards), and no utility defines them; the built CSS has no rule for them. Each surface shows the texture at its computed strength instead. Either define `texture-opacity-*` (it would change how those surfaces look today) or drop the classes.
-- **Two generations of texture utilities.** `texture-leather`, `texture-wood`, `texture-fabric` compute their opacity from the ground's lightness; `texture-leather-30` and the others are baked at fixed strengths. Call sites use both for the same material. One of the two should go.
 - **The rest of the base components are still the vega preset**: `Input`, `NativeSelect`, `Checkbox`, `Badge`, `Separator`. Inputs and selects already sit on `bg-paper-deep`; checkboxes and badges have no material. The card browser's initiative badges show it.
 - **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `iron`.
 - **The play bars spell their leather by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` now does.

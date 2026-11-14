@@ -11,7 +11,7 @@ export const AppNav = (): JSX.Element => {
   const auth = useAuth();
 
   return (
-    <header class="stone-slab stone-black stone-lintel texture-opacity-40 text-side-white">
+    <header class="stone-slab stone-black stone-lintel texture-stone-30 text-side-white">
       <nav class="container mx-auto flex items-center gap-6 px-4 py-3">
         <Link
           to="/"

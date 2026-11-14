@@ -15,12 +15,12 @@ export function CardBackPile(props: {
   const showCount = (): boolean => props.showCount !== false;
   const front = (): string =>
     filled()
-      ? 'texture-leather texture-opacity-40 border-bronze/60 bg-card-back text-side-white'
+      ? 'texture-leather-30 border-bronze/60 bg-card-back text-side-white'
       : 'border-bronze/40 bg-paper/80 text-side-black';
   return (
     <div class="relative aspect-5/7 w-full" aria-hidden="true">
       <Show when={filled()}>
-        <span class="texture-leather texture-opacity-40 absolute top-0 right-0 h-[88%] w-[88%] rounded-[0.15rem] border border-bronze/40 bg-card-back-edge" />
+        <span class="texture-leather-30 absolute top-0 right-0 h-[88%] w-[88%] rounded-[0.15rem] border border-bronze/40 bg-card-back-edge" />
       </Show>
       <span
         class={`absolute bottom-0 left-0 grid h-[88%] w-[88%] place-items-center rounded-[0.15rem] border font-display text-base shadow-sm ${front()}`}

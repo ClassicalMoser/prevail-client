@@ -6,7 +6,7 @@ import type { Accessor, JSX } from 'solid-js';
  * The initiative marker: one round silver plate on the board's side rail.
  * Near is the bottom belt of this orientation. Far is the other belt.
  * The same face travels; it is not a second copy.
- * `rounded-full` is the shade's radius. `metal-round` follows that curve.
+ * `metal-round` lights it with radial crescents, so it stays round at any size.
  */
 export function PlayInitiativeMark(props: {
   edge: Accessor<InitiativeEdge | undefined>;

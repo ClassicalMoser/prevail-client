@@ -7,13 +7,14 @@ import type { Accessor, JSX } from 'solid-js';
 
 /**
  * Side slab under a card in play.
- * The side colour is the plate. The dark one takes a quieter map; full
- * soft-light carved it the way the header used to. White stays at full tooth.
+ * The side colour is the plate. The dark one takes the quiet tier; a strong
+ * map carved it the way the header used to. White, where soft-light is
+ * weak, takes the strong one.
  * The slab is the size. An empty seat keeps the same box.
  */
 const sidePlate: Record<PlayerSide, string> = {
-  black: 'stone-slab stone-black texture-opacity-16 relative rounded-sm',
-  white: 'stone-slab stone-white relative rounded-sm',
+  black: 'stone-slab stone-black texture-stone-15 relative',
+  white: 'stone-slab stone-white texture-stone-60 relative',
 };
 
 function cardOf(

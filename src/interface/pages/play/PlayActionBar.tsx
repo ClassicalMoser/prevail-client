@@ -28,7 +28,7 @@ export function PlayActionBar(props: {
     return line;
   };
   return (
-    <footer class="texture-leather texture-opacity-16 edge-square shrink-0 bg-leather text-sm text-side-black">
+    <footer class="texture-leather-15 edge-square shrink-0 bg-leather text-sm text-side-black">
       <div class="flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto border-b-0 border-t border-ink/10 px-2">
         <Show when={engagement()}>
           {(line) => <span class="text-xs text-ink-muted">{line()}</span>}

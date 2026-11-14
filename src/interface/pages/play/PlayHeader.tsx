@@ -30,7 +30,7 @@ export function PlayHeader(props: {
   const outcomeLabel = (): string | undefined =>
     gameOutcomeHeadline(props.outcome());
   return (
-    <header class="texture-leather texture-opacity-16 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
+    <header class="texture-leather-15 edge-square flex shrink-0 flex-col bg-leather text-sm text-side-black">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
         <Show when={props.hasGameState()}>
           <span
