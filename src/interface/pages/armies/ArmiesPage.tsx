@@ -80,7 +80,9 @@ export function ArmiesPage(): JSX.Element {
                       <li class="raised ground-light texture-leather-30 @container rounded-md bg-leather p-3">
                         <div class="flex flex-col gap-2 @split:flex-row @split:items-start @split:justify-between">
                           <div>
-                            <p class="font-medium">{armyDisplayName(army)}</p>
+                            <p class="font-display tracking-wide">
+                              {armyDisplayName(army)}
+                            </p>
                             <p class="text-muted-foreground text-xs">
                               {army.units.length} unit type(s) ·{' '}
                               {army.commandCards.length} command card(s)

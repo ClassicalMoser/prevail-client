@@ -827,6 +827,15 @@
   }
 
   /*
+   * Ysabeau is for what is read and what is written; set as a heading, or
+   * bold, it turns cartoonish. A heading or a group's name is Pagella unless
+   * it is lettered in Cinzel or small caps.
+   */
+  :where(h1, h2, h3, h4, h5, h6, legend) {
+    font-family: var(--font-body);
+  }
+
+  /*
    * Tailwind 4 leaves a button on the default cursor. Every control here
    * takes the pointer, and a disabled one says so.
    */

@@ -6,7 +6,7 @@ import type { JSX } from 'solid-js';
 
 /* A nav link's target is at least 24px tall (UI.md Input). */
 const navLinkClass =
-  'inline-flex min-h-6 items-center text-sm font-medium text-side-white';
+  'inline-flex min-h-6 items-center font-body text-sm font-medium text-side-white';
 
 /** A madder cloth banner across the top, its edge a thin arris. Type on it is white. */
 export const AppNav = (): JSX.Element => {

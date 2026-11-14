@@ -43,7 +43,7 @@ export const FaceDownCardThumb = (props: {
         {(label) => (
           <p
             class={cx(
-              'truncate font-medium leading-tight',
+              'truncate font-body font-medium leading-tight',
               props.hideCaption === true && 'sr-only',
               props.size === 'inPlay'
                 ? 'max-w-40 text-[0.7rem] text-ink'

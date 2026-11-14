@@ -48,7 +48,7 @@ const CompositionNotes = (props: {
       )}
     </For>
     <Show when={!props.isModeValid()}>
-      <li class="font-medium text-foreground">Not legal yet</li>
+      <li class="font-body font-medium text-foreground">Not legal yet</li>
     </Show>
   </ul>
 );

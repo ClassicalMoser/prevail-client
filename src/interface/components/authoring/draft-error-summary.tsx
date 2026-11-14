@@ -21,7 +21,7 @@ const DraftErrorSummary = (props: {
         aria-labelledby={`${DRAFT_ERRORS_ID}-title`}
         class="outline-none focus-visible:focus-ring"
       >
-        <p id={`${DRAFT_ERRORS_ID}-title`} class="font-medium">
+        <p id={`${DRAFT_ERRORS_ID}-title`} class="font-body font-medium">
           Fix these issues before publishing or previewing:
         </p>
         <NoticeList class="mt-2" messages={props.errors()} />

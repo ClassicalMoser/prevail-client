@@ -58,7 +58,7 @@ export const PublishedCardThumb = (props: {
   const Caption = (): JSX.Element => (
     <>
       <p
-        class="max-w-16 truncate text-[0.65rem] font-medium leading-tight sm:max-w-18"
+        class="max-w-16 truncate font-body text-[0.65rem] font-medium leading-tight sm:max-w-18"
         title={props.name}
       >
         {props.name}

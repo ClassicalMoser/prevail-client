@@ -76,7 +76,7 @@ const ArmyCardFace = (props: {
         }}
       >
         <div class="flex shrink-0 items-center justify-between gap-3">
-          <Dialog.Title class="min-w-0 truncate text-sm font-medium">
+          <Dialog.Title class="min-w-0 truncate font-display text-sm tracking-wide">
             {props.card().name}
           </Dialog.Title>
           <Dialog.CloseButton

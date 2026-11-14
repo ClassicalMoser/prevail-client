@@ -13,7 +13,7 @@ import type { JSX } from 'solid-js';
  */
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
-    return 'raised ground-dark texture-fabric-7 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-bold text-sm tabular-nums';
+    return 'raised ground-dark texture-fabric-7 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
   }
   if (role === 'order') {
     return 'font-display text-sm tracking-wide';

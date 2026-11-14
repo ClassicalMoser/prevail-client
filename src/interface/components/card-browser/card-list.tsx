@@ -170,7 +170,9 @@ const CardList = (props: {
             class="flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden"
           >
             <div class="flex items-center justify-between gap-2">
-              <p class="min-w-0 truncate text-sm font-medium">{card().name}</p>
+              <p class="min-w-0 truncate font-display text-sm tracking-wide">
+                {card().name}
+              </p>
               <Button
                 type="button"
                 variant="bronze"
