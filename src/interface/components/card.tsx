@@ -7,14 +7,14 @@ import { cx } from '@interface/lib';
  * once, so a page names the role and every card in that role looks alike.
  * - `notice` — an error, a list of issues, an empty state: lettered on plaster
  * - `leather` — a section of a card form: pale undyed hide, dark letters
- * - `table` — the play table: bare scrubbed oak, so its lettering lies on a record set on it
+ * - `table` — the play table: bare natural oak, so its lettering lies on a record set on it
  * - `folio` — a lettered panel that holds records, such as a shelf of armies: sable-dyed hide, light letters
  * Each sets its own inks, so a light card on a dark one reads, and back.
  */
 const CARD_SURFACES = {
   notice: 'ground-light texture-stone-60 bg-plaster',
   leather: 'ground-light texture-leather-30 bg-leather',
-  table: 'texture-wood-7 bg-wood',
+  table: 'texture-wood-15 bg-wood',
   folio: 'ground-dark texture-leather-15 bg-sable',
 } as const;
 

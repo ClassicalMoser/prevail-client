@@ -22,7 +22,7 @@ export function PlayCardStack(props: {
       <div class="w-2/3 max-w-24">
         <CardBackPile count={props.count()} />
       </div>
-      <span class="record rounded-sm px-1.5 py-0.5 caps text-[0.65rem] tracking-widest text-foreground">
+      <span class="record rounded-sm px-1.5 py-0.5 indent-[0.1em] caps text-[0.65rem] tracking-widest text-foreground">
         {props.label()}
       </span>
     </section>

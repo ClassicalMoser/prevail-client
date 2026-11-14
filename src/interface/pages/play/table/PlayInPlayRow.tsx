@@ -7,12 +7,12 @@ import type { Accessor, JSX } from 'solid-js';
 
 /**
  * Seat mat under a card in play: cloth in the side's colour, laid on the
- * table. Nothing more lasting than wood rests on the wood, so not stone.
+ * table. Near black and near white take the weave least, so it is at 60. Nothing more lasting than wood rests on the wood, so not stone.
  * The mat is the size. An empty seat keeps the same box.
  */
 const sidePlate: Record<PlayerSide, string> = {
-  black: 'raised ground-dark texture-fabric-30 bg-seat-black relative',
-  white: 'raised ground-light texture-fabric-30 bg-seat-white relative',
+  black: 'raised ground-dark texture-fabric-60 bg-seat-black relative',
+  white: 'raised ground-light texture-fabric-60 bg-seat-white relative',
 };
 
 function cardOf(

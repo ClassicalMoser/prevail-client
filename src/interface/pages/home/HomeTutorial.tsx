@@ -42,7 +42,7 @@ export function HomeTutorial(props: {
         </div>
       </div>
       <Show when={props.hasGameState()}>
-        <div class="raised texture-wood-7 mx-auto w-full max-w-3xl animate-rise rounded-md bg-wood p-4 motion-reduce:animate-none">
+        <div class="raised texture-wood-15 mx-auto w-full max-w-3xl animate-rise rounded-md bg-wood p-4 motion-reduce:animate-none">
           <div class="@container-size flex h-[min(70vh,36rem)] w-full flex-col justify-center">
             <BoardComponent board={props.board} cells={props.cells} />
           </div>
