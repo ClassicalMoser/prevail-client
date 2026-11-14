@@ -13,8 +13,8 @@ import type { Accessor, JSX } from 'solid-js';
  * The slab is the size. An empty seat keeps the same box.
  */
 const sidePlate: Record<PlayerSide, string> = {
-  black: 'stone-slab stone-black texture-stone-15 relative',
-  white: 'stone-slab stone-white texture-stone-60 relative',
+  black: 'stone-slab stone-black texture-stone-30 relative',
+  white: 'stone-slab stone-white texture-stone-100 relative',
 };
 
 function cardOf(

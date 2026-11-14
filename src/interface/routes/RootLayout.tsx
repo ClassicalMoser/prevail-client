@@ -21,7 +21,7 @@ export function RootLayout(): JSX.Element {
   });
 
   return (
-    <div class="texture-stone-30 flex h-dvh flex-col overflow-hidden bg-limestone text-foreground">
+    <div class="texture-stone-60 flex h-dvh flex-col overflow-hidden bg-limestone text-foreground">
       <Show when={!hideAppNav()}>
         <AppNav />
       </Show>

@@ -80,7 +80,7 @@
   @apply surface;
   --texture: url('../assets/textures/wood-15.webp');
 }
-@utility texture-wood-30 {
+@utility texture-wood-15 {
   @apply surface;
   --texture: url('../assets/textures/wood-30.webp');
 }

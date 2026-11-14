@@ -12,7 +12,7 @@ import { cx } from '@interface/lib';
 const CARD_SURFACES = {
   paper: 'texture-fabric-15 bg-paper',
   leather: 'texture-leather-30 bg-leather',
-  wood: 'texture-wood-30 bg-wood',
+  wood: 'texture-wood-15 bg-wood',
 } as const;
 
 type CardSurface = keyof typeof CARD_SURFACES;
