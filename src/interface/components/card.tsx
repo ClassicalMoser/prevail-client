@@ -71,7 +71,7 @@ const CardTitle = (props: CardTitleProps): JSX.Element => {
     <div
       data-slot="card-title"
       class={cx(
-        'font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm',
+        'caps text-base leading-normal font-medium group-data-[size=sm]/card:text-sm',
         local.class,
       )}
       {...others}

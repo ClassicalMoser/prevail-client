@@ -18,7 +18,7 @@ export function PlayInitiativeMark(props: {
       {(edge) => (
         <div class="pointer-events-none relative w-24 shrink-0 self-stretch">
           <p
-            class="metal-round font-display absolute left-1/2 grid size-22 -translate-x-1/2 place-items-center rounded-full px-3 text-center text-[0.62rem] font-semibold tracking-wide uppercase transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            class="metal-round caps absolute left-1/2 grid size-22 -translate-x-1/2 place-items-center rounded-full px-3 text-center text-[0.62rem] font-semibold tracking-wide transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{
               top: edge() === 'near' ? 'calc(100% - 5.85rem)' : '0.35rem',
             }}

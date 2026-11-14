@@ -14,8 +14,10 @@ import { cva } from '@interface/lib';
  * - `bronze` — every other action. White Cinzel.
  * - `iron` — destroys something. Iron is Mars, the blade. White Cinzel. The
  *   label still has to say what goes; the metal is the second signal.
- * Gold and silver are heraldic metals, so their letters are a colour; bronze
+ * Gold and silver are heraldic metals, so their letters are a colour, and
+ * bold: dark letters on a light plate read thinner than light on dark. Bronze
  * and iron are dark working metals, lettered white.
+ * Plate letters are Pagella small caps (`caps`); Cinzel is for inscriptions.
  * The rims are straight gradients, so a radius clips them before they meet.
  * The size utilities set their own radius after the variant, and the compound
  * class puts the square plate back last.
@@ -33,12 +35,12 @@ const buttonVariants = cva({
       ghost:
         'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
       link: 'text-primary underline-offset-4 hover:underline',
-      iron: 'metal-plate metal-iron font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
+      iron: 'metal-plate metal-iron caps tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
       silver:
-        'metal-plate metal-silver font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
+        'metal-plate metal-silver caps tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
       bronze:
-        'metal-plate metal-bronze font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
-      gold: 'metal-plate metal-gold font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
+        'metal-plate metal-bronze caps tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
+      gold: 'metal-plate metal-gold caps tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
     },
     size: {
       default:
@@ -62,6 +64,10 @@ const buttonVariants = cva({
     {
       variant: ['iron', 'bronze', 'silver', 'gold'],
       class: 'rounded-none border-0 disabled:opacity-100',
+    },
+    {
+      variant: ['silver', 'gold'],
+      class: 'font-bold',
     },
   ],
 });

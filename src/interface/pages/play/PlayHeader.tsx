@@ -34,7 +34,7 @@ export function PlayHeader(props: {
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
         <Show when={props.hasGameState()}>
           <span
-            class="min-w-0 truncate font-display text-xs tracking-wide whitespace-nowrap text-foreground"
+            class="min-w-0 truncate caps text-xs tracking-wide whitespace-nowrap text-foreground"
             title={props.phaseLabel()}
           >
             R{props.roundNumber() ?? '—'} · {props.phaseLabel()}

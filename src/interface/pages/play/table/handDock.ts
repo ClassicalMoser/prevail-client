@@ -40,7 +40,7 @@ const handHit =
 const handHitStatic = 'pointer-events-none absolute inset-0 z-5';
 
 const handCount =
-  'pointer-events-none absolute top-1 right-1 z-2 min-w-[1.15rem] rounded-full bg-ink/80 px-1.5 py-px text-center font-display text-xs leading-none text-paper shadow-sm';
+  'pointer-events-none absolute top-1 right-1 z-2 min-w-[1.15rem] rounded-full bg-ink/80 px-1.5 py-px text-center caps text-xs leading-none text-paper shadow-sm';
 
 export {
   handLiftUp,

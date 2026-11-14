@@ -64,7 +64,7 @@ const unitNamesById = (
 
 const markClass = (role: CardListRole): string => {
   if (role === 'initiative') {
-    return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-display text-sm tabular-nums';
+    return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
   }
   if (role === 'detail') {
     return 'text-muted-foreground text-xs';

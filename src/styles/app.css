@@ -552,8 +552,10 @@
   }
 }
 
-/* The main action in its context. A heraldic metal, so black letters. */
+/* The main action in its context. A heraldic metal, so black letters, bold:
+   dark letters on a light plate read thinner than light on dark. */
 @utility metal-silver {
+  font-weight: 700;
   --plate: var(--color-silver);
   --metal-ink: var(--color-side-black);
   --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 45%, transparent);
@@ -565,6 +567,7 @@
 
 /* Reserved. One invitation on a page. */
 @utility metal-gold {
+  font-weight: 700;
   --plate: var(--color-gold);
   --metal-ink: var(--color-side-black);
   --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 45%, transparent);
@@ -605,6 +608,17 @@
   color: var(--color-side-black);
   box-shadow: 0.12rem 0.14rem 0.32rem
     color-mix(in oklab, var(--color-shade) 55%, transparent);
+}
+
+/*
+ * Small lettering: Pagella in its true small caps. Cinzel is for
+ * inscriptions, at size; at a button's or a label's size it costs
+ * legibility.
+ */
+@utility caps {
+  font-family: var(--font-body);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
 }
 
 @utility no-scrollbar {

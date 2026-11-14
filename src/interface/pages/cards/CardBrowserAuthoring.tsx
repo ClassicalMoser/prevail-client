@@ -45,7 +45,7 @@ function UnpublishedCardList(props: {
       when={!auth.isLoading() && auth.isAuthenticated() && absent().length > 0}
     >
       <section aria-labelledby="unpublished-cards-heading">
-        <h2 id="unpublished-cards-heading" class="font-heading mb-2 text-sm">
+        <h2 id="unpublished-cards-heading" class="caps mb-2 text-sm">
           Unpublished
         </h2>
         <p class="text-muted-foreground mb-3 text-sm">

@@ -4,7 +4,7 @@ import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 const cta =
-  'inline-flex min-h-11 items-center justify-center px-5 py-2.5 font-display text-sm tracking-wide uppercase no-underline transition-[background-color] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
+  'inline-flex min-h-11 items-center justify-center px-5 py-2.5 caps text-sm tracking-wide no-underline transition-[background-color] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
 const ctaPlay = `${cta} metal-plate metal-gold focus-visible:outline-side-black`;
 const ctaBrowse = `${cta} metal-plate metal-bronze focus-visible:outline-side-white`;
 
