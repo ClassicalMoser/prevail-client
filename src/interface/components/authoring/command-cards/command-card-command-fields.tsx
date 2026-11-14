@@ -14,7 +14,7 @@ export const CommandCardCommandFields = (props: {
   };
 
   return (
-    <div class="grid items-start gap-4 @md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+    <div class="grid items-start gap-4 @split:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
       <Select
         label="Size"
         id="command-size"

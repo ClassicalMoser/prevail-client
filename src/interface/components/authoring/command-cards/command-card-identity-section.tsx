@@ -18,7 +18,7 @@ export const CommandCardIdentitySection = (props: {
     <FormSection
       title="Identity"
       id="command-card-identity"
-      class="grid items-start gap-4 @md:grid-cols-[minmax(0,1fr)_8rem] @2xl:grid-cols-[minmax(0,1fr)_8rem_auto_auto]"
+      class="grid items-start gap-4 @split:grid-cols-[minmax(0,1fr)_8rem] @wide:grid-cols-[minmax(0,1fr)_8rem_auto_auto]"
     >
       <FormField label="Name" for="command-card-name">
         <Input

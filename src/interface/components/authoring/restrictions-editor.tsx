@@ -101,7 +101,7 @@ export const RestrictionsEditor = (props: {
       <Show when={props.restrictions().restrictionType === 'trait'}>
         <Fieldset
           legend="Traits"
-          class="gap-4 @xs:columns-2 [&>*]:mb-2.5 [&>*]:break-inside-avoid"
+          class="gap-4 @split:columns-2 [&>*]:mb-2.5 [&>*]:break-inside-avoid"
         >
           <For each={traitChoices}>
             {(choice) => (

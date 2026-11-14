@@ -18,7 +18,7 @@ export const UnitCardIdentitySection = (props: {
     <FormSection
       title="Identity"
       id="unit-identity"
-      class="grid gap-4 @md:grid-cols-[minmax(0,1fr)_8rem]"
+      class="grid gap-4 @split:grid-cols-[minmax(0,1fr)_8rem]"
     >
       <FormField label="Name" for="unit-name">
         <Input
@@ -38,7 +38,7 @@ export const UnitCardIdentitySection = (props: {
           }}
         />
       </FormField>
-      <div class="@md:col-span-2">
+      <div class="@split:col-span-2">
         <FormField
           label="Artwork URL"
           for="unit-artwork-url"

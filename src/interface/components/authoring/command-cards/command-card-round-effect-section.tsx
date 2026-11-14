@@ -35,7 +35,7 @@ export const CommandCardRoundEffectSection = (props: {
       title="Round effect"
       id="command-card-round-effect"
       description="Passive effect for the round."
-      class="grid items-start gap-6 @2xl:grid-cols-2"
+      class="grid items-start gap-6 @wide:grid-cols-2"
     >
       <Fieldset legend="Restrictions">
         <RestrictionsEditor

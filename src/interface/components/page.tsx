@@ -38,7 +38,7 @@ const PageHeader = (props: {
   actions?: JSX.Element;
 }): JSX.Element => (
   <div class="@container">
-    <div class="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+    <div class="flex flex-col gap-4 @wide:flex-row @wide:items-center @wide:justify-between">
       <div class="flex min-w-0 flex-col items-start gap-2">
         <h1 class="inscription">{props.title}</h1>
         <Show when={props.lede}>

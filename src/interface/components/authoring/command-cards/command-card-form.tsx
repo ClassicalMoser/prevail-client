@@ -24,7 +24,7 @@ export const CommandCardForm = (props: {
 }): JSX.Element => (
   <div class="@container flex flex-col gap-4">
     <CommandCardIdentitySection card={props.card} onChange={props.onChange} />
-    <div class="grid items-start gap-4 @2xl:grid-cols-[minmax(11rem,1fr)_minmax(0,2fr)]">
+    <div class="grid items-start gap-4 @split:grid-cols-[minmax(11rem,1fr)_minmax(0,2fr)]">
       <CommandCardDiscardModifiersSection
         card={props.card}
         onChange={props.onChange}

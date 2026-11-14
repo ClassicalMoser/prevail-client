@@ -17,7 +17,7 @@ export const UnitCardForm = (props: {
 }): JSX.Element => (
   <div class="@container flex flex-col gap-4">
     <UnitCardIdentitySection unit={props.unit} onChange={props.onChange} />
-    <div class="grid items-start gap-4 @xl:grid-cols-2">
+    <div class="grid items-start gap-4 @split:grid-cols-2">
       <UnitCardTraitsSection unit={props.unit} onChange={props.onChange} />
       <div class="@container flex flex-col gap-4">
         <UnitCardStatsSection unit={props.unit} onChange={props.onChange} />

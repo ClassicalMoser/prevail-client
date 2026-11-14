@@ -54,47 +54,51 @@ export const ArmyEditorForm = (props: {
   };
 
   return (
-    <div class="relative flex min-h-0 flex-1 flex-col gap-4 overflow-hidden lg:flex-row">
-      <ArmyCompositionPanel
-        army={props.army}
-        budget={props.budget}
-        isModeValid={props.isModeValid}
-        unitCatalog={props.unitCatalog}
-        commandCatalog={props.commandCatalog}
-        pinned={pinned}
-        onPin={pinCard}
-        onClosePin={closePin}
-        actions={props.actions}
-      />
-      <ArmyCardBrowser
-        units={() => props.army().units}
-        unitCatalog={props.unitCatalog}
-        isUnitCatalogLoading={props.isUnitCatalogLoading}
-        commandCards={() => props.army().commandCards}
-        commandCatalog={props.commandCatalog}
-        isCommandCatalogLoading={props.isCommandCatalogLoading}
-        kind={props.browserKind}
-        onKind={props.onBrowserKind}
-        pinned={pinned}
-        onPin={pinCard}
-        onClosePin={closePin}
-        actions={props.actions}
-      />
-      <Show when={pinned()}>
-        {(card) => (
-          <ArmyCardFace
-            card={card}
-            onClose={closePin}
-            controls={() => (
-              <ArmyCardActionButtons
-                card={card}
-                actions={props.actions}
-                showCost
-              />
-            )}
-          />
-        )}
-      </Show>
+    // The roster and the catalog sit side by side when the editor is wide,
+    // measured on the editor itself, not the window.
+    <div class="@container flex min-h-0 flex-1 flex-col">
+      <div class="relative flex min-h-0 flex-1 flex-col gap-4 overflow-hidden @wide:flex-row">
+        <ArmyCompositionPanel
+          army={props.army}
+          budget={props.budget}
+          isModeValid={props.isModeValid}
+          unitCatalog={props.unitCatalog}
+          commandCatalog={props.commandCatalog}
+          pinned={pinned}
+          onPin={pinCard}
+          onClosePin={closePin}
+          actions={props.actions}
+        />
+        <ArmyCardBrowser
+          units={() => props.army().units}
+          unitCatalog={props.unitCatalog}
+          isUnitCatalogLoading={props.isUnitCatalogLoading}
+          commandCards={() => props.army().commandCards}
+          commandCatalog={props.commandCatalog}
+          isCommandCatalogLoading={props.isCommandCatalogLoading}
+          kind={props.browserKind}
+          onKind={props.onBrowserKind}
+          pinned={pinned}
+          onPin={pinCard}
+          onClosePin={closePin}
+          actions={props.actions}
+        />
+        <Show when={pinned()}>
+          {(card) => (
+            <ArmyCardFace
+              card={card}
+              onClose={closePin}
+              controls={() => (
+                <ArmyCardActionButtons
+                  card={card}
+                  actions={props.actions}
+                  showCost
+                />
+              )}
+            />
+          )}
+        </Show>
+      </div>
     </div>
   );
 };

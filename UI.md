@@ -77,7 +77,12 @@ The standard is [`MATERIALS.md`](./MATERIALS.md). The rules a change must keep:
 
 - Intrinsic first. Flex and grid that adapt to their space
 - A component sizes to its container. Use container queries, not viewport breakpoints
-- Viewport breakpoints live only in the page shell
+- There are two container breakpoints, named for what they make room for (`app.css`). Use no other container size:
+  - Below `@split`, everything stacks
+  - `@split` (32rem): two things side by side, such as two fields or two columns of a form
+  - `@wide` (48rem): a full table, three parts side by side, or two panels that each hold a row of controls
+- A layout that changes at both gives each part the same place in the source at every width, and moves it; it does not show a different part at each width
+- Viewport breakpoints live only in the page shell: `lg` for a page's columns, `sm` for the banner
 - Use `rem` for type and spacing. Use `px` only for hairlines
 - No fixed heights on anything that holds text
 - Respect `prefers-reduced-motion`

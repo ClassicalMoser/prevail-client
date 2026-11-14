@@ -16,7 +16,7 @@ export const UnitSupportEditor = (props: {
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => (
   <div class="flex flex-col gap-4">
-    <div class="grid items-start gap-4 @sm:grid-cols-[minmax(0,1fr)_auto]">
+    <div class="grid items-start gap-4 @split:grid-cols-[minmax(0,1fr)_auto]">
       <Select
         label="Support type"
         id="unit-support-type"

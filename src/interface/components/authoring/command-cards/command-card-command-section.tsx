@@ -29,7 +29,7 @@ export const CommandCardCommandSection = (props: {
         command={() => props.card().command}
         onChange={updateCommand}
       />
-      <div class="grid items-start gap-6 @2xl:grid-cols-2">
+      <div class="grid items-start gap-6 @wide:grid-cols-2">
         <Fieldset legend="Restrictions">
           <RestrictionsEditor
             idPrefix="command"

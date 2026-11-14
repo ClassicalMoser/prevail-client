@@ -125,12 +125,14 @@ export function CardBrowserPage(): JSX.Element {
    */
   const folio = (): JSX.Element => (
     <>
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <p class="max-w-prose text-sm text-muted-foreground">
-          Current legal {kind()} cards. Click a name to pin that card at full
-          size. Edit stays a separate action.
-        </p>
-        <CardBrowserAuthoring kind={kind} />
+      <div class="@container">
+        <div class="flex flex-col gap-3 @wide:flex-row @wide:items-start @wide:justify-between">
+          <p class="max-w-prose text-sm text-muted-foreground">
+            Current legal {kind()} cards. Click a name to pin that card at full
+            size. Edit stays a separate action.
+          </p>
+          <CardBrowserAuthoring kind={kind} />
+        </div>
       </div>
       <Show when={kind() === 'command'}>
         <CommandCardBrowseBar
