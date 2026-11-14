@@ -29,10 +29,17 @@ type CardListIcon =
   | 'commander';
 
 /**
- * Where a fact sits in the row.
- * Cost is its own column. Detail is the quiet caption. Stats and commits are icons.
+ * What kind of fact a mark is, which decides how it is drawn. Cost is its
+ * own column. An order is what the card commands: the command, and the
+ * support. Detail is the quiet caption. Stats and commits are icons.
  */
-type CardListRole = 'initiative' | 'commit' | 'detail' | 'stat' | 'cost';
+type CardListRole =
+  | 'initiative'
+  | 'commit'
+  | 'order'
+  | 'detail'
+  | 'stat'
+  | 'cost';
 
 /**
  * Which part of a row a fact belongs to. A command row is its identity
@@ -287,10 +294,10 @@ const commandCardListMarks = (
       label: `Initiative ${card.initiative}`,
     },
     ...commits,
-    { ...detail('command', command), line: 0 },
+    { ...detail('command', command), role: 'order', line: 0 },
     ...commandEffect,
     ...roundEffect,
-    detail('support', support),
+    { ...detail('support', support), role: 'order' },
     {
       role: 'cost',
       group: 'cost',

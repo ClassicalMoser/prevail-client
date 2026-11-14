@@ -4,7 +4,9 @@ import type { Accessor, JSX } from 'solid-js';
 import { buttonVariants } from '../button';
 
 /**
- * Closed bar lists the active sort and filters.
+ * Closed bar lists the active sort and filters. It is a strip of controls,
+ * not something read, so it lies on the folio itself rather than on a record,
+ * lettered in the folio's light inks.
  * The selects live in a panel so the row stays one line.
  * The panel is leather. A select's list opens as its own layer over the panel, which stays open.
  */
@@ -12,7 +14,7 @@ const BrowseFilterMenu = (props: {
   labels: Accessor<readonly string[]>;
   children: JSX.Element;
 }): JSX.Element => (
-  <div class="record flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-sm px-3 py-1.5">
+  <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
     {/* Named, so it reads as the sort and filters in force, not a bare list. A fixed name, not built from domain values. */}
     <ul
       aria-label="Sort and filters in use"

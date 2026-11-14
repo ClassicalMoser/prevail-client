@@ -5,14 +5,18 @@ import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /**
- * How a row draws each mark: initiative is a raised cloth tag, the rest
- * muted figures and phrases, the cost in full ink. The tag has a least
+ * How a row draws each mark: initiative is a raised cloth tag; an order (the
+ * command, the support) is Pagella small caps; the rest are muted figures and
+ * phrases in the row's sans, the cost in full ink. The tag has a least
  * height, not a fixed one, so larger text grows it rather than spilling out
  * (UI.md Layout).
  */
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
     return 'raised ground-dark texture-fabric-7 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
+  }
+  if (role === 'order') {
+    return 'caps text-sm';
   }
   if (role === 'detail') {
     return 'text-muted-foreground text-sm';
