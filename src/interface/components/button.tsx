@@ -13,6 +13,7 @@ import { cva } from '@interface/lib';
  * The size utilities set their own radius after the variant, and the compound
  * class puts the square plate back last.
  * Cinzel at this size is white on iron and bronze, and black on gold.
+ * A disabled plate stays opaque; `metal-plate` dulls it instead.
  */
 const buttonVariants = cva({
   base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium outline-none transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -54,7 +55,7 @@ const buttonVariants = cva({
   compoundVariants: [
     {
       variant: ['iron', 'bronze', 'gold'],
-      class: 'rounded-none border-0',
+      class: 'rounded-none border-0 disabled:opacity-100',
     },
   ],
 });

@@ -352,6 +352,16 @@
   color: var(--metal-ink, var(--color-side-black));
   box-shadow: 0.12rem 0.14rem 0.32rem
     color-mix(in oklab, var(--color-shade) 55%, transparent);
+
+  /*
+   * Disabled metal stays solid. It loses its colour and its light, the way
+   * an unpolished plate does, and casts less. Translucent metal reads as a ghost.
+   */
+  &:is(:disabled, [aria-disabled='true']) {
+    filter: saturate(0.3) brightness(0.8);
+    box-shadow: 0.06rem 0.07rem 0.16rem
+      color-mix(in oklab, var(--color-shade) 40%, transparent);
+  }
 }
 
 @utility metal-iron {
