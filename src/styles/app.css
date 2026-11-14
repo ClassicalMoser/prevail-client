@@ -714,6 +714,8 @@
   --color-plaster: oklch(0.91 0.01 85);
   /* Minium: the red painted into cut letters. An inscription's fill on plaster. */
   --color-minium: oklch(0.42 0.11 32);
+  /* Iron-gall: the everyday writing ink, a warm brown-black. A name written on a record. */
+  --color-gall: oklch(0.28 0.035 55);
   /* Natural oak: a working table before stain and varnish, warm and short of
      blond. Furniture, never a page ground. Bare wood carries no lettering. */
   --color-wood: oklch(0.63 0.05 72);

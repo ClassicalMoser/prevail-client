@@ -12,21 +12,11 @@ const FOLIO_DYES = {
 
 type FolioDye = keyof typeof FOLIO_DYES;
 
-/** Each dye as lettering, for a name on a light ground in its kind's colour. */
-const DYE_INKS: Readonly<Record<FolioDye, string>> = {
-  woad: 'text-woad',
-  purple: 'text-purple',
-};
-
 /** Command cards are woad and unit cards purple, in the card browser and the army builder alike. */
 const CARD_KIND_DYES: Readonly<Record<PublishedCardKind, FolioDye>> = {
   command: 'woad',
   unit: 'purple',
 };
-
-/** The ink a card kind's names are lettered in: its folio's dye. */
-const cardKindInk = (kind: PublishedCardKind): string =>
-  DYE_INKS[CARD_KIND_DYES[kind]];
 
 interface FolioTab<T extends string> {
   readonly value: T;
@@ -99,4 +89,4 @@ const FolioTabs = <T extends string>(props: {
   );
 };
 
-export { CARD_KIND_DYES, cardKindInk, type FolioDye, type FolioTab, FolioTabs };
+export { CARD_KIND_DYES, type FolioDye, type FolioTab, FolioTabs };
