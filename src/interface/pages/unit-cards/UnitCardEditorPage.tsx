@@ -98,7 +98,7 @@ export function UnitCardEditorPage(): JSX.Element {
               <UnitCardForm
                 unit={unit}
                 onChange={(nextUnit: UnitType) => {
-                  editor.updateDraft(() => nextUnit as UnitType);
+                  editor.updateDraft(() => nextUnit);
                 }}
               />
             </>

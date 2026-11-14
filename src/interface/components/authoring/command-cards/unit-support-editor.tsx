@@ -57,7 +57,7 @@ export const UnitSupportEditor = (props: {
           props.onChange({
             ...props.unitSupport(),
             count: Number(event.currentTarget.value),
-          } as UnitSupport);
+          });
         }}
       />
     </FormField>
