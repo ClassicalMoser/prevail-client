@@ -11,9 +11,11 @@ interface SelectChoice<T extends string> {
 }
 
 /**
- * Kobalte select. The list is ours, not the platform's: a record of pale
- * hide, which can rest on any surface here but cloth. The highlighted row
- * sinks into it.
+ * Kobalte select. The list is ours, not the platform's: black cloth, lifted
+ * over whatever it opens on, so it never reads as another field of the form.
+ * Cloth is the least lasting material, so it may lie on any of them. The
+ * highlighted row catches the light. The trigger stays pressed while its
+ * list is open.
  * The label is Kobalte's, so the trigger is named by its label and its value.
  * A label beside it or a `<label>` around it would be overridden.
  * A select with no visible label passes `aria-label`.
@@ -58,7 +60,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       itemComponent={(itemProps) => (
         <SelectPrimitive.Item
           item={itemProps.item}
-          class="relative flex cursor-default items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-ink-muted data-highlighted:sunk"
+          class="relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:bg-muted"
         >
           <SelectPrimitive.ItemLabel>
             {itemProps.item.rawValue.label}
@@ -78,7 +80,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="raised flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pr-2.5 pl-2.5 text-left text-sm text-side-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
+        class="raised data-expanded:shadow-none data-expanded:brightness-95 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pr-2.5 pl-2.5 text-left text-sm text-side-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
@@ -95,7 +97,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Description>
       </Show>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content class="record z-50 min-w-(--kb-popper-anchor-width) rounded-md">
+        <SelectPrimitive.Content class="lifted ground-dark texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-sable">
           <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
