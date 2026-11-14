@@ -17,12 +17,12 @@ export function IssueCommandChoice(props: {
         )}
       </Show>
       <Show when={props.canConfirm()}>
-        <Button type="button" variant="bronze" onClick={props.onConfirm}>
+        <Button type="button" variant="silver" onClick={props.onConfirm}>
           Confirm
         </Button>
       </Show>
       <Show when={props.canDoneIssuing()}>
-        <Button type="button" variant="iron" onClick={props.onDoneIssuing}>
+        <Button type="button" variant="bronze" onClick={props.onDoneIssuing}>
           Done issuing
         </Button>
       </Show>

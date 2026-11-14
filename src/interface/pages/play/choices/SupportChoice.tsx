@@ -21,7 +21,7 @@ export function SupportChoice(props: {
         {(category) => (
           <Button
             type="button"
-            variant={category.active ? 'bronze' : 'iron'}
+            variant={category.active ? 'silver' : 'bronze'}
             aria-pressed={category.active}
             onClick={() => props.onSelectCategory(category.id)}
           >
@@ -33,7 +33,7 @@ export function SupportChoice(props: {
         {(hint) => <p class="text-xs text-muted-foreground">{hint()}</p>}
       </Show>
       <Show when={props.canConfirm()}>
-        <Button type="button" variant="bronze" onClick={props.onConfirm}>
+        <Button type="button" variant="silver" onClick={props.onConfirm}>
           Confirm support
         </Button>
       </Show>

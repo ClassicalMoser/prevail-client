@@ -88,7 +88,7 @@ function PlayChoicePanel(
             <Show when={choiceType() === 'doneIssuingCommands'}>
               <Button
                 type="button"
-                variant="bronze"
+                variant="silver"
                 disabled={!view().canDoneIssuing}
                 onClick={props.onDoneIssuingCommands}
               >

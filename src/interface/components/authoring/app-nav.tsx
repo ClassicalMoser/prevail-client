@@ -41,7 +41,7 @@ export const AppNav = (): JSX.Element => {
             fallback={
               <Button
                 type="button"
-                variant="bronze"
+                variant="silver"
                 size="sm"
                 onClick={auth.login}
               >
@@ -59,7 +59,7 @@ export const AppNav = (): JSX.Element => {
               </Show>
               <Button
                 type="button"
-                variant="iron"
+                variant="bronze"
                 size="sm"
                 onClick={auth.logout}
               >

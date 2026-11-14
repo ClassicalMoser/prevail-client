@@ -13,7 +13,7 @@ export function DraftControls(props: {
       <Button
         type="button"
         size="sm"
-        variant="iron"
+        variant="bronze"
         disabled={!props.canUndo()}
         onClick={props.onUndo}
       >
@@ -22,7 +22,7 @@ export function DraftControls(props: {
       <Button
         type="button"
         size="sm"
-        variant="iron"
+        variant="bronze"
         disabled={props.choicePending()}
         onClick={props.onReset}
       >

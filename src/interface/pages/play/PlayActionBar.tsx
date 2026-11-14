@@ -54,12 +54,12 @@ export function PlayActionBar(props: {
           onToggleBringCommander={props.session.onToggleBringCommander}
         />
         <Show when={props.session.canUndo()}>
-          <Button type="button" variant="iron" onClick={props.session.onUndo}>
+          <Button type="button" variant="bronze" onClick={props.session.onUndo}>
             Undo
           </Button>
           <Button
             type="button"
-            variant="iron"
+            variant="bronze"
             onClick={props.session.onResetSelection}
           >
             Cancel
@@ -74,7 +74,7 @@ export function PlayActionBar(props: {
               <p class="text-destructive text-xs">Rejected: {message()}</p>
               <Button
                 type="button"
-                variant="bronze"
+                variant="silver"
                 disabled={!props.session.canRetry()}
                 onClick={props.session.onRetryLastChoice}
               >
@@ -82,7 +82,7 @@ export function PlayActionBar(props: {
               </Button>
               <Button
                 type="button"
-                variant="iron"
+                variant="bronze"
                 onClick={props.session.clearRejection}
               >
                 Dismiss

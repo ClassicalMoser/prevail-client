@@ -38,7 +38,7 @@ export function ArmiesPage(): JSX.Element {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Link to="/armies/new" class={buttonVariants({ variant: 'bronze' })}>
+          <Link to="/armies/new" class={buttonVariants({ variant: 'silver' })}>
             New army
           </Link>
         </CardContent>
@@ -91,7 +91,7 @@ export function ArmiesPage(): JSX.Element {
                               to="/armies/$armyId"
                               params={{ armyId: army.id }}
                               class={buttonVariants({
-                                variant: 'iron',
+                                variant: 'bronze',
                                 size: 'sm',
                               })}
                             >

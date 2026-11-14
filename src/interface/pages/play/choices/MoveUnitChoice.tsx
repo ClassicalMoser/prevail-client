@@ -13,7 +13,7 @@ export function MoveUnitChoice(props: {
         {(ride) => (
           <Button
             type="button"
-            variant={ride().bringing ? 'bronze' : 'iron'}
+            variant={ride().bringing ? 'silver' : 'bronze'}
             aria-pressed={ride().bringing}
             onClick={props.onToggleBringCommander}
           >

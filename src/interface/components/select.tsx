@@ -88,7 +88,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         > class="truncate data-placeholder-shown:text-muted-foreground">
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
-        <SelectPrimitive.Icon class="metal-plate metal-iron grid size-6 shrink-0 place-items-center rounded-sm">
+        <SelectPrimitive.Icon class="metal-plate metal-bronze grid size-6 shrink-0 place-items-center rounded-sm">
           <ChevronDown class="size-4" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>

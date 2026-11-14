@@ -93,7 +93,7 @@ export function ArmyEditorPage(): JSX.Element {
               <Button
                 type="button"
                 size="sm"
-                variant={browserKind() === 'unit' ? 'bronze' : 'iron'}
+                variant={browserKind() === 'unit' ? 'silver' : 'bronze'}
                 aria-pressed={browserKind() === 'unit'}
                 onClick={() => {
                   setBrowserKind('unit');
@@ -104,7 +104,7 @@ export function ArmyEditorPage(): JSX.Element {
               <Button
                 type="button"
                 size="sm"
-                variant={browserKind() === 'command' ? 'bronze' : 'iron'}
+                variant={browserKind() === 'command' ? 'silver' : 'bronze'}
                 aria-pressed={browserKind() === 'command'}
                 onClick={() => {
                   setBrowserKind('command');
@@ -117,7 +117,7 @@ export function ArmyEditorPage(): JSX.Element {
           <Show when={editor.draft() !== undefined}>
             <Button
               type="button"
-              variant="bronze"
+              variant="silver"
               disabled={editor.update.isPending}
               onClick={editor.save}
             >

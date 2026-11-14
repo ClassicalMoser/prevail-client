@@ -31,7 +31,7 @@ export function HomeTutorial(props: {
         <div>
           <Button
             type="button"
-            variant="bronze"
+            variant="silver"
             disabled={props.starting()}
             onClick={() => {
               props.onStartTutorial();

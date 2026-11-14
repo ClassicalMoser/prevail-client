@@ -7,12 +7,18 @@ import type { ComponentProps, JSX, ValidComponent } from 'solid-js';
 import { cva } from '@interface/lib';
 
 /**
- * Kobalte button. Visuals are Tailwind; the vega preset supplied the first values.
- * Iron and bronze are the plates. Gold is reserved for one invitation.
+ * Kobalte button. The plates run gold, silver, bronze, the old order of the
+ * metals; iron stands apart.
+ * - `gold` — the one invitation on a page. Black Cinzel.
+ * - `silver` — the main action in its context. Black Cinzel.
+ * - `bronze` — every other action. White Cinzel.
+ * - `iron` — destroys something. Iron is Mars, the blade. White Cinzel. The
+ *   label still has to say what goes; the metal is the second signal.
+ * Gold and silver are heraldic metals, so their letters are a colour; bronze
+ * and iron are dark working metals, lettered white.
  * The rims are straight gradients, so a radius clips them before they meet.
  * The size utilities set their own radius after the variant, and the compound
  * class puts the square plate back last.
- * Cinzel at this size is white on iron and bronze, and black on gold.
  * A disabled plate stays opaque; `metal-plate` dulls it instead.
  */
 const buttonVariants = cva({
@@ -26,10 +32,10 @@ const buttonVariants = cva({
         'bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
       ghost:
         'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
-      destructive:
-        'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
       link: 'text-primary underline-offset-4 hover:underline',
       iron: 'metal-plate metal-iron font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
+      silver:
+        'metal-plate metal-silver font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
       bronze:
         'metal-plate metal-bronze font-display tracking-wide focus-visible:border-side-white focus-visible:ring-side-white/50',
       gold: 'metal-plate metal-gold font-display tracking-wide focus-visible:border-side-black focus-visible:ring-side-black/40',
@@ -54,7 +60,7 @@ const buttonVariants = cva({
   },
   compoundVariants: [
     {
-      variant: ['iron', 'bronze', 'gold'],
+      variant: ['iron', 'bronze', 'silver', 'gold'],
       class: 'rounded-none border-0 disabled:opacity-100',
     },
   ],

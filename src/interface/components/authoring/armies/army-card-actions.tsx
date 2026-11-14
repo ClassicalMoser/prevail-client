@@ -40,7 +40,7 @@ const ArmyUnitCount = (props: {
   <div class="flex items-center gap-2">
     <Button
       type="button"
-      variant="iron"
+      variant="bronze"
       size="icon-sm"
       aria-label={`Decrease ${props.name()} count`}
       disabled={!props.canDecrease()}
@@ -53,7 +53,7 @@ const ArmyUnitCount = (props: {
     <span class="w-6 text-center text-sm tabular-nums">{props.count()}</span>
     <Button
       type="button"
-      variant="bronze"
+      variant="silver"
       size="icon-sm"
       aria-label={`Increase ${props.name()} count`}
       disabled={!props.canIncrease()}
@@ -78,7 +78,7 @@ const ArmyCommandToggle = (props: {
     fallback={
       <Button
         type="button"
-        variant="bronze"
+        variant="silver"
         size="sm"
         disabled={!props.canAdd()}
         onClick={() => {
@@ -91,7 +91,7 @@ const ArmyCommandToggle = (props: {
   >
     <Button
       type="button"
-      variant="iron"
+      variant="bronze"
       size="sm"
       onClick={() => {
         props.onRemove();

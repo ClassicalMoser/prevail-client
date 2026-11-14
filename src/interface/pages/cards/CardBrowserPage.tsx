@@ -220,7 +220,7 @@ export function CardBrowserPage(): JSX.Element {
                             to="/unit-cards/$cardId"
                             params={{ cardId: card.id }}
                             class={buttonVariants({
-                              variant: 'iron',
+                              variant: 'bronze',
                               size: 'sm',
                             })}
                           >
@@ -232,7 +232,7 @@ export function CardBrowserPage(): JSX.Element {
                           to="/command-cards/$cardId"
                           params={{ cardId: card.id }}
                           class={buttonVariants({
-                            variant: 'iron',
+                            variant: 'bronze',
                             size: 'sm',
                           })}
                         >

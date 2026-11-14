@@ -68,7 +68,7 @@ const ArmyNameControl = (props: {
             }
           }}
         />
-        <Button type="button" variant="bronze" size="sm" onClick={commitName}>
+        <Button type="button" variant="silver" size="sm" onClick={commitName}>
           Done
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={cancelEdit}>

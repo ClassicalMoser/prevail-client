@@ -29,7 +29,7 @@ export function RouteError(props: ErrorComponentProps): JSX.Element {
             {message()}
           </pre>
         </details>
-        <Button variant="bronze" onClick={() => props.reset()}>
+        <Button variant="silver" onClick={() => props.reset()}>
           Retry
         </Button>
       </section>

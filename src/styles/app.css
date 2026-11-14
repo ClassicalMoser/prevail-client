@@ -485,9 +485,9 @@
 }
 
 /*
- * Shared plate. Iron, bronze, and gold only set the colour and the ink.
- * Small Cinzel is `--metal-ink`: white on iron and bronze, as on worked
- * metal. Gold keeps black: white on gold is metal on metal, against the tincture.
+ * Shared plate. Gold, silver, bronze, and iron only set the colour and the ink.
+ * Small Cinzel is `--metal-ink`: white on bronze and iron, as on worked metal.
+ * Gold and silver keep black: white on them is metal on metal, against the tincture.
  * The full map: the grain is the metal's specularity. One tier for every
  * metal face, so a view decodes it once.
  */
@@ -531,6 +531,7 @@
   }
 }
 
+/* Iron is Mars: the plate for a control that destroys something. */
 @utility metal-iron {
   --plate: var(--color-iron);
   --metal-ink: var(--color-side-white);
@@ -551,7 +552,18 @@
   }
 }
 
-/* Reserved. One invitation, not the everyday pair. */
+/* The main action in its context. A heraldic metal, so black letters. */
+@utility metal-silver {
+  --plate: var(--color-silver);
+  --metal-ink: var(--color-side-black);
+  --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 45%, transparent);
+
+  &:hover {
+    --plate: color-mix(in oklab, var(--color-silver) 88%, var(--color-halo));
+  }
+}
+
+/* Reserved. One invitation on a page. */
 @utility metal-gold {
   --plate: var(--color-gold);
   --metal-ink: var(--color-side-black);
@@ -703,10 +715,10 @@
   /* Bronze: copper-gold, off red and off gold, dark as worked metal is. White Cinzel. */
   --color-bronze: oklch(0.48 0.08 62);
   --color-bronze-ink: #2a2418;
-  /* Wrought iron, cool and dark: the everyday plate. White Cinzel. Gold is the reserved bright one. */
+  /* Wrought iron, cool and dark: the destructive plate. White Cinzel. */
   --color-iron: oklch(0.4 0.016 245);
   --color-gold: oklch(0.79 0.13 84);
-  /* Cool of bronze. The initiative coin uses this face, with black Cinzel. */
+  /* Silver: the initiative coin's face, and the main-action plate. Black Cinzel. */
   --color-silver: oklch(0.75 0.012 250);
   --color-silver-ink: oklch(0.37 0.02 255);
   --color-paper: oklch(0.915 0.014 95);

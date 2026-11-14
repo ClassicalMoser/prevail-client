@@ -19,7 +19,7 @@ const BrowseFilterMenu = (props: {
     <Popover>
       <Popover.Trigger
         type="button"
-        class={buttonVariants({ variant: 'iron', size: 'sm' })}
+        class={buttonVariants({ variant: 'bronze', size: 'sm' })}
       >
         Filters
       </Popover.Trigger>

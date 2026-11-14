@@ -15,7 +15,7 @@ export function RangedChoice(props: {
         )}
       </Show>
       <Show when={props.canConfirm()}>
-        <Button type="button" variant="bronze" onClick={props.onConfirm}>
+        <Button type="button" variant="silver" onClick={props.onConfirm}>
           Confirm attack
         </Button>
       </Show>

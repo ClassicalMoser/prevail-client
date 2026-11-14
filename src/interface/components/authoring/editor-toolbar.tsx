@@ -25,7 +25,7 @@ export const EditorToolbar = (props: {
       <Show when={props.onPreview !== undefined}>
         <Button
           type="button"
-          variant="iron"
+          variant="bronze"
           disabled={props.isPreviewing?.()}
           onClick={() => props.onPreview?.()}
         >
@@ -34,7 +34,7 @@ export const EditorToolbar = (props: {
       </Show>
       <Button
         type="button"
-        variant="bronze"
+        variant="silver"
         disabled={props.isSaving?.()}
         onClick={props.onSave}
       >

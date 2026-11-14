@@ -74,7 +74,7 @@ export const ModifierListEditor = (props: {
               <div class="flex items-end">
                 <Button
                   type="button"
-                  variant="iron"
+                  variant="bronze"
                   size="sm"
                   onClick={() => {
                     removeModifier(index());
@@ -88,7 +88,7 @@ export const ModifierListEditor = (props: {
         </For>
       </Show>
       <div>
-        <Button type="button" variant="bronze" size="sm" onClick={addModifier}>
+        <Button type="button" variant="silver" size="sm" onClick={addModifier}>
           Add Modifier
         </Button>
       </div>

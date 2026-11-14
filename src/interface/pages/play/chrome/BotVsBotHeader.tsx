@@ -54,7 +54,7 @@ export function BotVsBotHeader(props: {
         <div class="flex shrink-0 items-center gap-2">
           <Button
             type="button"
-            variant="bronze"
+            variant="silver"
             class="w-24"
             disabled={!props.canStep()}
             onClick={() => props.onStep()}

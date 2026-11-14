@@ -27,7 +27,7 @@ export function AdminLayout(): JSX.Element {
               Sign in to author and publish command and unit cards.
             </p>
             <div>
-              <Button type="button" variant="bronze" onClick={auth.login}>
+              <Button type="button" variant="silver" onClick={auth.login}>
                 Log in
               </Button>
             </div>

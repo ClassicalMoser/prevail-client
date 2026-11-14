@@ -208,7 +208,7 @@ export function PlayLobbyPage(): JSX.Element {
                   <div class="flex flex-wrap gap-2">
                     <Button
                       type="button"
-                      variant="bronze"
+                      variant="silver"
                       disabled={!canSubmit()}
                       onClick={handleCreateVsBot}
                     >
@@ -216,7 +216,7 @@ export function PlayLobbyPage(): JSX.Element {
                     </Button>
                     <Button
                       type="button"
-                      variant="iron"
+                      variant="bronze"
                       disabled={!canSubmit()}
                       onClick={handleCreateBotVsBot}
                     >
