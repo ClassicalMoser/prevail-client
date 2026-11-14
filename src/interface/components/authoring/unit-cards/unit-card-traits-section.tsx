@@ -35,15 +35,13 @@ export const UnitCardTraitsSection = (props: {
           {/* TODO(wrong): a group of checkboxes with no fieldset or legend (UI.md Elements); its name is a CardTitle. Settle with a fieldset whose legend is the title. */}
           <For each={traitChoices}>
             {(choice) => (
-              <label class="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={props.unit().traits.includes(choice.value)}
-                  onChange={(checked) => {
-                    toggleTrait(choice.value, checked);
-                  }}
-                />
-                <span>{choice.label}</span>
-              </label>
+              <Checkbox
+                checked={props.unit().traits.includes(choice.value)}
+                onChange={(checked) => {
+                  toggleTrait(choice.value, checked);
+                }}
+                label={choice.label}
+              />
             )}
           </For>
         </div>

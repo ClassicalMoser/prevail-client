@@ -5,32 +5,41 @@ import {
   Label as CheckboxLabelPrimitive,
   Root as CheckboxRoot,
 } from '@kobalte/core/checkbox';
-import type {
-  CheckboxLabelProps as KobalteCheckboxLabelProps,
-  CheckboxRootProps,
-} from '@kobalte/core/checkbox';
+import type { CheckboxRootProps } from '@kobalte/core/checkbox';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { CheckIcon } from 'lucide-solid';
-import { splitProps } from 'solid-js';
+import { Show, splitProps } from 'solid-js';
 import type { ComponentProps, JSX, ValidComponent } from 'solid-js';
 import { cx } from '@interface/lib';
 
-/** Kobalte checkbox. The box is a well; checked, it holds a bronze inlay. */
+/**
+ * Kobalte checkbox. The box is a well; checked, it holds a bronze inlay.
+ * Its label is Kobalte's, tied to the hidden input. Wrapping the checkbox in a
+ * <label> instead made a click on the box toggle it and the label toggle it
+ * back.
+ */
 type CheckboxProps<T extends ValidComponent = 'div'> = PolymorphicProps<
   T,
   CheckboxRootProps<T>
 > &
-  Pick<ComponentProps<T>, 'class'>;
+  Pick<ComponentProps<T>, 'class'> & {
+    /** What the checkbox decides, beside the box. */
+    label?: JSX.Element;
+  };
 
 const Checkbox = <T extends ValidComponent = 'div'>(
   props: CheckboxProps<T>,
 ): JSX.Element => {
-  const [local, others] = splitProps(props as CheckboxProps, ['class', 'id']);
+  const [local, others] = splitProps(props as CheckboxProps, [
+    'class',
+    'id',
+    'label',
+  ]);
 
   return (
     <CheckboxRoot
       data-slot="checkbox"
-      class="peer data-disabled:cursor-not-allowed data-disabled:opacity-50"
+      class="peer flex items-center gap-2 text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50"
       {...others}
     >
       <CheckboxInput
@@ -51,36 +60,13 @@ const Checkbox = <T extends ValidComponent = 'div'>(
           <CheckIcon class="size-3.5" />
         </CheckboxIndicator>
       </CheckboxControl>
+      <Show when={local.label !== undefined}>
+        <CheckboxLabelPrimitive data-slot="checkbox-label">
+          {local.label}
+        </CheckboxLabelPrimitive>
+      </Show>
     </CheckboxRoot>
   );
 };
 
-type CheckboxLabelProps<T extends ValidComponent = 'label'> = PolymorphicProps<
-  T,
-  KobalteCheckboxLabelProps<T>
-> &
-  Pick<ComponentProps<T>, 'class' | 'children'>;
-
-const CheckboxLabel = <T extends ValidComponent = 'label'>(
-  props: CheckboxLabelProps<T>,
-): JSX.Element => {
-  const [local, others] = splitProps(props as CheckboxLabelProps, [
-    'class',
-    'children',
-  ]);
-
-  return (
-    <CheckboxLabelPrimitive
-      data-slot="checkbox-label"
-      class={cx(
-        'text-sm leading-none font-medium peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-70',
-        local.class,
-      )}
-      {...others}
-    >
-      {local.children}
-    </CheckboxLabelPrimitive>
-  );
-};
-
-export { type CheckboxProps, Checkbox, type CheckboxLabelProps, CheckboxLabel };
+export { type CheckboxProps, Checkbox };

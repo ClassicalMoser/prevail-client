@@ -49,19 +49,17 @@ export const CommandCardDiscardModifiersSection = (props: {
           {/* TODO(wrong): a group of checkboxes with no fieldset or legend (UI.md Elements); its name is a CardTitle. The cap of two is enforced by disabling the rest and never stated. Settle with a fieldset whose legend is the title, and "Up to two" in the description. */}
           <For each={statModifierChoices}>
             {(choice) => (
-              <label class="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={props.card().modifiers.includes(choice.value)}
-                  disabled={
-                    props.card().modifiers.length >= 2 &&
-                    !props.card().modifiers.includes(choice.value)
-                  }
-                  onChange={(checked) => {
-                    toggleModifier(choice.value, checked);
-                  }}
-                />
-                <span>{choice.label}</span>
-              </label>
+              <Checkbox
+                checked={props.card().modifiers.includes(choice.value)}
+                disabled={
+                  props.card().modifiers.length >= 2 &&
+                  !props.card().modifiers.includes(choice.value)
+                }
+                onChange={(checked) => {
+                  toggleModifier(choice.value, checked);
+                }}
+                label={choice.label}
+              />
             )}
           </For>
         </div>

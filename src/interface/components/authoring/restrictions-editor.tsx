@@ -87,20 +87,18 @@ export const RestrictionsEditor = (props: {
           <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <For each={traitChoices}>
               {(choice) => (
-                <label class="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={traitChecked(choice.value)}
-                    onChange={(checked) => {
-                      const next = restrictionsWithTrait(
-                        props.restrictions(),
-                        choice.value,
-                        checked,
-                      );
-                      props.onChange(next);
-                    }}
-                  />
-                  <span>{choice.label}</span>
-                </label>
+                <Checkbox
+                  checked={traitChecked(choice.value)}
+                  onChange={(checked) => {
+                    const next = restrictionsWithTrait(
+                      props.restrictions(),
+                      choice.value,
+                      checked,
+                    );
+                    props.onChange(next);
+                  }}
+                  label={choice.label}
+                />
               )}
             </For>
           </div>
