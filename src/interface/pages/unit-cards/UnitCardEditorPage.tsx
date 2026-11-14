@@ -91,6 +91,7 @@ export function UnitCardEditorPage(): JSX.Element {
 
               <CardPreviewPanel
                 svg={editor.previewSvg}
+                alt="Unit card preview"
                 errorMessage={editor.previewError}
               />
 

@@ -61,7 +61,7 @@ export function CommandCardEditorPage(): JSX.Element {
           {(card) => (
             <>
               <EditorToolbar
-                title={() => card().name || 'Untitled Command CommandCard'}
+                title={() => card().name || 'Untitled command card'}
                 subtitle={() =>
                   editor.isNewVersion()
                     ? 'New version (unsaved)'
@@ -113,6 +113,7 @@ export function CommandCardEditorPage(): JSX.Element {
 
               <CardPreviewPanel
                 svg={editor.previewSvg}
+                alt="Command card preview"
                 errorMessage={editor.previewError}
               />
 

@@ -6,6 +6,8 @@ import type { Accessor, JSX } from 'solid-js';
 /** The editor's preview of the card as it will print, or why it cannot be drawn. */
 export const CardPreviewPanel = (props: {
   svg: Accessor<string | undefined>;
+  /** What the preview shows, for the image's alt text: which kind of card. */
+  alt: string;
   errorMessage?: Accessor<string | undefined>;
 }): JSX.Element => (
   <Show
@@ -26,7 +28,7 @@ export const CardPreviewPanel = (props: {
             {(svg) => (
               <img
                 src={svgToDataUrl(svg())}
-                alt="CommandCard preview"
+                alt={props.alt}
                 class="mx-auto max-h-120 w-full max-w-md object-contain"
               />
             )}
