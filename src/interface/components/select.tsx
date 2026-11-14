@@ -16,6 +16,8 @@ interface SelectChoice<T extends string> {
  * The label is Kobalte's, so the trigger is named by its label and its value.
  * A label beside it or a `<label>` around it would be overridden.
  * A select with no visible label passes `aria-label`.
+ * The trigger is embossed: a control you press, raised from the surface
+ * it sits on. A field you type into is sunk; this is not one.
  */
 interface SelectProps<T extends string> {
   readonly choices: readonly SelectChoice<T>[];
@@ -75,7 +77,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="sunk flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pr-2.5 pl-2.5 text-left text-sm text-side-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
+        class="raised flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pr-2.5 pl-2.5 text-left text-sm text-side-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
