@@ -5,6 +5,9 @@ import type { Accessor, JSX } from 'solid-js';
 import { Button } from '@interface/components/button';
 import { Input } from '@interface/input';
 
+/** The Edit button, which takes focus back when the editor closes. */
+const EDIT_NAME_ID = 'army-name-edit';
+
 /** Page title. Edit replaces the heading until Done or Cancel. */
 const ArmyNameControl = (props: {
   army: Accessor<Army>;
@@ -22,13 +25,22 @@ const ArmyNameControl = (props: {
     });
   };
 
+  // Leaving the editor unmounts the input that had focus; Edit comes back
+  // in its place, so focus goes to it rather than to the page.
+  const stopEditing = (): void => {
+    setEditing(false);
+    queueMicrotask(() => {
+      document.getElementById(EDIT_NAME_ID)?.focus();
+    });
+  };
+
   const commitName = (): void => {
     props.onSetName(draftName());
-    setEditing(false);
+    stopEditing();
   };
 
   const cancelEdit = (): void => {
-    setEditing(false);
+    stopEditing();
   };
 
   const rememberNameInput = (element: HTMLInputElement): void => {
@@ -44,7 +56,13 @@ const ArmyNameControl = (props: {
           <h1 class="font-heading min-w-0 truncate text-lg">
             {armyDisplayName(props.army())}
           </h1>
-          <Button type="button" variant="bronze" size="sm" onClick={startEdit}>
+          <Button
+            id={EDIT_NAME_ID}
+            type="button"
+            variant="bronze"
+            size="sm"
+            onClick={startEdit}
+          >
             Edit
           </Button>
         </div>
@@ -64,7 +82,10 @@ const ArmyNameControl = (props: {
             if (event.key === 'Enter') {
               commitName();
             }
+            // Escape is this editor's: kept from the card drawer, which
+            // would otherwise close on the same press.
             if (event.key === 'Escape') {
+              event.stopPropagation();
               cancelEdit();
             }
           }}
