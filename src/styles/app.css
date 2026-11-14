@@ -321,10 +321,11 @@
 /*
  * Shared plate. Iron, bronze, and gold only set the colour and the ink.
  * Small Cinzel is `--metal-ink`: white on iron and bronze, black on gold.
- * The full map carves the face and the small Cinzel disappears, so 60.
+ * The full map: the grain is the metal's specularity. One tier for every
+ * metal face, so a view decodes it once.
  */
 @utility metal-plate {
-  @apply texture-metal-60;
+  @apply texture-metal-100;
   --plate-lit:
     var(--color-halo) 0,
     color-mix(in oklab, var(--color-halo) 40%, transparent) 0.04rem,
@@ -392,7 +393,7 @@
   --plate: var(--color-silver);
   background-color: var(--plate);
   background-image:
-    url('../assets/textures/metal-15.webp'),
+    url('../assets/textures/metal-100.webp'),
     radial-gradient(
       circle closest-side at calc(50% + 0.16rem) calc(50% + 0.16rem),
       transparent calc(100% - 0.14rem),
