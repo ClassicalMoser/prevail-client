@@ -8,7 +8,8 @@
  * baked into the file's alpha. Nothing here sets an opacity.
  *
  * One stack of background layers, top to bottom: the map, four edge lips,
- * a face. The map is soft-light over everything under it and the colour,
+ * a face. Every name here is registered, so it must not be one a component
+ * already uses for something else: `--face` was the hand's card width. The map is soft-light over everything under it and the colour,
  * so the grain is carved into the lips. Lips and face default to none.
  * A texture, a lip, or a plate each applies the stack, and sets its layer.
  */
@@ -42,7 +43,7 @@
   inherits: false;
   initial-value: none;
 }
-@property --face {
+@property --surface-face {
   syntax: '<image> | none';
   inherits: false;
   initial-value: none;
@@ -51,7 +52,7 @@
 @utility surface {
   background-image:
     var(--texture), var(--edge-top), var(--edge-left), var(--edge-bottom),
-    var(--edge-right), var(--face);
+    var(--edge-right), var(--surface-face);
   background-size: var(--texture-size), auto, auto, auto, auto, auto;
   background-repeat:
     repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
@@ -371,7 +372,7 @@
   --edge-left: linear-gradient(to right, var(--sunk-shade));
   --edge-bottom: linear-gradient(to top, var(--sunk-lit));
   --edge-right: linear-gradient(to left, var(--sunk-lit));
-  --face: linear-gradient(var(--sunk-floor), var(--sunk-floor));
+  --surface-face: linear-gradient(var(--sunk-floor), var(--sunk-floor));
   background-color: transparent;
 
   &:is([aria-invalid='true'], [data-invalid]) {
@@ -426,7 +427,7 @@
   --edge-left: linear-gradient(to right, var(--plate-lit));
   --edge-bottom: linear-gradient(to top, var(--plate-shade));
   --edge-right: linear-gradient(to left, var(--plate-shade));
-  --face: linear-gradient(
+  --surface-face: linear-gradient(
     to bottom,
     color-mix(in oklab, var(--color-ink) 42%, var(--plate)) 0,
     color-mix(in oklab, var(--color-ink) 28%, var(--plate)) 0.16rem,
