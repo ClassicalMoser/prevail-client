@@ -59,7 +59,7 @@ export const AppNav = (): JSX.Element => {
               </Show>
               <Button
                 type="button"
-                variant="bronze"
+                variant="silver"
                 size="sm"
                 onClick={auth.logout}
               >
