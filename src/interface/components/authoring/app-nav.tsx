@@ -54,7 +54,7 @@ export const AppNav = (): JSX.Element => {
             <div class="flex items-center gap-3">
               <Show when={auth.authUser()?.email}>
                 {(email) => (
-                  <span class="hidden text-sm text-side-white sm:inline">
+                  <span class="hidden font-sans text-sm text-side-white sm:inline">
                     {email()}
                   </span>
                 )}
