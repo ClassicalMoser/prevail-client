@@ -30,10 +30,23 @@ export const ModifierListEditor = (props: {
     props.onChange([...props.modifiers(), { type: 'attack', value: 1 }]);
   };
 
+  const removeId = (index: number): string =>
+    `${props.idPrefix}-modifier-remove-${index}`;
+  const addId = (): string => `${props.idPrefix}-modifier-add`;
+
+  // Remove takes its own row, and the button with it. Focus goes to the row
+  // that moves up into its place, or to Add when it was the last, rather
+  // than falling to the page.
   const removeModifier = (index: number): void => {
     props.onChange(
       props.modifiers().filter((_, modifierIndex) => modifierIndex !== index),
     );
+    queueMicrotask(() => {
+      const next =
+        document.getElementById(removeId(index)) ??
+        document.getElementById(addId());
+      next?.focus();
+    });
   };
 
   return (
@@ -75,6 +88,7 @@ export const ModifierListEditor = (props: {
               </FormField>
               <div class="flex items-end">
                 <Button
+                  id={removeId(index())}
                   type="button"
                   variant="bronze"
                   size="sm"
@@ -90,7 +104,13 @@ export const ModifierListEditor = (props: {
         </For>
       </Show>
       <div>
-        <Button type="button" variant="silver" size="sm" onClick={addModifier}>
+        <Button
+          id={addId()}
+          type="button"
+          variant="silver"
+          size="sm"
+          onClick={addModifier}
+        >
           Add Modifier
         </Button>
       </div>
