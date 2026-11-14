@@ -14,13 +14,13 @@ export function HomeTutorial(props: {
 }): JSX.Element {
   return (
     <section
-      class="ground-dark texture-wood-7 edge-top edge-bottom flex flex-col gap-6 bg-green-earth px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-foreground"
+      class="container mx-auto flex flex-col gap-6 px-[clamp(1rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)]"
       aria-labelledby="home-tutorial-heading"
     >
-      <div class="flex max-w-160 flex-col gap-3">
+      <div class="record flex max-w-160 flex-col gap-3 rounded-sm p-6">
         <h2
           id="home-tutorial-heading"
-          class="m-0 font-display text-[clamp(1.4rem,2.8vw,1.85rem)] tracking-wide text-foreground"
+          class="m-0 font-display text-[clamp(1.4rem,2.8vw,1.85rem)] tracking-wide text-minium"
         >
           Local tutorial mode
         </h2>
@@ -42,8 +42,10 @@ export function HomeTutorial(props: {
         </div>
       </div>
       <Show when={props.hasGameState()}>
-        <div class="@container-size mx-auto flex h-[min(70vh,36rem)] w-full max-w-3xl animate-rise flex-col justify-center motion-reduce:animate-none">
-          <BoardComponent board={props.board} cells={props.cells} />
+        <div class="raised texture-wood-7 mx-auto w-full max-w-3xl animate-rise rounded-md bg-wood p-4 motion-reduce:animate-none">
+          <div class="@container-size flex h-[min(70vh,36rem)] w-full flex-col justify-center">
+            <BoardComponent board={props.board} cells={props.cells} />
+          </div>
         </div>
       </Show>
     </section>

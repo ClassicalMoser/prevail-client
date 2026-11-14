@@ -701,8 +701,8 @@
   --color-minium: oklch(0.42 0.11 32);
   /* Oiled wood, darkened with use. Furniture, never a page ground. Bare wood carries no lettering. */
   --color-wood: oklch(0.38 0.055 55);
-  /* Green earth, the painter's ground: wood painted with it carries light letters. */
-  --color-green-earth: oklch(0.38 0.04 150);
+  /* Hide blacked with iron gall, short of black: a dark ground with almost no hue. Light letters. */
+  --color-sable: oklch(0.3 0.025 60);
   /* Undyed hide, pale: what stands in for parchment. Dark letters. */
   --color-leather: oklch(0.85 0.04 75);
   /* Shellfish purple: the dear dye. Light letters. */
