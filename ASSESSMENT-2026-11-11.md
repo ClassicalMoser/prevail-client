@@ -38,14 +38,16 @@ Every port has a double in `src/testing` (`@testing`), importable by specs only.
 
 ## Look and feel
 
-The material vocabulary is decided: the app bar on dark stone, catalogs on cloth, card forms on buff leather, the table and the army shelves on wood, the play bars on leather, actions on iron and bronze plates, gold for the one invitation. Buttons hold to it everywhere (`Button`'s `bronze`, `iron`, `gold`). Cards now do too (`Card`'s `surface`: paper, leather, wood; paper by default, never flat).
+The material vocabulary is decided: the app bar on dark stone, catalogs and notices on limestone, card forms and filter panels on buff leather, the table and the army shelves on wood, army rows and the play bars on leather, actions on iron and bronze plates, gold for the one invitation. Paper is only a printed card and the select list. Edges are shade, not strokes: panels are `raised`, fields are `sunk`, dividers are grooves. Buttons hold to it everywhere (`Button`'s `bronze`, `iron`, `gold`). Cards do too (`Card`'s `surface`: notice, leather, wood; required, never flat).
 
 Open:
 
-- **The rest of the base components are still the vega preset**: `Input`, `Checkbox`, `Badge`, `Separator`. Inputs and the `Select` trigger sit on `bg-paper-deep`; checkboxes and badges have no material. The card browser's initiative badges show it.
+- **`Badge` is still the vega preset**, and so are `Button`'s flat variants (`default`, `ghost`): "← Armies", "Archive", the name control. They need a material for a secondary action.
+- **Selection rings on card thumbs** (`published-card-thumb`, `face-down-card-thumb`) are strokes that carry state. They stay until selection has a material form.
+- **The card backs' bronze edge** (`CardBackPile`, `useCardFlights`) is a stroke by design: a gilt edge on the printed back.
 - **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `iron`.
 - **The play bars spell their leather by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` now does.
-- Only the public pages (home, cards, the admin sign-in) were seen in a browser during this pass. The editors, lobby, armies and the table sit behind Auth0, so the paper surface's faint weave on the editor pages' cards has not been looked at.
+- Only the public pages (home, cards, the admin sign-in) were seen in a browser during this pass. The editors, lobby, armies and the table sit behind Auth0, so the wells, raised panels, and grooves on those pages have not been looked at.
 
 ## Open: marks in the code
 

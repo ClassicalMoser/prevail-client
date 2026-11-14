@@ -61,6 +61,14 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 - No page stylesheet. Utilities on the element, tokens from `src/styles/app.css`
 - Text and its background meet WCAG AA contrast: 4.5:1 for body text, 3:1 for large text and UI boundaries
 
+## Materials
+
+- Every surface is a material: stone, wood, leather, metal, or cloth. A texture is a baked tier; pick the tier, never add an opacity
+- An edge is shade, not a stroke. A panel is `raised`, a field is `sunk`, a divider is a `groove-*`. No `border` or `ring` for structure. Focus rings stay
+- Paper only where the thing is paper: a printed card, the select list. It is not a default ground
+- Lighting is gradient layers under the texture, never an inset shadow, so the grain carves it
+- A lit surface is square. A round one lights with radial gradients
+
 ## Layout
 
 - Intrinsic first. Flex and grid that adapt to their space
