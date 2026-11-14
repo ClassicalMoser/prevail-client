@@ -160,7 +160,12 @@ export const ArmyCompositionPanel = (props: {
             class="flex flex-col gap-2"
             aria-labelledby="army-units-heading"
           >
-            <h3 id="army-units-heading" class="text-sm font-medium">
+            <h3
+              id="army-units-heading"
+              data-list-heading
+              tabindex="-1"
+              class="text-sm font-medium outline-none"
+            >
               Units
             </h3>
             <Show
@@ -184,7 +189,12 @@ export const ArmyCompositionPanel = (props: {
             class="flex flex-col gap-2"
             aria-labelledby="army-commands-heading"
           >
-            <h3 id="army-commands-heading" class="text-sm font-medium">
+            <h3
+              id="army-commands-heading"
+              data-list-heading
+              tabindex="-1"
+              class="text-sm font-medium outline-none"
+            >
               Command cards
             </h3>
             <Show

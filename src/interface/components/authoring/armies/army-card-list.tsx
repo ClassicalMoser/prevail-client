@@ -68,12 +68,20 @@ const unitNamesById = (
 /**
  * When a row that held focus leaves the list, focus goes to the name of the
  * row now in its place, or the one before it when it was the last, rather
- * than falling to the page.
+ * than falling to the page. When no row is left, the list itself is gone, so
+ * focus goes to the heading of the section that held it (`data-list-heading`).
  */
-const focusRowAt = (list: HTMLUListElement, index: number): void => {
-  const rows = list.children;
-  const row = rows.item(index) ?? rows.item(rows.length - 1);
-  row?.querySelector<HTMLElement>('button')?.focus();
+const focusRowAt = (
+  list: HTMLUListElement,
+  section: Element | null,
+  index: number,
+): void => {
+  const rows = list.isConnected ? list.children : undefined;
+  const row = rows?.item(index) ?? rows?.item(rows.length - 1);
+  const target =
+    row?.querySelector<HTMLElement>('button') ??
+    section?.querySelector<HTMLElement>('[data-list-heading]');
+  target?.focus();
 };
 
 /**
@@ -133,8 +141,9 @@ const ArmyCardList = (props: {
             if (!held || host === undefined) {
               return;
             }
+            const section = host.closest('section');
             queueMicrotask(() => {
-              focusRowAt(host, at);
+              focusRowAt(host, section, at);
             });
           });
           return (
