@@ -17,7 +17,6 @@ import {
 } from '@application';
 import type { CommandCardBrowseQuery } from '@application';
 import {
-  Button,
   Card,
   CardContent,
   CardList,
@@ -26,6 +25,7 @@ import {
 } from '@interface/components';
 import type { CardGalleryItem } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
+import { Tabs } from '@kobalte/core/tabs';
 import { Link } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -33,6 +33,13 @@ import {
   CardBrowserAuthoring,
   UnpublishedCardList,
 } from './CardBrowserAuthoring';
+
+/*
+ * A fore-edge tab, in its folio's dye. The chosen tab joins the folio: no
+ * lower edge, no shadow, full height. The other sits lower and in shade.
+ */
+const tabClass =
+  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
 
 const sortByName = <T extends { name: string }>(cards: readonly T[]): T[] =>
   [...cards].toSorted((left, right) => left.name.localeCompare(right.name));
@@ -111,43 +118,14 @@ export function CardBrowserPage(): JSX.Element {
       ? commandCards.error?.message
       : unitCards.error?.message;
 
-  return (
-    <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
-          <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
-            Current legal command and unit cards. Click a name to pin that card
-            at full size. Edit stays a separate action.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant={kind() === 'command' ? 'bronze' : 'iron'}
-            size="sm"
-            aria-pressed={kind() === 'command'}
-            onClick={() => {
-              setKind('command');
-            }}
-          >
-            Command
-          </Button>
-          <Button
-            type="button"
-            variant={kind() === 'unit' ? 'bronze' : 'iron'}
-            size="sm"
-            aria-pressed={kind() === 'unit'}
-            onClick={() => {
-              setKind('unit');
-            }}
-          >
-            Unit
-          </Button>
-          <CardBrowserAuthoring kind={kind} />
-        </div>
-      </div>
-
+  /*
+   * The folio: the leather the cards are kept on, dyed for its kind. Its
+   * tab is the same dye, so choosing a kind recolours the whole book.
+   */
+  const folio = (): JSX.Element => (
+    <div
+      class={`raised ground-dark texture-leather-15 flex flex-col gap-4 rounded-md rounded-tl-none p-4 ${kind() === 'command' ? 'bg-woad' : 'bg-purple'}`}
+    >
       <Show when={kind() === 'command'}>
         <CommandCardBrowseBar
           idPrefix="command-card"
@@ -270,6 +248,40 @@ export function CardBrowserPage(): JSX.Element {
         </Show>
       </Show>
       <UnpublishedCardList kind={kind} currentIds={currentIds} />
+    </div>
+  );
+  return (
+    <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
+          <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
+            Current legal command and unit cards. Click a name to pin that card
+            at full size. Edit stays a separate action.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <CardBrowserAuthoring kind={kind} />
+        </div>
+      </div>
+
+      <Tabs
+        value={kind()}
+        onChange={(value) => {
+          setKind(value === 'unit' ? 'unit' : 'command');
+        }}
+      >
+        <Tabs.List aria-label="Card kind" class="flex items-end gap-1">
+          <Tabs.Trigger value="command" class={`${tabClass} bg-woad`}>
+            Command cards
+          </Tabs.Trigger>
+          <Tabs.Trigger value="unit" class={`${tabClass} bg-purple`}>
+            Unit cards
+          </Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="command">{folio()}</Tabs.Content>
+        <Tabs.Content value="unit">{folio()}</Tabs.Content>
+      </Tabs>
     </main>
   );
 }

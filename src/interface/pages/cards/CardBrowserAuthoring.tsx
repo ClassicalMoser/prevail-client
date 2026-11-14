@@ -55,7 +55,7 @@ function UnpublishedCardList(props: {
         <ul class="flex flex-col gap-2">
           <For each={absent()}>
             {(item) => (
-              <li class="flex items-center justify-between gap-3">
+              <li class="record flex items-center justify-between gap-3 rounded-sm px-3 py-2">
                 <span class="text-sm">{cardListLabel(item)}</span>
                 <Show
                   when={props.kind() === 'command'}

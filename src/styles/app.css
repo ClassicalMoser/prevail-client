@@ -703,6 +703,8 @@
   --color-green-earth: oklch(0.42 0.05 150);
   /* Undyed hide, pale: what stands in for parchment. Dark letters. */
   --color-leather: oklch(0.9 0.025 80);
+  /* Shellfish purple: the dear dye. Light letters. */
+  --color-purple: oklch(0.36 0.09 330);
   /* Kermes: a bright red dye. Cloth that carries a feature, like an initiative. Light letters. */
   --color-kermes: oklch(0.5 0.17 27);
   /* Hide dyed with weld: a light yellow, or in heraldry. A selected row. Dark letters. */
