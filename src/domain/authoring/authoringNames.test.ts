@@ -29,7 +29,9 @@ describe('authoring names', () => {
     expect.hasAssertions();
 
     expect(modifierName({ type: 'attack', value: 1 })).toBe('Attack +1');
-    expect(modifierName({ type: 'defense', value: -2 })).toBe('Defense -2');
+    expect(modifierName({ type: 'defense', value: -2 })).toBe(
+      'Defense \u22122',
+    );
     expect(modifierName({ type: 'speed', value: 0 })).toBe('Speed 0');
   }, 1000);
 });

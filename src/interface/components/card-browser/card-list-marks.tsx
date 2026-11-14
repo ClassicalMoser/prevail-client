@@ -32,12 +32,13 @@ function markClass(role: CardListRole): string {
  * spacing scale. Every row in a list has the same parts at the same sizes,
  * and none sizes to its content, so all the rows, and the headings over
  * them, wrap at the same points and stay aligned at any width.
- * - The name and a phrase start from a set width and share what is left
+ * - The name keeps a set width; a phrase starts from one and shares what is
+ *   left, each of its facts on a line of its own
  * - A figure takes one cell (`--spacing(12)`), centred
  * - Figures take a cell each, side by side; when the row is too narrow for
  *   all of them they wrap within their group, still on the same cells
  */
-const nameClass = 'min-w-0 grow basis-40';
+const nameClass = 'min-w-0 shrink-0 basis-40';
 
 const groupClass = (heading: CardListHeading): string => {
   if (heading.kind === 'figure') {
@@ -46,7 +47,7 @@ const groupClass = (heading: CardListHeading): string => {
   if (heading.kind === 'figures') {
     return 'grid min-w-0 shrink grid-cols-[repeat(auto-fill,--spacing(12))] justify-items-center gap-y-1';
   }
-  return 'min-w-0 grow basis-56';
+  return 'flex min-w-0 grow basis-48 flex-col gap-0.5';
 };
 
 /** A figures group's full width: one cell per slot. */

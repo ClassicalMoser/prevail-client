@@ -17,7 +17,7 @@ import {
  * query hides the headings where a list is too narrow for them to help
  * (below split); there, a phrase that needs it carries its lead word.
  */
-const partsClass = 'flex flex-wrap items-center gap-x-6 gap-y-2';
+const partsClass = 'flex flex-wrap items-center gap-x-5 gap-y-2';
 
 /** The parts of a row in order: the name, each group, and the cost. */
 const CardRowParts = (props: {

@@ -25,8 +25,12 @@ function modifierName(modifier: Modifier): string {
   const stat =
     statModifierChoices.find((choice) => choice.value === modifier.type)
       ?.label ?? modifier.type;
-  const sign = modifier.value > 0 ? '+' : '';
-  return `${stat} ${sign}${modifier.value}`;
+  // A true minus, not a hyphen, so a negative change reads as one.
+  const signed =
+    modifier.value < 0
+      ? `\u2212${Math.abs(modifier.value)}`
+      : `${modifier.value > 0 ? '+' : ''}${modifier.value}`;
+  return `${stat} ${signed}`;
 }
 
 export { modifierName, removeChoiceName, unitTypeChoices };
