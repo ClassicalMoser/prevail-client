@@ -26,7 +26,10 @@ Components are PascalCase (`PlayPage.tsx`). Other modules are camelCase (`combat
 
 ## TypeScript
 
-The project is strict. Do not use a type assertion (`as`, `!`) or `@ts-ignore`. The exception is a test that must pass a value the type forbids, and only in a `*.test.ts` file, with a comment on that line saying why.
+The project is strict. Do not use a type assertion (`as`, `!`) or `@ts-ignore`. There are two exceptions:
+
+- A test that must pass a value the type forbids, only in a `*.test.ts` file, with a comment on that line saying why
+- A Kobalte primitive's polymorphic props, narrowed to the default element so `splitProps` can read them (`splitProps(props as ButtonProps, …)`). This is Kobalte's own documented pattern: TypeScript cannot split props generic over the element. Only in a primitive in `src/interface/components` that wraps a Kobalte part, and only on that call
 
 Game shapes and rule schemas come from `@classicalmoser/prevail-rules`. Wire shapes come from `@classicalmoser/prevail-contracts`. Do not redeclare either beside the import.
 

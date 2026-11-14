@@ -60,7 +60,7 @@ type ButtonProps<T extends ValidComponent = 'button'> = PolymorphicProps<
 const Button = <T extends ValidComponent = 'button'>(
   props: ButtonProps<T>,
 ): JSX.Element => {
-  // TODO(composition): STYLE.md forbids type assertions; this is Kobalte's polymorphic-props pattern, also in checkbox and separator. Settle whether the pattern is an allowed exception.
+  // Kobalte's polymorphic-props narrowing, the one assertion STYLE.md allows a primitive.
   const [local, others] = splitProps(props as ButtonProps, [
     'variant',
     'size',
