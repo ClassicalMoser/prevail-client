@@ -5,7 +5,6 @@ import {
 import {
   commandCardFaceDetail,
   unitCardFaceDetail,
-  cardListGroups,
   cardListHeading,
   commandCardListMarks,
   unitCardListMarks,
@@ -161,7 +160,6 @@ export {
   cardsAbsentFromCurrent,
   commandCardFaceDetail,
   unitCardFaceDetail,
-  cardListGroups,
   cardListHeading,
   commandCardListMarks,
   unitCardListMarks,

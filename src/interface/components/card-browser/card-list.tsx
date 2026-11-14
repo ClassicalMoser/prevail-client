@@ -1,14 +1,6 @@
-import { cardListGroups } from '@application';
 import type { CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
-import {
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
@@ -138,9 +130,6 @@ const CardList = (props: {
     clearWatch();
   });
 
-  // The fact columns every row of this list shares.
-  const groups = createMemo(() => cardListGroups(props.cards() ?? []));
-
   const activeCard = (): CardListItem | undefined => {
     const id = activeId();
     if (id === undefined) {
@@ -204,7 +193,7 @@ const CardList = (props: {
           </aside>
         )}
       </Show>
-      <CardRows groups={groups()}>
+      <CardRows kind={props.kind}>
         <For each={props.cards()}>
           {(card) => {
             onCleanup(() => {
@@ -217,7 +206,7 @@ const CardList = (props: {
               <CardListRow
                 name={card.name}
                 marks={card.marks}
-                groups={groups()}
+                kind={props.kind}
                 pinned={activeId() === card.id}
                 controls={PINNED_CARD_ID}
                 onPin={() => {

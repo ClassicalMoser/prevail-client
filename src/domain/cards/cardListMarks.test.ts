@@ -4,7 +4,6 @@ import {
 } from '@classicalmoser/prevail-rules/sampleValues';
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import {
-  cardListGroups,
   cardListHeading,
   commandCardListMarks,
   unitCardListMarks,
@@ -109,8 +108,8 @@ describe('card list marks', () => {
     expect(details).toStrictEqual([
       'Move 3 units',
       'Attack +1 · Melee or Shock within 2',
-      'Any unit',
       'Defense +1 · Velites',
+      'Any unit',
     ]);
   }, 1000);
 
@@ -138,32 +137,33 @@ describe('card list marks', () => {
     );
   }, 1000);
 
-  it('gives a list the fact columns its rows use, in row order, without cost', () => {
+  it("splits a unit row's stats into offense and defense, morale last", () => {
     expect.hasAssertions();
-    const plain = unitCardListMarks({ ...tempUnits[0], traits: [] });
-    const counted = unitCardListMarks(
-      { ...tempUnits[0], traits: ['melee'] },
-      2,
-    );
+    const marks = unitCardListMarks(tempUnits[0]);
+    const half = (group: string): string[] =>
+      marks.filter((mark) => mark.group === group).map((mark) => mark.icon);
 
-    expect(cardListGroups([{ marks: plain }])).toStrictEqual(['stats']);
-    expect(
-      cardListGroups([{ marks: plain }, { marks: counted }]),
-    ).toStrictEqual(['traits', 'stats', 'count']);
+    expect(half('offense')).toStrictEqual([
+      'attack',
+      'range',
+      'speed',
+      'flexibility',
+    ]);
+    expect(half('defense')).toStrictEqual([
+      'reverse',
+      'retreat',
+      'rout',
+      'morale',
+    ]);
   }, 1000);
 
-  it('heads every group in words, and says how much room its facts take', () => {
+  it('gives each group a heading, and a lead where its facts need one', () => {
     expect.hasAssertions();
 
-    expect(cardListHeading('stats')).toStrictEqual({
-      text: 'Stats',
-      kind: 'figures',
-      slots: 8,
-    });
+    expect(cardListHeading('offense')).toStrictEqual({ text: 'Attack & move' });
     expect(cardListHeading('round')).toStrictEqual({
       text: 'Round effect',
-      kind: 'phrase',
-      lead: 'Round:',
+      lead: 'Round',
     });
   }, 1000);
 });

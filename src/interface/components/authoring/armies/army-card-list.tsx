@@ -1,9 +1,5 @@
 import type { CardListMark } from '@application';
-import {
-  cardListGroups,
-  commandCardListMarks,
-  unitCardListMarks,
-} from '@application';
+import { commandCardListMarks, unitCardListMarks } from '@application';
 import type {
   CommandCard,
   UnitCount,
@@ -105,8 +101,8 @@ const ArmyCardList = (props: {
   let list: HTMLUListElement | undefined;
 
   const ids = createMemo(() => props.cards().map((card) => card.id));
-  // The fact columns every row of this list shares.
-  const groups = createMemo(() => cardListGroups(props.cards()));
+  // Every card in one list is the same kind, so the first says the list's layout.
+  const kind = (): PublishedCardKind => props.cards()[0]?.kind ?? 'unit';
   const byId = createMemo(
     () => new Map(props.cards().map((card) => [card.id, card])),
   );
@@ -116,7 +112,7 @@ const ArmyCardList = (props: {
   };
 
   return (
-    <CardRows groups={groups()} listRef={rememberList}>
+    <CardRows kind={kind()} listRef={rememberList}>
       <For each={ids()}>
         {(id, index) => {
           const first = byId().get(id);
@@ -153,7 +149,7 @@ const ArmyCardList = (props: {
             <CardListRow
               name={card().name}
               marks={card().marks}
-              groups={groups()}
+              kind={card().kind}
               pinned={pinned()}
               controls={ARMY_PINNED_CARD_ID}
               onPin={() => {

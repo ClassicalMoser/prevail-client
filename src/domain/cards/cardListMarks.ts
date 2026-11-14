@@ -29,69 +29,49 @@ type CardListIcon =
 type CardListRole = 'initiative' | 'commit' | 'detail' | 'stat' | 'cost';
 
 /**
- * Which group of the row a fact sits in. Facts in one group belong together
- * and wrap together; the same group lines up down a list, under its heading.
- * - `initiative` — the card's initiative
- * - `commit` — the stats its commit boosts
- * - `traits` — a unit's traits
- * - `stats` — a unit's morale and printed stats
- * - `command` — the command, and what it changes for whom
- * - `support` — the units the card supports
- * - `round` — the round effect
- * - `count` — copies in an army
- * - `cost` — the cost, at the row's end
+ * Which part of a row a fact belongs to. A command row is its identity
+ * (initiative, commit, cost, beside the name) and its effects (command,
+ * round effect, support), which travel together. A unit row is its traits,
+ * its stats in two halves that never split (offense: attack, range, speed,
+ * flexibility; defense: reverse, retreat, rout, morale), its copies in an
+ * army, and its cost.
  */
 type CardListGroup =
   | 'initiative'
   | 'commit'
-  | 'traits'
-  | 'stats'
   | 'command'
-  | 'support'
   | 'round'
+  | 'support'
+  | 'traits'
+  | 'offense'
+  | 'defense'
   | 'count'
   | 'cost';
 
-/** The order the groups take across a row. */
-const cardListGroupOrder: readonly CardListGroup[] = [
-  'initiative',
-  'commit',
-  'traits',
-  'stats',
-  'command',
-  'support',
-  'round',
-  'count',
-  'cost',
-];
-
 /**
- * A group's heading, and what its facts are, which decides the room the
- * group takes in the row:
- * - `figure` — one number
- * - `figures` — up to `slots` icons or numbers, each in an equal cell
- * - `phrase` — words, which take the room that is left
- * `lead` is said before the facts where the list shows no headings, for a
- * group whose phrase would not say what it is.
+ * A group's heading, for a list wide enough to show headings, and its lead:
+ * the word it carries where there are none, if its facts would not say what
+ * they are on their own.
  */
-type CardListHeading =
-  | { text: string; kind: 'figure'; lead?: undefined }
-  | { text: string; kind: 'figures'; slots: number; lead?: undefined }
-  | { text: string; kind: 'phrase'; lead?: string };
+interface CardListHeading {
+  text: string;
+  lead?: string;
+}
 
 const headings: Record<CardListGroup, CardListHeading> = {
-  initiative: { text: 'Initiative', kind: 'figure' },
-  commit: { text: 'Commit', kind: 'figures', slots: 2 },
-  traits: { text: 'Traits', kind: 'phrase' },
-  stats: { text: 'Stats', kind: 'figures', slots: 8 },
-  command: { text: 'Command', kind: 'phrase' },
-  support: { text: 'Support', kind: 'phrase' },
-  round: { text: 'Round effect', kind: 'phrase', lead: 'Round:' },
-  count: { text: 'Copies', kind: 'figure' },
-  cost: { text: 'Cost', kind: 'figure' },
+  initiative: { text: 'Initiative' },
+  commit: { text: 'Commit', lead: 'Commit' },
+  command: { text: 'Command' },
+  round: { text: 'Round effect', lead: 'Round' },
+  support: { text: 'Support', lead: 'Support' },
+  traits: { text: 'Traits' },
+  offense: { text: 'Attack & move' },
+  defense: { text: 'Defense & morale' },
+  count: { text: 'Copies', lead: 'Copies' },
+  cost: { text: 'Cost', lead: 'Cost' },
 };
 
-/** The heading over a group, and the kind of facts it holds. */
+/** The heading over a group, and its lead where there are no headings. */
 function cardListHeading(group: CardListGroup): CardListHeading {
   return headings[group];
 }
@@ -238,7 +218,6 @@ const commandCardListMarks = (
     ...commits,
     detail('command', command),
     ...(commandEffect === '' ? [] : [detail('command', commandEffect)]),
-    detail('support', support),
     ...(roundEffect === ''
       ? []
       : [
@@ -247,6 +226,7 @@ const commandCardListMarks = (
             label: `Round effect: ${roundEffect}`,
           },
         ]),
+    detail('support', support),
     {
       role: 'cost',
       group: 'cost',
@@ -260,18 +240,18 @@ const commandCardListMarks = (
 
 /**
  * Facts a unit row can show without opening the face: its traits in words,
- * then morale and each printed stat with its icon, including rout.
+ * then each stat with its icon, offense then defense, morale last.
  */
 const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
-  const stats: readonly [CardListIcon, string, number][] = [
-    ['morale', 'Morale', unit.morale],
-    ['attack', 'Attack', unit.stats.attack],
-    ['range', 'Range', unit.stats.range],
-    ['speed', 'Speed', unit.stats.speed],
-    ['flexibility', 'Flexibility', unit.stats.flexibility],
-    ['reverse', 'Reverse', unit.stats.reverse],
-    ['retreat', 'Retreat', unit.stats.retreat],
-    ['rout', 'Rout', unit.stats.rout],
+  const stats: readonly [CardListGroup, CardListIcon, string, number][] = [
+    ['offense', 'attack', 'Attack', unit.stats.attack],
+    ['offense', 'range', 'Range', unit.stats.range],
+    ['offense', 'speed', 'Speed', unit.stats.speed],
+    ['offense', 'flexibility', 'Flexibility', unit.stats.flexibility],
+    ['defense', 'reverse', 'Reverse', unit.stats.reverse],
+    ['defense', 'retreat', 'Retreat', unit.stats.retreat],
+    ['defense', 'rout', 'Rout', unit.stats.rout],
+    ['defense', 'morale', 'Morale', unit.morale],
   ];
   const marks: CardListMark[] = [];
   if (unit.traits.length > 0) {
@@ -281,10 +261,10 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
       label: `Traits: ${traits.join(', ')}`,
     });
   }
-  for (const [icon, name, value] of stats) {
+  for (const [group, icon, name, value] of stats) {
     marks.push({
       role: 'stat',
-      group: 'stats',
+      group,
       icon,
       text: String(value),
       label: `${name} ${value}`,
@@ -309,26 +289,9 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
   return marks;
 };
 
-/**
- * The groups a list's rows use, in row order, without cost: the columns its
- * facts take. A group no row in the list has takes no column.
- */
-function cardListGroups(
-  cards: readonly { marks: readonly CardListMark[] }[],
-): CardListGroup[] {
-  const present = new Set(
-    cards.flatMap((card) => card.marks.map((mark) => mark.group)),
-  );
-  const groups = cardListGroupOrder.filter(
-    (group) => group !== 'cost' && present.has(group),
-  );
-  return groups;
-}
-
 export {
   type CardListGroup,
   type CardListHeading,
-  cardListGroups,
   cardListHeading,
   type CardListIcon,
   type CardListMark,

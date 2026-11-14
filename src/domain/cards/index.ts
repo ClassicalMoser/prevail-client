@@ -23,7 +23,6 @@ export {
 export type { CommandCardBrowseQuery } from './browseCommandCards';
 export { commandCardFaceDetail, unitCardFaceDetail } from './cardFaceDetail';
 export {
-  cardListGroups,
   cardListHeading,
   commandCardListMarks,
   unitCardListMarks,
