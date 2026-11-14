@@ -32,6 +32,7 @@ export const UnitCardTraitsSection = (props: {
       </CardHeader>
       <CardContent>
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {/* TODO(wrong): a group of checkboxes with no fieldset or legend (UI.md Elements); its name is a CardTitle. Settle with a fieldset whose legend is the title. */}
           <For each={traitChoices}>
             {(choice) => (
               <label class="flex items-center gap-2 text-sm">

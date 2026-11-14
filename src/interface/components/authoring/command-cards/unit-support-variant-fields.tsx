@@ -42,6 +42,7 @@ export const UnitSupportVariantFields = (props: {
     );
   };
 
+  // TODO(composition): this meta string is built here from cost and morale (UI.md Names: the interface renders the string it is given).
   return (
     <>
       <Show when={traitSupport()}>
@@ -70,6 +71,7 @@ export const UnitSupportVariantFields = (props: {
               fallback={
                 <Show when={unitSupport().unitTypeId.length > 0}>
                   <p class="text-muted-foreground text-xs">
+                    {/* TODO(wrong): an internal id is shown to the player (UI.md Names). */}
                     Selected id{' '}
                     <span class="font-mono">{unitSupport().unitTypeId}</span> is
                     not in the current catalog.

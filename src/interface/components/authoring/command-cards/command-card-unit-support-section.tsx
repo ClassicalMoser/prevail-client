@@ -12,6 +12,7 @@ import {
 } from '@interface/card';
 import { UnitSupportEditor } from './unit-support-editor';
 
+// TODO(composition): overflow-visible! overrides Card's overflow-hidden with no reason given; presumably so the thumb preview can escape the card.
 export const CommandCardUnitSupportSection = (props: {
   card: Accessor<CommandCard>;
   onChange: (card: CommandCard) => void;

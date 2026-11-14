@@ -121,6 +121,7 @@ export const PublishedCardThumb = (props: {
           </div>
         }
       >
+        {/* TODO(wrong): the button holds block content (p, and the face's div), and its name says the card twice, from the image alt and the caption. Its only caller picks one unit type from many: a radio group, not aria-pressed, and selection and hover are drawn with ring-2, a ring for state (MATERIALS.md Controls). Settle as a radio group, selected dyed weld. */}
         <button
           type="button"
           disabled={props.disabled}

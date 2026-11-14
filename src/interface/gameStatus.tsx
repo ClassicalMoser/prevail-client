@@ -15,6 +15,7 @@ function formatPhaseSummary(summary: PhaseSummary | undefined): string {
   return label;
 }
 
+// TODO(wrong): aria-labelledby does nothing on a plain div (UI.md ARIA). Settle by rendering the card as a section.
 export const GameStatus = (props: {
   hasGameState: Accessor<boolean>;
   roundNumber: Accessor<number | undefined>;

@@ -58,6 +58,7 @@ export function ArmyEditorPage(): JSX.Element {
     editor.removeCommandCardById(id);
   };
 
+  // TODO(wrong): load and save failures show the raw error message in a notice with no status role, so they are neither in the player's words nor announced. Settle with application messages and the page's live region.
   return (
     <main class="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
       {/*
@@ -70,6 +71,7 @@ export function ArmyEditorPage(): JSX.Element {
           to="/armies"
           class={buttonVariants({ variant: 'bronze', size: 'sm' })}
         >
+          {/* TODO(wrong): the arrow is read aloud ("left arrow Armies"). Settle by hiding the glyph from assistive technology. */}
           ← Armies
         </Link>
         <Show when={editor.draft()}>

@@ -73,6 +73,7 @@ export function UnitCardEditorPage(): JSX.Element {
                 onPreview={editor.preview}
               />
 
+              {/* TODO(wrong): validation errors are a page-level list: no field gets aria-invalid or aria-describedby, nothing is announced, and focus stays put after a failed Publish. There is no <form>, so Enter does nothing. Settle with field-level errors from application, the page's live region, and whether Enter publishes. */}
               <Show when={editor.validationErrors().length > 0}>
                 <Card surface="notice">
                   <CardContent class="py-6">

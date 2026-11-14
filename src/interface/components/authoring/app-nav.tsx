@@ -6,6 +6,7 @@ import type { JSX } from 'solid-js';
 
 const navLinkClass = 'text-sm font-medium text-side-white';
 
+// TODO(misleading): the bar is a madder cloth banner (texture-fabric-30 bg-madder), not a stone lintel, and its arris is edge-square, not shade along the bottom.
 /** Dark stone lintel. Shade only along the bottom. Type on it is white. */
 export const AppNav = (): JSX.Element => {
   const auth = useAuth();

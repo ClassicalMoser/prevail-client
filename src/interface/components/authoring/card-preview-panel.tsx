@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../card';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
+/** The editor's preview of the card as it will print, or why it cannot be drawn. */
 export const CardPreviewPanel = (props: {
   svg: Accessor<string | undefined>;
   errorMessage?: Accessor<string | undefined>;

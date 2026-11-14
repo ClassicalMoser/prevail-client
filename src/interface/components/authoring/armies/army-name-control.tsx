@@ -35,6 +35,7 @@ const ArmyNameControl = (props: {
     nameInput = element;
   };
 
+  // TODO(wrong): while the name is being edited the page has no h1. Settle whether the input is labelled as the page's heading or a visually hidden h1 stays.
   return (
     <Show
       when={editing()}

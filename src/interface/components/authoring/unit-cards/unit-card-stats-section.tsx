@@ -36,6 +36,7 @@ export const UnitCardStatsSection = (props: {
         <For each={unitStatChoices}>
           {(choice) => (
             <FormField label={choice.label} for={`unit-stat-${choice.value}`}>
+              {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
               <Input
                 id={`unit-stat-${choice.value}`}
                 type="number"

@@ -34,6 +34,7 @@ export const CommandCardCommandFields = (props: {
         }}
       />
       <FormField label="Number" for="command-number">
+        {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
         <Input
           id="command-number"
           type="number"

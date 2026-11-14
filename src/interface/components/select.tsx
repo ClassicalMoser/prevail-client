@@ -61,6 +61,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       itemComponent={(itemProps) => (
         <SelectPrimitive.Item
           item={itemProps.item}
+          // TODO(wrong): the highlighted option is the listbox's only focus cue, a 12% light wash on black cloth, likely short of 3:1. Settle with a stronger catch of light.
           class="relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:bg-muted"
         >
           <SelectPrimitive.ItemLabel>
@@ -88,6 +89,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         > class="truncate data-placeholder-shown:text-muted-foreground">
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
+        {/* TODO(wrong): the bronze stud keeps its full colour when the select is disabled; metal-plate's dulling matches only a disabled plate itself. */}
         <SelectPrimitive.Icon class="metal-plate metal-bronze grid size-6 shrink-0 place-items-center rounded-sm">
           <ChevronDown class="size-4" />
         </SelectPrimitive.Icon>

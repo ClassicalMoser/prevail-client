@@ -46,6 +46,7 @@ export const CommandCardDiscardModifiersSection = (props: {
       </CardHeader>
       <CardContent>
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {/* TODO(wrong): a group of checkboxes with no fieldset or legend (UI.md Elements); its name is a CardTitle. The cap of two is enforced by disabling the rest and never stated. Settle with a fieldset whose legend is the title, and "Up to two" in the description. */}
           <For each={statModifierChoices}>
             {(choice) => (
               <label class="flex items-center gap-2 text-sm">

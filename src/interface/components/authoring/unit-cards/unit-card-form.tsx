@@ -16,6 +16,7 @@ export const UnitCardForm = (props: {
     <UnitCardArmySection unit={props.unit} onChange={props.onChange} />
 
     <div class="text-muted-foreground text-xs">
+      {/* TODO(wrong): the card's internal id is shown to the player (UI.md Names), lettered on bare plaster (MATERIALS.md Lettering). Settle whether authors need it, and if so on a record. */}
       <p class="text-sm font-medium">CommandCard ID</p>
       <p class="font-mono">{props.unit().id}</p>
     </div>

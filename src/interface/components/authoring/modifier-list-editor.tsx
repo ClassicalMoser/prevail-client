@@ -42,6 +42,7 @@ export const ModifierListEditor = (props: {
         when={props.modifiers().length > 0}
         fallback={<p class="text-muted-foreground text-sm">No modifiers.</p>}
       >
+        {/* TODO(wrong): rows are divs, not a list, and every row repeats Type, Value, and Remove with no modifier in the name. Whether Remove is iron depends on whether removing a modifier from a draft counts as destroying it. */}
         <For each={props.modifiers()}>
           {(modifier, index) => (
             <div class="raised grid gap-3 rounded-lg p-3 sm:grid-cols-[1fr_1fr_auto]">
@@ -58,6 +59,7 @@ export const ModifierListEditor = (props: {
                 label="Value"
                 for={`${props.idPrefix}-modifier-value-${index()}`}
               >
+                {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
                 <Input
                   id={`${props.idPrefix}-modifier-value-${index()}`}
                   type="number"

@@ -45,6 +45,7 @@ export const RestrictionsEditor = (props: {
         for={`${props.idPrefix}-inspiration-range`}
         description="Leave blank for no range restriction."
       >
+        {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
         <Input
           id={`${props.idPrefix}-inspiration-range`}
           type="number"
@@ -107,6 +108,7 @@ export const RestrictionsEditor = (props: {
       </Show>
 
       <Show when={props.restrictions().restrictionType === 'unitType'}>
+        {/* TODO(wrong): unit type restrictions are typed as comma-separated UUIDs, internal values the player should never see (UI.md Names). Settle with a picker like unit support's. */}
         <FormField
           label="Unit type restrictions"
           for={`${props.idPrefix}-unit-restrictions`}

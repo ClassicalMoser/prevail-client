@@ -29,6 +29,7 @@ const noteClass = (ok: boolean): string => {
   return 'text-foreground';
 };
 
+// TODO(wrong): met and unmet differ only by ink (muted against full), a colour-only signal with nothing for a screen reader, and the note strings are built here from budget values (UI.md: names come from application). Settle with application strings that carry the state, and a visible mark for unmet.
 const CompositionNotes = (props: {
   budget: Accessor<ArmyBudgetProjection>;
   isModeValid: Accessor<boolean>;
@@ -75,6 +76,7 @@ const CompositionNotes = (props: {
 );
 
 /**
+ // TODO(misleading): the panel is sable-dyed hide (bg-sable texture-leather-15), not wood.
  * The army as it stands, on a wood panel. The name and army type live in the page bar.
  * Legality stays put. Units and command cards share one scroll.
  * Counts match the browser. The magnified card lives in the page drawer.

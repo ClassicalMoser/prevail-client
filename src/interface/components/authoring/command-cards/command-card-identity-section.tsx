@@ -28,6 +28,7 @@ export const CommandCardIdentitySection = (props: {
       </CardHeader>
       <CardContent class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <FormField label="Name" for="command-card-name">
+          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
           <Input
             id="command-card-name"
             value={props.card().name}
@@ -37,6 +38,7 @@ export const CommandCardIdentitySection = (props: {
           />
         </FormField>
         <FormField label="Version" for="command-card-version">
+          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
           <Input
             id="command-card-version"
             value={props.card().version}

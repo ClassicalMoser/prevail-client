@@ -42,17 +42,18 @@ import {
 import type { ArmyListCard } from './army-card-list';
 import { ArmyUnitBrowseBar } from './army-unit-browse-bar';
 
-/**
- * Catalog beside the roster, on cloth. The page bar chooses units or command cards.
- * Active filters stay put. The catalog scrolls on its own.
- * Counts and add/remove match the army. The magnified card lives in the page drawer.
- */
 /** Units first here: an army is built from its units. Dyes match the card browser. */
 const browserTabs: readonly FolioTab<PublishedCardKind>[] = [
   { value: 'unit', label: 'Units', dye: CARD_KIND_DYES.unit },
   { value: 'command', label: 'Command cards', dye: CARD_KIND_DYES.command },
 ];
 
+// TODO(misleading): the catalog sits on a dyed hide folio, not cloth, and FolioTabs inside it chooses units or command cards, not the page bar.
+/**
+ * Catalog beside the roster, on cloth. The page bar chooses units or command cards.
+ * Active filters stay put. The catalog scrolls on its own.
+ * Counts and add/remove match the army. The magnified card lives in the page drawer.
+ */
 export const ArmyCardBrowser = (props: {
   units: Accessor<UnitCount[]>;
   unitCatalog: Accessor<UnitType[] | undefined>;
@@ -134,6 +135,7 @@ export const ArmyCardBrowser = (props: {
     }
     const trait = traitListed ? query.trait : 'any';
     const unitTypeId = unitListed ? query.unitTypeId : 'any';
+    // TODO(composition): an effect writes the query back to keep it valid; an effective-query memo would be pure. The pin-closing effects here and in army-composition-panel repeat what browserPin and rosterPin already decide; one visible pin derived in army-editor-form would remove both.
     setCommandBrowse({ ...query, trait, unitTypeId });
   });
 

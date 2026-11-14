@@ -8,6 +8,7 @@ type InputProps = ComponentProps<'input'>;
 const Input = (props: InputProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 
+  // TODO(composition): the ink is fixed (text-side-black, placeholder and disabled text-ink-muted), where MATERIALS.md has text read the ground's variables. Every field sits on a light ground today. Settle by reading the variables or by stating that fields stay on light grounds.
   return (
     <input
       data-slot="input"

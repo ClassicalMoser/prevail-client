@@ -32,6 +32,7 @@ export const CommandCardCommandSection = (props: {
         />
 
         <div>
+          {/* TODO(wrong): each sub-group's name is a <p>, not a legend (UI.md Elements: a group of inputs is a fieldset with a legend). */}
           <p class="mb-3 text-sm font-medium">Command restrictions</p>
           <RestrictionsEditor
             idPrefix="command"

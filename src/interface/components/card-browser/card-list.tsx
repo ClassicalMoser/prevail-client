@@ -15,6 +15,7 @@ interface CardListItem {
   marks: readonly CardListMark[];
 }
 
+/** How a row draws each mark: initiative is a raised cloth tag, the rest small muted figures. */
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
     return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
@@ -25,6 +26,7 @@ function markClass(role: CardListRole): string {
   return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums';
 }
 
+/** Put focus back on a card's name in the list, so closing the pinned card does not drop it to the page. */
 function focusCardName(
   buttons: ReadonlyMap<string, HTMLElement>,
   id: string,
@@ -36,6 +38,7 @@ function focusCardName(
   name.focus();
 }
 
+/** Close the pinned card on Escape. Returns the function that stops listening. */
 function listenForEscape(dismiss: () => void): () => void {
   const onKey = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape') {

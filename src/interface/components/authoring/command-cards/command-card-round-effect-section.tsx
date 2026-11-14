@@ -39,6 +39,7 @@ export const CommandCardRoundEffectSection = (props: {
       </CardHeader>
       <CardContent class="grid gap-6">
         <div>
+          {/* TODO(wrong): each sub-group's name is a <p>, not a legend (UI.md Elements: a group of inputs is a fieldset with a legend). */}
           <p class="mb-3 text-sm font-medium">Round effect restrictions</p>
           <RestrictionsEditor
             idPrefix="round-effect"

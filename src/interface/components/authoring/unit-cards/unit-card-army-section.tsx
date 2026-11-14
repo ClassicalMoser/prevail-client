@@ -26,6 +26,7 @@ export const UnitCardArmySection = (props: {
       </CardHeader>
       <CardContent class="grid gap-4 sm:grid-cols-3">
         <FormField label="Cost" for="unit-cost">
+          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
           <Input
             id="unit-cost"
             type="number"
@@ -38,6 +39,7 @@ export const UnitCardArmySection = (props: {
           />
         </FormField>
         <FormField label="Army limit" for="unit-limit">
+          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
           <Input
             id="unit-limit"
             type="number"
@@ -50,6 +52,7 @@ export const UnitCardArmySection = (props: {
           />
         </FormField>
         <FormField label="Morale" for="unit-morale">
+          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
           <Input
             id="unit-morale"
             type="number"

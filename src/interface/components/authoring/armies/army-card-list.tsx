@@ -62,6 +62,7 @@ const unitNamesById = (
   return names;
 };
 
+// TODO(composition): the same as markClass in card-browser/card-list.tsx, and the tag's fixed h-6 holds text (UI.md Layout). Settle with one shared mark renderer.
 const markClass = (role: CardListRole): string => {
   if (role === 'initiative') {
     return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
@@ -85,6 +86,7 @@ const ArmyCardList = (props: {
   action: (card: Accessor<ArmyListCard>) => JSX.Element;
 }): JSX.Element => (
   <ul class="@container flex w-full min-w-0 flex-col gap-1.5">
+    {/* TODO(wrong): Index keys rows by position, so when a middle unit drops to zero the focused − stays put and now belongs to the next unit; a second press decrements the wrong unit. Settle with For keyed by id, and focus placed on removal. */}
     <Index each={props.cards()}>
       {(card) => {
         const pinned = (): boolean =>

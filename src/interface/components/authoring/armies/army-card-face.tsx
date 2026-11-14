@@ -45,6 +45,7 @@ const ArmyCardFace = (props: {
     });
   };
 
+  // TODO(wrong): the drawer's card is an image with no text equivalent, so a screen reader hears only its title. Settle whether the card's text is given beside it.
   return (
     <Dialog
       open={true}

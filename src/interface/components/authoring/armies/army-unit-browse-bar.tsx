@@ -8,6 +8,7 @@ import type { JSX } from 'solid-js';
 import { BrowseFilterMenu } from '@interface/components/card-browser/browse-filter-menu';
 import { Select } from '@interface/select';
 
+/** Sort and filter controls for the army builder's unit catalog, in the filter panel. */
 const ArmyUnitBrowseBar = (props: {
   query: () => ArmyUnitBrowseQuery;
   onSort: (value: string) => void;

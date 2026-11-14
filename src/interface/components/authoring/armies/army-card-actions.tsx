@@ -30,6 +30,7 @@ const commandView = (
  * Zero stays a count. There is no separate add control.
  * Whether the buttons are enabled comes from the action view.
  */
+// TODO(composition): these names are built here from the card name, and Add and Remove carry none, so a list reads "Add, Add, Add" (UI.md Names). Settle with names on ArmyCardAction from application.
 const ArmyUnitCount = (props: {
   name: Accessor<string>;
   count: Accessor<number>;

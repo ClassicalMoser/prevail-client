@@ -13,6 +13,7 @@ import type { Accessor, JSX } from 'solid-js';
 import { Select } from '../select';
 import { BrowseFilterMenu } from './browse-filter-menu';
 
+/** Sort and filter controls for command cards, in the browser's filter panel. The army builder passes its own traits and units. */
 const CommandCardBrowseBar = (props: {
   idPrefix: string;
   query: () => CommandCardBrowseQuery;

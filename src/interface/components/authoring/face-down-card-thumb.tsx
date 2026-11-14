@@ -3,6 +3,7 @@ import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /** Placeholder for a seat-hidden / skip-style card tile. */
+// TODO(wrong): the compact face is sunk with no texture or dye, a flat surface, where a card back is madder (MATERIALS.md); and "Hidden" and "Facedown" are names written here rather than given by application.
 export const FaceDownCardThumb = (props: {
   label?: string;
   meta?: string;
