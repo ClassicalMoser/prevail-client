@@ -1,50 +1,46 @@
-import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
+import type {
+  CommandCard,
+  UnitType,
+} from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-import {
-  Card as UiCard,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@interface/card';
+import { Fieldset, FormSection } from '@interface/fieldset';
 import { ModifierListEditor } from '../modifier-list-editor';
 import { RestrictionsEditor } from '../restrictions-editor';
 import { CommandCardCommandFields } from './command-card-command-fields';
 
+/** The command across the top, then its restrictions and its modifiers side by side. */
 export const CommandCardCommandSection = (props: {
   card: Accessor<CommandCard>;
   onChange: (card: CommandCard) => void;
+  unitCatalog: Accessor<UnitType[] | undefined>;
 }): JSX.Element => {
   const updateCommand = (command: CommandCard['command']): void => {
     props.onChange({ ...props.card(), command });
   };
 
   return (
-    <UiCard surface="leather">
-      <CardHeader>
-        <CardTitle>Command</CardTitle>
-        <CardDescription>Primary command issued by this card.</CardDescription>
-      </CardHeader>
-      <CardContent class="grid gap-6">
-        <CommandCardCommandFields
-          command={() => props.card().command}
-          onChange={updateCommand}
-        />
-
-        <div>
-          {/* TODO(wrong): each sub-group's name is a <p>, not a legend (UI.md Elements: a group of inputs is a fieldset with a legend). */}
-          <p class="mb-3 text-sm font-medium">Command restrictions</p>
+    <FormSection
+      title="Command"
+      id="command-card-command"
+      description="Primary command issued by this card."
+      class="flex flex-col gap-6"
+    >
+      <CommandCardCommandFields
+        command={() => props.card().command}
+        onChange={updateCommand}
+      />
+      <div class="grid items-start gap-6 @2xl:grid-cols-2">
+        <Fieldset legend="Restrictions">
           <RestrictionsEditor
             idPrefix="command"
             restrictions={() => props.card().command.restrictions}
             onChange={(restrictions) => {
               updateCommand({ ...props.card().command, restrictions });
             }}
+            unitCatalog={props.unitCatalog}
           />
-        </div>
-
-        <div>
-          <p class="mb-3 text-sm font-medium">Command modifiers</p>
+        </Fieldset>
+        <Fieldset legend="Modifiers">
           <ModifierListEditor
             idPrefix="command"
             modifiers={() => props.card().command.modifiers}
@@ -52,8 +48,8 @@ export const CommandCardCommandSection = (props: {
               updateCommand({ ...props.card().command, modifiers });
             }}
           />
-        </div>
-      </CardContent>
-    </UiCard>
+        </Fieldset>
+      </div>
+    </FormSection>
   );
 };

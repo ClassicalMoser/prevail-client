@@ -5,7 +5,6 @@ import {
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
 } from './restrictionDraft';
 
 const rangedTraits = (): Restrictions => ({
@@ -114,25 +113,6 @@ describe('restriction drafts', () => {
       inspirationRangeRestriction: 2,
       unitRestrictions: [id],
     });
-  }, 1000);
-
-  it('reads no unit type ids from a blank field', () => {
-    expect.hasAssertions();
-    const ids = unitRestrictionIdsFromInput('  ');
-
-    expect(ids).toStrictEqual([]);
-  }, 1000);
-
-  it('splits and trims a comma-separated unit type field', () => {
-    expect.hasAssertions();
-    const ids = unitRestrictionIdsFromInput(
-      ' 00000000-0000-4000-8000-000000000001, 00000000-0000-4000-8000-000000000002 ',
-    );
-
-    expect(ids).toStrictEqual([
-      '00000000-0000-4000-8000-000000000001',
-      '00000000-0000-4000-8000-000000000002',
-    ]);
   }, 1000);
 
   it('recognizes the three restriction filters', () => {

@@ -45,7 +45,6 @@ import {
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
   gameModeLabel,
   armyLensModes,
   isArmyLensMode,
@@ -63,6 +62,9 @@ import {
   statModifierChoices,
   traitChoices,
   unitStatChoices,
+  modifierName,
+  removeChoiceName,
+  unitTypeChoices,
 } from './authoring';
 import type {
   ArmyUnitBrowseQuery,
@@ -197,7 +199,6 @@ export {
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
   gameModeLabel,
   armyLensModes,
   isArmyLensMode,
@@ -270,5 +271,8 @@ export {
   statModifierChoices,
   traitChoices,
   unitStatChoices,
+  modifierName,
+  removeChoiceName,
+  unitTypeChoices,
   everyUnitFacing,
 };

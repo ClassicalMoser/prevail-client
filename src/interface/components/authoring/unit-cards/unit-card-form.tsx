@@ -5,20 +5,24 @@ import { UnitCardIdentitySection } from './unit-card-identity-section';
 import { UnitCardStatsSection } from './unit-card-stats-section';
 import { UnitCardTraitsSection } from './unit-card-traits-section';
 
+/**
+ * Identity across the top, then two columns: the traits, and the numbers
+ * (stats, then army). On a narrow screen the columns stack, traits first.
+ * The card's id is not shown: it is in the address, and an author never
+ * needs to read it.
+ */
 export const UnitCardForm = (props: {
   unit: Accessor<UnitType>;
   onChange: (unit: UnitType) => void;
 }): JSX.Element => (
-  <div class="grid gap-6">
+  <div class="@container flex flex-col gap-4">
     <UnitCardIdentitySection unit={props.unit} onChange={props.onChange} />
-    <UnitCardTraitsSection unit={props.unit} onChange={props.onChange} />
-    <UnitCardStatsSection unit={props.unit} onChange={props.onChange} />
-    <UnitCardArmySection unit={props.unit} onChange={props.onChange} />
-
-    <div class="text-muted-foreground text-xs">
-      {/* TODO(wrong): the card's internal id is shown to the player (UI.md Names), lettered on bare plaster (MATERIALS.md Lettering). Settle whether authors need it, and if so on a record. */}
-      <p class="text-sm font-medium">Unit card ID</p>
-      <p class="font-mono">{props.unit().id}</p>
+    <div class="grid items-start gap-4 @xl:grid-cols-2">
+      <UnitCardTraitsSection unit={props.unit} onChange={props.onChange} />
+      <div class="@container flex flex-col gap-4">
+        <UnitCardStatsSection unit={props.unit} onChange={props.onChange} />
+        <UnitCardArmySection unit={props.unit} onChange={props.onChange} />
+      </div>
     </div>
   </div>
 );

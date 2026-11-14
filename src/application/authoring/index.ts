@@ -7,7 +7,6 @@ import {
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
   gameModeLabel,
   commandSizeChoices,
   restrictionFilterChoices,
@@ -16,6 +15,9 @@ import {
   statModifierChoices,
   traitChoices,
   unitStatChoices,
+  modifierName,
+  removeChoiceName,
+  unitTypeChoices,
 } from '@authoring';
 import { useCommandCardEditor } from './useCommandCardEditor';
 import { useUnitCardEditor } from './useUnitCardEditor';
@@ -61,7 +63,6 @@ export {
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
   gameModeLabel,
   armyUnitRosterChoices,
   armyUnitRosterFromInput,
@@ -96,4 +97,7 @@ export {
   statModifierChoices,
   traitChoices,
   unitStatChoices,
+  modifierName,
+  removeChoiceName,
+  unitTypeChoices,
 };

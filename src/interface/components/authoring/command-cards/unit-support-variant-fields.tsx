@@ -1,16 +1,19 @@
-import { traitChoices } from '@application';
+import { traitChoices, unitTypeChoices } from '@application';
 import type {
   UnitSupport,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { Combobox } from '@interface/combobox';
 import { Select } from '@interface/select';
-import { PublishedCardThumb } from '../published-card-thumb';
+import { PublishedCardFace } from '../published-card-face';
 
-const catalogGrid =
-  'grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12';
-
+/**
+ * The trait, or the unit card, that a support counts. Unit cards are found by
+ * name: there will be dozens, too many to scan as a grid of thumbs. The
+ * chosen card's face shows beside the picker.
+ */
 export const UnitSupportVariantFields = (props: {
   unitSupport: Accessor<UnitSupport>;
   onChange: (unitSupport: UnitSupport) => void;
@@ -42,7 +45,6 @@ export const UnitSupportVariantFields = (props: {
     );
   };
 
-  // TODO(composition): this meta string is built here from cost and morale (UI.md Names: the interface renders the string it is given).
   return (
     <>
       <Show when={traitSupport()}>
@@ -61,69 +63,50 @@ export const UnitSupportVariantFields = (props: {
 
       <Show when={unitTypeSupport()}>
         {(unitSupport) => (
-          <div class="flex flex-col gap-3">
-            <p class="text-sm font-medium">Unit type</p>
-            <p class="text-muted-foreground text-xs">
-              Pick a current unit card. Hover a thumb to enlarge.
-            </p>
-            <Show
-              when={selectedUnit()}
-              fallback={
-                <Show when={unitSupport().unitTypeId.length > 0}>
+          <Show
+            when={!props.isUnitCatalogLoading()}
+            fallback={
+              <p class="text-muted-foreground text-sm">Loading unit cards…</p>
+            }
+          >
+            <div class="flex items-start gap-4">
+              <div class="flex min-w-0 flex-1 flex-col gap-2">
+                <Combobox
+                  id="unit-support-unit-type"
+                  label="Unit type"
+                  placeholder="Find a unit card"
+                  choices={unitTypeChoices(props.unitCatalog() ?? [])}
+                  value={selectedUnit()?.id}
+                  onChange={(unitTypeId) => {
+                    props.onChange({ ...unitSupport(), unitTypeId });
+                  }}
+                />
+                <Show
+                  when={
+                    unitSupport().unitTypeId.length > 0 &&
+                    selectedUnit() === undefined
+                  }
+                >
                   <p class="text-muted-foreground text-xs">
-                    {/* TODO(wrong): an internal id is shown to the player (UI.md Names). */}
-                    Selected id{' '}
-                    <span class="font-mono">{unitSupport().unitTypeId}</span> is
-                    not in the current catalog.
+                    The chosen unit card is no longer in the catalog. Pick
+                    another.
                   </p>
                 </Show>
-              }
-            >
-              {(unit) => (
-                <p class="text-muted-foreground text-xs">
-                  Selected: <span class="text-foreground">{unit().name}</span>
-                </p>
-              )}
-            </Show>
-            <Show
-              when={!props.isUnitCatalogLoading()}
-              fallback={
-                <p class="text-muted-foreground text-sm">Loading unit cards…</p>
-              }
-            >
-              <Show
-                when={(props.unitCatalog()?.length ?? 0) > 0}
-                fallback={
-                  <p class="text-muted-foreground text-sm">
-                    No current unit cards available.
-                  </p>
-                }
-              >
-                <ul class={catalogGrid}>
-                  <For each={props.unitCatalog() ?? []}>
-                    {(unit) => (
-                      <li>
-                        <PublishedCardThumb
-                          kind="unit"
-                          id={unit.id}
-                          version={unit.version}
-                          name={unit.name}
-                          meta={`${unit.cost}c · m${unit.morale}`}
-                          selected={unit.id === unitSupport().unitTypeId}
-                          onActivate={() => {
-                            props.onChange({
-                              ...unitSupport(),
-                              unitTypeId: unit.id,
-                            });
-                          }}
-                        />
-                      </li>
-                    )}
-                  </For>
-                </ul>
+              </div>
+              <Show when={selectedUnit()}>
+                {(unit) => (
+                  <PublishedCardFace
+                    kind="unit"
+                    id={unit().id}
+                    version={unit().version}
+                    name={unit().name}
+                    size="xs"
+                    class="shrink-0"
+                  />
+                )}
               </Show>
-            </Show>
-          </div>
+            </div>
+          </Show>
         )}
       </Show>
     </>

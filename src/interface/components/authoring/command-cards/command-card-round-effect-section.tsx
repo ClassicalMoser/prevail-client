@@ -1,12 +1,9 @@
-import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
+import type {
+  CommandCard,
+  UnitType,
+} from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-import {
-  Card as UiCard,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@interface/card';
+import { Fieldset, FormSection } from '@interface/fieldset';
 import { ModifierListEditor } from '../modifier-list-editor';
 import { RestrictionsEditor } from '../restrictions-editor';
 import {
@@ -14,9 +11,11 @@ import {
   emptyRoundEffectRestrictions,
 } from './round-effect-defaults';
 
+/** The round's passive effect: its restrictions and its modifiers side by side. */
 export const CommandCardRoundEffectSection = (props: {
   card: Accessor<CommandCard>;
   onChange: (card: CommandCard) => void;
+  unitCatalog: Accessor<UnitType[] | undefined>;
 }): JSX.Element => {
   // Cards may omit roundEffect until the author edits this section.
   const withRoundEffect = (): NonNullable<CommandCard['roundEffect']> =>
@@ -32,37 +31,34 @@ export const CommandCardRoundEffectSection = (props: {
   };
 
   return (
-    <UiCard surface="leather">
-      <CardHeader>
-        <CardTitle>Round effect</CardTitle>
-        <CardDescription>Passive effect for the round.</CardDescription>
-      </CardHeader>
-      <CardContent class="grid gap-6">
-        <div>
-          {/* TODO(wrong): each sub-group's name is a <p>, not a legend (UI.md Elements: a group of inputs is a fieldset with a legend). */}
-          <p class="mb-3 text-sm font-medium">Round effect restrictions</p>
-          <RestrictionsEditor
-            idPrefix="round-effect"
-            restrictions={() =>
-              props.card().roundEffect?.restrictions ??
-              emptyRoundEffectRestrictions()
-            }
-            onChange={(restrictions) => {
-              updateRoundEffect({ restrictions });
-            }}
-          />
-        </div>
-        <div>
-          <p class="mb-3 text-sm font-medium">Round effect modifiers</p>
-          <ModifierListEditor
-            idPrefix="round-effect"
-            modifiers={() => props.card().roundEffect?.modifiers ?? []}
-            onChange={(modifiers) => {
-              updateRoundEffect({ modifiers });
-            }}
-          />
-        </div>
-      </CardContent>
-    </UiCard>
+    <FormSection
+      title="Round effect"
+      id="command-card-round-effect"
+      description="Passive effect for the round."
+      class="grid items-start gap-6 @2xl:grid-cols-2"
+    >
+      <Fieldset legend="Restrictions">
+        <RestrictionsEditor
+          idPrefix="round-effect"
+          restrictions={() =>
+            props.card().roundEffect?.restrictions ??
+            emptyRoundEffectRestrictions()
+          }
+          onChange={(restrictions) => {
+            updateRoundEffect({ restrictions });
+          }}
+          unitCatalog={props.unitCatalog}
+        />
+      </Fieldset>
+      <Fieldset legend="Modifiers">
+        <ModifierListEditor
+          idPrefix="round-effect"
+          modifiers={() => props.card().roundEffect?.modifiers ?? []}
+          onChange={(modifiers) => {
+            updateRoundEffect({ modifiers });
+          }}
+        />
+      </Fieldset>
+    </FormSection>
   );
 };

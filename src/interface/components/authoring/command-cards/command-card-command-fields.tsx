@@ -1,10 +1,10 @@
 import { commandSizeChoices, commandTypeChoices } from '@application';
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-import { FormField } from '@interface/form-field';
-import { Input } from '@interface/input';
+import { NumberField } from '@interface/number-field';
 import { Select } from '@interface/select';
 
+/** Size, type, and number on one line: the command as the card states it. */
 export const CommandCardCommandFields = (props: {
   command: Accessor<CommandCard['command']>;
   onChange: (command: CommandCard['command']) => void;
@@ -14,7 +14,7 @@ export const CommandCardCommandFields = (props: {
   };
 
   return (
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid items-start gap-4 @md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
       <Select
         label="Size"
         id="command-size"
@@ -33,19 +33,16 @@ export const CommandCardCommandFields = (props: {
           update({ type });
         }}
       />
-      <FormField label="Number" for="command-number">
-        {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
-        <Input
-          id="command-number"
-          type="number"
-          min={1}
-          max={10}
-          value={props.command().number}
-          onInput={(event) => {
-            update({ number: Number(event.currentTarget.value) });
-          }}
-        />
-      </FormField>
+      <NumberField
+        id="command-number"
+        label="Number"
+        min={1}
+        max={10}
+        value={props.command().number}
+        onChange={(number) => {
+          update({ number });
+        }}
+      />
     </div>
   );
 };

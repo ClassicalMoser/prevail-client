@@ -2,17 +2,29 @@ import { useUnitCardEditor } from '@application';
 import {
   Card,
   CardContent,
+  CardHeader,
   CardPreviewPanel,
+  CardTitle,
+  DraftErrorSummary,
   EditorToolbar,
   PublishedCardFace,
   UnitCardForm,
   buttonVariants,
+  withDraftErrorFocus,
 } from '@interface/components';
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import { Link, useParams } from '@tanstack/solid-router';
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
+/*
+ * The form takes the main column and the preview stays beside it, so an edit
+ * and its effect on the card are in view together. On a narrow screen the
+ * preview follows the form.
+ *
+ * Enter in a field does not publish: publishing is outward and deliberate, so
+ * it is only ever the Publish button.
+ */
 export function UnitCardEditorPage(): JSX.Element {
   const params = useParams({ from: '/admin/unit-cards/$cardId' });
   const editor = useUnitCardEditor(() => params().cardId);
@@ -24,7 +36,7 @@ export function UnitCardEditorPage(): JSX.Element {
           to="/cards"
           class={buttonVariants({ variant: 'bronze', size: 'sm' })}
         >
-          ← Cards
+          <span aria-hidden="true">←</span> Cards
         </Link>
       </div>
 
@@ -32,20 +44,6 @@ export function UnitCardEditorPage(): JSX.Element {
         when={!editor.isLoading()}
         fallback={<p class="text-muted-foreground">Loading unit card…</p>}
       >
-        <Show when={editor.publishedFace()}>
-          {(face) => (
-            <div class="flex flex-col gap-2">
-              <p class="text-sm font-medium">Published card</p>
-              <PublishedCardFace
-                kind="unit"
-                id={face().id}
-                version={face().version}
-                name={face().name}
-                size="md"
-              />
-            </div>
-          )}
-        </Show>
         <Show
           when={editor.draft()}
           fallback={
@@ -61,7 +59,7 @@ export function UnitCardEditorPage(): JSX.Element {
           {(unit) => (
             <>
               <EditorToolbar
-                title={() => unit().name || 'Untitled Unit Card'}
+                title={() => unit().name || 'Untitled unit card'}
                 subtitle={() =>
                   editor.isNewVersion()
                     ? 'New version (unsaved)'
@@ -69,38 +67,53 @@ export function UnitCardEditorPage(): JSX.Element {
                 }
                 isSaving={() => editor.publish.isPending}
                 isPreviewing={() => editor.previewMutation.isPending}
-                onSave={editor.save}
-                onPreview={editor.preview}
+                onSave={withDraftErrorFocus(
+                  editor.save,
+                  editor.validationErrors,
+                )}
+                onPreview={withDraftErrorFocus(
+                  editor.preview,
+                  editor.validationErrors,
+                )}
               />
 
-              {/* TODO(wrong): validation errors are a page-level list: no field gets aria-invalid or aria-describedby, nothing is announced, and focus stays put after a failed Publish. There is no <form>, so Enter does nothing. Settle with field-level errors from application, the page's live region, and whether Enter publishes. */}
-              <Show when={editor.validationErrors().length > 0}>
-                <Card surface="notice">
-                  <CardContent class="py-6">
-                    <p class="text-destructive text-sm font-medium">
-                      Fix these issues before publishing or previewing:
-                    </p>
-                    <ul class="text-destructive mt-2 list-disc space-y-1 pl-5 text-sm">
-                      <For each={editor.validationErrors()}>
-                        {(message) => <li>{message}</li>}
-                      </For>
-                    </ul>
-                  </CardContent>
-                </Card>
-              </Show>
+              {/* TODO(wrong): no field gets aria-invalid or aria-describedby for its own error: the messages reach the interface without the field they belong to. Settle with each message carrying its field from application. */}
+              <DraftErrorSummary errors={editor.validationErrors} />
 
-              <CardPreviewPanel
-                svg={editor.previewSvg}
-                alt="Unit card preview"
-                errorMessage={editor.previewError}
-              />
-
-              <UnitCardForm
-                unit={unit}
-                onChange={(nextUnit: UnitType) => {
-                  editor.updateDraft(() => nextUnit);
-                }}
-              />
+              <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <UnitCardForm
+                  unit={unit}
+                  onChange={(nextUnit: UnitType) => {
+                    editor.updateDraft(() => nextUnit);
+                  }}
+                />
+                <div class="flex flex-col gap-4 lg:sticky lg:top-4">
+                  <CardPreviewPanel
+                    svg={editor.previewSvg}
+                    alt="Unit card preview"
+                    errorMessage={editor.previewError}
+                  />
+                  <Show when={editor.publishedFace()}>
+                    {(face) => (
+                      <Card surface="leather">
+                        <CardHeader>
+                          <CardTitle>Published card</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <PublishedCardFace
+                            kind="unit"
+                            id={face().id}
+                            version={face().version}
+                            name={face().name}
+                            size="md"
+                            class="mx-auto"
+                          />
+                        </CardContent>
+                      </Card>
+                    )}
+                  </Show>
+                </div>
+              </div>
             </>
           )}
         </Show>

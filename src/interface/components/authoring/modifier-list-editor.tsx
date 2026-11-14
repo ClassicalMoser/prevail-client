@@ -1,12 +1,21 @@
-import { statModifierChoices } from '@application';
+import { modifierName, statModifierChoices } from '@application';
 import type { Modifier } from '@classicalmoser/prevail-rules/domain';
-import { For, Show } from 'solid-js';
+import { Index, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Button } from '../button';
-import { FormField } from '../form-field';
-import { Input } from '../input';
+import { NumberField } from '../number-field';
 import { Select } from '../select';
 
+/**
+ * A card's modifiers, one line each: the stat, the change, and Remove. Each
+ * line is a fieldset named for its modifier ("Attack +1"), so its controls are
+ * read in context without repeating their labels on every line.
+ *
+ * Lines are kept by position (`Index`), not by object: an edit replaces the
+ * modifier object, and keying by object would rebuild the line under the
+ * focus being typed into. Remove is bronze: taking a modifier out of a draft
+ * is undone by adding it back, so it is not destructive.
+ */
 export const ModifierListEditor = (props: {
   idPrefix: string;
   modifiers: Accessor<Modifier[]>;
@@ -52,58 +61,55 @@ export const ModifierListEditor = (props: {
   };
 
   return (
-    <div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-2">
       <Show
         when={props.modifiers().length > 0}
-        fallback={<p class="text-muted-foreground text-sm">No modifiers.</p>}
+        fallback={<p class="text-muted-foreground text-xs">No modifiers.</p>}
       >
-        {/* TODO(wrong): rows are divs, not a list, and every row repeats Type, Value, and Remove with no modifier in the name. Whether Remove is iron depends on whether removing a modifier from a draft counts as destroying it. */}
-        <For each={props.modifiers()}>
-          {(modifier, index) => (
-            <div class="raised grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto]">
-              <Select
-                label="Type"
-                id={`${props.idPrefix}-modifier-type-${index()}`}
-                choices={statModifierChoices}
-                value={modifier.type}
-                onChange={(type) => {
-                  updateModifier(index(), { type });
-                }}
-              />
-              <FormField
-                label="Value"
-                for={`${props.idPrefix}-modifier-value-${index()}`}
-              >
-                {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
-                <Input
-                  id={`${props.idPrefix}-modifier-value-${index()}`}
-                  type="number"
-                  min={-2}
-                  max={2}
-                  value={modifier.value}
-                  onInput={(event) => {
-                    updateModifier(index(), {
-                      value: Number(event.currentTarget.value),
-                    });
-                  }}
-                />
-              </FormField>
-              <div class="flex items-end">
-                <Button
-                  id={removeId(index())}
-                  type="button"
-                  variant="bronze"
-                  size="sm"
-                  onClick={() => {
-                    removeModifier(index());
-                  }}
-                >
-                  Remove
-                </Button>
-              </div>
-            </div>
-          )}
-        </For>
+        <ul class="flex flex-col gap-2">
+          <Index each={props.modifiers()}>
+            {(modifier, index) => (
+              <li>
+                <fieldset class="m-0 flex min-w-0 items-center gap-2 border-0 p-0">
+                  <legend class="sr-only">{modifierName(modifier())}</legend>
+                  <Select
+                    aria-label="Stat"
+                    id={`${props.idPrefix}-modifier-type-${index}`}
+                    class="min-w-0 flex-1"
+                    size="sm"
+                    choices={statModifierChoices}
+                    value={modifier().type}
+                    onChange={(type) => {
+                      updateModifier(index, { type });
+                    }}
+                  />
+                  <NumberField
+                    hideLabel
+                    id={`${props.idPrefix}-modifier-value-${index}`}
+                    label="Value"
+                    min={-2}
+                    max={2}
+                    value={modifier().value}
+                    onChange={(value) => {
+                      updateModifier(index, { value });
+                    }}
+                  />
+                  <Button
+                    id={removeId(index)}
+                    type="button"
+                    variant="bronze"
+                    size="sm"
+                    onClick={() => {
+                      removeModifier(index);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </fieldset>
+              </li>
+            )}
+          </Index>
+        </ul>
       </Show>
       <div>
         <Button
@@ -113,7 +119,7 @@ export const ModifierListEditor = (props: {
           size="sm"
           onClick={addModifier}
         >
-          Add Modifier
+          Add modifier
         </Button>
       </div>
     </div>

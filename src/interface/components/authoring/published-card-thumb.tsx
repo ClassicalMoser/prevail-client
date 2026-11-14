@@ -1,4 +1,3 @@
-import { cx } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -8,7 +7,6 @@ import type { PublishedCardFaceSize } from './published-card-face';
 
 /**
  * Compact card tile with a larger preview on hover / keyboard focus.
- * Pass {@link onActivate} to make the whole thumb a select/add control.
  *
  * Enlarge is portaled so overflow parents (play rail, hand strip) cannot clip it.
  */
@@ -27,9 +25,6 @@ export const PublishedCardThumb = (props: {
   disableHoverPreview?: boolean;
   /** Face frame; use `bare` in the play hand so SVG edges aren’t doubled. */
   frame?: 'chrome' | 'bare';
-  disabled?: boolean;
-  selected?: boolean;
-  onActivate?: () => void;
   children?: JSX.Element;
 }): JSX.Element => {
   const [anchor, setAnchor] = createSignal<DOMRect | undefined>();
@@ -103,51 +98,19 @@ export const PublishedCardThumb = (props: {
 
   return (
     <>
-      <Show
-        when={props.onActivate !== undefined}
-        fallback={
-          <div
-            class={`group/thumb relative flex max-w-full flex-col gap-1 overflow-visible ${props.size === 'inPlay' ? 'h-full w-full' : 'w-fit'}`}
-            onMouseEnter={(event) => {
-              showPreview(event.currentTarget);
-            }}
-            onMouseLeave={clearPreview}
-            onFocusIn={(event) => {
-              showPreview(event.currentTarget);
-            }}
-            onFocusOut={clearPreview}
-          >
-            <ThumbBody />
-          </div>
-        }
+      <div
+        class={`group/thumb relative flex max-w-full flex-col gap-1 overflow-visible ${props.size === 'inPlay' ? 'h-full w-full' : 'w-fit'}`}
+        onMouseEnter={(event) => {
+          showPreview(event.currentTarget);
+        }}
+        onMouseLeave={clearPreview}
+        onFocusIn={(event) => {
+          showPreview(event.currentTarget);
+        }}
+        onFocusOut={clearPreview}
       >
-        {/* TODO(wrong): the button holds block content (p, and the face's div), and its name says the card twice, from the image alt and the caption. Its only caller picks one unit type from many: a radio group, not aria-pressed, and selection and hover are drawn with ring-2, a ring for state (MATERIALS.md Controls). Settle as a radio group, selected dyed weld. */}
-        <button
-          type="button"
-          disabled={props.disabled}
-          aria-pressed={props.selected === true}
-          class={cx(
-            'group/thumb relative flex max-w-full flex-col gap-1 overflow-visible rounded-md text-left disabled:pointer-events-none disabled:opacity-40',
-            props.size === 'inPlay' ? 'h-full w-full' : 'w-fit',
-            props.selected === true
-              ? 'ring-ring ring-2'
-              : 'hover:ring-ring hover:ring-2',
-          )}
-          onMouseEnter={(event) => {
-            showPreview(event.currentTarget);
-          }}
-          onMouseLeave={clearPreview}
-          onFocusIn={(event) => {
-            showPreview(event.currentTarget);
-          }}
-          onFocusOut={clearPreview}
-          onClick={() => {
-            props.onActivate?.();
-          }}
-        >
-          <ThumbBody />
-        </button>
-      </Show>
+        <ThumbBody />
+      </div>
       <AnchoredPublishedCardPreview
         kind={props.kind}
         id={props.id}

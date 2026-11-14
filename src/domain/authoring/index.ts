@@ -55,6 +55,11 @@ export {
   defaultUnitCardDraft,
   unitArtworkUrlFromInput,
 } from './cardDraftDefaults';
+export {
+  modifierName,
+  removeChoiceName,
+  unitTypeChoices,
+} from './authoringNames';
 export { draftValidationMessages } from './draftValidationMessages';
 export { gameModeLabel } from './gameModeLabel';
 export { recoverCommandCardDraft } from './recoverCommandCardDraft';
@@ -67,7 +72,6 @@ export {
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
 } from './restrictionDraft';
 export { validateCommandCardDraft } from './validateCommandCardDraft';
 export {

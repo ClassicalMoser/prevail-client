@@ -2,15 +2,10 @@ import { traitChoices } from '@application';
 import type { Trait, UnitType } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@interface/card';
 import { Checkbox } from '@interface/checkbox';
+import { FormSection } from '@interface/fieldset';
 
+/** The unit's traits, one checkbox to a line, so the column reads as a list. */
 export const UnitCardTraitsSection = (props: {
   unit: Accessor<UnitType>;
   onChange: (unit: UnitType) => void;
@@ -25,27 +20,23 @@ export const UnitCardTraitsSection = (props: {
   };
 
   return (
-    <Card surface="leather">
-      <CardHeader>
-        <CardTitle>Traits</CardTitle>
-        <CardDescription>Unit capabilities and formation type.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {/* TODO(wrong): a group of checkboxes with no fieldset or legend (UI.md Elements); its name is a CardTitle. Settle with a fieldset whose legend is the title. */}
-          <For each={traitChoices}>
-            {(choice) => (
-              <Checkbox
-                checked={props.unit().traits.includes(choice.value)}
-                onChange={(checked) => {
-                  toggleTrait(choice.value, checked);
-                }}
-                label={choice.label}
-              />
-            )}
-          </For>
-        </div>
-      </CardContent>
-    </Card>
+    <FormSection
+      title="Traits"
+      id="unit-traits"
+      description="Capabilities and formation type."
+      class="flex flex-col gap-2.5"
+    >
+      <For each={traitChoices}>
+        {(choice) => (
+          <Checkbox
+            checked={props.unit().traits.includes(choice.value)}
+            onChange={(checked) => {
+              toggleTrait(choice.value, checked);
+            }}
+            label={choice.label}
+          />
+        )}
+      </For>
+    </FormSection>
   );
 };

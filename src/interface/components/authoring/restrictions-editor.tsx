@@ -1,24 +1,36 @@
-import type { Restrictions, Trait } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Restrictions,
+  Trait,
+  UnitType,
+} from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import {
+  removeChoiceName,
   restrictionFilterChoices,
   restrictionsWithFilter,
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
   traitChoices,
+  unitTypeChoices,
 } from '@application';
 import { Checkbox } from '../checkbox';
-import { FormField, fieldDescriptionId } from '../form-field';
-import { Input } from '../input';
+import { MultiCombobox } from '../combobox';
+import { Fieldset } from '../fieldset';
+import { NumberField } from '../number-field';
 import { Select } from '../select';
 
+/**
+ * Which units an effect reaches: a range from the commander, and either some
+ * traits or some unit cards. Traits are a column of checkboxes, in two
+ * columns where there is room; unit cards are found by name.
+ */
 export const RestrictionsEditor = (props: {
   idPrefix: string;
   restrictions: Accessor<Restrictions>;
   onChange: (restrictions: Restrictions) => void;
+  unitCatalog: Accessor<UnitType[] | undefined>;
 }): JSX.Element => {
   const traitChecked = (trait: Trait): boolean => {
     const restrictions = props.restrictions();
@@ -29,110 +41,109 @@ export const RestrictionsEditor = (props: {
     return included;
   };
 
-  const unitRestrictionText = (): string => {
+  const unitRestrictions = (): readonly string[] => {
     const restrictions = props.restrictions();
-    if (restrictions.restrictionType !== 'unitType') {
-      return '';
+    return restrictions.restrictionType === 'unitType'
+      ? restrictions.unitRestrictions
+      : [];
+  };
+
+  // A restriction can name a unit card the catalog no longer has. The picker
+  // can't show it, so the author is told rather than left with a hidden entry.
+  const hasMissingUnits = (): boolean => {
+    const catalog = props.unitCatalog();
+    if (catalog === undefined) {
+      return false;
     }
-    const text = restrictions.unitRestrictions.join(', ');
-    return text;
+    return unitRestrictions().some(
+      (id) => !catalog.some((unit) => unit.id === id),
+    );
+  };
+
+  const range = (): number | undefined => {
+    const value = props.restrictions().inspirationRangeRestriction;
+    return value === -1 ? undefined : value;
   };
 
   return (
-    <div class="grid gap-4">
-      <FormField
+    <div class="flex flex-col gap-4">
+      <NumberField
+        inline
+        id={`${props.idPrefix}-inspiration-range`}
         label="Inspiration range"
-        for={`${props.idPrefix}-inspiration-range`}
-        description="Leave blank for no range restriction."
-      >
-        {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
-        <Input
-          id={`${props.idPrefix}-inspiration-range`}
-          aria-describedby={fieldDescriptionId(
-            `${props.idPrefix}-inspiration-range`,
-          )}
-          type="number"
-          min={0}
-          max={10}
-          value={
-            props.restrictions().inspirationRangeRestriction === -1
-              ? ''
-              : props.restrictions().inspirationRangeRestriction
-          }
-          onInput={(event) => {
-            const rawValue = event.currentTarget.value;
-            const inspirationRangeRestriction =
-              rawValue === '' ? -1 : Number(rawValue);
-            const next = restrictionsWithInspirationRange(
-              props.restrictions(),
-              inspirationRangeRestriction,
-            );
-            props.onChange(next);
-          }}
-        />
-      </FormField>
+        description="Blank for no range restriction."
+        min={0}
+        max={10}
+        value={range()}
+        onChange={(value) => {
+          props.onChange(
+            restrictionsWithInspirationRange(props.restrictions(), value),
+          );
+        }}
+        onClear={() => {
+          props.onChange(
+            restrictionsWithInspirationRange(props.restrictions(), -1),
+          );
+        }}
+      />
 
       <Select
-        label="Restriction filter"
+        label="Restrict to"
         id={`${props.idPrefix}-restriction-type`}
-        description="Traits and unit types are separate. A card uses one or neither."
+        description="Traits or unit types: a card uses one or neither."
         choices={restrictionFilterChoices}
         value={props.restrictions().restrictionType}
         onChange={(filter) => {
-          const next = restrictionsWithFilter(props.restrictions(), filter);
-          props.onChange(next);
+          props.onChange(restrictionsWithFilter(props.restrictions(), filter));
         }}
       />
 
       <Show when={props.restrictions().restrictionType === 'trait'}>
-        <fieldset class="flex flex-col gap-2">
-          <legend class="text-sm font-medium">Trait restrictions</legend>
-          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <For each={traitChoices}>
-              {(choice) => (
-                <Checkbox
-                  checked={traitChecked(choice.value)}
-                  onChange={(checked) => {
-                    const next = restrictionsWithTrait(
+        <Fieldset
+          legend="Traits"
+          class="gap-4 @xs:columns-2 [&>*]:mb-2.5 [&>*]:break-inside-avoid"
+        >
+          <For each={traitChoices}>
+            {(choice) => (
+              <Checkbox
+                checked={traitChecked(choice.value)}
+                onChange={(checked) => {
+                  props.onChange(
+                    restrictionsWithTrait(
                       props.restrictions(),
                       choice.value,
                       checked,
-                    );
-                    props.onChange(next);
-                  }}
-                  label={choice.label}
-                />
-              )}
-            </For>
-          </div>
-        </fieldset>
+                    ),
+                  );
+                }}
+                label={choice.label}
+              />
+            )}
+          </For>
+        </Fieldset>
       </Show>
 
       <Show when={props.restrictions().restrictionType === 'unitType'}>
-        {/* TODO(wrong): unit type restrictions are typed as comma-separated UUIDs, internal values the player should never see (UI.md Names). Settle with a picker like unit support's. */}
-        <FormField
-          label="Unit type restrictions"
-          for={`${props.idPrefix}-unit-restrictions`}
-          description="Comma-separated unit type UUIDs."
-        >
-          <Input
-            id={`${props.idPrefix}-unit-restrictions`}
-            aria-describedby={fieldDescriptionId(
-              `${props.idPrefix}-unit-restrictions`,
-            )}
-            value={unitRestrictionText()}
-            onInput={(event) => {
-              const unitRestrictions = unitRestrictionIdsFromInput(
-                event.currentTarget.value,
-              );
-              const next = restrictionsWithUnitTypes(
-                props.restrictions(),
-                unitRestrictions,
-              );
-              props.onChange(next);
-            }}
-          />
-        </FormField>
+        <Show when={hasMissingUnits()}>
+          <p class="text-xs text-muted-foreground">
+            Some chosen unit types are no longer in the catalog. Changing the
+            list drops them.
+          </p>
+        </Show>
+        <MultiCombobox
+          id={`${props.idPrefix}-unit-restrictions`}
+          label="Unit types"
+          placeholder="Find a unit card"
+          emptyText="No unit types chosen."
+          removeName={removeChoiceName}
+          choices={unitTypeChoices(props.unitCatalog() ?? [])}
+          values={unitRestrictions()}
+          onChange={(ids) => {
+            props.onChange(
+              restrictionsWithUnitTypes(props.restrictions(), ids),
+            );
+          }}
+        />
       </Show>
     </div>
   );

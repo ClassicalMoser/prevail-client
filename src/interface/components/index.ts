@@ -33,11 +33,13 @@ import {
   ArmyNameControl,
   CardPreviewPanel,
   CommandCardForm,
+  DraftErrorSummary,
   EditorToolbar,
   FaceDownCardThumb,
   PublishedCardFace,
   PublishedCardThumb,
   UnitCardForm,
+  withDraftErrorFocus,
 } from './authoring';
 import type { PublishedCardFaceSize } from './authoring';
 
@@ -75,10 +77,12 @@ export {
   ArmyNameControl,
   CardPreviewPanel,
   CommandCardForm,
+  DraftErrorSummary,
   EditorToolbar,
   FaceDownCardThumb,
   PublishedCardFace,
   PublishedCardThumb,
   UnitCardForm,
+  withDraftErrorFocus,
   type PublishedCardFaceSize,
 };

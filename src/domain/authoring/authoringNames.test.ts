@@ -1,0 +1,35 @@
+import {
+  modifierName,
+  removeChoiceName,
+  unitTypeChoices,
+} from './authoringNames';
+
+/** An author reads unit cards and modifiers by name, never by id or key. */
+describe('authoring names', () => {
+  it('offers unit cards by name in alphabetical order, keeping the id as the value', () => {
+    expect.hasAssertions();
+    const choices = unitTypeChoices([
+      { id: 'b', name: 'Velites' },
+      { id: 'a', name: 'Hastati' },
+    ]);
+
+    expect(choices).toStrictEqual([
+      { value: 'a', label: 'Hastati' },
+      { value: 'b', label: 'Velites' },
+    ]);
+  }, 1000);
+
+  it('names a remove button by what it removes', () => {
+    expect.hasAssertions();
+
+    expect(removeChoiceName('Hastati')).toBe('Remove Hastati');
+  }, 1000);
+
+  it('names a modifier by its stat in words and its signed change', () => {
+    expect.hasAssertions();
+
+    expect(modifierName({ type: 'attack', value: 1 })).toBe('Attack +1');
+    expect(modifierName({ type: 'defense', value: -2 })).toBe('Defense -2');
+    expect(modifierName({ type: 'speed', value: 0 })).toBe('Speed 0');
+  }, 1000);
+});

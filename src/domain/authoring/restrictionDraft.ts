@@ -125,27 +125,10 @@ function restrictionsWithUnitTypes(
   return next;
 }
 
-/**
- * Split a comma-separated unit-type id field.
- * A blank field is an empty list. Publishing still requires at least one id.
- */
-function unitRestrictionIdsFromInput(raw: string): string[] {
-  const trimmed = raw.trim();
-  if (trimmed === '') {
-    return [];
-  }
-  const ids = trimmed
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length > 0);
-  return ids;
-}
-
 export {
   isRestrictionType,
   restrictionsWithFilter,
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
-  unitRestrictionIdsFromInput,
 };

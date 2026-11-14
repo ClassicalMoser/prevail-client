@@ -9,34 +9,42 @@ import { CommandCardIdentitySection } from './command-card-identity-section';
 import { CommandCardRoundEffectSection } from './command-card-round-effect-section';
 import { CommandCardUnitSupportSection } from './command-card-unit-support-section';
 
+/**
+ * Identity across the top; the commit modifiers, a short column, beside unit
+ * support; then the command and the round effect, each with its restrictions
+ * and modifiers side by side. Narrow screens stack everything in that order.
+ * The card's id is not shown: it is in the address, and an author never
+ * needs to read it.
+ */
 export const CommandCardForm = (props: {
   card: Accessor<CommandCard>;
   onChange: (card: CommandCard) => void;
   unitCatalog: Accessor<UnitType[] | undefined>;
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => (
-  <div class="grid gap-6">
+  <div class="@container flex flex-col gap-4">
     <CommandCardIdentitySection card={props.card} onChange={props.onChange} />
-    <CommandCardDiscardModifiersSection
-      card={props.card}
-      onChange={props.onChange}
-    />
-    <CommandCardCommandSection card={props.card} onChange={props.onChange} />
-    <CommandCardRoundEffectSection
-      card={props.card}
-      onChange={props.onChange}
-    />
-    <CommandCardUnitSupportSection
+    <div class="grid items-start gap-4 @2xl:grid-cols-[minmax(11rem,1fr)_minmax(0,2fr)]">
+      <CommandCardDiscardModifiersSection
+        card={props.card}
+        onChange={props.onChange}
+      />
+      <CommandCardUnitSupportSection
+        card={props.card}
+        onChange={props.onChange}
+        unitCatalog={props.unitCatalog}
+        isUnitCatalogLoading={props.isUnitCatalogLoading}
+      />
+    </div>
+    <CommandCardCommandSection
       card={props.card}
       onChange={props.onChange}
       unitCatalog={props.unitCatalog}
-      isUnitCatalogLoading={props.isUnitCatalogLoading}
     />
-
-    <div class="text-muted-foreground text-xs">
-      {/* TODO(wrong): the card's internal id is shown to the player (UI.md Names), lettered on bare plaster (MATERIALS.md Lettering). Settle whether authors need it, and if so on a record. */}
-      <p class="text-sm font-medium">Command card ID</p>
-      <p class="font-mono">{props.card().id}</p>
-    </div>
+    <CommandCardRoundEffectSection
+      card={props.card}
+      onChange={props.onChange}
+      unitCatalog={props.unitCatalog}
+    />
   </div>
 );

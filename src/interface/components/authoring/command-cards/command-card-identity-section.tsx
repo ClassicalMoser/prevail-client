@@ -1,15 +1,11 @@
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-import {
-  Card as UiCard,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@interface/card';
+import { FormSection } from '@interface/fieldset';
 import { FormField } from '@interface/form-field';
 import { Input } from '@interface/input';
+import { NumberField } from '@interface/number-field';
 
+/** Name, version, initiative, and cost on one line where there is room. */
 export const CommandCardIdentitySection = (props: {
   card: Accessor<CommandCard>;
   onChange: (card: CommandCard) => void;
@@ -19,59 +15,49 @@ export const CommandCardIdentitySection = (props: {
   };
 
   return (
-    <UiCard surface="leather">
-      <CardHeader>
-        <CardTitle>Identity</CardTitle>
-        <CardDescription>
-          Name, version, initiative, and army cost.
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <FormField label="Name" for="command-card-name">
-          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
-          <Input
-            id="command-card-name"
-            value={props.card().name}
-            onInput={(event) => {
-              update({ name: event.currentTarget.value });
-            }}
-          />
-        </FormField>
-        <FormField label="Version" for="command-card-version">
-          {/* TODO(wrong): UI.md wants Kobalte's number field here, not <input type="number"> with onInput; clearing the field writes Number('') = 0, below its min. Settle with a NumberField primitive. */}
-          <Input
-            id="command-card-version"
-            value={props.card().version}
-            onInput={(event) => {
-              update({ version: event.currentTarget.value });
-            }}
-          />
-        </FormField>
-        <FormField label="Initiative" for="command-card-initiative">
-          <Input
-            id="command-card-initiative"
-            type="number"
-            min={1}
-            max={4}
-            value={props.card().initiative}
-            onInput={(event) => {
-              update({ initiative: Number(event.currentTarget.value) });
-            }}
-          />
-        </FormField>
-        <FormField label="Cost" for="command-card-cost">
-          <Input
-            id="command-card-cost"
-            type="number"
-            min={0}
-            max={100}
-            value={props.card().cost}
-            onInput={(event) => {
-              update({ cost: Number(event.currentTarget.value) });
-            }}
-          />
-        </FormField>
-      </CardContent>
-    </UiCard>
+    <FormSection
+      title="Identity"
+      id="command-card-identity"
+      class="grid items-start gap-4 @md:grid-cols-[minmax(0,1fr)_8rem] @2xl:grid-cols-[minmax(0,1fr)_8rem_auto_auto]"
+    >
+      <FormField label="Name" for="command-card-name">
+        <Input
+          id="command-card-name"
+          value={props.card().name}
+          onInput={(event) => {
+            update({ name: event.currentTarget.value });
+          }}
+        />
+      </FormField>
+      <FormField label="Version" for="command-card-version">
+        <Input
+          id="command-card-version"
+          value={props.card().version}
+          onInput={(event) => {
+            update({ version: event.currentTarget.value });
+          }}
+        />
+      </FormField>
+      <NumberField
+        id="command-card-initiative"
+        label="Initiative"
+        min={1}
+        max={4}
+        value={props.card().initiative}
+        onChange={(initiative) => {
+          update({ initiative });
+        }}
+      />
+      <NumberField
+        id="command-card-cost"
+        label="Cost"
+        min={0}
+        max={100}
+        value={props.card().cost}
+        onChange={(cost) => {
+          update({ cost });
+        }}
+      />
+    </FormSection>
   );
 };
