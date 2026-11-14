@@ -75,7 +75,7 @@ describe('card list marks', () => {
     expect(support?.text).toBe('Velites ×1');
   }, 1000);
 
-  it('says what a command and a round effect change, and for whom', () => {
+  it('shows each change as its stat and value, whom it reaches, and its range from the commander', () => {
     expect.hasAssertions();
     const card: CommandCard = {
       ...tempCommandCards[0],
@@ -101,15 +101,21 @@ describe('card list marks', () => {
       },
       unitSupport: { supportType: 'generic', count: 1 },
     };
-    const details = commandCardListMarks(card, new Map([['unit-1', 'Velites']]))
-      .filter((mark) => mark.role === 'detail')
-      .map((mark) => mark.text);
+    const marks = commandCardListMarks(card, new Map([['unit-1', 'Velites']]));
+    const shown = (group: string): string[][] =>
+      marks
+        .filter((mark) => mark.group === group)
+        .map((mark) => [String(mark.line), mark.icon, mark.text]);
 
-    expect(details).toStrictEqual([
-      'Move 3 units',
-      'Attack +1 · Melee or Shock within 2',
-      'Defense +1 · Velites',
-      'Any unit',
+    expect(shown('command')).toStrictEqual([
+      ['0', 'none', 'Move 3 units'],
+      ['1', 'attack', '+1'],
+      ['1', 'none', 'Melee or Shock'],
+      ['1', 'commander', '2'],
+    ]);
+    expect(shown('round')).toStrictEqual([
+      ['0', 'defense', '+1'],
+      ['0', 'none', 'Velites'],
     ]);
   }, 1000);
 

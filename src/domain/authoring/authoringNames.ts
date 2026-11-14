@@ -21,16 +21,19 @@ function removeChoiceName(label: string): string {
 }
 
 /** A modifier as an author reads it: the stat, then the signed change. */
+/** A modifier's change, signed: "+1", "0", "−2", with a true minus, not a hyphen. */
+function signedModifierValue(value: number): string {
+  if (value < 0) {
+    return `\u2212${Math.abs(value)}`;
+  }
+  return value > 0 ? `+${value}` : String(value);
+}
+
 function modifierName(modifier: Modifier): string {
   const stat =
     statModifierChoices.find((choice) => choice.value === modifier.type)
       ?.label ?? modifier.type;
-  // A true minus, not a hyphen, so a negative change reads as one.
-  const signed =
-    modifier.value < 0
-      ? `\u2212${Math.abs(modifier.value)}`
-      : `${modifier.value > 0 ? '+' : ''}${modifier.value}`;
-  return `${stat} ${signed}`;
+  return `${stat} ${signedModifierValue(modifier.value)}`;
 }
 
-export { modifierName, removeChoiceName, unitTypeChoices };
+export { modifierName, removeChoiceName, signedModifierValue, unitTypeChoices };

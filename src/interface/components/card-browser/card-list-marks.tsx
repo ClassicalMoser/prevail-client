@@ -1,10 +1,5 @@
 import { cardListHeading } from '@application';
-import type {
-  CardListGroup,
-  CardListHeading,
-  CardListMark,
-  CardListRole,
-} from '@application';
+import type { CardListGroup, CardListMark, CardListRole } from '@application';
 import { markIconSrc } from '@interface/statIcon';
 import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -25,17 +20,14 @@ function markClass(role: CardListRole): string {
   if (role === 'cost') {
     return 'text-sm font-medium tabular-nums';
   }
-  return 'text-muted-foreground inline-flex shrink-0 items-center gap-1.5 text-sm tabular-nums';
+  return 'text-muted-foreground inline-flex shrink-0 items-center gap-1 text-sm tabular-nums';
 }
 
 /** One mark: an icon, a figure, or a phrase, read by its label. */
-const CardListMarkView = (props: {
-  mark: CardListMark;
-  class?: string;
-}): JSX.Element => {
+const MarkView = (props: { mark: CardListMark }): JSX.Element => {
   const src = (): string | undefined => markIconSrc(props.mark.icon);
   return (
-    <span class={`${markClass(props.mark.role)} ${props.class ?? ''}`}>
+    <span class={markClass(props.mark.role)}>
       <span class="sr-only">{props.mark.label}</span>
       <Show when={src()}>
         {(icon) => <img src={icon()} alt="" class="size-4 object-contain" />}
@@ -55,101 +47,94 @@ const marksIn = (
 
 /**
  * A group's lead, where the list shows no headings (below wide): the word
- * that says what its facts are. Read by the marks' own labels already, so
- * hidden from assistive technology.
+ * that says what its facts are, or nothing for facts that say it
+ * themselves. The marks' labels already say it to assistive technology.
  */
-const Lead = (props: { heading: CardListHeading }): JSX.Element => (
-  <Show when={props.heading.lead}>
-    {(lead) => (
-      <span
-        aria-hidden="true"
-        class="caps text-xs text-muted-foreground @wide:hidden"
-      >
-        {lead()}
-      </span>
-    )}
-  </Show>
+const Lead = (props: {
+  marks: readonly CardListMark[];
+  group: CardListGroup;
+}): JSX.Element => (
+  <span
+    aria-hidden="true"
+    class="caps text-xs text-muted-foreground @wide:hidden"
+  >
+    {marksIn(props.marks, props.group).length > 0
+      ? (cardListHeading(props.group).lead ?? '')
+      : ''}
+  </span>
 );
 
-/**
- * A group of figures or icons, side by side after its lead. Its grid area is
- * the group's name, so the row's layout places it.
- */
+/** A group of figures or icons, side by side after its lead. */
 const FiguresCell = (props: {
   marks: readonly CardListMark[];
   group: CardListGroup;
   class?: string;
 }): JSX.Element => (
-  <span
-    style={{ 'grid-area': props.group }}
-    class={`flex min-w-0 items-center gap-1.5 ${props.class ?? ''}`}
-  >
-    <Show when={marksIn(props.marks, props.group).length > 0}>
-      <Lead heading={cardListHeading(props.group)} />
-    </Show>
+  <span class={`flex min-w-0 items-center gap-1.5 ${props.class ?? ''}`}>
+    <Lead marks={props.marks} group={props.group} />
     <For each={marksIn(props.marks, props.group)}>
-      {(mark) => <CardListMarkView mark={mark} />}
+      {(mark) => <MarkView mark={mark} />}
     </For>
   </span>
 );
 
 /**
- * A phrase group: its facts, each on a line of its own. Below wide it is a
- * line of the effects: its lead in the effects' first column (empty for a
- * phrase that says what it is), its facts in the second. From wide it is a
- * column, under its heading.
+ * A phrase group: its lines, each its marks side by side (a command, then on
+ * the line under it what the command changes and for whom). Below wide it
+ * is a line of the effects, its lead in their first column and its lines in
+ * the second; from wide, a column under its heading.
  */
 const PhraseCell = (props: {
   marks: readonly CardListMark[];
   group: CardListGroup;
-  /** Placed by the row's layout under the group's name, rather than in a line of effects. */
-  placed?: boolean;
-}): JSX.Element => (
-  <Show
-    when={props.placed !== true}
-    fallback={
-      <span
-        style={{ 'grid-area': props.group }}
-        class="flex min-w-0 flex-col gap-0.5"
-      >
-        <For each={marksIn(props.marks, props.group)}>
-          {(mark) => <CardListMarkView mark={mark} />}
-        </For>
-      </span>
+}): JSX.Element => {
+  const lines = (): CardListMark[][] => {
+    const byLine = new Map<number, CardListMark[]>();
+    for (const mark of marksIn(props.marks, props.group)) {
+      const line = mark.line ?? 0;
+      byLine.set(line, [...(byLine.get(line) ?? []), mark]);
     }
-  >
-    <span class="col-span-2 grid grid-cols-subgrid items-baseline @wide:col-span-1 @wide:flex @wide:flex-col @wide:gap-0.5">
-      <span
-        aria-hidden="true"
-        class="caps text-xs text-muted-foreground @wide:hidden"
-      >
-        {marksIn(props.marks, props.group).length > 0
-          ? (cardListHeading(props.group).lead ?? '')
-          : ''}
-      </span>
-      <span class="flex min-w-0 flex-col gap-0.5 @wide:contents">
-        <For each={marksIn(props.marks, props.group)}>
-          {(mark) => <CardListMarkView mark={mark} />}
+    return [...byLine.entries()]
+      .toSorted(([first], [second]) => first - second)
+      .map(([, marks]) => marks);
+  };
+  return (
+    <span class="col-span-2 grid grid-cols-subgrid items-baseline @wide:col-span-1 @wide:block">
+      <Lead marks={props.marks} group={props.group} />
+      <span class="flex min-w-0 flex-col gap-0.5">
+        <For each={lines()}>
+          {(line) => (
+            <span class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+              <For each={line}>{(mark) => <MarkView mark={mark} />}</For>
+            </span>
+          )}
         </For>
       </span>
     </span>
-  </Show>
+  );
+};
+
+/** A unit's traits, under or beside its name, smaller and muted: subordinate to it. */
+const TraitsLine = (props: { marks: readonly CardListMark[] }): JSX.Element => (
+  <For each={marksIn(props.marks, 'traits')}>
+    {(mark) => (
+      <span class="text-xs text-muted-foreground">
+        <span class="sr-only">{mark.label}</span>
+        <span aria-hidden="true">{mark.text}</span>
+      </span>
+    )}
+  </For>
 );
 
-/**
- * A unit's stats: a cell each, all one size. Below wide they are their own
- * line of eight, or two even rows of four where that does not fit; from wide
- * each is a column of the row, under its own heading.
- */
+/** A unit's stats, a cell each, in order. Where they sit is the row's layout. */
 const StatCells = (props: { marks: readonly CardListMark[] }): JSX.Element => (
-  <span
-    style={{ 'grid-area': 'stat' }}
-    class="grid grid-cols-[repeat(4,--spacing(12))] gap-y-1.5 @split:grid-cols-[repeat(8,--spacing(12))] @wide:contents"
-  >
-    <For each={marksIn(props.marks, 'stat')}>
-      {(mark) => <CardListMarkView mark={mark} class="@wide:justify-center" />}
-    </For>
-  </span>
+  <For each={marksIn(props.marks, 'stat')}>
+    {(mark) => (
+      <span class="flex justify-center">
+        <MarkView mark={mark} />
+      </span>
+    )}
+  </For>
 );
 
-export { FiguresCell, PhraseCell, StatCells };
+export { FiguresCell, PhraseCell, StatCells, TraitsLine };

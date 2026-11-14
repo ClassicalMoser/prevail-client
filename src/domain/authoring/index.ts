@@ -60,6 +60,7 @@ export {
 export {
   modifierName,
   removeChoiceName,
+  signedModifierValue,
   unitTypeChoices,
 } from './authoringNames';
 export { draftValidationMessages } from './draftValidationMessages';

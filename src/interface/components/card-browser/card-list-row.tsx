@@ -3,118 +3,158 @@ import type { CardListGroup, CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
 import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { FiguresCell, PhraseCell, StatCells } from './card-list-marks';
+import {
+  FiguresCell,
+  PhraseCell,
+  StatCells,
+  TraitsLine,
+} from './card-list-marks';
 
 /*
- * A card list is two columns: the card, and its action, alone at the right
- * and centred. The card's facts are laid out in named areas, one fixed
- * layout per kind of card, every width a step of the spacing scale. Headings
- * show only where the list is wide, on one line; below that, a fact that
- * would not say what it is carries its lead word.
+ * A card list: each row is the card's facts, then its action, alone at the
+ * right and centred. One layout per kind of card.
+ *
+ * Where the list is wide it is a table. The list sets the columns and every
+ * row, and the headings, are subgrids of them, so a column is as wide as its
+ * widest heading or fact and no wider, and the gaps between columns are
+ * even. The headings show only here, on one line.
+ *
+ * Below wide each row lays itself out in named areas, and a fact that would
+ * not say what it is carries its lead word.
  *
  * A command card is its identity (name, initiative, commit, cost) and its
  * effects (command, round effect, support), which travel together.
- * - Wide: one line, each effect a column under its heading
- * - Below: the identity on the first line, initiative and commit beside the
- *   name and the cost at the end; then command, round effect, and support,
- *   a line each, their leads in a column of their own
+ * - Wide: one line; each effect a column
+ * - Below: initiative and commit beside the name, the cost at the end; then
+ *   command, round effect, and support a line each, their leads in a column
+ *   of their own
  *
- * A unit card is its name, traits, stats, army limit, and cost. Its stats
- * are eight cells of one size.
- * - Wide: one line, each stat a column under its own name. The stat columns
- *   range between two sizes, so they give way first; a name too long for its
- *   column breaks at a hyphen
- * - Below: name, limit, and cost; then traits; then the stats, eight across,
- *   or two even rows of four below split
+ * A unit card is its name, with its traits subordinate to it, its stats,
+ * army limit, and cost. The traits sit beside the name where there is room
+ * and under it where there is not, before anything else gives way.
+ * - Wide: one line; each stat a column under its own name, as wide as that
+ *   name needs. A long name hyphenates before the row overflows
+ * - Below: name, limit, and cost; then the stats, eight across, or two even
+ *   rows of four below split
  */
-const layouts: Record<PublishedCardKind, string> = {
+
+/** The list's columns where it is wide, the action's last. */
+const wideColumns: Record<PublishedCardKind, string> = {
   command:
-    "grid-cols-[minmax(0,max-content)_auto_auto_minmax(0,1fr)_auto] [grid-template-areas:'name_initiative_commit_._cost'_'effects_effects_effects_effects_effects'] @wide:grid-cols-[--spacing(40)_--spacing(20)_--spacing(16)_minmax(0,1fr)_--spacing(12)] @wide:[grid-template-areas:'name_initiative_commit_effects_cost']",
-  unit: "grid-cols-[minmax(0,1fr)_auto_auto] [grid-template-areas:'name_limit_cost'_'traits_traits_traits'_'stat_stat_stat'] @wide:grid-cols-[minmax(--spacing(28),1fr)_minmax(--spacing(20),1fr)_repeat(8,minmax(--spacing(10),--spacing(22)))_--spacing(12)_--spacing(12)] @wide:[grid-template-areas:'name_traits_._._._._._._._._limit_cost'] @wide:gap-x-3",
+    '@wide:grid-cols-[minmax(--spacing(32),--spacing(48))_max-content_max-content_repeat(3,minmax(0,1fr))_max-content_auto]',
+  unit: '@wide:grid-cols-[minmax(--spacing(32),1fr)_repeat(8,minmax(min-content,max-content))_max-content_max-content_auto]',
 };
 
-const areaClass = 'grid items-center gap-x-4 gap-y-2';
-const effectsClass =
-  'grid min-w-0 grid-cols-[--spacing(16)_minmax(0,1fr)] gap-x-3 gap-y-1.5 @wide:grid-cols-3 @wide:gap-x-5';
+/** A row's own layout below wide, by named areas. From wide the row is a subgrid instead. */
+const narrowLayout: Record<PublishedCardKind, string> = {
+  command:
+    "grid grid-cols-[minmax(0,max-content)_auto_auto_minmax(0,1fr)_auto] [grid-template-areas:'name_initiative_commit_._cost'_'effects_effects_effects_effects_effects'] items-center gap-x-4 gap-y-2 @wide:contents",
+  unit: "grid grid-cols-[minmax(0,1fr)_auto_auto] [grid-template-areas:'name_limit_cost'_'stat_stat_stat'] items-center gap-x-4 gap-y-2 @wide:contents",
+};
 
-/** A command card's facts, in their areas. */
+/** Each part's area below wide; from wide it takes the next column. */
+const area = {
+  name: '[grid-area:name] @wide:[grid-area:auto]',
+  initiative: '[grid-area:initiative] @wide:[grid-area:auto]',
+  commit: '[grid-area:commit] @wide:[grid-area:auto]',
+  effects: '[grid-area:effects] @wide:[grid-area:auto]',
+  limit: '[grid-area:limit] @wide:[grid-area:auto]',
+  stat: '[grid-area:stat] @wide:[grid-area:auto]',
+  cost: '[grid-area:cost] @wide:[grid-area:auto]',
+} as const;
+
+const effectsClass = `${area.effects} grid min-w-0 grid-cols-[--spacing(16)_minmax(0,1fr)] gap-x-3 gap-y-1.5 @wide:contents`;
+const statsClass = `${area.stat} grid grid-cols-[repeat(4,--spacing(12))] gap-y-1.5 @split:grid-cols-[repeat(8,--spacing(12))] @wide:contents`;
+
+/** A command card's facts. */
 const CommandFacts = (props: {
+  name: JSX.Element;
   marks: readonly CardListMark[];
 }): JSX.Element => (
-  <>
+  <span class={narrowLayout.command}>
+    <span class={`${area.name} min-w-0`}>{props.name}</span>
     <FiguresCell
       marks={props.marks}
       group="initiative"
-      class="@wide:justify-center"
+      class={`${area.initiative} @wide:justify-center`}
     />
     <FiguresCell
       marks={props.marks}
       group="commit"
-      class="@wide:justify-center"
+      class={`${area.commit} @wide:justify-center`}
     />
-    <span style={{ 'grid-area': 'effects' }} class={effectsClass}>
+    <span class={effectsClass}>
       <PhraseCell marks={props.marks} group="command" />
       <PhraseCell marks={props.marks} group="round" />
       <PhraseCell marks={props.marks} group="support" />
     </span>
-    <FiguresCell marks={props.marks} group="cost" class="justify-end" />
-  </>
-);
-
-/** A unit card's facts, in their areas. */
-const UnitFacts = (props: { marks: readonly CardListMark[] }): JSX.Element => (
-  <>
-    <PhraseCell marks={props.marks} group="traits" placed />
-    <StatCells marks={props.marks} />
     <FiguresCell
       marks={props.marks}
-      group="limit"
-      class="@wide:justify-center"
+      group="cost"
+      class={`${area.cost} justify-end`}
     />
-    <FiguresCell marks={props.marks} group="cost" class="justify-end" />
-  </>
-);
-
-/** A heading over a group, in its area or its place in a wrapper. */
-const Heading = (props: {
-  group: CardListGroup;
-  placed?: boolean;
-  class?: string;
-}): JSX.Element => (
-  <span
-    style={props.placed === true ? { 'grid-area': props.group } : {}}
-    class={props.class}
-  >
-    {cardListHeading(props.group).text}
   </span>
 );
 
-/** The headings of a kind's layout, each over its facts. */
+/** A unit card's facts. */
+const UnitFacts = (props: {
+  name: JSX.Element;
+  marks: readonly CardListMark[];
+}): JSX.Element => (
+  <span class={narrowLayout.unit}>
+    <span
+      class={`${area.name} flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5`}
+    >
+      {props.name}
+      <TraitsLine marks={props.marks} />
+    </span>
+    <span class={statsClass}>
+      <StatCells marks={props.marks} />
+    </span>
+    <FiguresCell
+      marks={props.marks}
+      group="limit"
+      class={`${area.limit} @wide:justify-center`}
+    />
+    <FiguresCell
+      marks={props.marks}
+      group="cost"
+      class={`${area.cost} justify-end`}
+    />
+  </span>
+);
+
+/** A heading over a group. */
+const Heading = (props: {
+  group: CardListGroup;
+  class?: string;
+}): JSX.Element => (
+  <span class={props.class}>{cardListHeading(props.group).text}</span>
+);
+
+/** The headings of a kind's columns, in the order of the facts under them. */
 const headings: Record<PublishedCardKind, () => JSX.Element> = {
   command: () => (
     <>
-      <span style={{ 'grid-area': 'name' }}>Name</span>
-      <Heading group="initiative" placed class="text-center" />
-      <Heading group="commit" placed class="text-center" />
-      <span style={{ 'grid-area': 'effects' }} class="grid grid-cols-3 gap-x-5">
-        <Heading group="command" />
-        <Heading group="round" />
-        <Heading group="support" />
-      </span>
-      <Heading group="cost" placed class="text-right" />
+      <span>Name</span>
+      <Heading group="initiative" class="text-center" />
+      <Heading group="commit" class="text-center" />
+      <Heading group="command" />
+      <Heading group="round" />
+      <Heading group="support" />
+      <Heading group="cost" class="text-right" />
     </>
   ),
   unit: () => (
     <>
-      <span style={{ 'grid-area': 'name' }}>Name</span>
-      <Heading group="traits" placed />
+      <span>Name</span>
       <For each={cardListStats}>
         {(stat) => (
           <span class="text-center hyphens-auto">{cardListStatName(stat)}</span>
         )}
       </For>
-      <Heading group="limit" placed class="text-center" />
-      <Heading group="cost" placed class="text-right" />
+      <Heading group="limit" class="text-center" />
+      <Heading group="cost" class="text-right" />
     </>
   ),
 };
@@ -130,12 +170,14 @@ const CardRows = (props: {
   children: JSX.Element;
 }): JSX.Element => (
   <div class="@container w-full min-w-0">
-    <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-y-1.5">
+    <div
+      class={`grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-y-1.5 @wide:gap-x-4 ${wideColumns[props.kind]}`}
+    >
       <div
         aria-hidden="true"
-        class="caps hidden px-3 text-xs text-muted-foreground @wide:col-span-full @wide:grid @wide:grid-cols-subgrid"
+        class="caps hidden items-end px-3 text-xs text-muted-foreground @wide:col-span-full @wide:grid @wide:grid-cols-subgrid"
       >
-        <span class={`${areaClass} ${layouts[props.kind]}`}>
+        <span class="col-[1/-2] grid grid-cols-subgrid items-end">
           {headings[props.kind]()}
         </span>
       </div>
@@ -153,8 +195,9 @@ const CardRows = (props: {
  * One card in a list: a record of pale hide, dyed weld while its card is
  * pinned. The row's padding belongs to its pin button, which shows the card
  * at full size in the panel it controls; the action stays its own control,
- * alone at the right. The card browser and the army builder both list cards
- * with it, inside `CardRows`.
+ * alone at the right. The facts are in Ysabeau, whose figures line up. The
+ * card browser and the army builder both list cards with it, inside
+ * `CardRows`.
  */
 const CardListRow = (props: {
   kind: PublishedCardKind;
@@ -168,39 +211,36 @@ const CardListRow = (props: {
   buttonRef?: (element: HTMLButtonElement) => void;
   rowRef?: (element: HTMLLIElement) => void;
   action?: JSX.Element;
-}): JSX.Element => (
-  <li
-    ref={props.rowRef}
-    class={`raised ground-light texture-leather-30 col-span-full grid grid-cols-subgrid items-center rounded-sm hover:brightness-105 ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
-  >
-    <button
-      type="button"
-      id={props.buttonId}
-      ref={props.buttonRef}
-      class="min-w-0 py-3 pl-3 text-left text-sm"
-      aria-expanded={props.pinned}
-      aria-controls={props.controls}
-      onClick={() => {
-        props.onPin();
-      }}
+}): JSX.Element => {
+  const name = (): JSX.Element => (
+    <span class="min-w-0 truncate font-medium">{props.name}</span>
+  );
+  return (
+    <li
+      ref={props.rowRef}
+      class={`raised ground-light texture-leather-30 col-span-full grid grid-cols-subgrid items-center rounded-sm hover:brightness-105 ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
     >
-      <span class="sr-only">Pin this card at full size. </span>
-      <span class={`${areaClass} ${layouts[props.kind]}`}>
-        <span
-          style={{ 'grid-area': 'name' }}
-          class="min-w-0 truncate font-medium"
-        >
-          {props.name}
-        </span>
+      <button
+        type="button"
+        id={props.buttonId}
+        ref={props.buttonRef}
+        class="min-w-0 py-3 pl-3 text-left font-sans text-sm @wide:col-[1/-2] @wide:grid @wide:grid-cols-subgrid @wide:items-center"
+        aria-expanded={props.pinned}
+        aria-controls={props.controls}
+        onClick={() => {
+          props.onPin();
+        }}
+      >
+        <span class="sr-only">Pin this card at full size. </span>
         {props.kind === 'command' ? (
-          <CommandFacts marks={props.marks} />
+          <CommandFacts name={name()} marks={props.marks} />
         ) : (
-          <UnitFacts marks={props.marks} />
+          <UnitFacts name={name()} marks={props.marks} />
         )}
-      </span>
-    </button>
-    <div class="flex items-center justify-end px-3 py-3">{props.action}</div>
-  </li>
-);
+      </button>
+      <div class="flex items-center justify-end px-3 py-3">{props.action}</div>
+    </li>
+  );
+};
 
 export { CardListRow, CardRows };

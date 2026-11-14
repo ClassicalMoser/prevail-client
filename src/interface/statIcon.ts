@@ -1,5 +1,6 @@
 import type { CardListIcon } from '@application';
 import AttackIcon from '../assets/Icons/Attack Icon.svg';
+import CommanderIcon from '../assets/Icons/Commander Icon.svg';
 import DefenseIcon from '../assets/Icons/Defense Icon.svg';
 import FlexibilityIcon from '../assets/Icons/Flexibility Icon.svg';
 import MoraleIcon from '../assets/Icons/Morale Icon.svg';
@@ -19,6 +20,7 @@ const statIconSrc: Record<Exclude<CardListIcon, 'none'>, string> = {
   reverse: ReverseIcon,
   retreat: RetreatIcon,
   rout: RoutIcon,
+  commander: CommanderIcon,
 };
 
 const markIconSrc = (icon: CardListIcon): string | undefined => {
