@@ -8,7 +8,7 @@ import { Input } from '@interface/input';
 /** The Edit button, which takes focus back when the editor closes. */
 const EDIT_NAME_ID = 'army-name-edit';
 
-/** Page title. Edit replaces the heading until Done or Cancel. */
+/** Page title. Edit swaps the visible heading for a field until Done or Cancel. */
 const ArmyNameControl = (props: {
   army: Accessor<Army>;
   onSetName: (name: string) => void;
@@ -47,15 +47,18 @@ const ArmyNameControl = (props: {
     nameInput = element;
   };
 
-  // TODO(wrong): while the name is being edited the page has no h1. Settle whether the input is labelled as the page's heading or a visually hidden h1 stays.
+  // The heading stays while the name is edited, hidden from the eye, so the
+  // page keeps its h1 and its outline.
   return (
-    <Show
-      when={editing()}
-      fallback={
-        <div class="flex min-w-0 items-center gap-1">
-          <h1 class="font-heading min-w-0 truncate text-lg">
-            {armyDisplayName(props.army())}
-          </h1>
+    <div class="flex min-w-0 items-center gap-2">
+      <h1
+        class={editing() ? 'sr-only' : 'font-heading min-w-0 truncate text-lg'}
+      >
+        {armyDisplayName(props.army())}
+      </h1>
+      <Show
+        when={editing()}
+        fallback={
           <Button
             id={EDIT_NAME_ID}
             type="button"
@@ -65,10 +68,8 @@ const ArmyNameControl = (props: {
           >
             Edit
           </Button>
-        </div>
-      }
-    >
-      <div class="flex min-w-0 items-center gap-2">
+        }
+      >
         <Input
           id="army-name"
           ref={rememberNameInput}
@@ -96,8 +97,8 @@ const ArmyNameControl = (props: {
         <Button type="button" variant="bronze" size="sm" onClick={cancelEdit}>
           Cancel
         </Button>
-      </div>
-    </Show>
+      </Show>
+    </div>
   );
 };
 
