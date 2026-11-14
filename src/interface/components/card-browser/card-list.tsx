@@ -1,10 +1,10 @@
-import type { CardListMark, CardListRole } from '@application';
-import { markIconSrc } from '@interface/statIcon';
+import type { CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
 import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
+import { CardListCost, CardListMarks } from './card-list-marks';
 
 /** The pinned card's panel, which a row's name button opens and closes. */
 const PINNED_CARD_ID = 'card-browser-pinned-card';
@@ -16,17 +16,6 @@ interface CardListItem {
   version: string;
   detail: string;
   marks: readonly CardListMark[];
-}
-
-/** How a row draws each mark: initiative is a raised cloth tag, the rest small muted figures. */
-function markClass(role: CardListRole): string {
-  if (role === 'initiative') {
-    return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
-  }
-  if (role === 'detail') {
-    return 'text-muted-foreground text-xs';
-  }
-  return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums';
 }
 
 /** Put focus back on a card's name in the list, so closing the pinned card does not drop it to the page. */
@@ -229,42 +218,8 @@ const CardList = (props: {
                 >
                   <span class="sr-only">Pin this card at full size. </span>
                   <span class="truncate text-sm font-medium">{card.name}</span>
-                  <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <For
-                      each={card.marks.filter((mark) => mark.role !== 'cost')}
-                    >
-                      {(mark) => {
-                        const src = markIconSrc(mark.icon);
-                        return (
-                          <span class={markClass(mark.role)}>
-                            <span class="sr-only">{mark.label}</span>
-                            <Show when={src !== undefined}>
-                              <img
-                                src={src}
-                                alt=""
-                                class="size-4 object-contain"
-                              />
-                            </Show>
-                            <Show when={mark.text !== ''}>
-                              <span aria-hidden="true">{mark.text}</span>
-                            </Show>
-                          </span>
-                        );
-                      }}
-                    </For>
-                  </span>
-                  <span class="shrink-0 text-right text-sm font-medium tabular-nums whitespace-nowrap">
-                    <For
-                      each={card.marks.filter((mark) => mark.role === 'cost')}
-                    >
-                      {(mark) => (
-                        <>
-                          <span aria-hidden="true">{mark.text}</span>
-                          <span class="sr-only">{mark.label}</span>
-                        </>
-                      )}
-                    </For>
-                  </span>
+                  <CardListMarks marks={card.marks} />
+                  <CardListCost marks={card.marks} />
                 </button>
                 <Show when={props.action}>
                   {(action) => (

@@ -1,13 +1,16 @@
-import type { CardListMark, CardListRole } from '@application';
+import type { CardListMark } from '@application';
 import { commandCardListMarks, unitCardListMarks } from '@application';
 import type {
   CommandCard,
   UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { markIconSrc } from '@interface/statIcon';
+import {
+  CardListCost,
+  CardListMarks,
+} from '@interface/components/card-browser/card-list-marks';
 import type { PublishedCardKind } from '@interface/lib';
-import { For, Index, Show } from 'solid-js';
+import { Index } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { ARMY_PINNED_CARD_ID, rowElementId } from './army-card-face';
 import type { ArmyPinnedCard } from './army-card-face';
@@ -62,17 +65,6 @@ const unitNamesById = (
   return names;
 };
 
-// TODO(composition): the same as markClass in card-browser/card-list.tsx, and the tag's fixed h-6 holds text (UI.md Layout). Settle with one shared mark renderer.
-const markClass = (role: CardListRole): string => {
-  if (role === 'initiative') {
-    return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
-  }
-  if (role === 'detail') {
-    return 'text-muted-foreground text-xs';
-  }
-  return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums';
-};
-
 /**
  * Name and marks for each card. The action sits on the row.
  * The row padding is part of the pin button. The action stays its own control.
@@ -113,34 +105,8 @@ const ArmyCardList = (props: {
             >
               <span class="sr-only">Pin this card at full size. </span>
               <span class="truncate text-sm font-medium">{card().name}</span>
-              <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <For each={card().marks.filter((mark) => mark.role !== 'cost')}>
-                  {(mark) => {
-                    const src = markIconSrc(mark.icon);
-                    return (
-                      <span class={markClass(mark.role)}>
-                        <span class="sr-only">{mark.label}</span>
-                        <Show when={src !== undefined}>
-                          <img src={src} alt="" class="size-4 object-contain" />
-                        </Show>
-                        <Show when={mark.text !== ''}>
-                          <span aria-hidden="true">{mark.text}</span>
-                        </Show>
-                      </span>
-                    );
-                  }}
-                </For>
-              </span>
-              <span class="shrink-0 text-right text-sm font-medium tabular-nums whitespace-nowrap">
-                <For each={card().marks.filter((mark) => mark.role === 'cost')}>
-                  {(mark) => (
-                    <>
-                      <span aria-hidden="true">{mark.text}</span>
-                      <span class="sr-only">{mark.label}</span>
-                    </>
-                  )}
-                </For>
-              </span>
+              <CardListMarks marks={card().marks} />
+              <CardListCost marks={card().marks} />
             </button>
             <div class="flex shrink-0 items-center px-3 pb-3 @md:py-3 @md:pl-0">
               {props.action(card)}
