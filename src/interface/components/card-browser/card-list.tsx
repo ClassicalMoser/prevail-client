@@ -41,10 +41,20 @@ function focusCardName(
   name.focus();
 }
 
-/** Close the pinned card on Escape. Returns the function that stops listening. */
+/**
+ * Close the pinned card on Escape. Returns the function that stops listening.
+ * Escape closes only the top layer (UI.md): pressed inside an open select list
+ * or the filter panel, it is theirs, so the card stays pinned.
+ */
 function listenForEscape(dismiss: () => void): () => void {
   const onKey = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape') {
+    if (event.key !== 'Escape' || event.defaultPrevented) {
+      return;
+    }
+    const inLayer =
+      event.target instanceof Element &&
+      event.target.closest('[role="dialog"], [role="listbox"]') !== null;
+    if (inLayer) {
       return;
     }
     dismiss();
@@ -88,9 +98,16 @@ const CardList = (props: {
     focusCardName(nameButtons, id);
   };
 
+  // Escape closes the card. If focus was inside the card, it goes back to the
+  // card's name in the list rather than falling to the page.
   const dismiss = (): void => {
+    const id = activeId();
+    const focusInside = activeFace?.contains(document.activeElement) === true;
     setActiveId(undefined);
     clearWatch();
+    if (focusInside && id !== undefined) {
+      focusCardName(nameButtons, id);
+    }
   };
 
   const watchEscape = (): void => {
