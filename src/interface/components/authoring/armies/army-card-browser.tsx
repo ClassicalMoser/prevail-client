@@ -111,8 +111,12 @@ export const ArmyCardBrowser = (props: {
     return choices;
   });
 
-  // A trait or unit that left the army cannot stay selected.
-  createEffect(() => {
+  /*
+   * The query in force. A trait or unit that left the army cannot stay
+   * selected, so it reads as "any". Derived, not written back: the stored
+   * query is only what the player chose, and every change starts from this.
+   */
+  const effectiveCommandBrowse = createMemo((): CommandCardBrowseQuery => {
     const query = commandBrowse();
     const traitListed = traitChoices().some(
       (choice) => choice.value === query.trait,
@@ -121,20 +125,21 @@ export const ArmyCardBrowser = (props: {
       (choice) => choice.value === query.unitTypeId,
     );
     if (traitListed && unitListed) {
-      return;
+      return query;
     }
     const trait = traitListed ? query.trait : 'any';
     const unitTypeId = unitListed ? query.unitTypeId : 'any';
-    // TODO(composition): an effect writes the query back to keep it valid; an effective-query memo would be pure. The pin-closing effects here and in army-composition-panel repeat what browserPin and rosterPin already decide; one visible pin derived in army-editor-form would remove both.
-    setCommandBrowse({ ...query, trait, unitTypeId });
+    const effective: CommandCardBrowseQuery = { ...query, trait, unitTypeId };
+    return effective;
   });
 
+  // TODO(composition): the pin-closing effects here and in army-composition-panel repeat what browserPin and rosterPin already decide. One visible pin derived in army-editor-form would remove both, but the browser's filters are its own state, so the form cannot see which rows are listed without the browser reporting them.
   const browsedCommands = createMemo(() => {
     const catalog = props.commandCatalog();
     if (catalog === undefined) {
       return;
     }
-    const browsed = browseCommandCards(catalog, commandBrowse());
+    const browsed = browseCommandCards(catalog, effectiveCommandBrowse());
     return browsed;
   });
 
@@ -242,27 +247,27 @@ export const ArmyCardBrowser = (props: {
             >
               <CommandCardBrowseBar
                 idPrefix="army-command"
-                query={commandBrowse}
+                query={effectiveCommandBrowse}
                 onSort={(value) => {
                   const sort = commandCardSortFromInput(value);
                   if (sort === undefined) {
                     return;
                   }
-                  setCommandBrowse({ ...commandBrowse(), sort });
+                  setCommandBrowse({ ...effectiveCommandBrowse(), sort });
                 }}
                 onInitiative={(value) => {
                   const initiative = commandCardInitiativeFromInput(value);
                   if (initiative === undefined) {
                     return;
                   }
-                  setCommandBrowse({ ...commandBrowse(), initiative });
+                  setCommandBrowse({ ...effectiveCommandBrowse(), initiative });
                 }}
                 onCommit={(value) => {
                   const commit = commandCardCommitFromInput(value);
                   if (commit === undefined) {
                     return;
                   }
-                  setCommandBrowse({ ...commandBrowse(), commit });
+                  setCommandBrowse({ ...effectiveCommandBrowse(), commit });
                 }}
                 onSupport={(value) => {
                   const support = commandCardSupportFromInput(value);
@@ -270,11 +275,15 @@ export const ArmyCardBrowser = (props: {
                     return;
                   }
                   const trait =
-                    support === 'trait' ? commandBrowse().trait : 'any';
+                    support === 'trait'
+                      ? effectiveCommandBrowse().trait
+                      : 'any';
                   const unitTypeId =
-                    support === 'unitType' ? commandBrowse().unitTypeId : 'any';
+                    support === 'unitType'
+                      ? effectiveCommandBrowse().unitTypeId
+                      : 'any';
                   setCommandBrowse({
-                    ...commandBrowse(),
+                    ...effectiveCommandBrowse(),
                     support,
                     trait,
                     unitTypeId,
@@ -285,7 +294,7 @@ export const ArmyCardBrowser = (props: {
                   if (trait === undefined) {
                     return;
                   }
-                  setCommandBrowse({ ...commandBrowse(), trait });
+                  setCommandBrowse({ ...effectiveCommandBrowse(), trait });
                 }}
                 traitChoices={traitChoices}
                 unitChoices={unitChoices}
@@ -297,14 +306,14 @@ export const ArmyCardBrowser = (props: {
                   if (unitTypeId === undefined) {
                     return;
                   }
-                  setCommandBrowse({ ...commandBrowse(), unitTypeId });
+                  setCommandBrowse({ ...effectiveCommandBrowse(), unitTypeId });
                 }}
                 onCommand={(value) => {
                   const command = commandCardCommandFromInput(value);
                   if (command === undefined) {
                     return;
                   }
-                  setCommandBrowse({ ...commandBrowse(), command });
+                  setCommandBrowse({ ...effectiveCommandBrowse(), command });
                 }}
               />
               <Show
