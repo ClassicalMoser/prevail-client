@@ -752,4 +752,31 @@
   [data-disabled] {
     cursor: not-allowed;
   }
+
+  /*
+   * Forced colours (Windows High Contrast) drop box-shadows and replace
+   * backgrounds, and every edge here is a gradient or a shadow. Without
+   * this, a plate, a field, or a panel has no boundary at all. An outline
+   * draws one in a system colour without moving anything.
+   */
+  @media (forced-colors: active) {
+    .raised,
+    .lifted,
+    .record,
+    .sunk,
+    .metal-plate,
+    .metal-round,
+    [role='tab'] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .metal-plate {
+      outline-color: ButtonText;
+    }
+
+    .groove-line {
+      background: CanvasText;
+    }
+  }
 }
