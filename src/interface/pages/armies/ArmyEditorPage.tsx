@@ -68,7 +68,7 @@ export function ArmyEditorPage(): JSX.Element {
       <div class="groove-bottom flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 py-2">
         <Link
           to="/armies"
-          class={buttonVariants({ variant: 'ghost', size: 'sm' })}
+          class={buttonVariants({ variant: 'bronze', size: 'sm' })}
         >
           ← Armies
         </Link>

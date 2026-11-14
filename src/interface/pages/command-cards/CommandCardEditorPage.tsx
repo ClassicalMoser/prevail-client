@@ -22,7 +22,7 @@ export function CommandCardEditorPage(): JSX.Element {
       <div class="flex items-center gap-2 text-sm">
         <Link
           to="/cards"
-          class={buttonVariants({ variant: 'ghost', size: 'sm' })}
+          class={buttonVariants({ variant: 'bronze', size: 'sm' })}
         >
           ← Cards
         </Link>

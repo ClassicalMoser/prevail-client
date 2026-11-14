@@ -43,7 +43,7 @@ const ArmyNameControl = (props: {
           <h1 class="font-heading min-w-0 truncate text-lg">
             {armyDisplayName(props.army())}
           </h1>
-          <Button type="button" variant="ghost" size="sm" onClick={startEdit}>
+          <Button type="button" variant="bronze" size="sm" onClick={startEdit}>
             Edit
           </Button>
         </div>
@@ -71,7 +71,7 @@ const ArmyNameControl = (props: {
         <Button type="button" variant="silver" size="sm" onClick={commitName}>
           Done
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={cancelEdit}>
+        <Button type="button" variant="bronze" size="sm" onClick={cancelEdit}>
           Cancel
         </Button>
       </div>

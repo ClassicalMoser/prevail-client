@@ -99,7 +99,7 @@ export function ArmiesPage(): JSX.Element {
                             </Link>
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="iron"
                               size="sm"
                               disabled={archive.isPending}
                               onClick={() => {

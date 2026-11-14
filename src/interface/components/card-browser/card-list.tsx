@@ -152,7 +152,7 @@ const CardList = (props: {
               <p class="min-w-0 truncate text-sm font-medium">{card().name}</p>
               <Button
                 type="button"
-                variant="ghost"
+                variant="bronze"
                 size="sm"
                 onClick={() => {
                   clearActive();

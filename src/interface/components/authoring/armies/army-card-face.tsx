@@ -72,7 +72,7 @@ const ArmyCardFace = (props: {
           </Dialog.Title>
           <Dialog.CloseButton
             type="button"
-            class={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            class={buttonVariants({ variant: 'bronze', size: 'sm' })}
             aria-label={`Close ${props.card().name}`}
           >
             Close
