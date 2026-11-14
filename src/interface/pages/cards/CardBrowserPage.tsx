@@ -121,11 +121,20 @@ export function CardBrowserPage(): JSX.Element {
   /*
    * The folio: the leather the cards are kept on, dyed for its kind. Its
    * tab is the same dye, so choosing a kind recolours the whole book.
+   * Everything scoped to the kind is inside it, the authoring tools too.
+   * The stone above carries only the inscription.
    */
   const folio = (): JSX.Element => (
     <div
       class={`raised ground-dark texture-leather-15 flex flex-col gap-4 rounded-md rounded-tl-none p-4 ${kind() === 'command' ? 'bg-woad' : 'bg-purple'}`}
     >
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <p class="max-w-prose text-sm text-muted-foreground">
+          Current legal {kind()} cards. Click a name to pin that card at full
+          size. Edit stays a separate action.
+        </p>
+        <CardBrowserAuthoring kind={kind} />
+      </div>
       <Show when={kind() === 'command'}>
         <CommandCardBrowseBar
           idPrefix="command-card"
@@ -252,18 +261,7 @@ export function CardBrowserPage(): JSX.Element {
   );
   return (
     <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
-          <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
-            Current legal command and unit cards. Click a name to pin that card
-            at full size. Edit stays a separate action.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <CardBrowserAuthoring kind={kind} />
-        </div>
-      </div>
+      <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
 
       <Tabs
         value={kind()}
