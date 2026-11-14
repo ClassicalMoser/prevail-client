@@ -17,13 +17,14 @@ import {
 } from '@application';
 import type { CommandCardBrowseQuery } from '@application';
 import {
+  CARD_KIND_DYES,
   CardList,
   CommandCardBrowseBar,
+  FolioTabs,
   buttonVariants,
 } from '@interface/components';
-import type { CardGalleryItem } from '@interface/components';
+import type { CardGalleryItem, FolioTab } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
-import { Tabs } from '@kobalte/core/tabs';
 import { Link } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -32,12 +33,11 @@ import {
   UnpublishedCardList,
 } from './CardBrowserAuthoring';
 
-/*
- * A fore-edge tab, in its folio's dye. The chosen tab joins the folio: no
- * lower edge, no shadow, full height. The other sits lower and in shade.
- */
-const tabClass =
-  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
+/** Command and unit cards each keep their dye, here and in the army builder. */
+const cardKindTabs: readonly FolioTab<PublishedCardKind>[] = [
+  { value: 'command', label: 'Command cards', dye: CARD_KIND_DYES.command },
+  { value: 'unit', label: 'Unit cards', dye: CARD_KIND_DYES.unit },
+];
 
 const sortByName = <T extends { name: string }>(cards: readonly T[]): T[] =>
   [...cards].toSorted((left, right) => left.name.localeCompare(right.name));
@@ -117,15 +117,12 @@ export function CardBrowserPage(): JSX.Element {
       : unitCards.error?.message;
 
   /*
-   * The folio: the leather the cards are kept on, dyed for its kind. Its
-   * tab is the same dye, so choosing a kind recolours the whole book.
-   * Everything scoped to the kind is inside it, the authoring tools too.
-   * The stone above carries only the inscription.
+   * What the folio holds for the chosen kind. Everything scoped to the kind
+   * is inside, the authoring tools too. The stone above carries only the
+   * inscription.
    */
   const folio = (): JSX.Element => (
-    <div
-      class={`raised ground-dark texture-leather-15 flex flex-col gap-4 rounded-md rounded-tl-none p-4 ${kind() === 'command' ? 'bg-woad' : 'bg-purple'}`}
-    >
+    <>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p class="max-w-prose text-sm text-muted-foreground">
           Current legal {kind()} cards. Click a name to pin that card at full
@@ -247,7 +244,7 @@ export function CardBrowserPage(): JSX.Element {
         </Show>
       </Show>
       <UnpublishedCardList kind={kind} currentIds={currentIds} />
-    </div>
+    </>
   );
   return (
     <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
@@ -255,23 +252,14 @@ export function CardBrowserPage(): JSX.Element {
         Card Browser
       </h1>
 
-      <Tabs
+      <FolioTabs
+        label="Card kind"
+        tabs={cardKindTabs}
         value={kind()}
-        onChange={(value) => {
-          setKind(value === 'unit' ? 'unit' : 'command');
-        }}
+        onChange={setKind}
       >
-        <Tabs.List aria-label="Card kind" class="flex items-end gap-1">
-          <Tabs.Trigger value="command" class={`${tabClass} bg-woad`}>
-            Command cards
-          </Tabs.Trigger>
-          <Tabs.Trigger value="unit" class={`${tabClass} bg-purple`}>
-            Unit cards
-          </Tabs.Trigger>
-        </Tabs.List>
-        <Tabs.Content value="command">{folio()}</Tabs.Content>
-        <Tabs.Content value="unit">{folio()}</Tabs.Content>
-      </Tabs>
+        {folio()}
+      </FolioTabs>
     </main>
   );
 }

@@ -28,6 +28,7 @@ export const ArmyEditorForm = (props: {
   commandCatalog: Accessor<CommandCard[] | undefined>;
   isCommandCatalogLoading: Accessor<boolean>;
   browserKind: Accessor<PublishedCardKind>;
+  onBrowserKind: (kind: PublishedCardKind) => void;
   cardAction: (
     kind: 'unit' | 'command',
     id: string,
@@ -80,6 +81,7 @@ export const ArmyEditorForm = (props: {
         commandCatalog={props.commandCatalog}
         isCommandCatalogLoading={props.isCommandCatalogLoading}
         kind={props.browserKind}
+        onKind={props.onBrowserKind}
         pinned={pinned}
         onPin={pinCard}
         onClosePin={closePin}

@@ -17,11 +17,16 @@ import {
 } from './army-card-list';
 import type { ArmyListCard } from './army-card-list';
 
+/*
+ * A met rule is quiet; an unmet one is in full ink, since it is what is left
+ * to do. Not red: the budget cannot yet tell a shortfall, which is normal
+ * while building, from an excess, which is a real breach.
+ */
 const noteClass = (ok: boolean): string => {
   if (ok) {
     return 'text-muted-foreground';
   }
-  return 'text-destructive';
+  return 'text-foreground';
 };
 
 const CompositionNotes = (props: {
@@ -64,7 +69,7 @@ const CompositionNotes = (props: {
       </For>
     </Show>
     <Show when={!props.isModeValid()}>
-      <span class="text-destructive">Not legal yet</span>
+      <span class="font-medium text-foreground">Not legal yet</span>
     </Show>
   </p>
 );

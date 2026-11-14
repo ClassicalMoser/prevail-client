@@ -61,7 +61,8 @@ export function ArmyEditorPage(): JSX.Element {
   return (
     <main class="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
       {/*
-        The name stays on the left. Army type, the catalog switch, and save sit on the right.
+        The name stays on the left. Army type and save sit on the right. The
+        card kind is a tab on the browser's folio, since it changes only that panel.
         The page itself does not scroll. The type only changes which rules the draft is checked against.
       */}
       <div class="groove-bottom flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 py-2">
@@ -87,33 +88,6 @@ export function ArmyEditorPage(): JSX.Element {
               }
             }}
           />
-          <Show when={editor.draft()}>
-            <fieldset class="flex gap-2 border-0 p-0">
-              <legend class="sr-only">Card browser</legend>
-              <Button
-                type="button"
-                size="sm"
-                variant={browserKind() === 'unit' ? 'silver' : 'bronze'}
-                aria-pressed={browserKind() === 'unit'}
-                onClick={() => {
-                  setBrowserKind('unit');
-                }}
-              >
-                Units
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={browserKind() === 'command' ? 'silver' : 'bronze'}
-                aria-pressed={browserKind() === 'command'}
-                onClick={() => {
-                  setBrowserKind('command');
-                }}
-              >
-                Command cards
-              </Button>
-            </fieldset>
-          </Show>
           <Show when={editor.draft() !== undefined}>
             <Button
               type="button"
@@ -185,6 +159,7 @@ export function ArmyEditorPage(): JSX.Element {
                 commandCatalog={() => commandCatalog.data}
                 isCommandCatalogLoading={() => commandCatalog.isLoading}
                 browserKind={browserKind}
+                onBrowserKind={setBrowserKind}
                 cardAction={cardAction}
                 onSetUnitCount={setUnitCount}
                 onAddCommandCard={addCommandCard}

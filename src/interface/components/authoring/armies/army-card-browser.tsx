@@ -28,6 +28,8 @@ import type {
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { CommandCardBrowseBar } from '@interface/components/card-browser';
+import { CARD_KIND_DYES, FolioTabs } from '@interface/components/folio-tabs';
+import type { FolioTab } from '@interface/components/folio-tabs';
 import type { PublishedCardKind } from '@interface/lib';
 import { ArmyCardActionButtons } from './army-card-actions';
 import type { ArmyPinnedCard } from './army-card-face';
@@ -45,6 +47,12 @@ import { ArmyUnitBrowseBar } from './army-unit-browse-bar';
  * Active filters stay put. The catalog scrolls on its own.
  * Counts and add/remove match the army. The magnified card lives in the page drawer.
  */
+/** Units first here: an army is built from its units. Dyes match the card browser. */
+const browserTabs: readonly FolioTab<PublishedCardKind>[] = [
+  { value: 'unit', label: 'Units', dye: CARD_KIND_DYES.unit },
+  { value: 'command', label: 'Command cards', dye: CARD_KIND_DYES.command },
+];
+
 export const ArmyCardBrowser = (props: {
   units: Accessor<UnitCount[]>;
   unitCatalog: Accessor<UnitType[] | undefined>;
@@ -53,6 +61,7 @@ export const ArmyCardBrowser = (props: {
   commandCatalog: Accessor<CommandCard[] | undefined>;
   isCommandCatalogLoading: Accessor<boolean>;
   kind: Accessor<PublishedCardKind>;
+  onKind: (kind: PublishedCardKind) => void;
   pinned: Accessor<ArmyPinnedCard | undefined>;
   onPin: (card: ArmyPinnedCard) => void;
   onClosePin: () => void;
@@ -219,105 +228,158 @@ export const ArmyCardBrowser = (props: {
 
   return (
     <section
-      class="raised texture-stone-60 flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-xl bg-plaster p-3"
+      class="flex min-h-0 min-w-0 flex-1 flex-col"
       aria-labelledby="army-browser-heading"
     >
       <h2 id="army-browser-heading" class="sr-only">
         Card browser
       </h2>
-
-      <Show
-        when={props.kind() === 'unit'}
-        fallback={
+      <FolioTabs
+        label="Card kind"
+        class="flex-1"
+        tabs={browserTabs}
+        value={props.kind()}
+        onChange={props.onKind}
+      >
+        <Show
+          when={props.kind() === 'unit'}
+          fallback={
+            <Show
+              when={!props.isCommandCatalogLoading()}
+              fallback={
+                <p class="text-muted-foreground text-sm">
+                  Loading command cards…
+                </p>
+              }
+            >
+              <CommandCardBrowseBar
+                idPrefix="army-command"
+                query={commandBrowse}
+                onSort={(value) => {
+                  const sort = commandCardSortFromInput(value);
+                  if (sort === undefined) {
+                    return;
+                  }
+                  setCommandBrowse({ ...commandBrowse(), sort });
+                }}
+                onInitiative={(value) => {
+                  const initiative = commandCardInitiativeFromInput(value);
+                  if (initiative === undefined) {
+                    return;
+                  }
+                  setCommandBrowse({ ...commandBrowse(), initiative });
+                }}
+                onCommit={(value) => {
+                  const commit = commandCardCommitFromInput(value);
+                  if (commit === undefined) {
+                    return;
+                  }
+                  setCommandBrowse({ ...commandBrowse(), commit });
+                }}
+                onSupport={(value) => {
+                  const support = commandCardSupportFromInput(value);
+                  if (support === undefined) {
+                    return;
+                  }
+                  const trait =
+                    support === 'trait' ? commandBrowse().trait : 'any';
+                  const unitTypeId =
+                    support === 'unitType' ? commandBrowse().unitTypeId : 'any';
+                  setCommandBrowse({
+                    ...commandBrowse(),
+                    support,
+                    trait,
+                    unitTypeId,
+                  });
+                }}
+                onTrait={(value) => {
+                  const trait = commandCardTraitFromInput(value);
+                  if (trait === undefined) {
+                    return;
+                  }
+                  setCommandBrowse({ ...commandBrowse(), trait });
+                }}
+                traitChoices={traitChoices}
+                unitChoices={unitChoices}
+                onUnit={(value) => {
+                  const unitTypeId = commandCardUnitTypeFromInput(
+                    value,
+                    unitFilterUnits(),
+                  );
+                  if (unitTypeId === undefined) {
+                    return;
+                  }
+                  setCommandBrowse({ ...commandBrowse(), unitTypeId });
+                }}
+                onCommand={(value) => {
+                  const command = commandCardCommandFromInput(value);
+                  if (command === undefined) {
+                    return;
+                  }
+                  setCommandBrowse({ ...commandBrowse(), command });
+                }}
+              />
+              <Show
+                when={commandRows().length > 0}
+                fallback={
+                  <p class="text-muted-foreground text-sm">
+                    {(props.commandCatalog()?.length ?? 0) > 0
+                      ? 'No command cards match these filters.'
+                      : 'No current command cards available.'}
+                  </p>
+                }
+              >
+                <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+                  <ArmyCardList
+                    pane="browser"
+                    cards={commandRows}
+                    pinnedId={() => browserPin()?.id}
+                    pinnedKind={() => browserPin()?.kind}
+                    onPin={pinBrowserCard}
+                    action={rowControls}
+                  />
+                </div>
+              </Show>
+            </Show>
+          }
+        >
           <Show
-            when={!props.isCommandCatalogLoading()}
+            when={!props.isUnitCatalogLoading()}
             fallback={
-              <p class="text-muted-foreground text-sm">
-                Loading command cards…
-              </p>
+              <p class="text-muted-foreground text-sm">Loading unit cards…</p>
             }
           >
-            <CommandCardBrowseBar
-              idPrefix="army-command"
-              query={commandBrowse}
+            <ArmyUnitBrowseBar
+              query={unitBrowse}
               onSort={(value) => {
-                const sort = commandCardSortFromInput(value);
+                const sort = armyUnitSortFromInput(value);
                 if (sort === undefined) {
                   return;
                 }
-                setCommandBrowse({ ...commandBrowse(), sort });
+                setUnitBrowse({ ...unitBrowse(), sort });
               }}
-              onInitiative={(value) => {
-                const initiative = commandCardInitiativeFromInput(value);
-                if (initiative === undefined) {
+              onRoster={(value) => {
+                const roster = armyUnitRosterFromInput(value);
+                if (roster === undefined) {
                   return;
                 }
-                setCommandBrowse({ ...commandBrowse(), initiative });
-              }}
-              onCommit={(value) => {
-                const commit = commandCardCommitFromInput(value);
-                if (commit === undefined) {
-                  return;
-                }
-                setCommandBrowse({ ...commandBrowse(), commit });
-              }}
-              onSupport={(value) => {
-                const support = commandCardSupportFromInput(value);
-                if (support === undefined) {
-                  return;
-                }
-                const trait =
-                  support === 'trait' ? commandBrowse().trait : 'any';
-                const unitTypeId =
-                  support === 'unitType' ? commandBrowse().unitTypeId : 'any';
-                setCommandBrowse({
-                  ...commandBrowse(),
-                  support,
-                  trait,
-                  unitTypeId,
-                });
-              }}
-              onTrait={(value) => {
-                const trait = commandCardTraitFromInput(value);
-                if (trait === undefined) {
-                  return;
-                }
-                setCommandBrowse({ ...commandBrowse(), trait });
-              }}
-              traitChoices={traitChoices}
-              unitChoices={unitChoices}
-              onUnit={(value) => {
-                const unitTypeId = commandCardUnitTypeFromInput(
-                  value,
-                  unitFilterUnits(),
-                );
-                if (unitTypeId === undefined) {
-                  return;
-                }
-                setCommandBrowse({ ...commandBrowse(), unitTypeId });
-              }}
-              onCommand={(value) => {
-                const command = commandCardCommandFromInput(value);
-                if (command === undefined) {
-                  return;
-                }
-                setCommandBrowse({ ...commandBrowse(), command });
+                setUnitBrowse({ ...unitBrowse(), roster });
               }}
             />
             <Show
-              when={commandRows().length > 0}
+              when={unitRows().length > 0}
               fallback={
                 <p class="text-muted-foreground text-sm">
-                  {(props.commandCatalog()?.length ?? 0) > 0
-                    ? 'No command cards match these filters.'
-                    : 'No current command cards available.'}
+                  {(props.unitCatalog()?.length ?? 0) > 0
+                    ? 'No units match these filters.'
+                    : 'No current unit cards available.'}
                 </p>
               }
             >
               <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
                 <ArmyCardList
                   pane="browser"
-                  cards={commandRows}
+                  cards={unitRows}
                   pinnedId={() => browserPin()?.id}
                   pinnedKind={() => browserPin()?.kind}
                   onPin={pinBrowserCard}
@@ -326,54 +388,8 @@ export const ArmyCardBrowser = (props: {
               </div>
             </Show>
           </Show>
-        }
-      >
-        <Show
-          when={!props.isUnitCatalogLoading()}
-          fallback={
-            <p class="text-muted-foreground text-sm">Loading unit cards…</p>
-          }
-        >
-          <ArmyUnitBrowseBar
-            query={unitBrowse}
-            onSort={(value) => {
-              const sort = armyUnitSortFromInput(value);
-              if (sort === undefined) {
-                return;
-              }
-              setUnitBrowse({ ...unitBrowse(), sort });
-            }}
-            onRoster={(value) => {
-              const roster = armyUnitRosterFromInput(value);
-              if (roster === undefined) {
-                return;
-              }
-              setUnitBrowse({ ...unitBrowse(), roster });
-            }}
-          />
-          <Show
-            when={unitRows().length > 0}
-            fallback={
-              <p class="text-muted-foreground text-sm">
-                {(props.unitCatalog()?.length ?? 0) > 0
-                  ? 'No units match these filters.'
-                  : 'No current unit cards available.'}
-              </p>
-            }
-          >
-            <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
-              <ArmyCardList
-                pane="browser"
-                cards={unitRows}
-                pinnedId={() => browserPin()?.id}
-                pinnedKind={() => browserPin()?.kind}
-                onPin={pinBrowserCard}
-                action={rowControls}
-              />
-            </div>
-          </Show>
         </Show>
-      </Show>
+      </FolioTabs>
     </section>
   );
 };

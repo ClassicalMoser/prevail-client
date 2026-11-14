@@ -19,6 +19,8 @@ import { CardGallery, CardList, CommandCardBrowseBar } from './card-browser';
 import type { CardGalleryItem } from './card-browser';
 import { Checkbox, CheckboxLabel } from './checkbox';
 import type { CheckboxLabelProps, CheckboxProps } from './checkbox';
+import { CARD_KIND_DYES, FolioTabs } from './folio-tabs';
+import type { FolioDye, FolioTab } from './folio-tabs';
 import { FormField } from './form-field';
 import { Input } from './input';
 import type { InputProps } from './input';
@@ -64,6 +66,10 @@ export {
   CheckboxLabel,
   type CheckboxLabelProps,
   type CheckboxProps,
+  CARD_KIND_DYES,
+  FolioTabs,
+  type FolioDye,
+  type FolioTab,
   FormField,
   Input,
   type InputProps,
