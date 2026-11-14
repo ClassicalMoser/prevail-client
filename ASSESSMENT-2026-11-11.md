@@ -42,7 +42,7 @@ The material vocabulary is decided: the app bar on dark stone, catalogs on cloth
 
 Open:
 
-- **The rest of the base components are still the vega preset**: `Input`, `NativeSelect`, `Checkbox`, `Badge`, `Separator`. Inputs and selects already sit on `bg-paper-deep`; checkboxes and badges have no material. The card browser's initiative badges show it.
+- **The rest of the base components are still the vega preset**: `Input`, `Checkbox`, `Badge`, `Separator`. Inputs and the `Select` trigger sit on `bg-paper-deep`; checkboxes and badges have no material. The card browser's initiative badges show it.
 - **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `iron`.
 - **The play bars spell their leather by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` now does.
 - Only the public pages (home, cards, the admin sign-in) were seen in a browser during this pass. The editors, lobby, armies and the table sit behind Auth0, so the paper surface's faint weave on the editor pages' cards has not been looked at.

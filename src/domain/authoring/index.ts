@@ -72,6 +72,8 @@ export {
 export { validateCommandCardDraft } from './validateCommandCardDraft';
 export {
   commandSizeChoices,
+  restrictionFilterChoices,
+  supportTypeChoices,
   commandTypeChoices,
   statModifierChoices,
   traitChoices,

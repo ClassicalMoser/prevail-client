@@ -4,5 +4,5 @@ export { formatPressureChip } from './formatPressureChip';
 export { lobbyArmyWarnings } from './lobbyArmyWarnings';
 export { cardStackAriaLabel, sideHandLabel } from './playPileLabels';
 export { playerChoiceTitle } from './playerChoiceTitle';
-export { playerSideFromSelect } from './playerSideFromSelect';
+export { playerSideChoices } from './playerSideChoices';
 export { supportCategoryLabel } from './supportCategoryLabel';

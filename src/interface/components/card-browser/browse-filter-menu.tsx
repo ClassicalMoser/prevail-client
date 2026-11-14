@@ -6,7 +6,7 @@ import { buttonVariants } from '../button';
 /**
  * Closed bar lists the active sort and filters.
  * The selects live in a panel so the row stays one line.
- * The panel stays paper. It closes a moment later, and the select's own list is the operating system's.
+ * The panel stays paper. A select's list opens as its own layer over the panel, which stays open.
  */
 const BrowseFilterMenu = (props: {
   labels: Accessor<readonly string[]>;

@@ -1,13 +1,11 @@
 import { traitChoices } from '@application';
 import type {
-  Trait,
   UnitSupport,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { FormField } from '@interface/form-field';
-import { NativeSelect, NativeSelectOption } from '@interface/native-select';
+import { Select } from '@interface/select';
 import { PublishedCardThumb } from '../published-card-thumb';
 
 const catalogGrid =
@@ -48,26 +46,15 @@ export const UnitSupportVariantFields = (props: {
     <>
       <Show when={traitSupport()}>
         {(unitSupport) => (
-          <FormField label="Trait" for="unit-support-trait">
-            <NativeSelect
-              id="unit-support-trait"
-              value={unitSupport().trait}
-              onChange={(event) => {
-                props.onChange({
-                  ...unitSupport(),
-                  trait: event.currentTarget.value as Trait,
-                });
-              }}
-            >
-              <For each={traitChoices}>
-                {(choice) => (
-                  <NativeSelectOption value={choice.value}>
-                    {choice.label}
-                  </NativeSelectOption>
-                )}
-              </For>
-            </NativeSelect>
-          </FormField>
+          <Select
+            label="Trait"
+            id="unit-support-trait"
+            choices={traitChoices}
+            value={unitSupport().trait}
+            onChange={(trait) => {
+              props.onChange({ ...unitSupport(), trait });
+            }}
+          />
         )}
       </Show>
 

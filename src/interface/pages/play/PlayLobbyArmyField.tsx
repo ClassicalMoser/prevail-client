@@ -2,11 +2,12 @@ import { armyLobbyOptionLabel } from '@application';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { Select } from '@interface/select';
 
 /**
- * One army `<select>` on the play lobby, plus the soft warnings under it.
+ * One army select on the play lobby, plus the soft warnings under it.
  * The page owns the id signal and the warning list. This only draws them.
- * An empty option value means nothing is selected yet.
+ * An empty id means nothing is selected yet, and the placeholder shows.
  */
 function PlayLobbyArmyField(props: {
   label: string;
@@ -15,25 +16,25 @@ function PlayLobbyArmyField(props: {
   warnings: Accessor<string[]>;
   onArmyId: (armyId: string) => void;
 }): JSX.Element {
+  const choices = (): { value: string; label: string }[] =>
+    props.armies().map((army) => ({
+      value: army.id,
+      label: armyLobbyOptionLabel(army),
+    }));
+
   return (
-    <label class="flex flex-col gap-1 text-sm">
-      <span class="font-medium">{props.label}</span>
-      <select
-        class="border-input bg-paper-deep rounded-md border px-3 py-2"
-        value={props.armyId()}
-        onChange={(event) => props.onArmyId(event.currentTarget.value)}
-      >
-        <option value="">Select army…</option>
-        <For each={props.armies()}>
-          {(army) => (
-            <option value={army.id}>{armyLobbyOptionLabel(army)}</option>
-          )}
-        </For>
-      </select>
+    <div class="flex flex-col gap-1">
+      <Select
+        label={props.label}
+        placeholder="Select army…"
+        choices={choices()}
+        value={props.armyId() === '' ? undefined : props.armyId()}
+        onChange={props.onArmyId}
+      />
       <For each={props.warnings()}>
         {(warning) => <span class="text-destructive text-xs">{warning}</span>}
       </For>
-    </label>
+    </div>
   );
 }
 

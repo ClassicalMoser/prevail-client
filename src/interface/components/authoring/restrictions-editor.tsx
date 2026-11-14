@@ -2,7 +2,7 @@ import type { Restrictions, Trait } from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import {
-  isRestrictionType,
+  restrictionFilterChoices,
   restrictionsWithFilter,
   restrictionsWithInspirationRange,
   restrictionsWithTrait,
@@ -13,7 +13,7 @@ import {
 import { Checkbox } from '../checkbox';
 import { FormField } from '../form-field';
 import { Input } from '../input';
-import { NativeSelect } from '../native-select';
+import { Select } from '../select';
 
 export const RestrictionsEditor = (props: {
   idPrefix: string;
@@ -68,28 +68,17 @@ export const RestrictionsEditor = (props: {
         />
       </FormField>
 
-      <FormField
+      <Select
         label="Restriction filter"
-        for={`${props.idPrefix}-restriction-type`}
+        id={`${props.idPrefix}-restriction-type`}
         description="Traits and unit types are separate. A card uses one or neither."
-      >
-        <NativeSelect
-          id={`${props.idPrefix}-restriction-type`}
-          value={props.restrictions().restrictionType}
-          onChange={(event) => {
-            const value = event.currentTarget.value;
-            if (!isRestrictionType(value)) {
-              return;
-            }
-            const next = restrictionsWithFilter(props.restrictions(), value);
-            props.onChange(next);
-          }}
-        >
-          <option value="none">None</option>
-          <option value="trait">Traits</option>
-          <option value="unitType">Unit types</option>
-        </NativeSelect>
-      </FormField>
+        choices={restrictionFilterChoices}
+        value={props.restrictions().restrictionType}
+        onChange={(filter) => {
+          const next = restrictionsWithFilter(props.restrictions(), filter);
+          props.onChange(next);
+        }}
+      />
 
       <Show when={props.restrictions().restrictionType === 'trait'}>
         <fieldset class="flex flex-col gap-2">

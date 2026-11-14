@@ -108,12 +108,12 @@ import {
   armyDisplayName,
   armyLobbyOptionLabel,
   lobbyArmyWarnings,
-  playerSideFromSelect,
+  playerSideChoices,
   cardStackAriaLabel,
   sideHandLabel,
 } from '@labels';
 import { connectionStatusLabel } from './labels/connectionStatusLabel';
-import { hostedGameModeFromSelect } from './labels/hostedGameModeFromSelect';
+import { hostedGameModeChoices } from './labels/hostedGameModeChoices';
 import { useBotVsBotTable } from './botVsBot/useBotVsBotTable';
 import type { UseBotVsBotTableResult } from './botVsBot/useBotVsBotTable';
 
@@ -205,8 +205,8 @@ export {
   armyDisplayName,
   armyLobbyOptionLabel,
   lobbyArmyWarnings,
-  hostedGameModeFromSelect,
-  playerSideFromSelect,
+  hostedGameModeChoices,
+  playerSideChoices,
   useBotVsBotTable,
   type UseBotVsBotTableResult,
   boardOrientationForSeat,

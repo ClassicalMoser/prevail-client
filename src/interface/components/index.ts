@@ -22,12 +22,8 @@ import type { CheckboxLabelProps, CheckboxProps } from './checkbox';
 import { FormField } from './form-field';
 import { Input } from './input';
 import type { InputProps } from './input';
-import {
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-} from './native-select';
-import type { NativeSelectProps } from './native-select';
+import { Select } from './select';
+import type { SelectChoice, SelectProps } from './select';
 import { Separator } from './separator';
 import type { SeparatorProps } from './separator';
 import {
@@ -71,10 +67,9 @@ export {
   FormField,
   Input,
   type InputProps,
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-  type NativeSelectProps,
+  Select,
+  type SelectChoice,
+  type SelectProps,
   Separator,
   type SeparatorProps,
   AnchoredPublishedCardPreview,

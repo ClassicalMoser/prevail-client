@@ -7,9 +7,11 @@ import {
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
+  Restrictions,
   StatModifier,
   Trait,
   UnitStatName,
+  UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 
 /** One option an authoring control offers: the rules value, and what the author reads. */
@@ -61,10 +63,30 @@ const statModifierChoices: readonly AuthoringChoice<StatModifier>[] =
 const unitStatChoices: readonly AuthoringChoice<UnitStatName>[] =
   choicesFor(unitStatNames);
 
+/** What a card's restriction filters on. A card uses one or neither. */
+const restrictionFilterChoices: readonly AuthoringChoice<
+  Restrictions['restrictionType']
+>[] = [
+  { value: 'none', label: 'None' },
+  { value: 'trait', label: 'Traits' },
+  { value: 'unitType', label: 'Unit types' },
+];
+
+/** What a card's unit support counts: any unit, a trait, or one unit type. */
+const supportTypeChoices: readonly AuthoringChoice<
+  UnitSupport['supportType']
+>[] = [
+  { value: 'generic', label: 'Generic' },
+  { value: 'trait', label: 'Trait' },
+  { value: 'unitType', label: 'Unit type' },
+];
+
 export {
   commandSizeChoices,
   commandTypeChoices,
+  restrictionFilterChoices,
   statModifierChoices,
+  supportTypeChoices,
   traitChoices,
   unitStatChoices,
   type AuthoringChoice,

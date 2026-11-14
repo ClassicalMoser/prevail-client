@@ -1,7 +1,7 @@
 import {
-  hostedGameModeFromSelect,
+  hostedGameModeChoices,
   lobbyArmyWarnings,
-  playerSideFromSelect,
+  playerSideChoices,
   useCreateBotVsBotGameMutation,
   useCreateVsBotGameMutation,
   useOwnedArmiesQuery,
@@ -18,6 +18,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Select,
 } from '@interface/components';
 import { useNavigate } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -157,42 +158,20 @@ export function PlayLobbyPage(): JSX.Element {
                   </p>
                 }
               >
-                <label class="flex flex-col gap-1 text-sm">
-                  <span class="font-medium">Mode</span>
-                  <select
-                    class="border-input bg-paper-deep rounded-md border px-3 py-2"
-                    value={gameMode()}
-                    onChange={(event) => {
-                      const mode = hostedGameModeFromSelect(
-                        event.currentTarget.value,
-                      );
-                      setGameMode(mode);
-                    }}
-                  >
-                    <option value="standard">Standard</option>
-                    <option value="mini">Mini</option>
-                  </select>
-                </label>
+                <Select
+                  label="Mode"
+                  choices={hostedGameModeChoices}
+                  value={gameMode()}
+                  onChange={setGameMode}
+                />
 
-                <label class="flex flex-col gap-1 text-sm">
-                  <span class="font-medium">Your side</span>
-                  <select
-                    class="border-input bg-paper-deep rounded-md border px-3 py-2"
-                    value={humanSide()}
-                    onChange={(event) => {
-                      const side = playerSideFromSelect(
-                        event.currentTarget.value,
-                      );
-                      setHumanSide(side);
-                    }}
-                  >
-                    <option value="white">White</option>
-                    <option value="black">Black</option>
-                  </select>
-                  <span class="text-muted-foreground text-xs">
-                    Used when you take a seat against a bot.
-                  </span>
-                </label>
+                <Select
+                  label="Your side"
+                  description="Used when you take a seat against a bot."
+                  choices={playerSideChoices}
+                  value={humanSide()}
+                  onChange={setHumanSide}
+                />
 
                 <PlayLobbyArmyField
                   label="White army"

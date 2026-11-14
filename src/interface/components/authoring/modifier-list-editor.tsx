@@ -1,14 +1,11 @@
 import { statModifierChoices } from '@application';
-import type {
-  Modifier,
-  StatModifier,
-} from '@classicalmoser/prevail-rules/domain';
+import type { Modifier } from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Button } from '../button';
 import { FormField } from '../form-field';
 import { Input } from '../input';
-import { NativeSelect } from '../native-select';
+import { Select } from '../select';
 
 export const ModifierListEditor = (props: {
   idPrefix: string;
@@ -48,26 +45,15 @@ export const ModifierListEditor = (props: {
         <For each={props.modifiers()}>
           {(modifier, index) => (
             <div class="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_auto]">
-              <FormField
+              <Select
                 label="Type"
-                for={`${props.idPrefix}-modifier-type-${index()}`}
-              >
-                <NativeSelect
-                  id={`${props.idPrefix}-modifier-type-${index()}`}
-                  value={modifier.type}
-                  onChange={(event) => {
-                    updateModifier(index(), {
-                      type: event.currentTarget.value as StatModifier,
-                    });
-                  }}
-                >
-                  <For each={statModifierChoices}>
-                    {(choice) => (
-                      <option value={choice.value}>{choice.label}</option>
-                    )}
-                  </For>
-                </NativeSelect>
-              </FormField>
+                id={`${props.idPrefix}-modifier-type-${index()}`}
+                choices={statModifierChoices}
+                value={modifier.type}
+                onChange={(type) => {
+                  updateModifier(index(), { type });
+                }}
+              />
               <FormField
                 label="Value"
                 for={`${props.idPrefix}-modifier-value-${index()}`}

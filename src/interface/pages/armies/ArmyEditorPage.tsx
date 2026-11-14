@@ -1,7 +1,6 @@
 import {
   armyLensModes,
   gameModeLabel,
-  isArmyLensMode,
   useArmyEditor,
   useCurrentCommandCardsQuery,
   useCurrentUnitCardsQuery,
@@ -13,14 +12,18 @@ import {
   Button,
   Card,
   CardContent,
-  NativeSelect,
-  NativeSelectOption,
+  Select,
   buttonVariants,
 } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
 import { Link, useParams } from '@tanstack/solid-router';
 import { createSignal, For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
+
+const armyTypeChoices = armyLensModes.map((mode) => ({
+  value: mode,
+  label: gameModeLabel(mode),
+}));
 
 export function ArmyEditorPage(): JSX.Element {
   const params = useParams({ from: '/admin/armies/$armyId' });
@@ -72,27 +75,18 @@ export function ArmyEditorPage(): JSX.Element {
           {(army) => <ArmyNameControl army={army} onSetName={editor.setName} />}
         </Show>
         <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <NativeSelect
+          <Select
             size="sm"
             class="w-36"
             aria-label="Army type"
+            choices={armyTypeChoices}
             value={editor.gameMode()}
-            onChange={(event) => {
-              const next = event.currentTarget.value;
-              if (!isArmyLensMode(next) || next === editor.gameMode()) {
-                return;
+            onChange={(next) => {
+              if (next !== editor.gameMode()) {
+                editor.setGameMode(next);
               }
-              editor.setGameMode(next);
             }}
-          >
-            <For each={armyLensModes}>
-              {(name) => (
-                <NativeSelectOption value={name}>
-                  {gameModeLabel(name)}
-                </NativeSelectOption>
-              )}
-            </For>
-          </NativeSelect>
+          />
           <Show when={editor.draft()}>
             <fieldset class="flex gap-2 border-0 p-0">
               <legend class="sr-only">Card browser</legend>
