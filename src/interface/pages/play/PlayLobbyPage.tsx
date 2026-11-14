@@ -118,7 +118,7 @@ export function PlayLobbyPage(): JSX.Element {
     <main class="container mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
       <div>
         <h1 class="font-display text-3xl tracking-wide">Play</h1>
-        <p class="text-muted-foreground text-sm">
+        <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
           Start a standard or mini game. Take one seat against a bot, or leave
           both seats to bots.
         </p>

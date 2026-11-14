@@ -194,21 +194,28 @@
 @utility raised {
   @apply surface;
   --raised-lit:
-    color-mix(in oklab, var(--color-halo) 45%, transparent) 0,
-    color-mix(in oklab, var(--color-halo) 25%, transparent) 0.1rem,
-    color-mix(in oklab, var(--color-halo) 10%, transparent) 0.22rem,
-    transparent 0.4rem;
+    color-mix(in oklab, var(--color-halo) 35%, transparent) 0,
+    color-mix(in oklab, var(--color-halo) 14%, transparent) 0.08rem,
+    transparent 0.22rem;
   --raised-shade:
-    color-mix(in oklab, var(--color-shade) 50%, transparent) 0,
-    color-mix(in oklab, var(--color-shade) 28%, transparent) 0.12rem,
-    color-mix(in oklab, var(--color-shade) 12%, transparent) 0.26rem,
-    transparent 0.48rem;
+    color-mix(in oklab, var(--color-shade) 30%, transparent) 0,
+    color-mix(in oklab, var(--color-shade) 12%, transparent) 0.1rem,
+    transparent 0.26rem;
   --edge-top: linear-gradient(to bottom, var(--raised-lit));
   --edge-left: linear-gradient(to right, var(--raised-lit));
   --edge-bottom: linear-gradient(to top, var(--raised-shade));
   --edge-right: linear-gradient(to left, var(--raised-shade));
-  box-shadow: 0.12rem 0.14rem 0.32rem
-    color-mix(in oklab, var(--color-shade) 55%, transparent);
+  box-shadow: 0.05rem 0.07rem 0.16rem
+    color-mix(in oklab, var(--color-shade) 32%, transparent);
+}
+
+/*
+ * A record: a strip of pale hide for running text. Lettering on bare stone
+ * is for inscriptions only, titles and headings; anything read goes on a record.
+ */
+@utility record {
+  @apply raised ground-light texture-leather-7;
+  background-color: var(--color-leather);
 }
 
 /*
@@ -696,9 +703,11 @@
   --color-green-earth: oklch(0.42 0.05 150);
   /* Undyed hide, pale: what stands in for parchment. Dark letters. */
   --color-leather: oklch(0.9 0.025 80);
+  /* Kermes: a bright red dye. Cloth that carries a feature, like an initiative. Light letters. */
+  --color-kermes: oklch(0.5 0.17 27);
   /* Hide dyed with weld: a light yellow, or in heraldry. A selected row. Dark letters. */
   --color-weld: oklch(0.86 0.1 92);
-  /* Hide dyed with woad. Light letters. */
+  /* Woad, on hide or cloth. Light letters. */
   --color-woad: oklch(0.34 0.06 245);
   /* Madder, from the cloth swatches. The peek is the same dye, a step darker. */
   --color-madder: #7a2e24;

@@ -12,7 +12,7 @@ const BrowseFilterMenu = (props: {
   labels: Accessor<readonly string[]>;
   children: JSX.Element;
 }): JSX.Element => (
-  <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
+  <div class="record flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-sm px-3 py-1.5">
     <ul class="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <For each={props.labels()}>{(label) => <li>{label}</li>}</For>
     </ul>

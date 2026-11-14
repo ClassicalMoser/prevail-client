@@ -64,7 +64,7 @@ const unitNamesById = (
 
 const markClass = (role: CardListRole): string => {
   if (role === 'initiative') {
-    return 'sunk inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm px-1 text-xs font-medium tabular-nums';
+    return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-display text-sm tabular-nums';
   }
   if (role === 'detail') {
     return 'text-muted-foreground text-xs';
@@ -145,7 +145,7 @@ const ArmyCardList = (props: {
                 </For>
               </span>
             </button>
-            <div class="flex shrink-0 items-center pb-3 @md:py-3">
+            <div class="flex shrink-0 items-center px-3 pb-3 @md:py-3 @md:pl-0">
               {props.action(card)}
             </div>
           </li>

@@ -116,7 +116,7 @@ export function CardBrowserPage(): JSX.Element {
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
-          <p class="text-muted-foreground text-sm">
+          <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
             Current legal command and unit cards. Click a name to pin that card
             at full size. Edit stays a separate action.
           </p>

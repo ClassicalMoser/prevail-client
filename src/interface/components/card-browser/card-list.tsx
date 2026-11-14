@@ -9,7 +9,7 @@ import type { CardGalleryItem } from './card-gallery';
 
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
-    return 'sunk inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm px-1 text-xs font-medium tabular-nums';
+    return 'raised ground-dark texture-fabric-7 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-display text-sm tabular-nums';
   }
   if (role === 'detail') {
     return 'text-muted-foreground text-xs';
@@ -146,7 +146,7 @@ const CardList = (props: {
               activeFace = element;
             }}
             aria-label="Pinned card"
-            class="raised texture-stone-60 flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg bg-plaster p-3"
+            class="raised ground-dark texture-fabric-15 flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg bg-woad p-3"
           >
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 truncate text-sm font-medium">{card().name}</p>
@@ -237,7 +237,7 @@ const CardList = (props: {
                 </button>
                 <Show when={props.action}>
                   {(action) => (
-                    <div class="flex shrink-0 items-center pb-3 @md:py-3">
+                    <div class="flex shrink-0 items-center px-3 pb-3 @md:py-3 @md:pl-0">
                       {action()(card)}
                     </div>
                   )}
