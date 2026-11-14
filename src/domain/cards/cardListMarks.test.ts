@@ -5,6 +5,7 @@ import {
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import {
   cardListGroups,
+  cardListHeading,
   commandCardListMarks,
   unitCardListMarks,
 } from './cardListMarks';
@@ -109,7 +110,7 @@ describe('card list marks', () => {
       'Move 3 units',
       'Attack +1 · Melee or Shock within 2',
       'Any unit',
-      'Round: Defense +1 · Velites',
+      'Defense +1 · Velites',
     ]);
   }, 1000);
 
@@ -145,9 +146,33 @@ describe('card list marks', () => {
       2,
     );
 
-    expect(cardListGroups([{ marks: plain }])).toStrictEqual(['stats']);
+    const stats = [
+      'morale',
+      'attack',
+      'range',
+      'speed',
+      'flexibility',
+      'reverse',
+      'retreat',
+      'rout',
+    ];
+
+    expect(cardListGroups([{ marks: plain }])).toStrictEqual(stats);
     expect(
       cardListGroups([{ marks: plain }, { marks: counted }]),
-    ).toStrictEqual(['stats', 'traits', 'count']);
+    ).toStrictEqual([...stats, 'traits', 'count']);
+  }, 1000);
+
+  it('heads a stat column with its icon and the rest with words', () => {
+    expect.hasAssertions();
+
+    expect(cardListHeading('attack')).toStrictEqual({
+      text: 'Attack',
+      icon: 'attack',
+    });
+    expect(cardListHeading('round')).toStrictEqual({
+      text: 'Round effect',
+      icon: 'none',
+    });
   }, 1000);
 });

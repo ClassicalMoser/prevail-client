@@ -1,14 +1,19 @@
 import type { CardListGroup, CardListMark } from '@application';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { CardListCost, CardListFacts } from './card-list-marks';
+import {
+  CardListCost,
+  CardListFacts,
+  CardListHeadings,
+} from './card-list-marks';
 
 /**
  * The rows of a card list, set as a table where there is room: one column
  * for the name, one per group of facts (`groups`), one for cost, and one for
  * the action if the rows have one. Each row is a subgrid of those columns,
- * so the same fact lines up down the list. Where the list is narrow, a row's
- * groups wrap as units instead.
+ * so the same fact lines up down the list, under a row of headings. Where
+ * the list is narrow there are no headings, and a row's groups wrap as units,
+ * each carrying its own icon or lead word.
  */
 const CardRows = (props: {
   groups: readonly CardListGroup[];
@@ -26,16 +31,21 @@ const CardRows = (props: {
 
   return (
     <div class="@container w-full min-w-0">
-      <ul
-        ref={props.listRef}
+      <div
         style={{
           '--card-row-columns': columns(),
           '--card-row-facts': String(props.groups.length + 2),
         }}
-        class="flex w-full min-w-0 flex-col gap-1.5 @3xl:grid @3xl:grid-cols-(--card-row-columns) @3xl:gap-x-6"
+        class="flex w-full min-w-0 flex-col gap-1.5 @3xl:grid @3xl:grid-cols-(--card-row-columns) @3xl:gap-x-5"
       >
-        {props.children}
-      </ul>
+        <CardListHeadings groups={props.groups} hasAction={props.hasAction} />
+        <ul
+          ref={props.listRef}
+          class="flex w-full min-w-0 flex-col gap-1.5 @3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid"
+        >
+          {props.children}
+        </ul>
+      </div>
     </div>
   );
 };

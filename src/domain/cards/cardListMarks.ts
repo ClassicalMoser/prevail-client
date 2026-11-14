@@ -28,32 +28,49 @@ type CardListIcon =
  */
 type CardListRole = 'initiative' | 'commit' | 'detail' | 'stat' | 'cost';
 
+/** The stats a unit row shows, each in its own column, in the order the card prints them. */
+const unitRowStats = [
+  'morale',
+  'attack',
+  'range',
+  'speed',
+  'flexibility',
+  'reverse',
+  'retreat',
+  'rout',
+] as const;
+
+type UnitRowStat = (typeof unitRowStats)[number];
+
 /**
  * Which column of the row a fact sits in. Facts in one group belong together
- * and wrap together; the same group lines up down a list.
- * - `initiative` — initiative and the commit's stats
+ * and wrap together; the same group lines up down a list, under its heading.
+ * - `initiative` — the card's initiative
+ * - `commit` — the stats its commit boosts
+ * - a unit stat (`morale`, `attack`, and the rest) — that stat
  * - `command` — the command, and what it changes for whom
+ * - `traits` — a unit's traits
  * - `support` — the units the card supports
  * - `round` — the round effect
- * - `stats` — a unit's morale and printed stats
- * - `traits` — a unit's traits
  * - `count` — copies in an army
  * - `cost` — the cost, at the row's end
  */
 type CardListGroup =
   | 'initiative'
+  | 'commit'
+  | UnitRowStat
   | 'command'
+  | 'traits'
   | 'support'
   | 'round'
-  | 'stats'
-  | 'traits'
   | 'count'
   | 'cost';
 
 /** The order the groups take across a row. */
 const cardListGroupOrder: readonly CardListGroup[] = [
   'initiative',
-  'stats',
+  'commit',
+  ...unitRowStats,
   'command',
   'traits',
   'support',
@@ -61,6 +78,50 @@ const cardListGroupOrder: readonly CardListGroup[] = [
   'count',
   'cost',
 ];
+
+/**
+ * A column's heading: a word, or for a stat its icon, named by `text`.
+ */
+interface CardListHeading {
+  text: string;
+  icon: CardListIcon;
+}
+
+const statHeadingText: Record<UnitRowStat, string> = {
+  morale: 'Morale',
+  attack: 'Attack',
+  range: 'Range',
+  speed: 'Speed',
+  flexibility: 'Flexibility',
+  reverse: 'Reverse',
+  retreat: 'Retreat',
+  rout: 'Rout',
+};
+
+const wordHeadings: Record<
+  Exclude<CardListGroup, UnitRowStat>,
+  CardListHeading
+> = {
+  initiative: { text: 'Initiative', icon: 'none' },
+  commit: { text: 'Commit', icon: 'none' },
+  command: { text: 'Command', icon: 'none' },
+  traits: { text: 'Traits', icon: 'none' },
+  support: { text: 'Support', icon: 'none' },
+  round: { text: 'Round effect', icon: 'none' },
+  count: { text: 'Copies', icon: 'none' },
+  cost: { text: 'Cost', icon: 'none' },
+};
+
+const isUnitRowStat = (group: CardListGroup): group is UnitRowStat =>
+  (unitRowStats as readonly string[]).includes(group);
+
+/** The heading over a group's column. A stat is headed by its icon. */
+function cardListHeading(group: CardListGroup): CardListHeading {
+  if (isUnitRowStat(group)) {
+    return { text: statHeadingText[group], icon: group };
+  }
+  return wordHeadings[group];
+}
 
 /**
  * One fact on a card row.
@@ -72,6 +133,11 @@ interface CardListMark {
   icon: CardListIcon;
   text: string;
   label: string;
+  /**
+   * Words before the text that the column's heading already says ("Round:").
+   * Shown only where the list has no headings.
+   */
+  lead?: string;
 }
 
 /** A rules key in the words the authoring controls use for it, so a row and the editor agree. */
@@ -175,7 +241,7 @@ const commandCardListMarks = (
   const commits = card.modifiers.map(
     (stat): CardListMark => ({
       role: 'commit',
-      group: 'initiative',
+      group: 'commit',
       icon: stat,
       text: '',
       label: choiceLabel(statModifierChoices, stat),
@@ -205,7 +271,15 @@ const commandCardListMarks = (
     detail('command', command),
     ...(commandEffect === '' ? [] : [detail('command', commandEffect)]),
     detail('support', support),
-    ...(roundEffect === '' ? [] : [detail('round', `Round: ${roundEffect}`)]),
+    ...(roundEffect === ''
+      ? []
+      : [
+          {
+            ...detail('round', roundEffect),
+            lead: 'Round:',
+            label: `Round effect: ${roundEffect}`,
+          },
+        ]),
     {
       role: 'cost',
       group: 'cost',
@@ -222,65 +296,17 @@ const commandCardListMarks = (
  * Each printed stat uses its icon, including rout; then its traits in words.
  */
 const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
-  const stats = unit.stats;
-  const marks: CardListMark[] = [
-    {
+  const value = (stat: UnitRowStat): number =>
+    stat === 'morale' ? unit.morale : unit.stats[stat];
+  const marks: CardListMark[] = unitRowStats.map(
+    (stat): CardListMark => ({
       role: 'stat',
-      group: 'stats',
-      icon: 'morale',
-      text: String(unit.morale),
-      label: `Morale ${unit.morale}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'attack',
-      text: String(stats.attack),
-      label: `Attack ${stats.attack}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'range',
-      text: String(stats.range),
-      label: `Range ${stats.range}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'speed',
-      text: String(stats.speed),
-      label: `Speed ${stats.speed}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'flexibility',
-      text: String(stats.flexibility),
-      label: `Flexibility ${stats.flexibility}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'reverse',
-      text: String(stats.reverse),
-      label: `Reverse ${stats.reverse}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'retreat',
-      text: String(stats.retreat),
-      label: `Retreat ${stats.retreat}`,
-    },
-    {
-      role: 'stat',
-      group: 'stats',
-      icon: 'rout',
-      text: String(stats.rout),
-      label: `Rout ${stats.rout}`,
-    },
-  ];
+      group: stat,
+      icon: stat,
+      text: String(value(stat)),
+      label: `${statHeadingText[stat]} ${value(stat)}`,
+    }),
+  );
   if (unit.traits.length > 0) {
     marks.push(
       detail(
@@ -326,7 +352,9 @@ function cardListGroups(
 
 export {
   type CardListGroup,
+  type CardListHeading,
   cardListGroups,
+  cardListHeading,
   type CardListIcon,
   type CardListMark,
   type CardListRole,
