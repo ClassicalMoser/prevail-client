@@ -19,6 +19,8 @@ import {
   CardHeader,
   CardTitle,
   Select,
+  Page,
+  PageHeader,
 } from '@interface/components';
 import { useNavigate } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -115,14 +117,11 @@ export function PlayLobbyPage(): JSX.Element {
   };
 
   return (
-    <main class="container mx-auto flex max-w-2xl flex-col gap-6 p-4 py-8">
-      <div>
-        <h1 class="inscription">Play</h1>
-        <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
-          Start a standard or mini game. Take one seat against a bot, or leave
-          both seats to bots.
-        </p>
-      </div>
+    <Page width="narrow">
+      <PageHeader
+        title="Play"
+        lede="Start a standard or mini game. Take one seat against a bot, or leave both seats to bots."
+      />
 
       {/* The play table: wood, and the form on it is a record laid on the table. */}
       <Card surface="table" class="gap-0 p-3">
@@ -231,6 +230,6 @@ export function PlayLobbyPage(): JSX.Element {
           </CardContent>
         </div>
       </Card>
-    </main>
+    </Page>
   );
 }

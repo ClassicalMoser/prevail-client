@@ -38,6 +38,8 @@ const buttonVariants = cva({
       xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
       sm: 'h-8 gap-1 px-2.5',
       lg: 'h-10 gap-1.5 px-2.5',
+      /** The home page's invitations. */
+      xl: 'h-11 gap-2 px-5',
       icon: 'size-9',
       'icon-xs': "size-6 [&_svg:not([class*='size-'])]:size-3",
       'icon-sm': 'size-8',

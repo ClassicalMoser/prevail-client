@@ -1,6 +1,6 @@
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { Card, CardContent } from '../card';
+import { Notice, NoticeList } from '../notice';
 
 const DRAFT_ERRORS_ID = 'draft-errors';
 
@@ -14,26 +14,19 @@ const DraftErrorSummary = (props: {
   errors: Accessor<readonly string[]>;
 }): JSX.Element => (
   <Show when={props.errors().length > 0}>
-    <Card surface="notice">
-      <CardContent class="py-6">
-        <div
-          id={DRAFT_ERRORS_ID}
-          tabindex="-1"
-          aria-labelledby={`${DRAFT_ERRORS_ID}-title`}
-          class="outline-none focus-visible:focus-ring"
-        >
-          <p
-            id={`${DRAFT_ERRORS_ID}-title`}
-            class="text-destructive text-sm font-medium"
-          >
-            Fix these issues before publishing or previewing:
-          </p>
-          <ul class="text-destructive mt-2 list-disc space-y-1 pl-5 text-sm">
-            <For each={props.errors()}>{(message) => <li>{message}</li>}</For>
-          </ul>
-        </div>
-      </CardContent>
-    </Card>
+    <Notice tone="destructive">
+      <div
+        id={DRAFT_ERRORS_ID}
+        tabindex="-1"
+        aria-labelledby={`${DRAFT_ERRORS_ID}-title`}
+        class="outline-none focus-visible:focus-ring"
+      >
+        <p id={`${DRAFT_ERRORS_ID}-title`} class="font-medium">
+          Fix these issues before publishing or previewing:
+        </p>
+        <NoticeList class="mt-2" messages={props.errors()} />
+      </div>
+    </Notice>
   </Show>
 );
 

@@ -1,4 +1,5 @@
 import { lazyRouteComponent } from '@tanstack/solid-router';
+import { Notice, Page } from '@interface/components';
 import type { JSX } from 'solid-js';
 
 /** Code-split route entry for `/cards`; page module loads on first match. */
@@ -8,7 +9,9 @@ const CardBrowserRoute = lazyRouteComponent(
 );
 
 const CardBrowserRoutePending = (): JSX.Element => (
-  <p class="text-muted-foreground container mx-auto p-4 py-8">Loading cards…</p>
+  <Page>
+    <Notice>Loading cards…</Notice>
+  </Page>
 );
 
 export { CardBrowserRoute, CardBrowserRoutePending };

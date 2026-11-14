@@ -22,6 +22,8 @@ import {
   CommandCardBrowseBar,
   FolioTabs,
   buttonVariants,
+  Page,
+  PageHeader,
 } from '@interface/components';
 import type { CardListItem, FolioTab } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
@@ -247,8 +249,8 @@ export function CardBrowserPage(): JSX.Element {
     </>
   );
   return (
-    <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
-      <h1 class="inscription">Card Browser</h1>
+    <Page class="min-h-full">
+      <PageHeader title="Card Browser" />
 
       <FolioTabs
         label="Card kind"
@@ -258,6 +260,6 @@ export function CardBrowserPage(): JSX.Element {
       >
         {folio()}
       </FolioTabs>
-    </main>
+    </Page>
   );
 }

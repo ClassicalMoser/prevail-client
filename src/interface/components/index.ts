@@ -21,6 +21,8 @@ import { CARD_KIND_DYES, FolioTabs } from './folio-tabs';
 import type { FolioDye, FolioTab } from './folio-tabs';
 import { FormField } from './form-field';
 import { Input } from './input';
+import { Notice, NoticeList } from './notice';
+import { BackLink, Page, PageHeader } from './page';
 import type { InputProps } from './input';
 import { Select } from './select';
 import type { SelectChoice, SelectProps } from './select';
@@ -31,15 +33,12 @@ import {
   AppNav,
   ArmyEditorForm,
   ArmyNameControl,
-  CardPreviewPanel,
+  CardEditorPage,
   CommandCardForm,
-  DraftErrorSummary,
-  EditorToolbar,
   FaceDownCardThumb,
   PublishedCardFace,
   PublishedCardThumb,
   UnitCardForm,
-  withDraftErrorFocus,
 } from './authoring';
 import type { PublishedCardFaceSize } from './authoring';
 
@@ -66,6 +65,11 @@ export {
   FormField,
   Input,
   type InputProps,
+  Notice,
+  NoticeList,
+  BackLink,
+  Page,
+  PageHeader,
   Select,
   type SelectChoice,
   type SelectProps,
@@ -75,14 +79,11 @@ export {
   AppNav,
   ArmyEditorForm,
   ArmyNameControl,
-  CardPreviewPanel,
+  CardEditorPage,
   CommandCardForm,
-  DraftErrorSummary,
-  EditorToolbar,
   FaceDownCardThumb,
   PublishedCardFace,
   PublishedCardThumb,
   UnitCardForm,
-  withDraftErrorFocus,
   type PublishedCardFaceSize,
 };

@@ -9,16 +9,16 @@ import type { ArmyCardAction, ArmyCardCatalogs } from '@application';
 import {
   ArmyEditorForm,
   ArmyNameControl,
+  BackLink,
   Button,
-  Card,
-  CardContent,
+  Notice,
+  NoticeList,
   Select,
-  buttonVariants,
 } from '@interface/components';
 import type { ArmyRowActions } from '@interface/components/authoring/armies/army-card-actions';
 import type { PublishedCardKind } from '@interface/lib';
-import { Link, useParams } from '@tanstack/solid-router';
-import { createSignal, For, Show } from 'solid-js';
+import { useParams } from '@tanstack/solid-router';
+import { createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 const armyTypeChoices = armyLensModes.map((mode) => ({
@@ -80,12 +80,7 @@ export function ArmyEditorPage(): JSX.Element {
         The page itself does not scroll. The type only changes which rules the draft is checked against.
       */}
       <div class="groove-bottom flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 py-2">
-        <Link
-          to="/armies"
-          class={buttonVariants({ variant: 'bronze', size: 'sm' })}
-        >
-          <span aria-hidden="true">←</span> Armies
-        </Link>
+        <BackLink to="/armies" label="Armies" />
         <Show when={editor.draft()}>
           {(army) => <ArmyNameControl army={army} onSetName={editor.setName} />}
         </Show>
@@ -106,8 +101,12 @@ export function ArmyEditorPage(): JSX.Element {
             <Button
               type="button"
               variant="silver"
-              disabled={editor.update.isPending}
-              onClick={editor.save}
+              aria-disabled={editor.update.isPending}
+              onClick={() => {
+                if (!editor.update.isPending) {
+                  editor.save();
+                }
+              }}
             >
               {editor.update.isPending ? 'Saving…' : 'Save'}
             </Button>
@@ -117,48 +116,32 @@ export function ArmyEditorPage(): JSX.Element {
 
       <Show
         when={!editor.isLoading()}
-        fallback={<p class="text-muted-foreground">Loading army…</p>}
+        fallback={<Notice>Loading army…</Notice>}
       >
         <Show
           when={editor.draft()}
           fallback={
-            <Card surface="notice">
-              <CardContent class="py-6">
-                <p class="text-destructive text-sm">
-                  {editor.loadErrorMessage()}
-                </p>
-                <Show when={editor.shapeErrors().length > 0}>
-                  <ul class="text-destructive mt-2 list-disc space-y-1 pl-5 text-sm">
-                    <For each={editor.shapeErrors()}>
-                      {(message) => <li>{message}</li>}
-                    </For>
-                  </ul>
-                </Show>
-              </CardContent>
-            </Card>
+            <Notice tone="destructive">
+              <p>{editor.loadErrorMessage()}</p>
+              <Show when={editor.shapeErrors().length > 0}>
+                <NoticeList class="mt-2" messages={editor.shapeErrors()} />
+              </Show>
+            </Notice>
           }
         >
           {(army) => (
             <>
               <Show when={editor.shapeErrors().length > 0}>
-                <Card surface="notice" class="shrink-0">
-                  <CardContent class="py-6">
-                    <ul class="text-destructive list-disc space-y-1 pl-5 text-sm">
-                      <For each={editor.shapeErrors()}>
-                        {(message) => <li>{message}</li>}
-                      </For>
-                    </ul>
-                  </CardContent>
-                </Card>
+                <Notice tone="destructive" class="shrink-0">
+                  <NoticeList messages={editor.shapeErrors()} />
+                </Notice>
               </Show>
 
               <Show when={editor.saveErrorMessage()}>
                 {(message) => (
-                  <Card surface="notice" class="shrink-0">
-                    <CardContent class="py-6">
-                      <p class="text-destructive text-sm">{message()}</p>
-                    </CardContent>
-                  </Card>
+                  <Notice tone="destructive" class="shrink-0">
+                    {message()}
+                  </Notice>
                 )}
               </Show>
 

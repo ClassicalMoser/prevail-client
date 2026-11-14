@@ -1,16 +1,15 @@
 import { useAuth } from '@application';
+import { Button, buttonVariants } from '@interface/components';
 import { Link } from '@tanstack/solid-router';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-const cta =
-  'inline-flex min-h-11 items-center justify-center px-5 py-2.5 font-display text-sm tracking-wide no-underline transition-[background-color] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
-const ctaPlay = `${cta} metal-plate metal-gold focus-visible:outline-side-black`;
-const ctaBrowse = `${cta} metal-plate metal-bronze focus-visible:outline-side-white`;
+const ctaPlay = buttonVariants({ variant: 'gold', size: 'xl' });
+const ctaBrowse = buttonVariants({ variant: 'bronze', size: 'xl' });
 
 /**
  * First screen. The plaster is the page ground, so this section paints none.
- * Play is the reserved gold plate. Browsing the cards is iron.
+ * Play is the reserved gold plate. Browsing the cards is bronze.
  */
 export function HomeHero(): JSX.Element {
   const auth = useAuth();
@@ -35,9 +34,9 @@ export function HomeHero(): JSX.Element {
           <Show
             when={!auth.isLoading() && auth.isAuthenticated()}
             fallback={
-              <button type="button" class={ctaPlay} onClick={auth.login}>
+              <Button variant="gold" size="xl" onClick={auth.login}>
                 Log in to play
-              </button>
+              </Button>
             }
           >
             <Link to="/play" class={ctaPlay}>

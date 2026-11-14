@@ -12,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
   buttonVariants,
+  Page,
+  PageHeader,
 } from '@interface/components';
 import { Link } from '@tanstack/solid-router';
 import { For, Show } from 'solid-js';
@@ -22,14 +24,11 @@ export function ArmiesPage(): JSX.Element {
   const archive = useArchiveOwnedArmyMutation();
 
   return (
-    <main class="container mx-auto flex flex-col gap-6 p-4 py-8">
-      <div>
-        <h1 class="inscription">Armies</h1>
-        <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
-          Owned armies for the authenticated player. The editor can check a
-          draft against any mode. That check is not stored on the army.
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Armies"
+        lede="Owned armies for the authenticated player. The editor can check a draft against any mode. That check is not stored on the army."
+      />
 
       <Card surface="folio">
         <CardHeader>
@@ -122,6 +121,6 @@ export function ArmiesPage(): JSX.Element {
           </Show>
         </CardContent>
       </Card>
-    </main>
+    </Page>
   );
 }
