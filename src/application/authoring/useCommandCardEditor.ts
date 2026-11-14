@@ -10,11 +10,7 @@ import {
   useStoredCommandCardQuery,
 } from '@application/queries';
 import { cloneDraft } from '@utils';
-import {
-  clearCardEditorSession,
-  getCardEditorSession,
-  setCardEditorSession,
-} from './cardEditorSession';
+import { createCardEditorSessions } from './cardEditorSession';
 import { defaultCommandCardDraft, validateCommandCardDraft } from '@authoring';
 import { findCardListItem } from './findCardListItem';
 import {
@@ -22,6 +18,9 @@ import {
   cardEditorLoadError,
   publishedCardFace,
 } from './cardEditorLoad';
+
+/** CommandCard drafts by card id. Module level, so a draft outlives the editor page. */
+const sessions = createCardEditorSessions<CommandCard>();
 
 function useCommandCardEditorState(
   cardId: Accessor<string | undefined>,
@@ -82,8 +81,7 @@ function useCommandCardEditorState(
   const isLoading = (): boolean => {
     const resolvedId = cardId();
     const hasSession =
-      resolvedId !== undefined &&
-      getCardEditorSession(resolvedId) !== undefined;
+      resolvedId !== undefined && sessions.get(resolvedId) !== undefined;
     const loading = cardEditorIsLoading({
       cardId: resolvedId,
       hasSession,
@@ -121,7 +119,7 @@ function useCommandCardEditorState(
     }
 
     // A draft parked in memory wins over the server. Leaving the page must not wipe edits.
-    const session = getCardEditorSession<CommandCard>(resolvedId);
+    const session = sessions.get(resolvedId);
     if (session !== undefined) {
       setIsNewVersion(session.isNewVersion);
       setDraft(cloneDraft(session.draft));
@@ -175,7 +173,7 @@ function useCommandCardEditorState(
       setDraft(next);
       setValidationErrors([]);
       setNotices([]);
-      setCardEditorSession(current.id, {
+      sessions.set(current.id, {
         draft: cloneDraft(next),
         isNewVersion: isNewVersion(),
       });
@@ -197,7 +195,7 @@ function useCommandCardEditorState(
     setValidationErrors([]);
     publish.mutate(validation.data, {
       onSuccess: (saved) => {
-        clearCardEditorSession(saved.id);
+        sessions.clear(saved.id);
         setDraft(cloneDraft(saved));
         setIsNewVersion(false);
       },

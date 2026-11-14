@@ -11,11 +11,7 @@ import {
   useStoredUnitCardQuery,
 } from '@application/queries';
 import { cloneDraft } from '@utils';
-import {
-  clearCardEditorSession,
-  getCardEditorSession,
-  setCardEditorSession,
-} from './cardEditorSession';
+import { createCardEditorSessions } from './cardEditorSession';
 import { defaultUnitCardDraft, draftValidationMessages } from '@authoring';
 import { findCardListItem } from './findCardListItem';
 import {
@@ -23,6 +19,9 @@ import {
   cardEditorLoadError,
   publishedCardFace,
 } from './cardEditorLoad';
+
+/** UnitType drafts by card id. Module level, so a draft outlives the editor page. */
+const sessions = createCardEditorSessions<UnitType>();
 
 function useUnitCardEditorState(
   cardId: Accessor<string | undefined>,
@@ -81,8 +80,7 @@ function useUnitCardEditorState(
   const isLoading = (): boolean => {
     const resolvedId = cardId();
     const hasSession =
-      resolvedId !== undefined &&
-      getCardEditorSession(resolvedId) !== undefined;
+      resolvedId !== undefined && sessions.get(resolvedId) !== undefined;
     const loading = cardEditorIsLoading({
       cardId: resolvedId,
       hasSession,
@@ -119,7 +117,7 @@ function useUnitCardEditorState(
     }
 
     // A draft parked in memory wins over the server. Leaving the page must not wipe edits.
-    const session = getCardEditorSession<UnitType>(resolvedId);
+    const session = sessions.get(resolvedId);
     if (session !== undefined) {
       setIsNewVersion(session.isNewVersion);
       setDraft(cloneDraft(session.draft));
@@ -170,7 +168,7 @@ function useUnitCardEditorState(
       const next = updater(current);
       setDraft(next);
       setValidationErrors([]);
-      setCardEditorSession(current.id, {
+      sessions.set(current.id, {
         draft: cloneDraft(next),
         isNewVersion: isNewVersion(),
       });
@@ -192,7 +190,7 @@ function useUnitCardEditorState(
     setValidationErrors([]);
     publish.mutate(parsed.data, {
       onSuccess: (saved) => {
-        clearCardEditorSession(saved.id);
+        sessions.clear(saved.id);
         setDraft(cloneDraft(saved));
         setIsNewVersion(false);
       },

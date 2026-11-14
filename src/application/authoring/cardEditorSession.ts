@@ -4,29 +4,33 @@ interface CardEditorSession<T> {
   isNewVersion: boolean;
 }
 
-const cardEditorSessions = new Map<string, CardEditorSession<unknown>>();
-
-function getCardEditorSession<T>(
-  cardId: string,
-): CardEditorSession<T> | undefined {
-  // TODO(composition): one map holds drafts of every card kind, so reading one back asserts its kind. A map per kind (command, unit) would let the type say what is stored.
-  return cardEditorSessions.get(cardId) as CardEditorSession<T> | undefined;
+/** One card kind's drafts by card id. */
+interface CardEditorSessions<T> {
+  get: (cardId: string) => CardEditorSession<T> | undefined;
+  set: (cardId: string, session: CardEditorSession<T>) => void;
+  clear: (cardId: string) => void;
 }
 
-function setCardEditorSession<T>(
-  cardId: string,
-  session: CardEditorSession<T>,
-): void {
-  cardEditorSessions.set(cardId, session);
-}
-
-function clearCardEditorSession(cardId: string): void {
-  cardEditorSessions.delete(cardId);
+/**
+ * A store of drafts for one kind of card. Each editor makes its own at module
+ * level, so drafts outlive the page, and the type says what each one holds.
+ */
+function createCardEditorSessions<T>(): CardEditorSessions<T> {
+  const sessions = new Map<string, CardEditorSession<T>>();
+  const store: CardEditorSessions<T> = {
+    get: (cardId) => sessions.get(cardId),
+    set: (cardId, session) => {
+      sessions.set(cardId, session);
+    },
+    clear: (cardId) => {
+      sessions.delete(cardId);
+    },
+  };
+  return store;
 }
 
 export {
   type CardEditorSession,
-  getCardEditorSession,
-  setCardEditorSession,
-  clearCardEditorSession,
+  type CardEditorSessions,
+  createCardEditorSessions,
 };
