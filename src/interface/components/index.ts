@@ -13,8 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from './card';
-import { CardGallery, CardList, CommandCardBrowseBar } from './card-browser';
-import type { CardGalleryItem } from './card-browser';
+import { CardList, CommandCardBrowseBar } from './card-browser';
+import type { CardListItem } from './card-browser';
 import { Checkbox, CheckboxLabel } from './checkbox';
 import type { CheckboxLabelProps, CheckboxProps } from './checkbox';
 import { CARD_KIND_DYES, FolioTabs } from './folio-tabs';
@@ -29,7 +29,6 @@ import type { SeparatorProps } from './separator';
 import {
   AnchoredPublishedCardPreview,
   AppNav,
-  ArmyCardThumb,
   ArmyEditorForm,
   ArmyNameControl,
   CardPreviewPanel,
@@ -53,9 +52,8 @@ export {
   CardFooter,
   CardHeader,
   CardTitle,
-  CardGallery,
   CardList,
-  type CardGalleryItem,
+  type CardListItem,
   CommandCardBrowseBar,
   Checkbox,
   CheckboxLabel,
@@ -75,7 +73,6 @@ export {
   type SeparatorProps,
   AnchoredPublishedCardPreview,
   AppNav,
-  ArmyCardThumb,
   ArmyEditorForm,
   ArmyNameControl,
   CardPreviewPanel,

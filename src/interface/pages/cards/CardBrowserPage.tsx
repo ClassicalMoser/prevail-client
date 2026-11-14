@@ -23,7 +23,7 @@ import {
   FolioTabs,
   buttonVariants,
 } from '@interface/components';
-import type { CardGalleryItem, FolioTab } from '@interface/components';
+import type { CardListItem, FolioTab } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
 import { Link } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -79,7 +79,7 @@ export function CardBrowserPage(): JSX.Element {
     return names;
   });
 
-  const galleryCards = createMemo((): CardGalleryItem[] => {
+  const galleryCards = createMemo((): CardListItem[] => {
     if (kind() === 'command') {
       const names = unitNames();
       return (sortedCommandCards() ?? []).map((card) => ({

@@ -8,13 +8,10 @@ export const FaceDownCardThumb = (props: {
   meta?: string;
   /** Face stamp (default Hidden). */
   stamp?: string;
-  selected?: boolean;
-  disabled?: boolean;
   /** `inPlay` matches a revealed command beside the board. */
   size?: 'compact' | 'inPlay';
   /** Keep the name for assistive tech without printing it under the face. */
   hideCaption?: boolean;
-  onActivate?: () => void;
 }): JSX.Element => {
   const body = (
     <>
@@ -66,36 +63,14 @@ export const FaceDownCardThumb = (props: {
   );
 
   return (
-    <Show
-      when={props.onActivate !== undefined}
-      fallback={
-        <div
-          class={
-            props.size === 'inPlay'
-              ? 'flex h-full w-full flex-col gap-1 overflow-visible'
-              : 'flex w-fit max-w-full flex-col gap-1 overflow-visible'
-          }
-        >
-          {body}
-        </div>
+    <div
+      class={
+        props.size === 'inPlay'
+          ? 'flex h-full w-full flex-col gap-1 overflow-visible'
+          : 'flex w-fit max-w-full flex-col gap-1 overflow-visible'
       }
     >
-      <button
-        type="button"
-        disabled={props.disabled}
-        aria-pressed={props.selected === true}
-        class={cx(
-          'focus-visible:ring-ring relative flex w-fit max-w-full flex-col gap-1 overflow-visible rounded-md text-left outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40',
-          props.selected === true
-            ? 'ring-ring ring-2'
-            : 'hover:ring-ring hover:ring-2',
-        )}
-        onClick={() => {
-          props.onActivate?.();
-        }}
-      >
-        {body}
-      </button>
-    </Show>
+      {body}
+    </div>
   );
 };

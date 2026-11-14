@@ -1,5 +1,5 @@
 import { AppNav } from './app-nav';
-import { ArmyCardThumb, ArmyEditorForm, ArmyNameControl } from './armies';
+import { ArmyEditorForm, ArmyNameControl } from './armies';
 import { AnchoredPublishedCardPreview } from './anchored-published-card-preview';
 import { CardPreviewPanel } from './card-preview-panel';
 import { CommandCardForm } from './command-cards';
@@ -12,7 +12,6 @@ import { UnitCardForm } from './unit-cards';
 
 export {
   AppNav,
-  ArmyCardThumb,
   ArmyEditorForm,
   ArmyNameControl,
   AnchoredPublishedCardPreview,

@@ -1,11 +1,19 @@
-import type { CardListRole } from '@application';
+import type { CardListMark, CardListRole } from '@application';
 import { markIconSrc } from '@interface/statIcon';
 import type { PublishedCardKind } from '@interface/lib';
 import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
-import type { CardGalleryItem } from './card-gallery';
+
+/** One card in the browser's list: what the row shows and what pinning opens. */
+interface CardListItem {
+  id: string;
+  name: string;
+  version: string;
+  detail: string;
+  marks: readonly CardListMark[];
+}
 
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
@@ -50,9 +58,9 @@ function listenForEscape(dismiss: () => void): () => void {
  * One card is pinned at a time. The pinned row is marked, including its action.
  */
 const CardList = (props: {
-  cards: Accessor<readonly CardGalleryItem[] | undefined>;
+  cards: Accessor<readonly CardListItem[] | undefined>;
   kind: PublishedCardKind;
-  action?: (card: CardGalleryItem) => JSX.Element;
+  action?: (card: CardListItem) => JSX.Element;
 }): JSX.Element => {
   const [activeId, setActiveId] = createSignal<string | undefined>();
   const nameButtons = new Map<string, HTMLElement>();
@@ -110,7 +118,7 @@ const CardList = (props: {
     clearWatch();
   });
 
-  const activeCard = (): CardGalleryItem | undefined => {
+  const activeCard = (): CardListItem | undefined => {
     const id = activeId();
     if (id === undefined) {
       return;
@@ -251,4 +259,4 @@ const CardList = (props: {
   );
 };
 
-export { CardList };
+export { CardList, type CardListItem };

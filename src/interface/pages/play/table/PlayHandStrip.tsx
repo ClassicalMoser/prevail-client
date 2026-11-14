@@ -66,7 +66,7 @@ export function PlayHandStrip(props: {
           <Show when={showRefuse()}>
             <div class={handCard}>
               <div class={handLift} aria-hidden="true">
-                <FaceDownCardThumb stamp="Skip" selected />
+                <FaceDownCardThumb stamp="Skip" />
               </div>
               <button
                 type="button"
