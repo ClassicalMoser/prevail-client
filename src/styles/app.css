@@ -448,11 +448,12 @@
 }
 
 /*
- * Button plate. Same height map on either ground; the utility carries the colour.
- * Five bands, top to bottom: a short white edge, a dark contrast, the plate,
- * a light contrast toward white, a short black edge. The edges are sharper
- * than the contrasts, or they cover them. Padding has to clear the dark
- * contrast, about 0.5rem, or the label sits in it.
+ * Button plate: a struck metal blank, faintly convex, lit from the upper
+ * left. The bevel catches the light on its top and left and loses it on its
+ * bottom and right. The face is bright at the top, its own colour through
+ * the middle where the letters sit, and falls into shade toward the bottom.
+ * The grain is soft-light over all of it. Contrast is measured on the
+ * middle band, where the letters are.
  * The plate is square. The rims are straight gradients, and a radius only
  * clips them. It does not bend the shade. A round face is `metal-round`.
  */
@@ -472,7 +473,7 @@
 
 /*
  * Shared plate. Iron, bronze, and gold only set the colour and the ink.
- * Small Cinzel is `--metal-ink`: white on iron and bronze, black on gold.
+ * Small Cinzel is `--metal-ink`: white on iron, black on bronze and gold.
  * The full map: the grain is the metal's specularity. One tier for every
  * metal face, so a view decodes it once.
  */
@@ -491,19 +492,19 @@
   --edge-bottom: linear-gradient(to top, var(--plate-shade));
   --edge-right: linear-gradient(to left, var(--plate-shade));
   --surface-face: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--color-ink) 42%, var(--plate)) 0,
-    color-mix(in oklab, var(--color-ink) 28%, var(--plate)) 0.16rem,
-    var(--plate) 0.5rem,
-    var(--plate) calc(100% - 0.7rem),
-    color-mix(in oklab, var(--color-halo) 40%, var(--plate))
-      calc(100% - 0.16rem),
-    color-mix(in oklab, var(--color-halo) 52%, var(--plate)) 100%
+    172deg,
+    color-mix(in oklab, var(--color-halo) 42%, var(--plate)) 0,
+    color-mix(in oklab, var(--color-halo) 16%, var(--plate)) 24%,
+    var(--plate) 42%,
+    var(--plate) 64%,
+    color-mix(in oklab, var(--color-shade) 24%, var(--plate)) 100%
   );
   background-color: var(--plate);
   color: var(--metal-ink, var(--color-side-black));
-  box-shadow: 0.12rem 0.14rem 0.32rem
-    color-mix(in oklab, var(--color-shade) 55%, transparent);
+  /* Engraved: a one-pixel lip on the side of the cut that meets the light. */
+  text-shadow: var(--metal-lip, none);
+  box-shadow: 0.08rem 0.1rem 0.22rem
+    color-mix(in oklab, var(--color-shade) 45%, transparent);
 
   /*
    * Disabled metal stays solid. It loses its colour and its light, the way
@@ -519,6 +520,7 @@
 @utility metal-iron {
   --plate: var(--color-iron);
   --metal-ink: var(--color-side-white);
+  --metal-lip: 0 -1px 0 color-mix(in oklab, var(--color-shade) 55%, transparent);
 
   &:hover {
     --plate: color-mix(in oklab, var(--color-iron) 88%, var(--color-halo));
@@ -527,7 +529,8 @@
 
 @utility metal-bronze {
   --plate: var(--color-bronze);
-  --metal-ink: var(--color-side-white);
+  --metal-ink: var(--color-side-black);
+  --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 40%, transparent);
 
   &:hover {
     --plate: color-mix(in oklab, var(--color-bronze) 88%, var(--color-halo));
@@ -538,9 +541,10 @@
 @utility metal-gold {
   --plate: var(--color-gold);
   --metal-ink: var(--color-side-black);
+  --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 45%, transparent);
 
   &:hover {
-    --plate: oklch(0.84 0.14 85);
+    --plate: color-mix(in oklab, var(--color-gold) 88%, var(--color-halo));
   }
 }
 
@@ -682,12 +686,12 @@
   --color-ink: oklch(0.24 0.02 75);
   /* Secondary ink. Dark enough to survive the wood grain. */
   --color-ink-muted: oklch(0.34 0.015 85);
-  /* Corinthian bronze: a copper brown, off red and off gold. White Cinzel. */
-  --color-bronze: oklch(0.44 0.07 62);
+  /* Polished bronze: copper-gold, off red and off gold, light enough to shine. Black Cinzel. */
+  --color-bronze: oklch(0.63 0.09 64);
   --color-bronze-ink: #2a2418;
-  /* Everyday button plates. Gold is the reserved bright one. */
-  --color-iron: oklch(0.36 0.012 75);
-  --color-gold: oklch(0.78 0.16 85);
+  /* Wrought iron, cool and dark: the everyday plate. White Cinzel. Gold is the reserved bright one. */
+  --color-iron: oklch(0.4 0.016 245);
+  --color-gold: oklch(0.79 0.13 84);
   /* Cool of bronze. The initiative coin uses this face, with black Cinzel. */
   --color-silver: oklch(0.75 0.012 250);
   --color-silver-ink: oklch(0.37 0.02 255);
