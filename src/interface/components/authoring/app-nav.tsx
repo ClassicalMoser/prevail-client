@@ -14,7 +14,7 @@ export const AppNav = (): JSX.Element => {
 
   return (
     <header class="ground-dark edge-square texture-fabric-30 bg-madder text-side-white">
-      <nav class="container mx-auto flex items-center gap-6 px-4 py-3">
+      <nav class="page-column flex items-center gap-6 px-4 py-3">
         <Link
           to="/"
           class="font-display text-lg font-semibold tracking-wide text-side-white"

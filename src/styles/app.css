@@ -261,6 +261,16 @@
   @apply text-xs text-muted-foreground;
 }
 
+/*
+ * The site's column: the full width of the window up to one maximum, and
+ * centred past it. It shrinks continuously; Tailwind's container stepped
+ * through a maximum per viewport breakpoint, so the page snapped narrower
+ * as the window closed.
+ */
+@utility page-column {
+  @apply mx-auto w-full max-w-7xl;
+}
+
 /* A region that scrolls inside a fixed-height column, without passing the scroll on to the page. */
 @utility scroll-pane {
   @apply min-h-0 flex-1 overflow-y-auto overscroll-y-contain;

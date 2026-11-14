@@ -17,7 +17,7 @@ const Page = (props: {
 }): JSX.Element => (
   <main
     class={cx(
-      'container mx-auto flex flex-col gap-6 p-4 py-8',
+      'page-column flex flex-col gap-6 p-4 py-8',
       props.width === 'narrow' && 'max-w-2xl',
       props.class,
     )}
