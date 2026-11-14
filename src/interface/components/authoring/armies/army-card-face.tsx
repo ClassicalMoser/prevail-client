@@ -1,6 +1,8 @@
+import type { CardListMark } from '@application';
 import { Dialog } from '@kobalte/core/dialog';
 import { cardSvgUrl } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
+import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { buttonVariants } from '@interface/components/button';
 
@@ -12,14 +14,18 @@ interface ArmyPinnedCard {
   id: string;
   version: string;
   name: string;
+  /** The row's marks: the card's text equivalent, read beside its image. */
+  marks: readonly CardListMark[];
 }
 
-const rowElementId = (card: ArmyPinnedCard): string => {
+const rowElementId = (
+  card: Pick<ArmyPinnedCard, 'pane' | 'kind' | 'id'>,
+): string => {
   const id = `army-row-${card.pane}-${card.kind}-${card.id}`;
   return id;
 };
 
-const focusRow = (card: ArmyPinnedCard): void => {
+const focusRow = (card: Pick<ArmyPinnedCard, 'pane' | 'kind' | 'id'>): void => {
   const id = CSS.escape(rowElementId(card));
   const name = document.querySelector(`#${id}`);
   if (!(name instanceof HTMLElement)) {
@@ -47,7 +53,6 @@ const ArmyCardFace = (props: {
     });
   };
 
-  // TODO(wrong): the drawer's card is an image with no text equivalent, so a screen reader hears only its title. Settle whether the card's text is given beside it.
   return (
     <Dialog
       open={true}
@@ -83,7 +88,12 @@ const ArmyCardFace = (props: {
           </Dialog.CloseButton>
         </div>
         <Dialog.Description class="sr-only">Full size card.</Dialog.Description>
-        <div class="@container-size flex min-h-0 flex-1 items-center justify-center">
+        {/*
+          The face is a picture of the card. Its text equivalent is the row's
+          marks, each read by its label, so a screen reader hears what the
+          eye reads on the row.
+        */}
+        <figure class="@container-size flex min-h-0 flex-1 items-center justify-center">
           <img
             src={cardSvgUrl(
               props.card().kind,
@@ -93,7 +103,14 @@ const ArmyCardFace = (props: {
             alt=""
             class="aspect-5/7 w-[min(18rem,calc(100cqh*5/7))] max-h-full max-w-full raised bg-paper object-contain"
           />
-        </div>
+          <figcaption class="sr-only">
+            <ul>
+              <For each={props.card().marks}>
+                {(mark) => <li>{mark.label}</li>}
+              </For>
+            </ul>
+          </figcaption>
+        </figure>
         <div class="shrink-0">{props.controls()}</div>
       </Dialog.Content>
     </Dialog>

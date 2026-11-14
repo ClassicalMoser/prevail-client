@@ -214,6 +214,7 @@ export const ArmyCardBrowser = (props: {
       id: card.id,
       version: card.version,
       name: card.name,
+      marks: card.marks,
     };
     props.onPin(pinned);
   };
