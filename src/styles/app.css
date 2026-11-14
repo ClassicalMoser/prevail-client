@@ -687,14 +687,17 @@
   --color-paper: oklch(0.915 0.014 95);
   --color-paper-deep: oklch(0.94 0.016 95);
   --color-limestone: oklch(0.84 0.028 90);
-  /* Lime plaster: the page ground, and where a notice is lettered. Near white, barely warm. */
-  --color-plaster: oklch(0.955 0.008 85);
+  /* Lime plaster: the page ground, and where a notice is lettered. Light, barely warm,
+     and short of white, so a lit edge on it still has somewhere to go. */
+  --color-plaster: oklch(0.91 0.01 85);
   /* Oiled wood, darkened with use. Furniture, never a page ground. Bare wood carries no lettering. */
   --color-wood: oklch(0.42 0.07 55);
   /* Green earth, the painter's ground: wood painted with it carries light letters. */
   --color-green-earth: oklch(0.42 0.05 150);
   /* Undyed hide, pale: what stands in for parchment. Dark letters. */
   --color-leather: oklch(0.9 0.025 80);
+  /* Hide dyed with weld: a light yellow, or in heraldry. A selected row. Dark letters. */
+  --color-weld: oklch(0.86 0.1 92);
   /* Hide dyed with woad. Light letters. */
   --color-woad: oklch(0.34 0.06 245);
   /* Madder, from the cloth swatches. The peek is the same dye, a step darker. */

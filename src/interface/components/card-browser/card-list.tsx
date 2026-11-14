@@ -9,7 +9,7 @@ import type { CardGalleryItem } from './card-gallery';
 
 function markClass(role: CardListRole): string {
   if (role === 'initiative') {
-    return 'bg-muted inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm px-1 text-xs font-medium tabular-nums';
+    return 'sunk inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm px-1 text-xs font-medium tabular-nums';
   }
   if (role === 'detail') {
     return 'text-muted-foreground text-xs';
@@ -172,7 +172,7 @@ const CardList = (props: {
           </aside>
         )}
       </Show>
-      <ul class="flex w-full min-w-0 flex-col">
+      <ul class="flex w-full min-w-0 flex-col gap-1.5">
         <For each={props.cards()}>
           {(card) => {
             onCleanup(() => {
@@ -183,13 +183,12 @@ const CardList = (props: {
             };
             return (
               <li
-                class="flex w-full min-w-0 flex-col not-last:groove-bottom @md:flex-row @md:items-stretch"
-                classList={{ 'bg-muted': activeId() === card.id }}
+                class={`raised ground-light texture-leather-7 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-stretch ${activeId() === card.id ? 'bg-weld' : 'bg-leather'}`}
               >
                 <button
                   type="button"
                   ref={rememberName}
-                  class="focus-visible:ring-ring grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 text-left outline-none focus-visible:ring-2"
+                  class="focus-visible:ring-ring grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left outline-none focus-visible:ring-2"
                   aria-current={activeId() === card.id ? 'true' : undefined}
                   onClick={() => {
                     pinCard(card.id);
