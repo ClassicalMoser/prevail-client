@@ -8,10 +8,12 @@
  * baked into the file's alpha. Nothing here sets an opacity.
  *
  * One stack of background layers, top to bottom: the map, four edge lips,
- * a face. Every name here is registered, so it must not be one a component
- * already uses for something else: `--face` was the hand's card width. The map is soft-light over everything under it and the colour,
+ * a face. The map is soft-light over everything under it and the colour,
  * so the grain is carved into the lips. Lips and face default to none.
  * A texture, a lip, or a plate each applies the stack, and sets its layer.
+ * Every name here is registered and typed, so none may be a name a
+ * component already uses for something else: `--face` was the hand's card
+ * width, and registering it as an image broke the hand.
  */
 @property --texture {
   syntax: '<image> | none';
