@@ -251,14 +251,18 @@
   @apply font-display text-3xl tracking-wide text-minium;
 }
 
-/* The name of a field, above or beside its control. */
+/*
+ * The name of a field, above or beside its control, and of a group of
+ * fields. In Pagella: the form's own words, set apart from the values in
+ * Ysabeau that the author writes or chooses.
+ */
 @utility field-label {
-  @apply text-sm leading-none font-medium select-none;
+  @apply font-body text-sm leading-none font-medium select-none;
 }
 
-/* A field's hint, under its control. */
+/* A field's hint, under its control, in Pagella like its label. */
 @utility field-hint {
-  @apply text-xs text-muted-foreground;
+  @apply font-body text-xs text-muted-foreground;
 }
 
 /*

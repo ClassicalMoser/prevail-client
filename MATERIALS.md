@@ -75,8 +75,8 @@ How a letter was made decides where it may go.
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
 - Three faces, each kept to its job:
   - Cinzel: inscriptions, titles, a card's name, and the few words of a plate or a tab. On a card row, the card's command too
-  - Ysabeau Office: the page's face, everything read, every value and label. Its figures are lining and tabular, so values line up
-  - Pagella: only its true small caps (`caps`), for headers: a section's title, a table's column headings, a lead word
+  - Ysabeau Office: the page's face, everything read, every value a reader writes or chooses. Its figures are lining and tabular, so values line up
+  - Pagella: the form's own words, its labels, legends, and hints, set apart from the values in Ysabeau; and its true small caps (`caps`) for headers: a section's title, a table's column headings, a lead word
 - Centred, tracked text takes an indent equal to its letter-spacing, which otherwise trails after the last letter
 - Light letters on a dark ground look heavier than dark letters on a light one. Dark letters on silver and gold take a hairline stroke in their own colour; Cinzel has no heavier cut
 
