@@ -20,7 +20,9 @@ export function AdminLayout(): JSX.Element {
         when={auth.isAuthenticated()}
         fallback={
           <main class="container mx-auto flex max-w-lg flex-col gap-4 p-4 py-16">
-            <h1 class="font-display text-2xl font-semibold">Admin</h1>
+            <h1 class="font-display text-2xl font-semibold text-minium">
+              Admin
+            </h1>
             <p class="text-muted-foreground">
               Sign in to author and publish command and unit cards.
             </p>

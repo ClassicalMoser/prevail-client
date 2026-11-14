@@ -251,7 +251,9 @@ export function CardBrowserPage(): JSX.Element {
   );
   return (
     <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
-      <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
+      <h1 class="font-display text-3xl tracking-wide text-minium">
+        Card Browser
+      </h1>
 
       <Tabs
         value={kind()}

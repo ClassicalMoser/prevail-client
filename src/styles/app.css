@@ -428,7 +428,7 @@
   --foreground: oklch(0.97 0.01 90);
   --card-foreground: oklch(0.97 0.01 90);
   --muted-foreground: oklch(0.84 0.02 85);
-  --destructive: oklch(0.8 0.12 32);
+  --destructive: oklch(0.8 0.1 32);
   --ring: oklch(0.85 0.03 85);
   /* A chip or a pinned row on a dark ground is a wash of light, not a pale patch. */
   --muted: oklch(1 0 0 / 0.12);
@@ -440,7 +440,7 @@
   --foreground: #000000;
   --card-foreground: #000000;
   --muted-foreground: oklch(0.38 0.03 70);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.45 0.16 27);
   --ring: oklch(0.55 0.04 75);
   --muted: oklch(0.93 0.014 95);
   --accent: oklch(0.93 0.016 90);
@@ -697,22 +697,24 @@
   /* Lime plaster: the page ground, and where a notice is lettered. Light, barely warm,
      and short of white, so a lit edge on it still has somewhere to go. */
   --color-plaster: oklch(0.91 0.01 85);
+  /* Minium: the red painted into cut letters. An inscription's fill on plaster. */
+  --color-minium: oklch(0.42 0.11 32);
   /* Oiled wood, darkened with use. Furniture, never a page ground. Bare wood carries no lettering. */
-  --color-wood: oklch(0.42 0.07 55);
+  --color-wood: oklch(0.38 0.055 55);
   /* Green earth, the painter's ground: wood painted with it carries light letters. */
-  --color-green-earth: oklch(0.42 0.05 150);
+  --color-green-earth: oklch(0.38 0.04 150);
   /* Undyed hide, pale: what stands in for parchment. Dark letters. */
-  --color-leather: oklch(0.9 0.025 80);
+  --color-leather: oklch(0.85 0.04 75);
   /* Shellfish purple: the dear dye. Light letters. */
-  --color-purple: oklch(0.36 0.09 330);
+  --color-purple: oklch(0.33 0.06 330);
   /* Kermes: a bright red dye. Cloth that carries a feature, like an initiative. Light letters. */
-  --color-kermes: oklch(0.5 0.17 27);
+  --color-kermes: oklch(0.44 0.12 27);
   /* Hide dyed with weld: a light yellow, or in heraldry. A selected row. Dark letters. */
-  --color-weld: oklch(0.86 0.1 92);
+  --color-weld: oklch(0.82 0.06 88);
   /* Woad, on hide or cloth. Light letters. */
-  --color-woad: oklch(0.34 0.06 245);
+  --color-woad: oklch(0.32 0.045 245);
   /* Madder, from the cloth swatches. The peek is the same dye, a step darker. */
-  --color-madder: #7a2e24;
+  --color-madder: oklch(0.36 0.09 30);
   --color-card-back: var(--color-madder);
   --color-card-back-edge: color-mix(
     in oklab,
@@ -780,7 +782,7 @@
   --muted-foreground: oklch(0.38 0.03 70);
   --accent: oklch(0.93 0.016 90);
   --accent-foreground: #000000;
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.45 0.16 27);
   --border: oklch(0.84 0.022 85);
   --input: oklch(0.84 0.022 85);
   --ring: oklch(0.55 0.04 75);

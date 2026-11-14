@@ -21,7 +21,7 @@ export function HomeHero(): JSX.Element {
       aria-label="Prevail"
     >
       <div class="flex max-w-160 flex-col gap-4 px-[clamp(2rem,6vw,4.5rem)] pt-[clamp(2rem,6vw,4.5rem)] pb-[clamp(2.5rem,8vh,5rem)]">
-        <h1 class="m-0 animate-rise font-display text-[clamp(3.5rem,12vw,7.5rem)] leading-[0.92] font-normal tracking-wide uppercase motion-reduce:animate-none">
+        <h1 class="m-0 animate-rise font-display text-[clamp(3.5rem,12vw,7.5rem)] leading-[0.92] font-normal tracking-wide uppercase text-minium motion-reduce:animate-none">
           Prevail
         </h1>
         <p class="m-0 max-w-[22ch] animate-rise font-display text-[clamp(1.35rem,3vw,1.85rem)] leading-snug font-normal tracking-wide text-side-black [animation-delay:120ms] motion-reduce:animate-none">
