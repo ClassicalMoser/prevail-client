@@ -61,8 +61,10 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       itemComponent={(itemProps) => (
         <SelectPrimitive.Item
           item={itemProps.item}
-          // TODO(wrong): the highlighted option is the listbox's only focus cue, a 12% light wash on black cloth, likely short of 3:1. Settle with a stronger catch of light.
-          class="relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:bg-muted"
+          // The highlighted option is the list's only focus cue, so it is a
+          // band of weld-dyed cloth on the black, lettered dark: well past
+          // 3:1 against the list. Cloth on cloth, so no permanence is broken.
+          class="relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld"
         >
           <SelectPrimitive.ItemLabel>
             {itemProps.item.rawValue.label}
@@ -82,15 +84,15 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
+        class="group/trigger raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
         > class="truncate data-placeholder-shown:text-muted-foreground">
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
-        {/* TODO(wrong): the bronze stud keeps its full colour when the select is disabled; metal-plate's dulling matches only a disabled plate itself. */}
-        <SelectPrimitive.Icon class="metal-plate metal-bronze grid size-6 shrink-0 place-items-center rounded-sm">
+        {/* A disabled select's stud dulls as a disabled plate does: the plate's own rule matches only the plate. */}
+        <SelectPrimitive.Icon class="metal-plate metal-bronze grid size-6 shrink-0 place-items-center rounded-sm group-disabled/trigger:brightness-80 group-disabled/trigger:saturate-30">
           <ChevronDown class="size-4" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
