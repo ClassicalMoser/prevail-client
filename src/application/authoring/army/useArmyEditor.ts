@@ -50,7 +50,10 @@ interface UseArmyEditorResult {
   gameMode: Accessor<ArmyLensMode>;
   setGameMode: (mode: ArmyLensMode) => void;
   draft: Accessor<Army | undefined>;
+  /** Why the army could not be opened, in the player's words. */
   loadErrorMessage: Accessor<string | undefined>;
+  /** Why the last save failed, in the player's words. Undefined while it has not. */
+  saveErrorMessage: Accessor<string | undefined>;
   shapeErrors: Accessor<readonly string[]>;
   isModeValid: Accessor<boolean>;
   budget: Accessor<ArmyBudgetProjection | undefined>;
@@ -128,9 +131,7 @@ function useArmyEditor(
     if (owned.isError) {
       setDraft(undefined);
       setLoadErrorMessage(
-        owned.error instanceof Error
-          ? owned.error.message
-          : 'Failed to load army.',
+        'This army could not be loaded. Try again in a moment.',
       );
       setShapeErrors([]);
       setHydratedId(undefined);
@@ -140,7 +141,9 @@ function useArmyEditor(
     const entry = owned.data;
     if (entry === undefined) {
       setDraft(undefined);
-      setLoadErrorMessage('Army not found.');
+      setLoadErrorMessage(
+        'This army was not found. It may have been archived.',
+      );
       setShapeErrors([]);
       setHydratedId(undefined);
       return;
@@ -154,7 +157,9 @@ function useArmyEditor(
     const shape = validateArmyShape(entry);
     if (!shape.success) {
       setDraft(undefined);
-      setLoadErrorMessage('Army failed shape validation on load.');
+      setLoadErrorMessage(
+        'This army could not be opened. Some of what it holds is not valid:',
+      );
       setShapeErrors(shape.messages);
       setHydratedId(undefined);
       return;
@@ -327,6 +332,15 @@ function useArmyEditor(
     return met;
   });
 
+  // The raw error is for a developer, not the player. The draft is kept, so
+  // the player is told so.
+  const saveErrorMessage = (): string | undefined => {
+    if (!update.isError) {
+      return undefined;
+    }
+    return 'The army could not be saved. Your changes are still here; try Save again.';
+  };
+
   const isLoading = (): boolean => {
     const id = armyId();
     if (id === undefined) {
@@ -345,6 +359,7 @@ function useArmyEditor(
     setGameMode,
     draft,
     loadErrorMessage,
+    saveErrorMessage,
     shapeErrors,
     isModeValid,
     budget,

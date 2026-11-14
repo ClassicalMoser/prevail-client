@@ -58,9 +58,14 @@ export function ArmyEditorPage(): JSX.Element {
     editor.removeCommandCardById(id);
   };
 
-  // TODO(wrong): load and save failures show the raw error message in a notice with no status role, so they are neither in the player's words nor announced. Settle with application messages and the page's live region.
+  // What the page's live region says: a load or save failure. The notices
+  // below show the same words; only this region announces them.
+  const announcement = (): string =>
+    editor.loadErrorMessage() ?? editor.saveErrorMessage() ?? '';
+
   return (
     <main class="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
+      <output class="sr-only">{announcement()}</output>
       {/*
         The name stays on the left. Army type and save sit on the right. The
         card kind is a tab on the browser's folio, since it changes only that panel.
@@ -112,7 +117,7 @@ export function ArmyEditorPage(): JSX.Element {
             <Card surface="notice">
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
-                  {editor.loadErrorMessage() ?? 'Army not found.'}
+                  {editor.loadErrorMessage()}
                 </p>
                 <Show when={editor.shapeErrors().length > 0}>
                   <ul class="text-destructive mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -139,16 +144,14 @@ export function ArmyEditorPage(): JSX.Element {
                 </Card>
               </Show>
 
-              <Show when={editor.update.isError}>
-                <Card surface="notice" class="shrink-0">
-                  <CardContent class="py-6">
-                    <p class="text-destructive text-sm">
-                      {editor.update.error instanceof Error
-                        ? editor.update.error.message
-                        : 'Failed to save army.'}
-                    </p>
-                  </CardContent>
-                </Card>
+              <Show when={editor.saveErrorMessage()}>
+                {(message) => (
+                  <Card surface="notice" class="shrink-0">
+                    <CardContent class="py-6">
+                      <p class="text-destructive text-sm">{message()}</p>
+                    </CardContent>
+                  </Card>
+                )}
               </Show>
 
               <ArmyEditorForm
