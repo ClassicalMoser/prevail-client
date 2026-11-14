@@ -44,7 +44,7 @@ export const ModifierListEditor = (props: {
       >
         <For each={props.modifiers()}>
           {(modifier, index) => (
-            <div class="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_auto]">
+            <div class="raised grid gap-3 rounded-lg p-3 sm:grid-cols-[1fr_1fr_auto]">
               <Select
                 label="Type"
                 id={`${props.idPrefix}-modifier-type-${index()}`}

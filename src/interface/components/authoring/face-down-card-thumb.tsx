@@ -20,10 +20,10 @@ export const FaceDownCardThumb = (props: {
     <>
       <div
         class={cx(
-          'flex items-center justify-center border border-dashed',
+          'sunk flex items-center justify-center',
           props.size === 'inPlay'
-            ? 'h-full w-full rounded-sm border-bronze/50 bg-paper/70'
-            : 'aspect-5/7 w-16 rounded-md border-muted-foreground/50 bg-muted/80 sm:w-18',
+            ? 'h-full w-full rounded-sm'
+            : 'aspect-5/7 w-16 rounded-md sm:w-18',
         )}
         aria-hidden="true"
       >

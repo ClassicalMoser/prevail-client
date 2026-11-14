@@ -46,7 +46,7 @@ export function PlayHeader(props: {
         </span>
         <Show when={props.session.pressure()}>
           {(chip) => (
-            <span class="border-l border-ink/10 pl-3 text-xs text-ink-muted">
+            <span class="groove-left pl-3 text-xs text-ink-muted">
               {chip()}
             </span>
           )}

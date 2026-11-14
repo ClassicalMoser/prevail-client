@@ -6,7 +6,7 @@ import { buttonVariants } from '../button';
 /**
  * Closed bar lists the active sort and filters.
  * The selects live in a panel so the row stays one line.
- * The panel stays paper. A select's list opens as its own layer over the panel, which stays open.
+ * The panel is leather. A select's list opens as its own layer over the panel, which stays open.
  */
 const BrowseFilterMenu = (props: {
   labels: Accessor<readonly string[]>;
@@ -24,7 +24,7 @@ const BrowseFilterMenu = (props: {
         Filters
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content class="z-50 w-64 rounded-xl bg-paper p-4 text-popover-foreground shadow-md ring-1 ring-foreground/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+        <Popover.Content class="raised texture-leather-15 z-50 w-64 rounded-xl bg-leather p-4 text-side-black focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
           {props.children}
         </Popover.Content>
       </Popover.Portal>

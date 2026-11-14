@@ -28,7 +28,7 @@ const PublishedCardFace = (rawProps: {
   name: string;
   size?: PublishedCardFaceSize;
   /**
-   * `chrome` — bordered tile (catalog).
+   * `chrome` — raised tile (catalog).
    * `bare` — art only; the SVG already carries its own edge (play hand).
    */
   frame?: 'chrome' | 'bare';
@@ -44,7 +44,7 @@ const PublishedCardFace = (rawProps: {
       class={cx(
         props.frame === 'bare'
           ? 'bg-transparent'
-          : 'overflow-hidden rounded-md border bg-paper shadow-sm',
+          : 'raised overflow-hidden rounded-md bg-paper',
         sizeClass[props.size],
         props.class,
       )}

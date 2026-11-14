@@ -21,7 +21,7 @@ const CardGallery = (props: {
     <For each={props.cards()}>
       {(card) => (
         <li class="flex flex-col gap-2">
-          <div class="overflow-hidden rounded-lg border bg-paper shadow-sm">
+          <div class="raised overflow-hidden rounded-lg bg-paper">
             <img
               src={cardSvgUrl(props.kind, card.id, card.version)}
               alt={card.name}

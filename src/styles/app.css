@@ -160,31 +160,91 @@
 }
 
 /*
- * Cut stone under a card. Each plate is the seat colour at 15% or 85%,
- * so a light and a shade both have somewhere to go. The tier is a
- * texture-stone class beside it. The light and the shade are lips under
- * the map, so the tooth is carved into them. The slab is square: a lip
- * is a straight gradient and a radius only clips it.
+ * A raised edge, in place of a stroke. Light from the upper left: the top
+ * and left lips catch it, the bottom and right fall away, and the piece
+ * casts a short shadow. The lips are under the map, so the grain carves them.
+ * Square, like every lip: a radius only clips a straight gradient.
  */
-@utility stone-slab {
+@utility raised {
   @apply surface;
-  --edge-top: linear-gradient(to bottom, var(--slab-lit));
-  --edge-left: linear-gradient(to right, var(--slab-lit));
-  --edge-bottom: linear-gradient(to top, var(--slab-shade));
-  --edge-right: linear-gradient(to left, var(--slab-shade));
-  --slab-lit:
+  --raised-lit:
     color-mix(in oklab, var(--color-halo) 45%, transparent) 0,
     color-mix(in oklab, var(--color-halo) 25%, transparent) 0.1rem,
     color-mix(in oklab, var(--color-halo) 10%, transparent) 0.22rem,
     transparent 0.4rem;
-  --slab-shade:
+  --raised-shade:
     color-mix(in oklab, var(--color-shade) 50%, transparent) 0,
     color-mix(in oklab, var(--color-shade) 28%, transparent) 0.12rem,
     color-mix(in oklab, var(--color-shade) 12%, transparent) 0.26rem,
     transparent 0.48rem;
-  background-color: var(--plate);
+  --edge-top: linear-gradient(to bottom, var(--raised-lit));
+  --edge-left: linear-gradient(to right, var(--raised-lit));
+  --edge-bottom: linear-gradient(to top, var(--raised-shade));
+  --edge-right: linear-gradient(to left, var(--raised-shade));
   box-shadow: 0.12rem 0.14rem 0.32rem
     color-mix(in oklab, var(--color-shade) 55%, transparent);
+}
+
+/*
+ * A cut line, in place of a divider stroke. The wall facing away from the
+ * light is in shade and the far wall is lit, a pixel each. On an edge it
+ * is one lip of the stack, so it sits under a texture like any other.
+ */
+@utility groove-top {
+  @apply surface;
+  --edge-top: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-shade) 35%, transparent) 0 1px,
+    color-mix(in oklab, var(--color-halo) 55%, transparent) 1px 2px,
+    transparent 2px
+  );
+}
+
+@utility groove-bottom {
+  @apply surface;
+  --edge-bottom: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--color-halo) 55%, transparent) 0 1px,
+    color-mix(in oklab, var(--color-shade) 35%, transparent) 1px 2px,
+    transparent 2px
+  );
+}
+
+@utility groove-left {
+  @apply surface;
+  --edge-left: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--color-shade) 35%, transparent) 0 1px,
+    color-mix(in oklab, var(--color-halo) 55%, transparent) 1px 2px,
+    transparent 2px
+  );
+}
+
+/* A groove on its own, two pixels across: the separator. */
+@utility groove-line {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-shade) 35%, transparent) 50%,
+    color-mix(in oklab, var(--color-halo) 55%, transparent) 50%
+  );
+
+  &[data-orientation='vertical'] {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-shade) 35%, transparent) 50%,
+      color-mix(in oklab, var(--color-halo) 55%, transparent) 50%
+    );
+  }
+}
+
+/*
+ * Cut stone under a card. Each plate is the seat colour at 15% or 85%,
+ * so a light and a shade both have somewhere to go. The tier is a
+ * texture-stone class beside it.
+ */
+@utility stone-slab {
+  @apply raised;
+  background-color: var(--plate);
 }
 
 @utility stone-black {
@@ -296,9 +356,10 @@
  */
 @utility sunk {
   @apply surface;
+  /* The top wall is the field's boundary: 3:1 against a light ground. */
   --sunk-shade:
-    color-mix(in oklab, var(--color-shade) 45%, transparent) 0,
-    color-mix(in oklab, var(--color-shade) 22%, transparent) 0.12rem,
+    color-mix(in oklab, var(--color-shade) 55%, transparent) 0,
+    color-mix(in oklab, var(--color-shade) 25%, transparent) 0.12rem,
     color-mix(in oklab, var(--color-shade) 8%, transparent) 0.26rem,
     transparent 0.4rem;
   --sunk-lit:
@@ -336,14 +397,6 @@
   inherits: false;
 }
 @property --plate-shade {
-  syntax: '*';
-  inherits: false;
-}
-@property --slab-lit {
-  syntax: '*';
-  inherits: false;
-}
-@property --slab-shade {
   syntax: '*';
   inherits: false;
 }

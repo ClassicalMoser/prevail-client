@@ -112,7 +112,7 @@ export function CardBrowserPage(): JSX.Element {
       : unitCards.error?.message;
 
   return (
-    <main class="texture-fabric-30 container mx-auto flex min-h-full flex-col gap-6 bg-paper p-4 py-8">
+    <main class="container mx-auto flex min-h-full flex-col gap-6 p-4 py-8">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="font-display text-3xl tracking-wide">Card Browser</h1>
@@ -207,7 +207,7 @@ export function CardBrowserPage(): JSX.Element {
         <Show
           when={!isError()}
           fallback={
-            <Card>
+            <Card surface="notice">
               <CardContent class="py-6">
                 <p class="text-destructive text-sm">
                   {errorMessage() ?? 'Failed to load cards.'}
@@ -219,7 +219,7 @@ export function CardBrowserPage(): JSX.Element {
           <Show
             when={galleryCards().length > 0}
             fallback={
-              <Card>
+              <Card surface="notice">
                 <CardContent class="py-6">
                   <p class="text-muted-foreground text-sm">
                     {filtersHideEveryCommandCard()

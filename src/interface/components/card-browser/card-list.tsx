@@ -146,7 +146,7 @@ const CardList = (props: {
               activeFace = element;
             }}
             aria-label="Pinned card"
-            class="border-border flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg border bg-paper p-3"
+            class="raised texture-stone-60 flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden rounded-lg bg-limestone p-3"
           >
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 truncate text-sm font-medium">{card().name}</p>
@@ -183,7 +183,7 @@ const CardList = (props: {
             };
             return (
               <li
-                class="flex w-full min-w-0 flex-col border-b last:border-b-0 @md:flex-row @md:items-stretch"
+                class="flex w-full min-w-0 flex-col not-last:groove-bottom @md:flex-row @md:items-stretch"
                 classList={{ 'bg-muted': activeId() === card.id }}
               >
                 <button

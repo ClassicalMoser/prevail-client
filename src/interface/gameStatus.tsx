@@ -21,7 +21,11 @@ export const GameStatus = (props: {
   initiative: Accessor<string | undefined>;
   phaseSummary: Accessor<PhaseSummary | undefined>;
 }): JSX.Element => (
-  <Card class="w-full max-w-md text-left" aria-labelledby="game-status-heading">
+  <Card
+    surface="notice"
+    class="w-full max-w-md text-left"
+    aria-labelledby="game-status-heading"
+  >
     <CardHeader>
       <CardTitle id="game-status-heading">Game status</CardTitle>
       <Show when={!props.hasGameState()}>

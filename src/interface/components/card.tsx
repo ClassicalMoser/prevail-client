@@ -5,30 +5,27 @@ import { cx } from '@interface/lib';
 /**
  * What a card is made of, by the role it plays. Each role is written here
  * once, so a page names the role and every card in that role looks alike.
- * - `paper` — a sheet on the page or on a catalog: paper with a faint weave
+ * - `notice` — an error, a list of issues, an empty state: a stone plaque
  * - `leather` — a section of a card form, in buff leather
  * - `wood` — a shelf of armies, on the table's wood
  */
 const CARD_SURFACES = {
-  paper: 'texture-fabric-15 bg-paper',
+  notice: 'texture-stone-60 bg-limestone',
   leather: 'texture-leather-30 bg-leather',
   wood: 'texture-wood-15 bg-wood',
 } as const;
 
 type CardSurface = keyof typeof CARD_SURFACES;
 
-/** Card chrome. Visuals are Tailwind; the vega preset supplied the first values. */
+/** A raised panel of one material. Its edge is shade, not a stroke. */
 type CardProps = ComponentProps<'div'> & {
   size?: 'default' | 'sm';
-  /** The card's material, by role. A card is never a flat panel; paper is the default. */
-  surface?: CardSurface;
+  /** The card's material, by role. A card is never a flat panel, and there is no default. */
+  surface: CardSurface;
 };
 
 const Card = (props: CardProps): JSX.Element => {
-  const mergedProps = mergeProps(
-    { size: 'default', surface: 'paper' } as const,
-    props,
-  );
+  const mergedProps = mergeProps({ size: 'default' } as const, props);
   const [local, others] = splitProps(mergedProps, ['class', 'size', 'surface']);
 
   return (
@@ -36,7 +33,7 @@ const Card = (props: CardProps): JSX.Element => {
       data-slot="card"
       data-size={local.size}
       class={cx(
-        'group/card flex flex-col gap-6 overflow-hidden rounded-xl py-6 text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10 has-[>img:first-child]:pt-0 data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
+        'raised group/card flex flex-col gap-6 overflow-hidden rounded-xl py-6 text-sm text-card-foreground has-[>img:first-child]:pt-0 data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
         CARD_SURFACES[local.surface],
         local.class,
       )}

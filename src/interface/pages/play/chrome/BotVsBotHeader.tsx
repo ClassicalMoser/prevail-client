@@ -72,7 +72,7 @@ export function BotVsBotHeader(props: {
         </div>
       </div>
       <Show when={outcomeDetail() || props.stepError()}>
-        <div class="flex min-h-11 shrink-0 items-center gap-x-3 border-t border-ink/10 px-2">
+        <div class="groove-top flex min-h-11 shrink-0 items-center gap-x-3 px-2">
           <Show when={outcomeDetail()}>
             {(detail) => <span class="text-xs text-ink-muted">{detail()}</span>}
           </Show>

@@ -22,7 +22,7 @@ const Separator = <T extends ValidComponent = 'hr'>(
     <SeparatorPrimitive
       data-slot="separator"
       class={cx(
-        'shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=vertical]:h-full data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px',
+        'groove-line shrink-0 data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:h-full data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-0.5',
         local.class,
       )}
       {...others}

@@ -58,7 +58,7 @@ const ArmyCardFace = (props: {
       }}
     >
       <Dialog.Content
-        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 border-l bg-paper p-4 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 texture-leather-15 bg-leather p-4 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onInteractOutside={(event) => {
           event.preventDefault();
         }}
@@ -87,7 +87,7 @@ const ArmyCardFace = (props: {
               props.card().version,
             )}
             alt=""
-            class="aspect-5/7 w-[min(18rem,calc(100cqh*5/7))] max-h-full max-w-full rounded-md border bg-paper object-contain shadow-sm"
+            class="aspect-5/7 w-[min(18rem,calc(100cqh*5/7))] max-h-full max-w-full rounded-md bg-paper object-contain shadow-sm"
           />
         </div>
         <div class="shrink-0">{props.controls()}</div>
