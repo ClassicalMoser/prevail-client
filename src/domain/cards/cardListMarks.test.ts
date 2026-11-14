@@ -146,34 +146,24 @@ describe('card list marks', () => {
       2,
     );
 
-    const stats = [
-      'morale',
-      'attack',
-      'range',
-      'speed',
-      'flexibility',
-      'reverse',
-      'retreat',
-      'rout',
-    ];
-
-    expect(cardListGroups([{ marks: plain }])).toStrictEqual(stats);
+    expect(cardListGroups([{ marks: plain }])).toStrictEqual(['stats']);
     expect(
       cardListGroups([{ marks: plain }, { marks: counted }]),
-    ).toStrictEqual([...stats, 'traits', 'count']);
+    ).toStrictEqual(['traits', 'stats', 'count']);
   }, 1000);
 
-  it('heads every column in words, and says which take a line', () => {
+  it('heads every group in words, and says how much room its facts take', () => {
     expect.hasAssertions();
 
-    expect(cardListHeading('attack')).toStrictEqual({
-      text: 'Attack',
-      length: 'short',
-      set: 'Stats',
+    expect(cardListHeading('stats')).toStrictEqual({
+      text: 'Stats',
+      kind: 'figures',
+      slots: 8,
     });
     expect(cardListHeading('round')).toStrictEqual({
       text: 'Round effect',
-      length: 'long',
+      kind: 'phrase',
+      lead: 'Round:',
     });
   }, 1000);
 });

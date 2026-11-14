@@ -204,7 +204,7 @@ const CardList = (props: {
           </aside>
         )}
       </Show>
-      <CardRows groups={groups()} hasAction={props.action !== undefined}>
+      <CardRows groups={groups()}>
         <For each={props.cards()}>
           {(card) => {
             onCleanup(() => {

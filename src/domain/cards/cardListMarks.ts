@@ -28,28 +28,14 @@ type CardListIcon =
  */
 type CardListRole = 'initiative' | 'commit' | 'detail' | 'stat' | 'cost';
 
-/** The stats a unit row shows, each in its own column, in the order the card prints them. */
-const unitRowStats = [
-  'morale',
-  'attack',
-  'range',
-  'speed',
-  'flexibility',
-  'reverse',
-  'retreat',
-  'rout',
-] as const;
-
-type UnitRowStat = (typeof unitRowStats)[number];
-
 /**
- * Which column of the row a fact sits in. Facts in one group belong together
+ * Which group of the row a fact sits in. Facts in one group belong together
  * and wrap together; the same group lines up down a list, under its heading.
  * - `initiative` — the card's initiative
  * - `commit` — the stats its commit boosts
- * - a unit stat (`morale`, `attack`, and the rest) — that stat
- * - `command` — the command, and what it changes for whom
  * - `traits` — a unit's traits
+ * - `stats` — a unit's morale and printed stats
+ * - `command` — the command, and what it changes for whom
  * - `support` — the units the card supports
  * - `round` — the round effect
  * - `count` — copies in an army
@@ -58,9 +44,9 @@ type UnitRowStat = (typeof unitRowStats)[number];
 type CardListGroup =
   | 'initiative'
   | 'commit'
-  | UnitRowStat
-  | 'command'
   | 'traits'
+  | 'stats'
+  | 'command'
   | 'support'
   | 'round'
   | 'count'
@@ -70,9 +56,9 @@ type CardListGroup =
 const cardListGroupOrder: readonly CardListGroup[] = [
   'initiative',
   'commit',
-  ...unitRowStats,
-  'command',
   'traits',
+  'stats',
+  'command',
   'support',
   'round',
   'count',
@@ -80,55 +66,34 @@ const cardListGroupOrder: readonly CardListGroup[] = [
 ];
 
 /**
- * A column's heading, in words. `length` is how much room the group's facts take: `short` for a figure or
- * an icon, which sit side by side; `long` for a phrase, which takes a line
- * of its own where the row is narrow, led by the heading's words.
+ * A group's heading, and what its facts are, which decides the room the
+ * group takes in the row:
+ * - `figure` — one number
+ * - `figures` — up to `slots` icons or numbers, each in an equal cell
+ * - `phrase` — words, which take the room that is left
+ * `lead` is said before the facts where the list shows no headings, for a
+ * group whose phrase would not say what it is.
  */
-interface CardListHeading {
-  text: string;
-  length: 'short' | 'long';
-  /**
-   * The heading of the set this group belongs to, such as a unit's "Stats".
-   * A set shares one column until the list is wide, then each group takes
-   * its own column under its own heading.
-   */
-  set?: string;
-}
+type CardListHeading =
+  | { text: string; kind: 'figure'; lead?: undefined }
+  | { text: string; kind: 'figures'; slots: number; lead?: undefined }
+  | { text: string; kind: 'phrase'; lead?: string };
 
-const statHeadingText: Record<UnitRowStat, string> = {
-  morale: 'Morale',
-  attack: 'Attack',
-  range: 'Range',
-  speed: 'Speed',
-  flexibility: 'Flexibility',
-  reverse: 'Reverse',
-  retreat: 'Retreat',
-  rout: 'Rout',
+const headings: Record<CardListGroup, CardListHeading> = {
+  initiative: { text: 'Initiative', kind: 'figure' },
+  commit: { text: 'Commit', kind: 'figures', slots: 2 },
+  traits: { text: 'Traits', kind: 'phrase' },
+  stats: { text: 'Stats', kind: 'figures', slots: 8 },
+  command: { text: 'Command', kind: 'phrase' },
+  support: { text: 'Support', kind: 'phrase' },
+  round: { text: 'Round effect', kind: 'phrase', lead: 'Round:' },
+  count: { text: 'Copies', kind: 'figure' },
+  cost: { text: 'Cost', kind: 'figure' },
 };
 
-const wordHeadings: Record<
-  Exclude<CardListGroup, UnitRowStat>,
-  CardListHeading
-> = {
-  initiative: { text: 'Initiative', length: 'short' },
-  commit: { text: 'Commit', length: 'short' },
-  command: { text: 'Command', length: 'long' },
-  traits: { text: 'Traits', length: 'long' },
-  support: { text: 'Support', length: 'long' },
-  round: { text: 'Round effect', length: 'long' },
-  count: { text: 'Copies', length: 'short' },
-  cost: { text: 'Cost', length: 'short' },
-};
-
-const isUnitRowStat = (group: CardListGroup): group is UnitRowStat =>
-  (unitRowStats as readonly string[]).includes(group);
-
-/** The heading over a group's column. */
+/** The heading over a group, and the kind of facts it holds. */
 function cardListHeading(group: CardListGroup): CardListHeading {
-  if (isUnitRowStat(group)) {
-    return { text: statHeadingText[group], length: 'short', set: 'Stats' };
-  }
-  return wordHeadings[group];
+  return headings[group];
 }
 
 /**
@@ -294,28 +259,36 @@ const commandCardListMarks = (
 };
 
 /**
- * Facts a unit row can show without opening the face.
- * Each printed stat uses its icon, including rout; then its traits in words.
+ * Facts a unit row can show without opening the face: its traits in words,
+ * then morale and each printed stat with its icon, including rout.
  */
 const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
-  const value = (stat: UnitRowStat): number =>
-    stat === 'morale' ? unit.morale : unit.stats[stat];
-  const marks: CardListMark[] = unitRowStats.map(
-    (stat): CardListMark => ({
-      role: 'stat',
-      group: stat,
-      icon: stat,
-      text: String(value(stat)),
-      label: `${statHeadingText[stat]} ${value(stat)}`,
-    }),
-  );
+  const stats: readonly [CardListIcon, string, number][] = [
+    ['morale', 'Morale', unit.morale],
+    ['attack', 'Attack', unit.stats.attack],
+    ['range', 'Range', unit.stats.range],
+    ['speed', 'Speed', unit.stats.speed],
+    ['flexibility', 'Flexibility', unit.stats.flexibility],
+    ['reverse', 'Reverse', unit.stats.reverse],
+    ['retreat', 'Retreat', unit.stats.retreat],
+    ['rout', 'Rout', unit.stats.rout],
+  ];
+  const marks: CardListMark[] = [];
   if (unit.traits.length > 0) {
-    marks.push(
-      detail(
-        'traits',
-        unit.traits.map((trait) => traitLabel(trait)).join(' · '),
-      ),
-    );
+    const traits = unit.traits.map((trait) => traitLabel(trait));
+    marks.push({
+      ...detail('traits', traits.join(' · ')),
+      label: `Traits: ${traits.join(', ')}`,
+    });
+  }
+  for (const [icon, name, value] of stats) {
+    marks.push({
+      role: 'stat',
+      group: 'stats',
+      icon,
+      text: String(value),
+      label: `${name} ${value}`,
+    });
   }
   if (count !== undefined) {
     marks.push({

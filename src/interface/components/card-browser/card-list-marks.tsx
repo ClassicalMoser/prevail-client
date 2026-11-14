@@ -1,5 +1,10 @@
 import { cardListHeading } from '@application';
-import type { CardListGroup, CardListMark, CardListRole } from '@application';
+import type {
+  CardListGroup,
+  CardListHeading,
+  CardListMark,
+  CardListRole,
+} from '@application';
 import { markIconSrc } from '@interface/statIcon';
 import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -16,8 +21,39 @@ function markClass(role: CardListRole): string {
   if (role === 'detail') {
     return 'text-muted-foreground text-sm';
   }
-  return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-sm tabular-nums';
+  if (role === 'cost') {
+    return 'text-sm font-medium tabular-nums';
+  }
+  return 'text-muted-foreground inline-flex shrink-0 items-center gap-1.5 text-sm tabular-nums';
 }
+
+/*
+ * The room each part of a row takes, by what it holds, in steps of the
+ * spacing scale. Every row in a list has the same parts at the same sizes,
+ * and none sizes to its content, so all the rows, and the headings over
+ * them, wrap at the same points and stay aligned at any width.
+ * - The name and a phrase start from a set width and share what is left
+ * - A figure takes one cell (`--spacing(12)`), centred
+ * - Figures take a cell each, side by side; when the row is too narrow for
+ *   all of them they wrap within their group, still on the same cells
+ */
+const nameClass = 'min-w-0 grow basis-40';
+
+const groupClass = (heading: CardListHeading): string => {
+  if (heading.kind === 'figure') {
+    return 'flex shrink-0 basis-12 justify-center';
+  }
+  if (heading.kind === 'figures') {
+    return 'grid min-w-0 shrink grid-cols-[repeat(auto-fill,--spacing(12))] justify-items-center gap-y-1';
+  }
+  return 'min-w-0 grow basis-56';
+};
+
+/** A figures group's full width: one cell per slot. */
+const groupStyle = (heading: CardListHeading): JSX.CSSProperties =>
+  heading.kind === 'figures'
+    ? { 'flex-basis': `calc(var(--spacing) * 12 * ${heading.slots})` }
+    : {};
 
 /** One mark: an icon, a figure, or a phrase, read by its label. */
 const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
@@ -36,28 +72,25 @@ const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
 };
 
 /**
- * One group's cell on a row: its marks, wrapping together. A row without the
- * group leaves the cell empty, so the columns still line up. A long group
- * (a phrase) is led by its heading's words where the list has no headings.
+ * One group's part of a row: its marks, at the group's size. A row without
+ * the group leaves the space empty, so the rest still line up. A phrase with
+ * a lead word says it where the list has no headings.
  */
 const CardListGroupCell = (props: {
   marks: readonly CardListMark[];
   group: CardListGroup;
 }): JSX.Element => {
-  const heading = (): ReturnType<typeof cardListHeading> =>
-    cardListHeading(props.group);
+  const heading = (): CardListHeading => cardListHeading(props.group);
   const marks = (): CardListMark[] =>
     props.marks.filter((mark) => mark.group === props.group);
   return (
-    <span
-      class={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${heading().length === 'short' ? '@split:justify-center' : ''}`}
-    >
-      <Show when={heading().length === 'long' && marks().length > 0}>
+    <span class={groupClass(heading())} style={groupStyle(heading())}>
+      <Show when={heading().lead !== undefined && marks().length > 0}>
         <span
           aria-hidden="true"
-          class="caps text-xs text-muted-foreground @split:hidden"
+          class="text-muted-foreground text-sm @split:hidden"
         >
-          {heading().text}
+          {heading().lead}{' '}
         </span>
       </Show>
       <For each={marks()}>{(mark) => <CardListMarkView mark={mark} />}</For>
@@ -65,31 +98,19 @@ const CardListGroupCell = (props: {
   );
 };
 
-/** A heading's cell: its words, centred over a short group's figures. */
+/** A group's heading, at the group's size, so it sits over its facts. */
 const CardListHeadingCell = (props: { group: CardListGroup }): JSX.Element => {
-  const heading = (): ReturnType<typeof cardListHeading> =>
-    cardListHeading(props.group);
+  const heading = (): CardListHeading => cardListHeading(props.group);
   return (
-    <span class={heading().length === 'short' ? 'text-center' : ''}>
-      {heading().text}
+    <span
+      class={`${groupClass(heading())} [grid-template-columns:none]`}
+      style={groupStyle(heading())}
+    >
+      <span class={heading().kind === 'phrase' ? '' : 'w-full text-center'}>
+        {heading().text}
+      </span>
     </span>
   );
 };
 
-/** A row's cost. Read by its label, like the other marks. */
-const CardListCost = (props: {
-  marks: readonly CardListMark[];
-}): JSX.Element => (
-  <span class="text-right text-sm font-medium tabular-nums whitespace-nowrap">
-    <For each={props.marks.filter((mark) => mark.role === 'cost')}>
-      {(mark) => (
-        <>
-          <span aria-hidden="true">{mark.text}</span>
-          <span class="sr-only">{mark.label}</span>
-        </>
-      )}
-    </For>
-  </span>
-);
-
-export { CardListCost, CardListGroupCell, CardListHeadingCell };
+export { CardListGroupCell, CardListHeadingCell, nameClass };

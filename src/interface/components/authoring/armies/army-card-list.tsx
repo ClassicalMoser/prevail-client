@@ -116,7 +116,7 @@ const ArmyCardList = (props: {
   };
 
   return (
-    <CardRows groups={groups()} hasAction listRef={rememberList}>
+    <CardRows groups={groups()} listRef={rememberList}>
       <For each={ids()}>
         {(id, index) => {
           const first = byId().get(id);
