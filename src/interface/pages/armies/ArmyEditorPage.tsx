@@ -71,8 +71,7 @@ export function ArmyEditorPage(): JSX.Element {
           to="/armies"
           class={buttonVariants({ variant: 'bronze', size: 'sm' })}
         >
-          {/* TODO(wrong): the arrow is read aloud ("left arrow Armies"). Settle by hiding the glyph from assistive technology. */}
-          ← Armies
+          <span aria-hidden="true">←</span> Armies
         </Link>
         <Show when={editor.draft()}>
           {(army) => <ArmyNameControl army={army} onSetName={editor.setName} />}
