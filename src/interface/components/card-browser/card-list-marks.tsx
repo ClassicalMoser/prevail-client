@@ -138,9 +138,22 @@ const TraitsLine = (props: { marks: readonly CardListMark[] }): JSX.Element => (
   </For>
 );
 
-/** A unit's stats, a cell each, in order. Where they sit is the row's layout. */
-const StatCells = (props: { marks: readonly CardListMark[] }): JSX.Element => (
-  <For each={marksIn(props.marks, 'stat')}>
+/**
+ * Half a unit's stats, a cell each, in order: the first four (attack, range,
+ * speed, flexibility) or the second (reverse, retreat, rout, morale). Where
+ * they sit is the row's layout.
+ */
+const StatCells = (props: {
+  marks: readonly CardListMark[];
+  half: 'first' | 'second';
+}): JSX.Element => (
+  <For
+    each={
+      props.half === 'first'
+        ? marksIn(props.marks, 'stat').slice(0, 4)
+        : marksIn(props.marks, 'stat').slice(4)
+    }
+  >
     {(mark) => (
       <span class="flex justify-center">
         <MarkView mark={mark} />

@@ -20,7 +20,9 @@ import {
  * even. The headings show only here, on one line.
  *
  * Below wide each row lays itself out in named areas, and a fact that would
- * not say what it is carries its lead word.
+ * not say what it is carries its lead word. No width here is set by hand:
+ * every column and cell is as wide as what it holds. The one breakpoint is
+ * the table itself, since headings mean nothing without columns under them.
  *
  * A command card is its identity (name, initiative, commit, cost) and its
  * effects (command, round effect, support), which travel together.
@@ -35,14 +37,14 @@ import {
  * - Wide: one line; each stat a column under its own name, as wide as that
  *   name needs. A long name hyphenates before the row overflows
  * - Below: name, limit, and cost; then the stats, eight across, or two even
- *   rows of four below split
+ *   rows of four when eight do not fit
  */
 
 /** The list's columns where it is wide, the action's last. */
 const wideColumns: Record<PublishedCardKind, string> = {
   command:
-    '@wide:grid-cols-[minmax(--spacing(32),--spacing(48))_max-content_max-content_repeat(3,minmax(0,1fr))_max-content_auto]',
-  unit: '@wide:grid-cols-[minmax(--spacing(32),1fr)_repeat(8,minmax(min-content,max-content))_max-content_max-content_auto]',
+    '@wide:grid-cols-[minmax(min-content,max-content)_max-content_max-content_repeat(3,minmax(0,1fr))_max-content_auto]',
+  unit: '@wide:grid-cols-[minmax(min-content,1fr)_repeat(8,minmax(min-content,max-content))_max-content_max-content_auto]',
 };
 
 /** A row's own layout below wide, by named areas. From wide the row is a subgrid instead. */
@@ -63,8 +65,12 @@ const area = {
   cost: '[grid-area:cost] @wide:[grid-area:auto]',
 } as const;
 
-const effectsClass = `${area.effects} grid min-w-0 grid-cols-[--spacing(16)_minmax(0,1fr)] gap-x-3 gap-y-1.5 @wide:contents`;
-const statsClass = `${area.stat} grid grid-cols-[repeat(4,--spacing(12))] gap-y-1.5 @split:grid-cols-[repeat(8,--spacing(12))] @wide:contents`;
+const effectsClass = `${area.effects} grid min-w-0 grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1.5 @wide:contents`;
+// Two halves of four, the gap within a half the same as between them, so
+// the eight read as one even run until there is no room, then wrap between
+// the halves. From wide every stat is a column of the table.
+const statsClass = `${area.stat} flex flex-wrap gap-x-4 gap-y-1.5 @wide:contents`;
+const statHalfClass = 'flex gap-x-4 @wide:contents';
 
 /** A command card's facts. */
 const CommandFacts = (props: {
@@ -109,7 +115,12 @@ const UnitFacts = (props: {
       <TraitsLine marks={props.marks} />
     </span>
     <span class={statsClass}>
-      <StatCells marks={props.marks} />
+      <span class={statHalfClass}>
+        <StatCells marks={props.marks} half="first" />
+      </span>
+      <span class={statHalfClass}>
+        <StatCells marks={props.marks} half="second" />
+      </span>
     </span>
     <FiguresCell
       marks={props.marks}
@@ -213,7 +224,9 @@ const CardListRow = (props: {
   action?: JSX.Element;
 }): JSX.Element => {
   const name = (): JSX.Element => (
-    <span class="min-w-0 truncate text-base font-semibold">{props.name}</span>
+    <span class="min-w-0 font-display text-base tracking-wide">
+      {props.name}
+    </span>
   );
   return (
     <li
