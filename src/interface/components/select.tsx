@@ -38,6 +38,13 @@ interface SelectProps<T extends string> {
   readonly class?: string;
 }
 
+/**
+ * An option in a cloth list, the select's or the combobox's. The highlighted
+ * one is a raised band of weld cloth with dark letters.
+ */
+const listOptionClass =
+  'relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld';
+
 const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
   const selected = (): SelectChoice<T> | undefined =>
     props.choices.find((choice) => choice.value === props.value);
@@ -64,7 +71,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
           // The highlighted option is the list's only focus cue, so it is a
           // band of weld-dyed cloth on the black, lettered dark: well past
           // 3:1 against the list. Cloth on cloth, so no permanence is broken.
-          class="relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld"
+          class={listOptionClass}
         >
           <SelectPrimitive.ItemLabel>
             {itemProps.item.rawValue.label}
@@ -110,4 +117,4 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
   );
 };
 
-export { type SelectChoice, type SelectProps, Select };
+export { listOptionClass, type SelectChoice, type SelectProps, Select };

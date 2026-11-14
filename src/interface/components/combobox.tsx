@@ -5,6 +5,7 @@ import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { cx } from '@interface/lib';
 import { Button } from './button';
+import { listOptionClass } from './select';
 import type { SelectChoice } from './select';
 
 /*
@@ -14,13 +15,10 @@ import type { SelectChoice } from './select';
  * select's: black cloth, lifted over whatever it opens on.
  */
 
-const itemClass =
-  'relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:bg-muted';
-
 const ComboboxItem = <T extends string>(
   itemProps: ComboboxRootItemComponentProps<SelectChoice<T>>,
 ): JSX.Element => (
-  <ComboboxPrimitive.Item item={itemProps.item} class={itemClass}>
+  <ComboboxPrimitive.Item item={itemProps.item} class={listOptionClass}>
     <ComboboxPrimitive.ItemLabel>
       {itemProps.item.rawValue.label}
     </ComboboxPrimitive.ItemLabel>
