@@ -164,7 +164,8 @@ function CardBrowserAuthoring(props: {
 
   return (
     <Show when={!auth.isLoading() && auth.isAuthenticated()}>
-      <div class="flex flex-wrap gap-2">
+      {/* Right-aligned, and a row that wraps goes above the last, so the main action (New draft, last) keeps the bottom right corner. */}
+      <div class="flex flex-wrap-reverse justify-end gap-2">
         <Button
           type="button"
           variant="bronze"

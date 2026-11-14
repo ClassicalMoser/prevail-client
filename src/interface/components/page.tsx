@@ -50,7 +50,10 @@ const PageHeader = (props: {
         </Show>
       </div>
       <Show when={props.actions !== undefined}>
-        <div class="flex flex-wrap gap-2">{props.actions}</div>
+        {/* Right-aligned, and a row that wraps goes above the last, so the last action keeps the bottom right corner. */}
+        <div class="flex flex-wrap-reverse justify-end gap-2">
+          {props.actions}
+        </div>
       </Show>
     </div>
   </div>
