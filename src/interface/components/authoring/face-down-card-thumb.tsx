@@ -2,13 +2,17 @@ import { cx } from '@interface/lib';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-/** Placeholder for a seat-hidden / skip-style card tile. */
-// TODO(wrong): the compact face is sunk with no texture or dye, a flat surface, where a card back is madder (MATERIALS.md); and "Hidden" and "Facedown" are names written here rather than given by application.
+/**
+ * A card shown by its back: a seat-hidden card, or the skip tile in a hand.
+ * The back is the same madder-dyed leather as a pile of card backs, lettered
+ * light. Its stamp and caption are given by the caller; nothing is named
+ * here, and with no label there is no caption.
+ */
 export const FaceDownCardThumb = (props: {
   label?: string;
   meta?: string;
-  /** Face stamp (default Hidden). */
-  stamp?: string;
+  /** The word on the back. */
+  stamp: string;
   /** `inPlay` matches a revealed command beside the board. */
   size?: 'compact' | 'inPlay';
   /** Keep the name for assistive tech without printing it under the face. */
@@ -18,7 +22,7 @@ export const FaceDownCardThumb = (props: {
     <>
       <div
         class={cx(
-          'sunk flex items-center justify-center',
+          'raised ground-dark texture-leather-30 flex items-center justify-center bg-card-back',
           props.size === 'inPlay'
             ? 'h-full w-full rounded-sm'
             : 'aspect-5/7 w-16 rounded-md sm:w-18',
@@ -28,25 +32,29 @@ export const FaceDownCardThumb = (props: {
         <span
           class={
             props.size === 'inPlay'
-              ? 'caps text-sm tracking-widest text-side-black'
-              : 'text-muted-foreground text-[0.6rem] tracking-wide uppercase'
+              ? 'caps text-sm tracking-widest text-foreground'
+              : 'text-foreground text-[0.6rem] tracking-wide uppercase'
           }
         >
-          {props.stamp ?? 'Hidden'}
+          {props.stamp}
         </span>
       </div>
-      <p
-        class={cx(
-          'truncate font-medium leading-tight',
-          props.hideCaption === true && 'sr-only',
-          props.size === 'inPlay'
-            ? 'max-w-40 text-[0.7rem] text-ink'
-            : 'max-w-16 text-[0.65rem] sm:max-w-18',
+      <Show when={props.label}>
+        {(label) => (
+          <p
+            class={cx(
+              'truncate font-medium leading-tight',
+              props.hideCaption === true && 'sr-only',
+              props.size === 'inPlay'
+                ? 'max-w-40 text-[0.7rem] text-ink'
+                : 'max-w-16 text-[0.65rem] sm:max-w-18',
+            )}
+            title={label()}
+          >
+            {label()}
+          </p>
         )}
-        title={props.label ?? 'Facedown'}
-      >
-        {props.label ?? 'Facedown'}
-      </p>
+      </Show>
       <Show when={props.meta}>
         {(meta) => (
           <p
