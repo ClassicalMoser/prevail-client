@@ -80,7 +80,7 @@ export function PlayPage(): JSX.Element {
                 outcome={core.game.outcome}
               />
 
-              <div class="ground-dark texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+              <div class="ground-dark texture-wood-7 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
                 <PlayTableFrame
                   hands={() => !gameFinished()}
                   farPiles={

@@ -3,6 +3,7 @@ import type { Accessor, JSX } from 'solid-js';
 import { CardBackPile } from './CardBackPile';
 
 /** Discard, burnt, or played: a card-back pile with its count and name.
+ * The name is on a plaster plaque: bare table wood carries no lettering.
  * The card takes two thirds of its share of the rail, and stops at 6rem.
  */
 export function PlayCardStack(props: {
@@ -20,7 +21,7 @@ export function PlayCardStack(props: {
       <div class="w-2/3 max-w-24">
         <CardBackPile count={props.count()} />
       </div>
-      <span class="font-display text-[0.65rem] tracking-widest text-foreground uppercase">
+      <span class="raised ground-light texture-stone-7 rounded-sm bg-plaster px-1.5 py-0.5 font-display text-[0.65rem] tracking-widest text-foreground uppercase">
         {props.label()}
       </span>
     </section>

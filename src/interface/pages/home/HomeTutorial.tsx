@@ -14,7 +14,7 @@ export function HomeTutorial(props: {
 }): JSX.Element {
   return (
     <section
-      class="ground-dark texture-wood-15 edge-top edge-bottom flex flex-col gap-6 bg-wood px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-foreground"
+      class="ground-dark texture-wood-7 edge-top edge-bottom flex flex-col gap-6 bg-green-earth px-[clamp(2rem,5vw,4rem)] py-[clamp(2rem,5vw,4rem)] text-foreground"
       aria-labelledby="home-tutorial-heading"
     >
       <div class="flex max-w-160 flex-col gap-3">

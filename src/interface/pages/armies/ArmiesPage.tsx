@@ -30,7 +30,7 @@ export function ArmiesPage(): JSX.Element {
         </p>
       </div>
 
-      <Card surface="wood">
+      <Card surface="painted">
         <CardHeader>
           <CardTitle>Create</CardTitle>
           <CardDescription>
@@ -44,7 +44,7 @@ export function ArmiesPage(): JSX.Element {
         </CardContent>
       </Card>
 
-      <Card surface="wood">
+      <Card surface="painted">
         <CardHeader>
           <CardTitle>Your armies</CardTitle>
           <CardDescription>

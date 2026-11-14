@@ -30,7 +30,7 @@ export function CombatContextPanel(props: {
     <Show when={props.context()}>
       {(ctx) => (
         <section
-          class="raised rounded-md bg-bronze/10 px-3 py-2.5"
+          class="raised ground-light texture-leather-15 rounded-md bg-leather px-3 py-2.5"
           aria-label="Melee context"
         >
           <p class="m-0 font-display text-xs tracking-widest text-foreground uppercase">
