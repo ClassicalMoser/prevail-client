@@ -1,3 +1,4 @@
+import type { CardEditor } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -8,26 +9,6 @@ import { CardPreviewPanel } from './card-preview-panel';
 import { DraftErrorSummary, withDraftErrorFocus } from './draft-error-summary';
 import { EditorToolbar } from './editor-toolbar';
 import { PublishedCardFace } from './published-card-face';
-
-/** What a card editor page reads from its editor: the same for every kind of card. */
-interface CardEditorView<TDraft extends { name: string; version: string }> {
-  isLoading: Accessor<boolean>;
-  loadErrorMessage: Accessor<string | undefined>;
-  draft: Accessor<TDraft | undefined>;
-  isNewVersion: Accessor<boolean>;
-  save: () => void;
-  preview: () => void;
-  previewSvg: Accessor<string | undefined>;
-  previewError: Accessor<string | undefined>;
-  validationErrors: Accessor<readonly string[]>;
-  /** What the editor recovered or changed on load, if it reports any. */
-  notices?: Accessor<readonly string[]>;
-  publishedFace: Accessor<
-    { id: string; version: string; name: string } | undefined
-  >;
-  publish: { isPending: boolean; error: Error | null };
-  previewMutation: { isPending: boolean };
-}
 
 /** The words a card editor page uses, by kind. */
 const EDITOR_WORDS = {
@@ -59,13 +40,13 @@ const CardEditorPage = <
   TDraft extends { name: string; version: string },
 >(props: {
   kind: PublishedCardKind;
-  editor: CardEditorView<TDraft>;
+  editor: CardEditor<TDraft>;
   /** The form for the draft. */
   children: (draft: Accessor<TDraft>) => JSX.Element;
 }): JSX.Element => {
   const words = (): (typeof EDITOR_WORDS)[PublishedCardKind] =>
     EDITOR_WORDS[props.kind];
-  const notices = (): readonly string[] => props.editor.notices?.() ?? [];
+  const notices = (): readonly string[] => props.editor.notices();
 
   return (
     <Page>
@@ -161,4 +142,4 @@ const CardEditorPage = <
   );
 };
 
-export { type CardEditorView, CardEditorPage };
+export { CardEditorPage };

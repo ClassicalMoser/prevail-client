@@ -70,6 +70,7 @@ import {
 } from './authoring';
 import type {
   ArmyUnitBrowseQuery,
+  CardEditor,
   ArmyBudgetProjection,
   ArmyCardAction,
   ArmyCardCatalogs,
@@ -192,6 +193,7 @@ export {
   browseArmyUnits,
   openArmyUnitBrowse,
   type ArmyUnitBrowseQuery,
+  type CardEditor,
   type ArmyCardAction,
   type ArmyCardCatalogs,
   type ArmyCompositionNote,

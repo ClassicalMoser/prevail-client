@@ -1,6 +1,5 @@
 import { cloneDraft } from '@utils';
 import {
-  validateCommandCardDraft,
   unitArtworkUrlFromInput,
   isRestrictionType,
   restrictionsWithFilter,
@@ -20,6 +19,7 @@ import {
   unitTypeChoices,
   maxCardModifiers,
 } from '@authoring';
+import type { CardEditor } from './useCardEditor';
 import { useCommandCardEditor } from './useCommandCardEditor';
 import { useUnitCardEditor } from './useUnitCardEditor';
 import {
@@ -56,8 +56,8 @@ import type {
 } from './army';
 
 export {
+  type CardEditor,
   cloneDraft,
-  validateCommandCardDraft,
   useCommandCardEditor,
   useUnitCardEditor,
   unitArtworkUrlFromInput,

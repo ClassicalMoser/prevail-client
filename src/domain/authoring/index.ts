@@ -76,7 +76,8 @@ export {
   restrictionsWithTrait,
   restrictionsWithUnitTypes,
 } from './restrictionDraft';
-export { validateCommandCardDraft } from './validateCommandCardDraft';
+export { validateCardDraft } from './validateCardDraft';
+export type { DraftSchema } from './validateCardDraft';
 export {
   commandSizeChoices,
   restrictionFilterChoices,
