@@ -20,13 +20,12 @@ import { cva } from '@interface/lib';
  * dark. Bronze and iron are dark working metals, lettered white.
  * Plate letters are Cinzel: a label of a few words at size, read at a glance.
  * Smaller lettering is Pagella small caps (`caps`).
- * The rims are straight gradients, so a radius clips them before they meet.
- * The size utilities set their own radius after the variant, and the compound
- * class puts the square plate back last.
+ * The plate is square: its rims are straight gradients, and a radius would
+ * only clip them.
  * A disabled plate stays opaque; `metal-plate` dulls it instead.
  */
 const buttonVariants = cva({
-  base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium  transition-all    active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  base: "group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap text-sm font-medium transition-[translate] active:not-aria-[haspopup]:translate-y-px motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   variants: {
     variant: {
       iron: 'metal-plate metal-iron font-display tracking-wide  ',
@@ -35,16 +34,13 @@ const buttonVariants = cva({
       gold: 'metal-plate metal-gold font-display tracking-wide  ',
     },
     size: {
-      default:
-        'h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-      xs: "h-6 gap-1 rounded-[min(var(--radius-md),8px)] px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-      sm: 'h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',
-      lg: 'h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
+      default: 'h-9 gap-1.5 px-2.5',
+      xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+      sm: 'h-8 gap-1 px-2.5',
+      lg: 'h-10 gap-1.5 px-2.5',
       icon: 'size-9',
-      'icon-xs':
-        "size-6 rounded-[min(var(--radius-md),8px)] in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
-      'icon-sm':
-        'size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md',
+      'icon-xs': "size-6 [&_svg:not([class*='size-'])]:size-3",
+      'icon-sm': 'size-8',
       'icon-lg': 'size-10',
     },
   },
@@ -52,12 +48,6 @@ const buttonVariants = cva({
     variant: 'bronze',
     size: 'default',
   },
-  compoundVariants: [
-    {
-      variant: ['iron', 'bronze', 'silver', 'gold'],
-      class: 'rounded-none border-0 disabled:opacity-100',
-    },
-  ],
 });
 
 type ButtonProps<T extends ValidComponent = 'button'> = PolymorphicProps<
