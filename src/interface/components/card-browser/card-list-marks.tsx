@@ -41,7 +41,7 @@ const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
       <Show when={props.mark.lead}>
         {(lead) => (
           <span aria-hidden="true" class="@3xl:hidden">
-            {lead()}
+            {lead()}{' '}
           </span>
         )}
       </Show>
