@@ -43,12 +43,12 @@ The visual standard is written down in [`MATERIALS.md`](./MATERIALS.md): every s
 Open:
 
 - **Centering.** The pile labels are fixed. Other centring problems were reported and not yet located.
-- **Typography.** Pagella small caps carry the small lettering. A flared or handmade sans may serve better; trying one means fetching a face.
+- **Typography.** Cinzel carries inscriptions and plates, Pagella small caps the small lettering. A third face, a flared humanist sans for controls, labels, and figures, is being chosen; Commissioner (OFL, a flare axis toward Optima) and Ysabeau Office (OFL, small caps and tabular figures) lead. Optima nova itself needs paid web and app licences.
+- **The card queries repeat by kind.** `queries/unitCards` and `queries/commandCards` (queries, mutations, options) are the same modules with the names changed, as the card editor hooks were before `useCardEditor`. One set parameterised by kind would hold them once.
+- **The home hero's lede and tagline** are lettered on bare plaster, below inscription level.
 - **Selection rings on card thumbs** (`published-card-thumb`, `face-down-card-thumb`) are strokes that carry state. They stay until selection has a material form.
 - **The card backs' bronze edge** (`CardBackPile`, `useCardFlights`) is a stroke by design: a gilt edge on the printed back.
 - **The card face** (the image from `cardSvgUrl`) is its own design object, with flat pills and its own palette. It has not been brought into the standard.
-- **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `bronze`.
-- **The play bars spell their dyed hide by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` does.
 - **Tauri slowness.** The live filters were the likely cause. Per `svglab/BAKED.md`, confirm by repeating the slow interaction in the Tauri build.
 
 ## Open: marks in the code
