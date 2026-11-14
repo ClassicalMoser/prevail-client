@@ -124,7 +124,7 @@ export function BotVsBotPage(): JSX.Element {
         }
       >
         {(message) => (
-          <p class="ground-light texture-leather-15 min-h-0 flex-1 bg-leather p-4 text-sm text-muted-foreground">
+          <p class="ground-light texture-leather-30 min-h-0 flex-1 bg-leather p-4 text-sm text-muted-foreground">
             {message()}
           </p>
         )}

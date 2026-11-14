@@ -124,109 +124,112 @@ export function PlayLobbyPage(): JSX.Element {
         </p>
       </div>
 
-      <Card surface="leather">
-        <CardHeader>
-          <CardTitle>New game</CardTitle>
-          <CardDescription>
-            Standard is the full board. Mini is the smaller one. Warnings are
-            advice. The server still validates the armies.
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="flex flex-col gap-4">
-          <Show
-            when={!armiesQuery.isLoading}
-            fallback={
-              <p class="text-muted-foreground text-sm">Loading armies…</p>
-            }
-          >
+      {/* The play table: wood, and the form on it is a record laid on the table. */}
+      <Card surface="table" class="gap-0 p-3">
+        <div class="record flex flex-col gap-6 rounded-sm py-6">
+          <CardHeader>
+            <CardTitle>New game</CardTitle>
+            <CardDescription>
+              Standard is the full board. Mini is the smaller one. Warnings are
+              advice. The server still validates the armies.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="flex flex-col gap-4">
             <Show
-              when={!armiesQuery.isError}
+              when={!armiesQuery.isLoading}
               fallback={
-                <p class="text-destructive text-sm">
-                  {armiesQuery.error instanceof Error
-                    ? armiesQuery.error.message
-                    : 'Failed to load armies.'}
-                </p>
+                <p class="text-muted-foreground text-sm">Loading armies…</p>
               }
             >
               <Show
-                when={armies().length > 0}
+                when={!armiesQuery.isError}
                 fallback={
-                  <p class="text-muted-foreground text-sm">
-                    You need at least one owned army. Create armies under Armies
-                    first.
+                  <p class="text-destructive text-sm">
+                    {armiesQuery.error instanceof Error
+                      ? armiesQuery.error.message
+                      : 'Failed to load armies.'}
                   </p>
                 }
               >
-                <Select
-                  label="Mode"
-                  choices={hostedGameModeChoices}
-                  value={gameMode()}
-                  onChange={setGameMode}
-                />
+                <Show
+                  when={armies().length > 0}
+                  fallback={
+                    <p class="text-muted-foreground text-sm">
+                      You need at least one owned army. Create armies under
+                      Armies first.
+                    </p>
+                  }
+                >
+                  <Select
+                    label="Mode"
+                    choices={hostedGameModeChoices}
+                    value={gameMode()}
+                    onChange={setGameMode}
+                  />
 
-                <Select
-                  label="Your side"
-                  description="Used when you take a seat against a bot."
-                  choices={playerSideChoices}
-                  value={humanSide()}
-                  onChange={setHumanSide}
-                />
+                  <Select
+                    label="Your side"
+                    description="Used when you take a seat against a bot."
+                    choices={playerSideChoices}
+                    value={humanSide()}
+                    onChange={setHumanSide}
+                  />
 
-                <PlayLobbyArmyField
-                  label="White army"
-                  armies={armies}
-                  armyId={whiteArmyId}
-                  warnings={whiteWarnings}
-                  onArmyId={setWhiteArmyId}
-                />
-                <PlayLobbyArmyField
-                  label="Black army"
-                  armies={armies}
-                  armyId={blackArmyId}
-                  warnings={blackWarnings}
-                  onArmyId={setBlackArmyId}
-                />
+                  <PlayLobbyArmyField
+                    label="White army"
+                    armies={armies}
+                    armyId={whiteArmyId}
+                    warnings={whiteWarnings}
+                    onArmyId={setWhiteArmyId}
+                  />
+                  <PlayLobbyArmyField
+                    label="Black army"
+                    armies={armies}
+                    armyId={blackArmyId}
+                    warnings={blackWarnings}
+                    onArmyId={setBlackArmyId}
+                  />
 
-                <Show when={createVsBot.isError}>
-                  <p class="text-destructive text-sm">
-                    {createVsBot.error instanceof Error
-                      ? createVsBot.error.message
-                      : 'Failed to create game.'}
-                  </p>
+                  <Show when={createVsBot.isError}>
+                    <p class="text-destructive text-sm">
+                      {createVsBot.error instanceof Error
+                        ? createVsBot.error.message
+                        : 'Failed to create game.'}
+                    </p>
+                  </Show>
+                  <Show when={createBotVsBot.isError}>
+                    <p class="text-destructive text-sm">
+                      {createBotVsBot.error instanceof Error
+                        ? createBotVsBot.error.message
+                        : 'Failed to create bot-vs-bot game.'}
+                    </p>
+                  </Show>
+
+                  <div class="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="bronze"
+                      disabled={!canSubmit()}
+                      onClick={handleCreateVsBot}
+                    >
+                      {createVsBot.isPending ? 'Creating…' : 'Start vs bot'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="iron"
+                      disabled={!canSubmit()}
+                      onClick={handleCreateBotVsBot}
+                    >
+                      {createBotVsBot.isPending
+                        ? 'Creating…'
+                        : 'Start bot vs bot'}
+                    </Button>
+                  </div>
                 </Show>
-                <Show when={createBotVsBot.isError}>
-                  <p class="text-destructive text-sm">
-                    {createBotVsBot.error instanceof Error
-                      ? createBotVsBot.error.message
-                      : 'Failed to create bot-vs-bot game.'}
-                  </p>
-                </Show>
-
-                <div class="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="bronze"
-                    disabled={!canSubmit()}
-                    onClick={handleCreateVsBot}
-                  >
-                    {createVsBot.isPending ? 'Creating…' : 'Start vs bot'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="iron"
-                    disabled={!canSubmit()}
-                    onClick={handleCreateBotVsBot}
-                  >
-                    {createBotVsBot.isPending
-                      ? 'Creating…'
-                      : 'Start bot vs bot'}
-                  </Button>
-                </div>
               </Show>
             </Show>
-          </Show>
-        </CardContent>
+          </CardContent>
+        </div>
       </Card>
     </main>
   );

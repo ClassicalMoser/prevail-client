@@ -77,7 +77,7 @@ export function ArmiesPage(): JSX.Element {
                 <ul class="flex flex-col gap-3">
                   <For each={armies.data ?? []}>
                     {(army) => (
-                      <li class="raised ground-light texture-leather-15 rounded-md bg-leather p-3">
+                      <li class="raised ground-light texture-leather-30 rounded-md bg-leather p-3">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div>
                             <p class="font-medium">{armyDisplayName(army)}</p>

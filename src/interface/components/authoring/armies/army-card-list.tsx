@@ -91,7 +91,7 @@ const ArmyCardList = (props: {
           props.pinnedId() === card().id && props.pinnedKind() === card().kind;
         return (
           <li
-            class={`raised ground-light texture-leather-7 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-stretch ${pinned() ? 'bg-weld' : 'bg-leather'}`}
+            class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-stretch ${pinned() ? 'bg-weld' : 'bg-leather'}`}
           >
             <button
               type="button"
