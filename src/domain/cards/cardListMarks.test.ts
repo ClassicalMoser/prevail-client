@@ -115,7 +115,7 @@ describe('card list marks', () => {
     ]);
     expect(
       marks.filter((mark) => mark.role === 'order').map((mark) => mark.text),
-    ).toStrictEqual(['Move 3 units', 'Any unit']);
+    ).toStrictEqual(['Move 3 units']);
     expect(shown('round')).toStrictEqual([
       ['0', 'defense', '+1'],
       ['1', 'none', 'Velites'],

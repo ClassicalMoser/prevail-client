@@ -30,8 +30,7 @@ type CardListIcon =
 
 /**
  * What kind of fact a mark is, which decides how it is drawn. Cost is its
- * own column. An order is what the card commands: the command, and the
- * support. Detail is the quiet caption. Stats and commits are icons.
+ * own column. An order is what the card commands: its command. Detail is the quiet caption. Stats and commits are icons.
  */
 type CardListRole =
   | 'initiative'
@@ -297,7 +296,7 @@ const commandCardListMarks = (
     { ...detail('command', command), role: 'order', line: 0 },
     ...commandEffect,
     ...roundEffect,
-    { ...detail('support', support), role: 'order' },
+    detail('support', support),
     {
       role: 'cost',
       group: 'cost',

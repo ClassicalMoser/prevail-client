@@ -6,7 +6,7 @@ import type { JSX } from 'solid-js';
 
 /**
  * How a row draws each mark: initiative is a raised cloth tag; an order (the
- * command, the support) is lettered in Cinzel, like the name; the rest are
+ * command) is lettered in Cinzel, like the name; the rest are
  * muted figures and phrases in Ysabeau, the cost in full ink. The tag has a least
  * height, not a fixed one, so larger text grows it rather than spilling out
  * (UI.md Layout).
