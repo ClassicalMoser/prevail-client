@@ -284,40 +284,6 @@
 }
 
 /*
- * Cut stone under a card. Each plate is the seat colour at 15% or 85%,
- * so a light and a shade both have somewhere to go. The tier is a
- * texture-stone class beside it.
- */
-@utility stone-slab {
-  @apply raised;
-  background-color: var(--plate);
-}
-
-@utility stone-black {
-  --plate: var(--color-seat-black);
-}
-
-@utility stone-white {
-  --plate: var(--color-seat-white);
-}
-
-/* The seat slab lights every edge. A bar only shades the bottom, and casts nothing. */
-@utility stone-lintel {
-  --edge-top: none;
-  --edge-left: none;
-  --edge-right: none;
-  --edge-bottom: linear-gradient(
-    to top,
-    color-mix(in oklab, var(--color-shade) 70%, transparent) 0,
-    color-mix(in oklab, var(--color-shade) 50%, transparent) 0.2rem,
-    color-mix(in oklab, var(--color-shade) 30%, transparent) 0.42rem,
-    color-mix(in oklab, var(--color-shade) 10%, transparent) 0.65rem,
-    transparent 0.9rem
-  );
-  box-shadow: none;
-}
-
-/*
  * One lip each. Light from the upper left: top and left are the lit arris,
  * bottom and right fall away. About half strength at the edge, then
  * e^(-d/0.45rem), gone by 1.5rem. Paint only. The text padding has to clear
@@ -722,7 +688,7 @@
   /* Text on a texture. Everything else stays off pure black and white. */
   --color-side-black: #000000;
   --color-side-white: #ffffff;
-  /* Seats and stone plates. Warm, and short of the ends, so they are not a gray. */
+  /* The two sides: seat mats and unit colours. Warm, and short of the ends, so they are not a gray. */
   --color-seat-black: oklch(0.2 0.022 68);
   --color-seat-white: oklch(0.88 0.02 92);
   /* Rims and the header lip. */

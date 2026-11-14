@@ -6,15 +6,13 @@ import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
 /**
- * Side slab under a card in play.
- * The side colour is the plate. The dark one takes the quiet tier; a strong
- * map carved it the way the header used to. White, where soft-light is
- * weak, takes the strong one.
- * The slab is the size. An empty seat keeps the same box.
+ * Seat mat under a card in play: cloth in the side's colour, laid on the
+ * table. Nothing more lasting than wood rests on the wood, so not stone.
+ * The mat is the size. An empty seat keeps the same box.
  */
 const sidePlate: Record<PlayerSide, string> = {
-  black: 'stone-slab stone-black texture-stone-30 relative',
-  white: 'stone-slab stone-white texture-stone-100 relative',
+  black: 'raised ground-dark texture-fabric-30 bg-seat-black relative',
+  white: 'raised ground-light texture-fabric-30 bg-seat-white relative',
 };
 
 function cardOf(
