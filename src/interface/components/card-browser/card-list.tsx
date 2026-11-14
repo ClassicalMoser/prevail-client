@@ -1,10 +1,18 @@
+import { cardListGroups } from '@application';
 import type { CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
-import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
-import { CardListRow } from './card-list-row';
+import { CardListRow, CardRows } from './card-list-row';
 
 /** The pinned card's panel, which a row's name button opens and closes. */
 const PINNED_CARD_ID = 'card-browser-pinned-card';
@@ -130,6 +138,9 @@ const CardList = (props: {
     clearWatch();
   });
 
+  // The fact columns every row of this list shares.
+  const groups = createMemo(() => cardListGroups(props.cards() ?? []));
+
   const activeCard = (): CardListItem | undefined => {
     const id = activeId();
     if (id === undefined) {
@@ -193,7 +204,7 @@ const CardList = (props: {
           </aside>
         )}
       </Show>
-      <ul class="flex w-full min-w-0 flex-col gap-1.5">
+      <CardRows groups={groups()} hasAction={props.action !== undefined}>
         <For each={props.cards()}>
           {(card) => {
             onCleanup(() => {
@@ -206,6 +217,7 @@ const CardList = (props: {
               <CardListRow
                 name={card.name}
                 marks={card.marks}
+                groups={groups()}
                 pinned={activeId() === card.id}
                 controls={PINNED_CARD_ID}
                 onPin={() => {
@@ -217,7 +229,7 @@ const CardList = (props: {
             );
           }}
         </For>
-      </ul>
+      </CardRows>
     </div>
   );
 };

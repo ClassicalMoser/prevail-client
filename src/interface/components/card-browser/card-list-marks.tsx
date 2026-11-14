@@ -1,4 +1,4 @@
-import type { CardListMark, CardListRole } from '@application';
+import type { CardListGroup, CardListMark, CardListRole } from '@application';
 import { markIconSrc } from '@interface/statIcon';
 import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -18,32 +18,42 @@ function markClass(role: CardListRole): string {
   return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-sm tabular-nums';
 }
 
+/** One mark: an icon, a figure, or a phrase, read by its label. */
+const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
+  const src = (): string | undefined => markIconSrc(props.mark.icon);
+  return (
+    <span class={markClass(props.mark.role)}>
+      <span class="sr-only">{props.mark.label}</span>
+      <Show when={src()}>
+        {(icon) => <img src={icon()} alt="" class="size-4 object-contain" />}
+      </Show>
+      <Show when={props.mark.text !== ''}>
+        <span aria-hidden="true">{props.mark.text}</span>
+      </Show>
+    </span>
+  );
+};
+
 /**
- * A row's marks other than cost. Each is read by its label ("Attack 3"); the
- * icon and figure are what the eye reads, and are hidden from assistive
- * technology so the mark is not said twice.
+ * A row's facts, one cell per group of the list (`groups`), so each group
+ * lines up down the list; a row without a group leaves its cell empty. A
+ * group's marks wrap together inside their cell. Each mark is read by its
+ * label ("Attack 3"); its icon and figure are hidden from assistive
+ * technology so it is not said twice.
  */
-const CardListMarks = (props: {
+const CardListFacts = (props: {
   marks: readonly CardListMark[];
+  groups: readonly CardListGroup[];
 }): JSX.Element => (
-  <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-    <For each={props.marks.filter((mark) => mark.role !== 'cost')}>
-      {(mark) => {
-        const src = markIconSrc(mark.icon);
-        return (
-          <span class={markClass(mark.role)}>
-            <span class="sr-only">{mark.label}</span>
-            <Show when={src !== undefined}>
-              <img src={src} alt="" class="size-4 object-contain" />
-            </Show>
-            <Show when={mark.text !== ''}>
-              <span aria-hidden="true">{mark.text}</span>
-            </Show>
-          </span>
-        );
-      }}
-    </For>
-  </span>
+  <For each={props.groups}>
+    {(group) => (
+      <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <For each={props.marks.filter((mark) => mark.group === group)}>
+          {(mark) => <CardListMarkView mark={mark} />}
+        </For>
+      </span>
+    )}
+  </For>
 );
 
 /** A row's cost, at the row's end. Read by its label, like the other marks. */
@@ -62,4 +72,4 @@ const CardListCost = (props: {
   </span>
 );
 
-export { CardListCost, CardListMarks };
+export { CardListCost, CardListFacts };

@@ -5,6 +5,7 @@ import {
 import {
   commandCardFaceDetail,
   unitCardFaceDetail,
+  cardListGroups,
   commandCardListMarks,
   unitCardListMarks,
   browseCommandCards,
@@ -30,6 +31,7 @@ import {
 import type {
   CardListIcon,
   CardListMark,
+  CardListGroup,
   CardListRole,
   CommandCardBrowseQuery,
 } from '@cards';
@@ -157,10 +159,12 @@ export {
   cardsAbsentFromCurrent,
   commandCardFaceDetail,
   unitCardFaceDetail,
+  cardListGroups,
   commandCardListMarks,
   unitCardListMarks,
   type CardListIcon,
   type CardListMark,
+  type CardListGroup,
   type CardListRole,
   browseCommandCards,
   openCommandCardBrowse,

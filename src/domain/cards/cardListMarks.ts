@@ -29,11 +29,46 @@ type CardListIcon =
 type CardListRole = 'initiative' | 'commit' | 'detail' | 'stat' | 'cost';
 
 /**
+ * Which column of the row a fact sits in. Facts in one group belong together
+ * and wrap together; the same group lines up down a list.
+ * - `initiative` — initiative and the commit's stats
+ * - `command` — the command, and what it changes for whom
+ * - `support` — the units the card supports
+ * - `round` — the round effect
+ * - `stats` — a unit's morale and printed stats
+ * - `traits` — a unit's traits
+ * - `count` — copies in an army
+ * - `cost` — the cost, at the row's end
+ */
+type CardListGroup =
+  | 'initiative'
+  | 'command'
+  | 'support'
+  | 'round'
+  | 'stats'
+  | 'traits'
+  | 'count'
+  | 'cost';
+
+/** The order the groups take across a row. */
+const cardListGroupOrder: readonly CardListGroup[] = [
+  'initiative',
+  'stats',
+  'command',
+  'traits',
+  'support',
+  'round',
+  'count',
+  'cost',
+];
+
+/**
  * One fact on a card row.
  * `text` is the visible word or number. `label` names the fact for assistive tech.
  */
 interface CardListMark {
   role: CardListRole;
+  group: CardListGroup;
   icon: CardListIcon;
   text: string;
   label: string;
@@ -56,7 +91,11 @@ function restrictionsText(
 ): string {
   const parts: string[] = [];
   if (restrictions.restrictionType === 'trait') {
-    parts.push(restrictions.traitRestrictions.map(traitLabel).join(' or '));
+    parts.push(
+      restrictions.traitRestrictions
+        .map((trait) => traitLabel(trait))
+        .join(' or '),
+    );
   }
   if (restrictions.restrictionType === 'unitType') {
     parts.push(
@@ -78,7 +117,9 @@ function effectText(
   restrictions: Restrictions,
   unitNames: ReadonlyMap<string, string>,
 ): string {
-  const changes = modifiers.map(modifierName).join(', ');
+  const changes = modifiers
+    .map((modifier) => modifierName(modifier))
+    .join(', ');
   const reach = restrictionsText(restrictions, unitNames);
   const text = [changes, reach].filter((part) => part !== '').join(' · ');
   return text;
@@ -113,8 +154,9 @@ function supportText(
 }
 
 /** A detail mark: a phrase read as written. */
-const detail = (text: string): CardListMark => ({
+const detail = (group: CardListGroup, text: string): CardListMark => ({
   role: 'detail',
+  group,
   icon: 'none',
   text,
   label: text,
@@ -133,6 +175,7 @@ const commandCardListMarks = (
   const commits = card.modifiers.map(
     (stat): CardListMark => ({
       role: 'commit',
+      group: 'initiative',
       icon: stat,
       text: '',
       label: choiceLabel(statModifierChoices, stat),
@@ -153,17 +196,19 @@ const commandCardListMarks = (
   const marks: CardListMark[] = [
     {
       role: 'initiative',
+      group: 'initiative',
       icon: 'none',
       text: String(card.initiative),
       label: `Initiative ${card.initiative}`,
     },
     ...commits,
-    detail(command),
-    ...(commandEffect === '' ? [] : [detail(commandEffect)]),
-    detail(support),
-    ...(roundEffect === '' ? [] : [detail(`Round: ${roundEffect}`)]),
+    detail('command', command),
+    ...(commandEffect === '' ? [] : [detail('command', commandEffect)]),
+    detail('support', support),
+    ...(roundEffect === '' ? [] : [detail('round', `Round: ${roundEffect}`)]),
     {
       role: 'cost',
+      group: 'cost',
       icon: 'none',
       text: String(card.cost),
       label: `${card.cost} cost`,
@@ -181,59 +226,73 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
   const marks: CardListMark[] = [
     {
       role: 'stat',
+      group: 'stats',
       icon: 'morale',
       text: String(unit.morale),
       label: `Morale ${unit.morale}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'attack',
       text: String(stats.attack),
       label: `Attack ${stats.attack}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'range',
       text: String(stats.range),
       label: `Range ${stats.range}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'speed',
       text: String(stats.speed),
       label: `Speed ${stats.speed}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'flexibility',
       text: String(stats.flexibility),
       label: `Flexibility ${stats.flexibility}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'reverse',
       text: String(stats.reverse),
       label: `Reverse ${stats.reverse}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'retreat',
       text: String(stats.retreat),
       label: `Retreat ${stats.retreat}`,
     },
     {
       role: 'stat',
+      group: 'stats',
       icon: 'rout',
       text: String(stats.rout),
       label: `Rout ${stats.rout}`,
     },
   ];
   if (unit.traits.length > 0) {
-    marks.push(detail(unit.traits.map(traitLabel).join(' · ')));
+    marks.push(
+      detail(
+        'traits',
+        unit.traits.map((trait) => traitLabel(trait)).join(' · '),
+      ),
+    );
   }
   if (count !== undefined) {
     marks.push({
       role: 'detail',
+      group: 'count',
       icon: 'none',
       text: `×${count}`,
       label: `${count} copies`,
@@ -241,6 +300,7 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
   }
   marks.push({
     role: 'cost',
+    group: 'cost',
     icon: 'none',
     text: String(unit.cost),
     label: `${unit.cost} cost`,
@@ -248,7 +308,25 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
   return marks;
 };
 
+/**
+ * The groups a list's rows use, in row order, without cost: the columns its
+ * facts take. A group no row in the list has takes no column.
+ */
+function cardListGroups(
+  cards: readonly { marks: readonly CardListMark[] }[],
+): CardListGroup[] {
+  const present = new Set(
+    cards.flatMap((card) => card.marks.map((mark) => mark.group)),
+  );
+  const groups = cardListGroupOrder.filter(
+    (group) => group !== 'cost' && present.has(group),
+  );
+  return groups;
+}
+
 export {
+  type CardListGroup,
+  cardListGroups,
   type CardListIcon,
   type CardListMark,
   type CardListRole,

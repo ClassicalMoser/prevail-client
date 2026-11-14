@@ -3,7 +3,11 @@ import {
   tempUnits,
 } from '@classicalmoser/prevail-rules/sampleValues';
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
-import { commandCardListMarks, unitCardListMarks } from './cardListMarks';
+import {
+  cardListGroups,
+  commandCardListMarks,
+  unitCardListMarks,
+} from './cardListMarks';
 
 function shownMark(mark: { text: string; label: string }): string {
   if (mark.text === '') {
@@ -131,5 +135,19 @@ describe('card list marks', () => {
     expect(marks.find((mark) => mark.label.startsWith('Rout'))?.icon).toBe(
       'rout',
     );
+  }, 1000);
+
+  it('gives a list the fact columns its rows use, in row order, without cost', () => {
+    expect.hasAssertions();
+    const plain = unitCardListMarks({ ...tempUnits[0], traits: [] });
+    const counted = unitCardListMarks(
+      { ...tempUnits[0], traits: ['melee'] },
+      2,
+    );
+
+    expect(cardListGroups([{ marks: plain }])).toStrictEqual(['stats']);
+    expect(
+      cardListGroups([{ marks: plain }, { marks: counted }]),
+    ).toStrictEqual(['stats', 'traits', 'count']);
   }, 1000);
 });

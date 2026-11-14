@@ -1,11 +1,18 @@
 import type { CardListMark } from '@application';
-import { commandCardListMarks, unitCardListMarks } from '@application';
+import {
+  cardListGroups,
+  commandCardListMarks,
+  unitCardListMarks,
+} from '@application';
 import type {
   CommandCard,
   UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { CardListRow } from '@interface/components/card-browser/card-list-row';
+import {
+  CardListRow,
+  CardRows,
+} from '@interface/components/card-browser/card-list-row';
 import type { PublishedCardKind } from '@interface/lib';
 import { createMemo, For, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -98,6 +105,8 @@ const ArmyCardList = (props: {
   let list: HTMLUListElement | undefined;
 
   const ids = createMemo(() => props.cards().map((card) => card.id));
+  // The fact columns every row of this list shares.
+  const groups = createMemo(() => cardListGroups(props.cards()));
   const byId = createMemo(
     () => new Map(props.cards().map((card) => [card.id, card])),
   );
@@ -107,10 +116,7 @@ const ArmyCardList = (props: {
   };
 
   return (
-    <ul
-      ref={rememberList}
-      class="@container flex w-full min-w-0 flex-col gap-1.5"
-    >
+    <CardRows groups={groups()} hasAction listRef={rememberList}>
       <For each={ids()}>
         {(id, index) => {
           const first = byId().get(id);
@@ -147,6 +153,7 @@ const ArmyCardList = (props: {
             <CardListRow
               name={card().name}
               marks={card().marks}
+              groups={groups()}
               pinned={pinned()}
               controls={ARMY_PINNED_CARD_ID}
               onPin={() => {
@@ -163,7 +170,7 @@ const ArmyCardList = (props: {
           );
         }}
       </For>
-    </ul>
+    </CardRows>
   );
 };
 

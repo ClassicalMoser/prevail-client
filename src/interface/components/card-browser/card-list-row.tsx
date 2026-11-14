@@ -1,18 +1,56 @@
-import type { CardListMark } from '@application';
+import type { CardListGroup, CardListMark } from '@application';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { CardListCost, CardListMarks } from './card-list-marks';
+import { CardListCost, CardListFacts } from './card-list-marks';
+
+/**
+ * The rows of a card list, set as a table where there is room: one column
+ * for the name, one per group of facts (`groups`), one for cost, and one for
+ * the action if the rows have one. Each row is a subgrid of those columns,
+ * so the same fact lines up down the list. Where the list is narrow, a row's
+ * groups wrap as units instead.
+ */
+const CardRows = (props: {
+  groups: readonly CardListGroup[];
+  hasAction: boolean;
+  listRef?: (element: HTMLUListElement) => void;
+  children: JSX.Element;
+}): JSX.Element => {
+  const columns = (): string =>
+    [
+      'minmax(7rem, 14rem)',
+      ...props.groups.map(() => 'auto'),
+      'auto',
+      ...(props.hasAction ? ['auto'] : []),
+    ].join(' ');
+
+  return (
+    <div class="@container w-full min-w-0">
+      <ul
+        ref={props.listRef}
+        style={{
+          '--card-row-columns': columns(),
+          '--card-row-facts': String(props.groups.length + 2),
+        }}
+        class="flex w-full min-w-0 flex-col gap-1.5 @3xl:grid @3xl:grid-cols-(--card-row-columns) @3xl:gap-x-6"
+      >
+        {props.children}
+      </ul>
+    </div>
+  );
+};
 
 /**
  * One card in a list: a record of pale hide, dyed weld while its card is
  * pinned. The row's padding belongs to its pin button, which shows the card
  * at full size in the panel it controls; the action, if any, stays its own
  * control at the row's end. The card browser and the army builder both list
- * cards with it.
+ * cards with it, inside `CardRows`.
  */
 const CardListRow = (props: {
   name: string;
   marks: readonly CardListMark[];
+  groups: readonly CardListGroup[];
   pinned: boolean;
   /** The id of the panel the pin button opens. */
   controls: string;
@@ -24,13 +62,13 @@ const CardListRow = (props: {
 }): JSX.Element => (
   <li
     ref={props.rowRef}
-    class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-stretch ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
+    class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-center @3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
   >
     <button
       type="button"
       id={props.buttonId}
       ref={props.buttonRef}
-      class="grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 pr-3 pl-3 text-left"
+      class="flex w-full min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-1.5 p-3 text-left @3xl:col-span-(--card-row-facts) @3xl:grid @3xl:grid-cols-subgrid"
       aria-expanded={props.pinned}
       aria-controls={props.controls}
       onClick={() => {
@@ -38,8 +76,10 @@ const CardListRow = (props: {
       }}
     >
       <span class="sr-only">Pin this card at full size. </span>
-      <span class="truncate text-sm font-medium">{props.name}</span>
-      <CardListMarks marks={props.marks} />
+      <span class="w-full truncate text-sm font-medium @md:w-auto">
+        {props.name}
+      </span>
+      <CardListFacts marks={props.marks} groups={props.groups} />
       <CardListCost marks={props.marks} />
     </button>
     <Show when={props.action !== undefined}>
@@ -50,4 +90,4 @@ const CardListRow = (props: {
   </li>
 );
 
-export { CardListRow };
+export { CardListRow, CardRows };
