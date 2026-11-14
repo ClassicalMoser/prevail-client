@@ -1,4 +1,8 @@
-import { modifierName, statModifierChoices } from '@application';
+import {
+  maxCardModifiers,
+  modifierName,
+  statModifierChoices,
+} from '@application';
 import type { Modifier } from '@classicalmoser/prevail-rules/domain';
 import { Index, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -15,9 +19,16 @@ import { Select } from '../select';
  * modifier object, and keying by object would rebuild the line under the
  * focus being typed into. Remove is bronze: taking a modifier out of a draft
  * is undone by adding it back, so it is not destructive.
+ *
+ * A part of a card holds at most two modifiers (`maxCardModifiers`, the
+ * rules' limit), and a round effect at least one (`min`). At either bound,
+ * Add or Remove is aria-disabled rather than disabled or gone: it keeps the
+ * focus that just pressed it, and the hint says why.
  */
 export const ModifierListEditor = (props: {
   idPrefix: string;
+  /** The fewest the part may hold: 1 for a round effect, which must change something. Default 0. */
+  min?: number;
   modifiers: Accessor<Modifier[]>;
   onChange: (modifiers: Modifier[]) => void;
 }): JSX.Element => {
@@ -35,7 +46,15 @@ export const ModifierListEditor = (props: {
     );
   };
 
+  const full = (): boolean => props.modifiers().length >= maxCardModifiers;
+  const atMin = (): boolean => props.modifiers().length <= (props.min ?? 0);
+  const hint = (): string =>
+    (props.min ?? 0) > 0 ? 'One or two.' : 'Up to two.';
+
   const addModifier = (): void => {
+    if (full()) {
+      return;
+    }
     props.onChange([...props.modifiers(), { type: 'attack', value: 1 }]);
   };
 
@@ -47,6 +66,9 @@ export const ModifierListEditor = (props: {
   // that moves up into its place, or to Add when it was the last, rather
   // than falling to the page.
   const removeModifier = (index: number): void => {
+    if (atMin()) {
+      return;
+    }
     props.onChange(
       props.modifiers().filter((_, modifierIndex) => modifierIndex !== index),
     );
@@ -99,6 +121,8 @@ export const ModifierListEditor = (props: {
                     type="button"
                     variant="bronze"
                     size="sm"
+                    aria-disabled={atMin()}
+                    aria-describedby={`${addId()}-hint`}
                     onClick={() => {
                       removeModifier(index);
                     }}
@@ -111,16 +135,21 @@ export const ModifierListEditor = (props: {
           </Index>
         </ul>
       </Show>
-      <div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button
           id={addId()}
           type="button"
           variant="silver"
           size="sm"
+          aria-disabled={full()}
+          aria-describedby={`${addId()}-hint`}
           onClick={addModifier}
         >
           Add modifier
         </Button>
+        <p id={`${addId()}-hint`} class="text-muted-foreground text-xs">
+          {hint()}
+        </p>
       </div>
     </div>
   );

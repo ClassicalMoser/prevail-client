@@ -63,6 +63,7 @@ export {
   unitTypeChoices,
 } from './authoringNames';
 export { draftValidationMessages } from './draftValidationMessages';
+export { maxCardModifiers } from './modifierLimit';
 export { gameModeLabel } from './gameModeLabel';
 export { recoverCommandCardDraft } from './recoverCommandCardDraft';
 export type { RecoveredCommandCardDraft } from './recoverCommandCardDraft';

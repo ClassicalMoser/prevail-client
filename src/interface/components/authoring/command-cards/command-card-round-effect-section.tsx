@@ -53,6 +53,7 @@ export const CommandCardRoundEffectSection = (props: {
       <Fieldset legend="Modifiers">
         <ModifierListEditor
           idPrefix="round-effect"
+          min={1}
           modifiers={() => props.card().roundEffect?.modifiers ?? []}
           onChange={(modifiers) => {
             updateRoundEffect({ modifiers });

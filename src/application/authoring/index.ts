@@ -18,6 +18,7 @@ import {
   modifierName,
   removeChoiceName,
   unitTypeChoices,
+  maxCardModifiers,
 } from '@authoring';
 import { useCommandCardEditor } from './useCommandCardEditor';
 import { useUnitCardEditor } from './useUnitCardEditor';
@@ -104,4 +105,5 @@ export {
   modifierName,
   removeChoiceName,
   unitTypeChoices,
+  maxCardModifiers,
 };

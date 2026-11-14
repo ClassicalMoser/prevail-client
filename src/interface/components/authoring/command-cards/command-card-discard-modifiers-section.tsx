@@ -1,4 +1,4 @@
-import { statModifierChoices } from '@application';
+import { maxCardModifiers, statModifierChoices } from '@application';
 import type {
   CommandCard,
   StatModifier,
@@ -21,7 +21,7 @@ export const CommandCardDiscardModifiersSection = (props: {
     const current = props.card().modifiers;
 
     if (checked) {
-      if (current.length >= 2 || current.includes(stat)) {
+      if (current.length >= maxCardModifiers || current.includes(stat)) {
         return;
       }
 
@@ -47,7 +47,7 @@ export const CommandCardDiscardModifiersSection = (props: {
           <Checkbox
             checked={props.card().modifiers.includes(choice.value)}
             disabled={
-              props.card().modifiers.length >= 2 &&
+              props.card().modifiers.length >= maxCardModifiers &&
               !props.card().modifiers.includes(choice.value)
             }
             onChange={(checked) => {

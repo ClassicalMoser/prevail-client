@@ -66,6 +66,7 @@ import {
   modifierName,
   removeChoiceName,
   unitTypeChoices,
+  maxCardModifiers,
 } from './authoring';
 import type {
   ArmyUnitBrowseQuery,
@@ -282,5 +283,6 @@ export {
   modifierName,
   removeChoiceName,
   unitTypeChoices,
+  maxCardModifiers,
   everyUnitFacing,
 };
