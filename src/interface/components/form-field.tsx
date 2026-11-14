@@ -24,10 +24,7 @@ const FormField = (props: {
     </label>
     {props.children}
     <Show when={props.description !== undefined}>
-      <p
-        id={fieldDescriptionId(props.for)}
-        class="text-muted-foreground text-xs"
-      >
+      <p id={fieldDescriptionId(props.for)} class="field-hint">
         {props.description}
       </p>
     </Show>

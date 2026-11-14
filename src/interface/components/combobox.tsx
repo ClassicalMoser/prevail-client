@@ -43,7 +43,7 @@ const ComboboxParts = (props: {
       <ComboboxPrimitive.Input
         id={props.id}
         placeholder={props.placeholder}
-        class="sunk h-9 w-full min-w-0 flex-1 rounded-md px-2.5 py-1 text-sm text-foreground placeholder:text-muted-foreground"
+        class="sunk font-sans h-9 w-full min-w-0 flex-1 rounded-md px-2.5 py-1 text-sm text-foreground placeholder:text-muted-foreground"
       />
       <ComboboxPrimitive.Trigger class="stud size-8">
         <ComboboxPrimitive.Icon class="inline-flex">
@@ -52,7 +52,7 @@ const ComboboxParts = (props: {
       </ComboboxPrimitive.Trigger>
     </ComboboxPrimitive.Control>
     <Show when={props.description !== undefined}>
-      <ComboboxPrimitive.Description class="text-xs text-muted-foreground">
+      <ComboboxPrimitive.Description class="field-hint">
         {props.description}
       </ComboboxPrimitive.Description>
     </Show>
@@ -155,9 +155,7 @@ const MultiCombobox = <T extends string>(props: {
       </ComboboxPrimitive>
       <Show
         when={chosen().length > 0}
-        fallback={
-          <p class="text-xs text-muted-foreground">{props.emptyText}</p>
-        }
+        fallback={<p class="field-hint">{props.emptyText}</p>}
       >
         <ul class="flex flex-col gap-1" aria-label={props.label}>
           <For each={chosen()}>

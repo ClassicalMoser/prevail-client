@@ -253,7 +253,12 @@
 
 /* The name of a field, above or beside its control. */
 @utility field-label {
-  @apply text-sm leading-none font-medium select-none;
+  @apply font-sans text-sm leading-none font-medium select-none;
+}
+
+/* A field's hint, under its control, in the control's face. */
+@utility field-hint {
+  @apply font-sans text-xs text-muted-foreground;
 }
 
 /* A region that scrolls inside a fixed-height column, without passing the scroll on to the page. */
@@ -582,6 +587,26 @@
   font-style: normal;
 }
 
+/*
+ * Ysabeau Office (Christian Thalmann, OFL; licence beside the files): a
+ * humanist sans with a pen in it, for controls and their labels. Its figures
+ * are lining and tabular by default, so counts line up. One variable file
+ * per style, weights 400 to 700, subset to Latin.
+ */
+@font-face {
+  font-family: 'Ysabeau Office';
+  src: url('../assets/fonts/ysabeau-office.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Ysabeau Office';
+  src: url('../assets/fonts/ysabeau-office-italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+}
+
 @font-face {
   font-family: 'Pagella';
   src: url('../assets/fonts/pagella-regular.woff2') format('woff2');
@@ -616,7 +641,7 @@
   --font-display: 'Cinzel', serif;
   --font-heading: 'Cinzel', serif;
   --font-body: 'Pagella', serif;
-  --font-sans: 'Pagella', serif;
+  --font-sans: 'Ysabeau Office', 'Pagella', sans-serif;
   --radius-sm: calc(var(--radius) / 2);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) * 1.5);

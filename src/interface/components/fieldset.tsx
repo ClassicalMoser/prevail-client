@@ -33,9 +33,7 @@ const Fieldset = (props: {
       aria-describedby={descriptionId()}
       class="@container m-0 min-w-0 border-0 p-0"
     >
-      <legend class={cx(legendClass, 'text-sm font-medium')}>
-        {props.legend}
-      </legend>
+      <legend class={cx(legendClass, 'field-label')}>{props.legend}</legend>
       <Show when={props.description !== undefined}>
         <p
           id={descriptionId()}

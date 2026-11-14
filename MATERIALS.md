@@ -75,7 +75,8 @@ How a letter was made decides where it may go.
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
 - Cinzel is for inscriptions, and for the few words of a plate or tab at size
 - Below about 0.8rem, or in anything read, Pagella in its true small caps (`caps`). Cinzel costs legibility there
-- Counts and numerals are Pagella bold
+- What you type into or choose from, its label, and its hint are Ysabeau Office (`font-sans`, `field-label`, `field-hint`): a humanist sans with a pen in it, legible small and plausibly lettered by hand. Its figures are lining and tabular, so values line up in a column
+- Counts and numerals elsewhere are Pagella bold
 - Centred, tracked text takes an indent equal to its letter-spacing, which otherwise trails after the last letter
 - Light letters on a dark ground look heavier than dark letters on a light one. Dark letters on silver and gold take a hairline stroke in their own colour; Cinzel has no heavier cut
 

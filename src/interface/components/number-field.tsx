@@ -103,7 +103,7 @@ const NumberField = (props: {
         </NumberFieldPrimitive.DecrementTrigger>
         <NumberFieldPrimitive.Input
           id={props.id}
-          class="sunk h-8 w-11 min-w-0 rounded-sm px-1 text-center text-sm font-bold text-foreground tabular-nums"
+          class="sunk font-sans h-8 w-11 min-w-0 rounded-sm px-1 text-center text-sm font-bold text-foreground tabular-nums"
           onBlur={() => {
             if (text() === '' && props.onClear === undefined) {
               setText(fieldText(props.value));
@@ -116,7 +116,7 @@ const NumberField = (props: {
         </NumberFieldPrimitive.IncrementTrigger>
       </div>
       <Show when={props.description !== undefined}>
-        <NumberFieldPrimitive.Description class="basis-full text-xs text-muted-foreground">
+        <NumberFieldPrimitive.Description class="field-hint basis-full">
           {props.description}
         </NumberFieldPrimitive.Description>
       </Show>

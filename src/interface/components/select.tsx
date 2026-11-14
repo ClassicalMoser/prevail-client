@@ -50,7 +50,7 @@ const clothListClass =
 const clothListboxClass = 'max-h-72 overflow-y-auto py-1 outline-none';
 
 const listOptionClass =
-  'relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld';
+  'relative flex items-center gap-2 font-sans py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld';
 
 const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
   const selected = (): SelectChoice<T> | undefined =>
@@ -98,7 +98,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="group/trigger raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
+        class="group/trigger font-sans raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
@@ -111,7 +111,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <Show when={props.description !== undefined}>
-        <SelectPrimitive.Description class="text-xs text-muted-foreground">
+        <SelectPrimitive.Description class="field-hint">
           {props.description}
         </SelectPrimitive.Description>
       </Show>
