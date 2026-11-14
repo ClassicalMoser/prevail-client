@@ -733,7 +733,7 @@
   --color-iron: oklch(0.4 0.016 245);
   --color-gold: oklch(0.79 0.13 84);
   /* Silver: the initiative coin's face, and the main-action plate. Black Cinzel. */
-  --color-silver: oklch(0.75 0.012 250);
+  --color-silver: oklch(0.84 0.01 250);
   --color-silver-ink: oklch(0.37 0.02 255);
   --color-paper: oklch(0.915 0.014 95);
   --color-paper-deep: oklch(0.94 0.016 95);
