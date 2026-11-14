@@ -73,9 +73,10 @@ How a letter was made decides where it may go.
 - On bare stone or plaster, only inscriptions: page titles and headings, in Cinzel, filled with minium
 - On bare wood, nothing. Lettering on the table goes on a record or tag laid on it
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
-- Cinzel is for inscriptions, and for the few words of a plate or tab at size
-- Below about 0.8rem, or in anything read, Pagella in its true small caps (`caps`). Cinzel costs legibility there
-- What you type into or choose from, its label, and its hint are Ysabeau Office (`font-sans`, `field-label`, `field-hint`): a humanist sans with a pen in it, legible small and plausibly lettered by hand. Its figures are lining and tabular, so values line up in a column
+- Three faces, each kept to its job, with Pagella the most of the page:
+  - Cinzel: inscriptions, and the few words of a full-size plate or a tab. A small plate (`sm`, `xs`), the kind that repeats down a list or sits in a form, is Pagella bold small caps instead
+  - Pagella: everything read, and the labels, legends, and hints of a form. Below about 0.8rem, Pagella in its true small caps (`caps`). Cinzel costs legibility there
+  - Ysabeau Office (`font-sans`): only what you type or choose, the value in a field, select, combobox, or number field, an option, a checkbox's choice. It marks the part that is yours to change. Its figures are lining and tabular, so values line up
 - Counts and numerals elsewhere are Pagella bold
 - Centred, tracked text takes an indent equal to its letter-spacing, which otherwise trails after the last letter
 - Light letters on a dark ground look heavier than dark letters on a light one. Dark letters on silver and gold take a hairline stroke in their own colour; Cinzel has no heavier cut

@@ -253,12 +253,12 @@
 
 /* The name of a field, above or beside its control. */
 @utility field-label {
-  @apply font-sans text-sm leading-none font-medium select-none;
+  @apply text-sm leading-none font-medium select-none;
 }
 
-/* A field's hint, under its control, in the control's face. */
+/* A field's hint, under its control. */
 @utility field-hint {
-  @apply font-sans text-xs text-muted-foreground;
+  @apply text-xs text-muted-foreground;
 }
 
 /* A region that scrolls inside a fixed-height column, without passing the scroll on to the page. */
@@ -641,6 +641,8 @@
   --font-display: 'Cinzel', serif;
   --font-heading: 'Cinzel', serif;
   --font-body: 'Pagella', serif;
+  /* The page's face is Pagella. Ysabeau is opted into, by controls, through font-sans. */
+  --default-font-family: var(--font-body);
   --font-sans: 'Ysabeau Office', 'Pagella', sans-serif;
   --radius-sm: calc(var(--radius) / 2);
   --radius-md: var(--radius);
