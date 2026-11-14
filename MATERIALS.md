@@ -74,7 +74,8 @@ How a letter was made decides where it may go.
 - On bare wood, nothing. Lettering on the table goes on a record or tag laid on it
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
 - Three faces, each kept to its job:
-  - Cinzel: inscriptions, titles, a card's name, and the few words of a plate or a tab. On a card row, the card's command too
+  - Cinzel: inscriptions, titles, a card's name, and the few words of a plate or a tab. A card's name on a row is lettered in its kind's dye
+- On a card row the command is rubricated: Ysabeau a step larger, at medium, in minium, as instructions were lettered in red
   - Ysabeau Office: the page's face, everything read, every value a reader writes or chooses. Its figures are lining and tabular, so values line up. Never a heading, and never heavier than medium: set large or bold it turns cartoonish. Counts and figures, a tag's number included, are Ysabeau at medium
   - Pagella, regular only (its bold is heavy and its bold figures worse): the form's own words, its labels, legends, and hints, set apart from the values in Ysabeau; and its true small caps (`caps`) for headers: a section's title, a table's column headings, a lead word
 - Centred, tracked text takes an indent equal to its letter-spacing, which otherwise trails after the last letter

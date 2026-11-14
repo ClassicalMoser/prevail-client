@@ -1,6 +1,7 @@
 import { cardListHeading, cardListStatName, cardListStats } from '@application';
 import type { CardListGroup, CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
+import { cardKindInk } from '../folio-tabs';
 import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
 import {
@@ -224,7 +225,9 @@ const CardListRow = (props: {
   action?: JSX.Element;
 }): JSX.Element => {
   const name = (): JSX.Element => (
-    <span class="min-w-0 font-display text-base tracking-wide">
+    <span
+      class={`min-w-0 font-display text-base tracking-wide ${cardKindInk(props.kind)}`}
+    >
       {props.name}
     </span>
   );
