@@ -19,8 +19,9 @@ interface SelectChoice<T extends string> {
  * The label is Kobalte's, so the trigger is named by its label and its value.
  * A label beside it or a `<label>` around it would be overridden.
  * A select with no visible label passes `aria-label`.
- * The trigger is embossed: a control you press, raised from the surface
- * it sits on. A field you type into is sunk; this is not one.
+ * The trigger is a strap of black-dyed hide, the same black as its list, with
+ * the value lettered light on it. The chevron sits on an iron stud, the
+ * fitting that opens it. A field you type into is sunk; this is not one.
  */
 interface SelectProps<T extends string> {
   readonly choices: readonly SelectChoice<T>[];
@@ -80,14 +81,14 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         id={props.id}
         aria-label={props['aria-label']}
         data-size={props.size ?? 'default'}
-        class="raised data-expanded:shadow-none data-expanded:brightness-95 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md py-1 pr-2.5 pl-2.5 text-left text-sm text-side-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:text-ink-muted data-[size=sm]:h-8"
+        class="raised ground-dark texture-leather-15 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md bg-sable py-1 pr-1.5 pl-2.5 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground data-expanded:shadow-none data-expanded:brightness-95 data-[size=sm]:h-8"
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
-        > class="truncate data-placeholder-shown:text-ink-muted">
+        > class="truncate data-placeholder-shown:text-muted-foreground">
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
-        <SelectPrimitive.Icon class="text-ink-muted">
+        <SelectPrimitive.Icon class="metal-plate metal-iron grid size-6 shrink-0 place-items-center rounded-sm">
           <ChevronDown class="size-4" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
