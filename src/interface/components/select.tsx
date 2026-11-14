@@ -11,8 +11,8 @@ interface SelectChoice<T extends string> {
 }
 
 /**
- * Kobalte select. The list is ours, not the platform's, so it is paper and
- * Pagella like the rest of the page instead of a system menu.
+ * Kobalte select. The list is ours, not the platform's: a raised stone
+ * panel, and the highlighted row sinks into it.
  * The label is Kobalte's, so the trigger is named by its label and its value.
  * A label beside it or a `<label>` around it would be overridden.
  * A select with no visible label passes `aria-label`.
@@ -57,7 +57,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       itemComponent={(itemProps) => (
         <SelectPrimitive.Item
           item={itemProps.item}
-          class="relative flex cursor-default items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-ink-muted data-highlighted:bg-ink/12"
+          class="relative flex cursor-default items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-ink-muted data-highlighted:sunk"
         >
           <SelectPrimitive.ItemLabel>
             {itemProps.item.rawValue.label}
@@ -94,7 +94,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Description>
       </Show>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content class="texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-paper text-side-black shadow-md">
+        <SelectPrimitive.Content class="raised texture-stone-60 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-limestone text-side-black">
           <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
