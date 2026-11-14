@@ -43,7 +43,7 @@ const ComboboxParts = (props: {
       <ComboboxPrimitive.Input
         id={props.id}
         placeholder={props.placeholder}
-        class="sunk h-9 w-full min-w-0 flex-1 rounded-md px-2.5 py-1 text-sm text-side-black placeholder:text-ink-muted"
+        class="sunk h-9 w-full min-w-0 flex-1 rounded-md px-2.5 py-1 text-sm text-foreground placeholder:text-muted-foreground"
       />
       <ComboboxPrimitive.Trigger class="metal-plate metal-bronze grid size-8 shrink-0 place-items-center rounded-sm">
         <ComboboxPrimitive.Icon class="inline-flex">

@@ -107,7 +107,7 @@ const NumberField = (props: {
         </NumberFieldPrimitive.DecrementTrigger>
         <NumberFieldPrimitive.Input
           id={props.id}
-          class="sunk h-8 w-11 min-w-0 rounded-sm px-1 text-center text-sm font-bold text-side-black tabular-nums"
+          class="sunk h-8 w-11 min-w-0 rounded-sm px-1 text-center text-sm font-bold text-foreground tabular-nums"
           onBlur={() => {
             if (text() === '' && props.onClear === undefined) {
               setText(fieldText(props.value));
