@@ -21,11 +21,15 @@ export function RootLayout(): JSX.Element {
   });
 
   return (
-    <div class="texture-stone-60 flex h-dvh flex-col overflow-hidden bg-plaster text-foreground">
+    // The frame and its scroller are positioned so that every absolutely
+    // positioned descendant (each visually hidden label is one) is placed and
+    // clipped inside them. Unpositioned, those were placed against the page,
+    // past the frame's bottom, and gave the document a second scrollbar.
+    <div class="texture-stone-60 relative flex h-dvh flex-col overflow-hidden bg-plaster text-foreground">
       <Show when={!hideAppNav()}>
         <AppNav />
       </Show>
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <div class="relative min-h-0 flex-1 overflow-y-auto">
         <Outlet />
       </div>
     </div>
