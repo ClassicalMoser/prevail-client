@@ -89,7 +89,9 @@ Use the primitives in `src/interface/components` first.
 - Complex widgets come from Kobalte: dialog, popover, tooltip, select, combobox, tabs, number field, toggle group
 - Do not hand-roll a widget Kobalte provides
 - A new primitive may be copied from the Zaidan registry for its Kobalte structure, then styled with Tailwind utilities and theme tokens. Do not add a vendored stylesheet or a `.z-*` class
-- A number input is Kobalte's number field. Not `<input type="number">` with `onInput`
+- A number input is Kobalte's number field (`NumberField`). Not `<input type="number">` with `onInput`
+- A choice among dozens is a combobox (`Combobox`, `MultiCombobox`), found by name. Not a grid of thumbs, and not a radio group
+- A section of a form is a `FormSection`: a fieldset whose legend holds its heading. A group inside one is a `Fieldset`
 
 ## Known violations
 

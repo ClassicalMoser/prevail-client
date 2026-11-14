@@ -124,6 +124,8 @@ Behaviour says a thing is a control: it rises, catches more light on hover, sink
 - **Rows** are records you pick by clicking them. A selected row is dyed weld
 - **A select** is a strap of black-dyed hide with a bronze stud for the chevron. Its list is black cloth, lifted. The strap stays pressed while the list is open
 - **Fields** are sunk. A checkbox is a small well that holds a bronze inlay when checked
+- **A number field** is a well sized to its number, with a bronze stud either side to step it. In a column of them the label sits left and the field right, like a stat sheet
+- **A combobox** is a select you type into, for a list too long to scan. It is a field, so its input is sunk; a bronze stud beside it opens the select's black cloth list
 - **Metal that isn't a control** is not a plate: a fitting, a stud, a coin, a rim. It doesn't answer the pointer
 - There is no flat button. Every `Button` is a metal plate
 - Draw the widget ourselves whenever accessibility, semantics, and web standards survive. A platform menu we can't style is a hole in the material

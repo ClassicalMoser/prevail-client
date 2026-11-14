@@ -20,6 +20,10 @@ const CARD_SURFACES = {
 
 type CardSurface = keyof typeof CARD_SURFACES;
 
+/** A surface's material classes, for a panel in a card's role that is not a div, such as a form section's fieldset. */
+const cardSurfaceClass = (surface: CardSurface): string =>
+  CARD_SURFACES[surface];
+
 /** A raised panel of one material. Its edge is shade, not a stroke. */
 type CardProps = ComponentProps<'div'> & {
   size?: 'default' | 'sm';
@@ -37,7 +41,7 @@ const Card = (props: CardProps): JSX.Element => {
       data-size={local.size}
       class={cx(
         'raised group/card flex flex-col gap-6 overflow-hidden rounded-xl py-6 text-sm text-card-foreground data-[size=sm]:gap-4 data-[size=sm]:py-4',
-        CARD_SURFACES[local.surface],
+        cardSurfaceClass(local.surface),
         local.class,
       )}
       {...others}
@@ -150,6 +154,7 @@ const CardFooter = (props: CardFooterProps): JSX.Element => {
 
 export {
   type CardSurface,
+  cardSurfaceClass,
   type CardProps,
   Card,
   type CardHeaderProps,
