@@ -25,6 +25,18 @@ describe('card list marks', () => {
         type: 'rangedAttack',
         size: 'lines',
         number: 2,
+        modifiers: [],
+        restrictions: {
+          restrictionType: 'none',
+          inspirationRangeRestriction: -1,
+        },
+      },
+      roundEffect: {
+        modifiers: [],
+        restrictions: {
+          restrictionType: 'none',
+          inspirationRangeRestriction: -1,
+        },
       },
       unitSupport: { supportType: 'trait', trait: 'cavalry', count: 2 },
     };
@@ -57,6 +69,54 @@ describe('card list marks', () => {
     const support = marks.find((mark) => mark.text.startsWith('Velites'));
 
     expect(support?.text).toBe('Velites ×1');
+  }, 1000);
+
+  it('says what a command and a round effect change, and for whom', () => {
+    expect.hasAssertions();
+    const card: CommandCard = {
+      ...tempCommandCards[0],
+      command: {
+        ...tempCommandCards[0].command,
+        type: 'movement',
+        size: 'units',
+        number: 3,
+        modifiers: [{ type: 'attack', value: 1 }],
+        restrictions: {
+          restrictionType: 'trait',
+          inspirationRangeRestriction: 2,
+          traitRestrictions: ['melee', 'shock'],
+        },
+      },
+      roundEffect: {
+        modifiers: [{ type: 'defense', value: 1 }],
+        restrictions: {
+          restrictionType: 'unitType',
+          inspirationRangeRestriction: -1,
+          unitRestrictions: ['unit-1'],
+        },
+      },
+      unitSupport: { supportType: 'generic', count: 1 },
+    };
+    const details = commandCardListMarks(card, new Map([['unit-1', 'Velites']]))
+      .filter((mark) => mark.role === 'detail')
+      .map((mark) => mark.text);
+
+    expect(details).toStrictEqual([
+      'Move 3 units',
+      'Attack +1 · Melee or Shock within 2',
+      'Any unit',
+      'Round: Defense +1 · Velites',
+    ]);
+  }, 1000);
+
+  it("lists a unit row's traits in words", () => {
+    expect.hasAssertions();
+    const marks = unitCardListMarks({
+      ...tempUnits[0],
+      traits: ['melee', 'phalanx'],
+    });
+
+    expect(marks.some((mark) => mark.text === 'Melee · Phalanx')).toBe(true);
   }, 1000);
 
   it('puts morale and the printed stats on a unit row', () => {

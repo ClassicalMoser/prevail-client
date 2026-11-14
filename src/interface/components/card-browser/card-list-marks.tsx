@@ -13,9 +13,9 @@ function markClass(role: CardListRole): string {
     return 'raised ground-dark texture-fabric-7 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-kermes px-1.5 font-body font-bold text-sm tabular-nums';
   }
   if (role === 'detail') {
-    return 'text-muted-foreground text-xs';
+    return 'text-muted-foreground text-sm';
   }
-  return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums';
+  return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-sm tabular-nums';
 }
 
 /**
@@ -26,7 +26,7 @@ function markClass(role: CardListRole): string {
 const CardListMarks = (props: {
   marks: readonly CardListMark[];
 }): JSX.Element => (
-  <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+  <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
     <For each={props.marks.filter((mark) => mark.role !== 'cost')}>
       {(mark) => {
         const src = markIconSrc(mark.icon);

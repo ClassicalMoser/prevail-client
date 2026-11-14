@@ -1,10 +1,13 @@
 import type {
   Command,
   CommandCard,
-  StatModifier,
+  Modifier,
+  Restrictions,
+  Trait,
   UnitSupport,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
+import { modifierName, statModifierChoices, traitChoices } from '@authoring';
 
 /** Which local icon to draw. `none` is a text mark. */
 type CardListIcon =
@@ -36,13 +39,50 @@ interface CardListMark {
   label: string;
 }
 
-const commitLabel: Record<StatModifier, string> = {
-  attack: 'Attack',
-  range: 'Range',
-  speed: 'Speed',
-  flexibility: 'Flexibility',
-  defense: 'Defense',
-};
+/** A rules key in the words the authoring controls use for it, so a row and the editor agree. */
+function choiceLabel<T extends string>(
+  choices: readonly { value: T; label: string }[],
+  value: T,
+): string {
+  return choices.find((choice) => choice.value === value)?.label ?? value;
+}
+
+const traitLabel = (trait: Trait): string => choiceLabel(traitChoices, trait);
+
+/** Which units an effect reaches: "Melee or Shock within 2". Empty when it reaches any. */
+function restrictionsText(
+  restrictions: Restrictions,
+  unitNames: ReadonlyMap<string, string>,
+): string {
+  const parts: string[] = [];
+  if (restrictions.restrictionType === 'trait') {
+    parts.push(restrictions.traitRestrictions.map(traitLabel).join(' or '));
+  }
+  if (restrictions.restrictionType === 'unitType') {
+    parts.push(
+      restrictions.unitRestrictions
+        .map((id) => unitNames.get(id) ?? 'Unit')
+        .join(' or '),
+    );
+  }
+  if (restrictions.inspirationRangeRestriction >= 0) {
+    parts.push(`within ${restrictions.inspirationRangeRestriction}`);
+  }
+  const text = parts.filter((part) => part !== '').join(' ');
+  return text;
+}
+
+/** What an effect does and to whom: "Attack +1 · Melee within 2". Empty when it does nothing. */
+function effectText(
+  modifiers: readonly Modifier[],
+  restrictions: Restrictions,
+  unitNames: ReadonlyMap<string, string>,
+): string {
+  const changes = modifiers.map(modifierName).join(', ');
+  const reach = restrictionsText(restrictions, unitNames);
+  const text = [changes, reach].filter((part) => part !== '').join(' · ');
+  return text;
+}
 
 function commandText(command: Command): string {
   const typeLabel = command.type === 'movement' ? 'Move' : 'Shoot';
@@ -64,9 +104,7 @@ function supportText(
     return text;
   }
   if (support.supportType === 'trait') {
-    const trait =
-      support.trait.charAt(0).toUpperCase() + support.trait.slice(1);
-    const text = `${trait} ×${support.count}`;
+    const text = `${traitLabel(support.trait)} ×${support.count}`;
     return text;
   }
   const unitName = unitNames.get(support.unitTypeId) ?? 'Unit';
@@ -74,10 +112,19 @@ function supportText(
   return text;
 }
 
+/** A detail mark: a phrase read as written. */
+const detail = (text: string): CardListMark => ({
+  role: 'detail',
+  icon: 'none',
+  text,
+  label: text,
+});
+
 /**
- * Facts a command-card row can show without opening the face.
- * Commit stats use the stat icons. Initiative, command, support, and cost
- * are words, because those marks have no icon file.
+ * Facts a command-card row can show without opening the face: initiative,
+ * the commit's stats as icons, the command, what the command changes and for
+ * whom, the support, the round effect, and cost. A part the card leaves
+ * empty has no mark.
  */
 const commandCardListMarks = (
   card: CommandCard,
@@ -88,11 +135,21 @@ const commandCardListMarks = (
       role: 'commit',
       icon: stat,
       text: '',
-      label: commitLabel[stat],
+      label: choiceLabel(statModifierChoices, stat),
     }),
   );
   const command = commandText(card.command);
+  const commandEffect = effectText(
+    card.command.modifiers,
+    card.command.restrictions,
+    unitNames,
+  );
   const support = supportText(card.unitSupport, unitNames);
+  const roundEffect = effectText(
+    card.roundEffect.modifiers,
+    card.roundEffect.restrictions,
+    unitNames,
+  );
   const marks: CardListMark[] = [
     {
       role: 'initiative',
@@ -101,8 +158,10 @@ const commandCardListMarks = (
       label: `Initiative ${card.initiative}`,
     },
     ...commits,
-    { role: 'detail', icon: 'none', text: command, label: command },
-    { role: 'detail', icon: 'none', text: support, label: support },
+    detail(command),
+    ...(commandEffect === '' ? [] : [detail(commandEffect)]),
+    detail(support),
+    ...(roundEffect === '' ? [] : [detail(`Round: ${roundEffect}`)]),
     {
       role: 'cost',
       icon: 'none',
@@ -115,7 +174,7 @@ const commandCardListMarks = (
 
 /**
  * Facts a unit row can show without opening the face.
- * Each printed stat uses its icon, including rout.
+ * Each printed stat uses its icon, including rout; then its traits in words.
  */
 const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
   const stats = unit.stats;
@@ -169,6 +228,9 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
       label: `Rout ${stats.rout}`,
     },
   ];
+  if (unit.traits.length > 0) {
+    marks.push(detail(unit.traits.map(traitLabel).join(' · ')));
+  }
   if (count !== undefined) {
     marks.push({
       role: 'detail',
