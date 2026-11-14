@@ -18,8 +18,11 @@ import {
  *   by its heading's words. The action sits under the row.
  * - Two lines, from split: a table. The first line is the name, a column per
  *   short fact, the cost, and the action; the second, under the name, splits
- *   evenly among the long facts. The list has headings for both lines.
- * - One line, from wide: the long facts join the first line as columns.
+ *   evenly among the long facts. The list has headings for both lines. A set
+ *   of short facts (a unit's stats, each with its icon) shares one column,
+ *   headed by the set's name.
+ * - One line, from wide: the long facts join the first line as columns, and
+ *   each fact of a set takes its own column under its own name.
  *
  * Rows and headings lay their parts out with the same `CardRowParts`, so a
  * heading always sits over its column. The list's columns are custom
@@ -36,6 +39,9 @@ const partClass = {
   // While stacked the short facts share one line; from split each is a column.
   short:
     'col-span-full flex flex-wrap items-center gap-x-3 gap-y-1 @split:contents',
+  // A set of short facts (a unit's stats) shares one column from split, then
+  // from wide each takes its own.
+  set: 'contents @split:flex @split:flex-wrap @split:items-center @split:justify-center @split:gap-x-3 @wide:contents',
   // While stacked, one line each; from split, a second line split evenly; from
   // wide, columns on the first line.
   long: 'col-span-full flex flex-col gap-1 @split:row-start-2 @split:grid @split:grid-cols-(--card-row-longs) @split:gap-x-5 @wide:contents',
@@ -43,28 +49,73 @@ const partClass = {
   cost: 'col-[-2/-1] row-start-1 text-right',
 } as const;
 
-/** The parts of a row in their places: a row of facts, or the headings over them. */
+/** Whether a group is one of a set, such as a unit's stats. */
+const inSet = (group: CardListGroup): boolean =>
+  cardListHeading(group).set !== undefined;
+
+/** A list's groups, by where they sit. A set is contiguous in the row's order. */
+const arrange = (
+  groups: readonly CardListGroup[],
+): {
+  before: CardListGroup[];
+  set: CardListGroup[];
+  after: CardListGroup[];
+  long: CardListGroup[];
+} => {
+  const short = groups.filter(
+    (group) => cardListHeading(group).length === 'short',
+  );
+  const first = short.findIndex((group) => inSet(group));
+  const at = first === -1 ? short.length : first;
+  const before = short.slice(0, at).filter((group) => !inSet(group));
+  const set = short.filter((group) => inSet(group));
+  const after = short.slice(at).filter((group) => !inSet(group));
+  const long = groups.filter(
+    (group) => cardListHeading(group).length === 'long',
+  );
+  return { before, set, after, long };
+};
+
+/**
+ * The parts of a row in their places: a row of facts, or the headings over
+ * them. In the headings a set shows its own heading until the list is wide,
+ * then each of its groups' headings.
+ */
 const CardRowParts = (props: {
   groups: readonly CardListGroup[];
+  headings?: boolean;
   class?: string;
   name: JSX.Element;
   cell: (group: CardListGroup) => JSX.Element;
   cost: JSX.Element;
 }): JSX.Element => {
-  const short = (): CardListGroup[] =>
-    props.groups.filter((group) => cardListHeading(group).length === 'short');
-  const long = (): CardListGroup[] =>
-    props.groups.filter((group) => cardListHeading(group).length === 'long');
+  const parts = (): ReturnType<typeof arrange> => arrange(props.groups);
+  const setTitle = (): string | undefined => {
+    const first = parts().set[0];
+    return first === undefined ? undefined : cardListHeading(first).set;
+  };
+  const setCells = (): JSX.Element => (
+    <For each={parts().set}>{(group) => props.cell(group)}</For>
+  );
 
   return (
     <span class={`${partClass.layout} ${props.class ?? ''}`}>
       <span class={partClass.name}>{props.name}</span>
       <span class={partClass.short}>
-        <For each={short()}>{(group) => props.cell(group)}</For>
+        <For each={parts().before}>{(group) => props.cell(group)}</For>
+        <Show when={parts().set.length > 0}>
+          <span class={partClass.set}>
+            <Show when={props.headings === true} fallback={setCells()}>
+              <span class="@wide:hidden">{setTitle()}</span>
+              <span class="hidden @wide:contents">{setCells()}</span>
+            </Show>
+          </span>
+        </Show>
+        <For each={parts().after}>{(group) => props.cell(group)}</For>
       </span>
-      <Show when={long().length > 0}>
+      <Show when={parts().long.length > 0}>
         <span class={partClass.long}>
-          <For each={long()}>{(group) => props.cell(group)}</For>
+          <For each={parts().long}>{(group) => props.cell(group)}</For>
         </span>
       </Show>
       <span class={partClass.cost}>{props.cost}</span>
@@ -85,14 +136,17 @@ const CardRows = (props: {
   listRef?: (element: HTMLUListElement) => void;
   children: JSX.Element;
 }): JSX.Element => {
-  const count = (length: 'short' | 'long'): number =>
-    props.groups.filter((group) => cardListHeading(group).length === length)
-      .length;
-  const columns = (longs: number): string =>
+  // Columns from split: a set shares one. From wide: each group its own,
+  // and the long facts join the line.
+  const parts = (): ReturnType<typeof arrange> => arrange(props.groups);
+  const plain = (): number => parts().before.length + parts().after.length;
+  const shortSplit = (): number => plain() + (parts().set.length > 0 ? 1 : 0);
+  const shortWide = (): number => plain() + parts().set.length;
+  const columns = (short: number, long: number): string =>
     [
       'minmax(7rem, 14rem)',
-      ...Array.from({ length: count('short') }, () => 'auto'),
-      ...Array.from({ length: longs }, () => 'minmax(0, 1fr)'),
+      ...Array.from({ length: short }, () => 'auto'),
+      ...Array.from({ length: long }, () => 'minmax(0, 1fr)'),
       'auto',
       ...(props.hasAction ? ['auto'] : []),
     ].join(' ');
@@ -101,11 +155,13 @@ const CardRows = (props: {
     <div class="@container w-full min-w-0">
       <div
         style={{
-          '--card-row-columns': columns(0),
-          '--card-row-columns-wide': columns(count('long')),
-          '--card-row-facts-split': String(count('short') + 2),
-          '--card-row-facts-wide': String(count('short') + count('long') + 2),
-          '--card-row-longs': `repeat(${Math.max(count('long'), 1)}, minmax(0, 1fr))`,
+          '--card-row-columns': columns(shortSplit(), 0),
+          '--card-row-columns-wide': columns(shortWide(), parts().long.length),
+          '--card-row-facts-split': String(shortSplit() + 2),
+          '--card-row-facts-wide': String(
+            shortWide() + parts().long.length + 2,
+          ),
+          '--card-row-longs': `repeat(${Math.max(parts().long.length, 1)}, minmax(0, 1fr))`,
         }}
         class="flex w-full min-w-0 flex-col gap-1.5 [--card-row-facts:var(--card-row-facts-split)] @split:grid @split:grid-cols-(--card-row-columns) @split:gap-x-4 @wide:grid-cols-(--card-row-columns-wide) @wide:[--card-row-facts:var(--card-row-facts-wide)]"
       >
@@ -115,6 +171,7 @@ const CardRows = (props: {
         >
           <CardRowParts
             groups={props.groups}
+            headings
             name="Name"
             cell={(group) => <CardListHeadingCell group={group} />}
             cost={cardListHeading('cost').text}

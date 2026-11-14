@@ -19,24 +19,14 @@ function markClass(role: CardListRole): string {
   return 'text-muted-foreground inline-flex shrink-0 items-center gap-0.5 text-sm tabular-nums';
 }
 
-/**
- * One mark: an icon, a figure, or a phrase, read by its label. Where the
- * list has headings (from `@split`), a stat's icon is its heading's to show,
- * so the row shows only the figure.
- */
+/** One mark: an icon, a figure, or a phrase, read by its label. */
 const CardListMarkView = (props: { mark: CardListMark }): JSX.Element => {
   const src = (): string | undefined => markIconSrc(props.mark.icon);
   return (
     <span class={markClass(props.mark.role)}>
       <span class="sr-only">{props.mark.label}</span>
       <Show when={src()}>
-        {(icon) => (
-          <img
-            src={icon()}
-            alt=""
-            class={`size-4 object-contain ${props.mark.role === 'stat' ? '@split:hidden' : ''}`}
-          />
-        )}
+        {(icon) => <img src={icon()} alt="" class="size-4 object-contain" />}
       </Show>
       <Show when={props.mark.text !== ''}>
         <span aria-hidden="true">{props.mark.text}</span>
@@ -60,7 +50,7 @@ const CardListGroupCell = (props: {
     props.marks.filter((mark) => mark.group === props.group);
   return (
     <span
-      class={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${heading().icon === 'none' ? '' : '@split:justify-center'}`}
+      class={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${heading().length === 'short' ? '@split:justify-center' : ''}`}
     >
       <Show when={heading().length === 'long' && marks().length > 0}>
         <span
@@ -75,19 +65,14 @@ const CardListGroupCell = (props: {
   );
 };
 
-/** A heading's cell: its words, or a stat's icon centred over its figures. */
+/** A heading's cell: its words, centred over a short group's figures. */
 const CardListHeadingCell = (props: { group: CardListGroup }): JSX.Element => {
   const heading = (): ReturnType<typeof cardListHeading> =>
     cardListHeading(props.group);
-  const src = (): string | undefined => markIconSrc(heading().icon);
   return (
-    <Show when={src()} fallback={<span>{heading().text}</span>}>
-      {(icon) => (
-        <span class="flex justify-center" title={heading().text}>
-          <img src={icon()} alt="" class="size-4 object-contain" />
-        </span>
-      )}
-    </Show>
+    <span class={heading().length === 'short' ? 'text-center' : ''}>
+      {heading().text}
+    </span>
   );
 };
 
