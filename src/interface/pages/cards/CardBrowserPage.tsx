@@ -17,8 +17,6 @@ import {
 } from '@application';
 import type { CommandCardBrowseQuery } from '@application';
 import {
-  Card,
-  CardContent,
   CardList,
   CommandCardBrowseBar,
   buttonVariants,
@@ -194,27 +192,19 @@ export function CardBrowserPage(): JSX.Element {
         <Show
           when={!isError()}
           fallback={
-            <Card surface="notice">
-              <CardContent class="py-6">
-                <p class="text-destructive text-sm">
-                  {errorMessage() ?? 'Failed to load cards.'}
-                </p>
-              </CardContent>
-            </Card>
+            <p class="record rounded-sm px-3 py-4 text-sm text-destructive">
+              {errorMessage() ?? 'Failed to load cards.'}
+            </p>
           }
         >
           <Show
             when={galleryCards().length > 0}
             fallback={
-              <Card surface="notice">
-                <CardContent class="py-6">
-                  <p class="text-muted-foreground text-sm">
-                    {filtersHideEveryCommandCard()
-                      ? 'No command cards match these filters.'
-                      : `No current ${kind()} cards published yet.`}
-                  </p>
-                </CardContent>
-              </Card>
+              <p class="record rounded-sm px-3 py-4 text-sm text-muted-foreground">
+                {filtersHideEveryCommandCard()
+                  ? 'No command cards match these filters.'
+                  : `No current ${kind()} cards published yet.`}
+              </p>
             }
           >
             <CardList

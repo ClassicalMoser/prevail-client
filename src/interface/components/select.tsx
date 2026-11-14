@@ -11,8 +11,9 @@ interface SelectChoice<T extends string> {
 }
 
 /**
- * Kobalte select. The list is ours, not the platform's: a raised stone
- * panel, and the highlighted row sinks into it.
+ * Kobalte select. The list is ours, not the platform's: a record of pale
+ * hide, which can rest on any surface here but cloth. The highlighted row
+ * sinks into it.
  * The label is Kobalte's, so the trigger is named by its label and its value.
  * A label beside it or a `<label>` around it would be overridden.
  * A select with no visible label passes `aria-label`.
@@ -94,7 +95,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Description>
       </Show>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content class="raised texture-stone-60 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-plaster text-side-black">
+        <SelectPrimitive.Content class="record z-50 min-w-(--kb-popper-anchor-width) rounded-md">
           <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>

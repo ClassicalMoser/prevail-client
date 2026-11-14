@@ -22,7 +22,7 @@ export function PlayOpponentHand(props: {
       <div class="w-[clamp(3rem,7.5cqw,6rem)]">
         <CardBackPile count={props.count()} showCount={false} />
       </div>
-      <span class="raised ground-light texture-stone-7 rounded-sm bg-plaster px-1.5 py-0.5 font-display text-lg leading-none tracking-wide text-foreground tabular-nums">
+      <span class="record rounded-sm px-1.5 py-0.5 font-display text-lg leading-none tracking-wide text-foreground tabular-nums">
         {props.count()}
       </span>
     </div>
