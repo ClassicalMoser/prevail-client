@@ -1,5 +1,6 @@
 import {
   armyDisplayName,
+  armyRowActionNames,
   useArchiveOwnedArmyMutation,
   useOwnedArmiesQuery,
 } from '@application';
@@ -87,10 +88,10 @@ export function ArmiesPage(): JSX.Element {
                             </p>
                           </div>
                           <div class="flex flex-wrap gap-2">
-                            {/* TODO(composition): every row's Edit and Archive have the same name, with no army in it (UI.md Names). Settle with names from application. */}
                             <Link
                               to="/armies/$armyId"
                               params={{ armyId: army.id }}
+                              aria-label={armyRowActionNames(army).edit}
                               class={buttonVariants({
                                 variant: 'bronze',
                                 size: 'sm',
@@ -102,6 +103,7 @@ export function ArmiesPage(): JSX.Element {
                               type="button"
                               variant="iron"
                               size="sm"
+                              aria-label={armyRowActionNames(army).archive}
                               disabled={archive.isPending}
                               onClick={() => {
                                 archive.mutate(army.id);

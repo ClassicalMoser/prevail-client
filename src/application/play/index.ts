@@ -107,11 +107,13 @@ import {
   formatPressureChip,
   armyDisplayName,
   armyLobbyOptionLabel,
+  armyRowActionNames,
   lobbyArmyWarnings,
   playerSideChoices,
   cardStackAriaLabel,
   sideHandLabel,
 } from '@labels';
+import type { ArmyRowActionNames } from '@labels';
 import { connectionStatusLabel } from './labels/connectionStatusLabel';
 import { hostedGameModeChoices } from './labels/hostedGameModeChoices';
 import { useBotVsBotTable } from './botVsBot/useBotVsBotTable';
@@ -204,6 +206,8 @@ export {
   connectionStatusLabel,
   armyDisplayName,
   armyLobbyOptionLabel,
+  armyRowActionNames,
+  type ArmyRowActionNames,
   lobbyArmyWarnings,
   hostedGameModeChoices,
   playerSideChoices,

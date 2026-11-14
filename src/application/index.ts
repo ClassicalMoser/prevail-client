@@ -118,6 +118,7 @@ import {
   formatCommitmentStatus,
   armyDisplayName,
   armyLobbyOptionLabel,
+  armyRowActionNames,
   lobbyArmyWarnings,
   hostedGameModeChoices,
   playerSideChoices,
@@ -133,6 +134,7 @@ import {
   waitHint,
 } from './play';
 import type {
+  ArmyRowActionNames,
   BoardOrientation,
   InitiativeEdge,
   CellHighlight,
@@ -244,6 +246,8 @@ export {
   connectionStatusLabel,
   armyDisplayName,
   armyLobbyOptionLabel,
+  armyRowActionNames,
+  type ArmyRowActionNames,
   lobbyArmyWarnings,
   hostedGameModeChoices,
   playerSideChoices,
