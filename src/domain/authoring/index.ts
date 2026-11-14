@@ -31,6 +31,7 @@ export { armyLensModes, isArmyLensMode } from './army/armyLensModes';
 export type { ArmyLensMode } from './army/armyLensModes';
 export {
   armyUnitBrowseActiveLabels,
+  armyUnitBrowseFiltersCleared,
   armyUnitRosterChoices,
   armyUnitRosterFromInput,
   armyUnitSortChoices,

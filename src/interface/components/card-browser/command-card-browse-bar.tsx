@@ -28,11 +28,13 @@ const CommandCardBrowseBar = (props: {
   unitChoices?: Accessor<readonly { value: string; label: string }[]>;
   onUnit?: (value: string) => void;
   onCommand: (value: string) => void;
+  onClear: () => void;
 }): JSX.Element => (
   <BrowseFilterMenu
     labels={() =>
       commandCardBrowseActiveLabels(props.query(), props.unitChoices?.() ?? [])
     }
+    onClear={props.onClear}
     sort={
       <Select
         aria-label="Sort"

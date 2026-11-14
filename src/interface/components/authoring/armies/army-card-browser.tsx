@@ -1,11 +1,13 @@
 import {
   armyUnitRosterFromInput,
+  armyUnitBrowseFiltersCleared,
   armyUnitSortFromInput,
   browseArmyUnits,
   browseCommandCards,
   commandCardCommandFromInput,
   commandCardCommitFromInput,
   commandCardInitiativeFromInput,
+  commandCardBrowseFiltersCleared,
   commandCardSortFromInput,
   commandCardSupportFromInput,
   commandCardTraitChoicesForUnits,
@@ -248,6 +250,11 @@ export const ArmyCardBrowser = (props: {
               <CommandCardBrowseBar
                 idPrefix="army-command"
                 query={effectiveCommandBrowse}
+                onClear={() => {
+                  setCommandBrowse(
+                    commandCardBrowseFiltersCleared(effectiveCommandBrowse()),
+                  );
+                }}
                 onSort={(value) => {
                   const sort = commandCardSortFromInput(value);
                   if (sort === undefined) {
@@ -348,6 +355,9 @@ export const ArmyCardBrowser = (props: {
           >
             <ArmyUnitBrowseBar
               query={unitBrowse}
+              onClear={() => {
+                setUnitBrowse(armyUnitBrowseFiltersCleared(unitBrowse()));
+              }}
               onSort={(value) => {
                 const sort = armyUnitSortFromInput(value);
                 if (sort === undefined) {

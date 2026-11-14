@@ -77,6 +77,11 @@ const armyUnitBrowseActiveLabels = (query: ArmyUnitBrowseQuery): string[] => {
   return labels;
 };
 
+/** The query with every filter open and its sort kept: what "Clear filters" leaves. */
+const armyUnitBrowseFiltersCleared = (
+  query: ArmyUnitBrowseQuery,
+): ArmyUnitBrowseQuery => ({ ...openArmyUnitBrowse, sort: query.sort });
+
 const matchesRoster = (
   unit: UnitType,
   armyUnitIds: ReadonlySet<string>,
@@ -144,4 +149,5 @@ export {
   armyUnitBrowseActiveLabels,
   browseArmyUnits,
   openArmyUnitBrowse,
+  armyUnitBrowseFiltersCleared,
 };

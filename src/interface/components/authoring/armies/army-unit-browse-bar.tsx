@@ -13,9 +13,11 @@ const ArmyUnitBrowseBar = (props: {
   query: () => ArmyUnitBrowseQuery;
   onSort: (value: string) => void;
   onRoster: (value: string) => void;
+  onClear: () => void;
 }): JSX.Element => (
   <BrowseFilterMenu
     labels={() => armyUnitBrowseActiveLabels(props.query())}
+    onClear={props.onClear}
     sort={
       <Select
         aria-label="Sort"

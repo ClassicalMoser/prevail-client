@@ -1,5 +1,6 @@
 import {
   armyUnitBrowseActiveLabels,
+  armyUnitBrowseFiltersCleared,
   armyUnitRosterChoices,
   armyUnitRosterFromInput,
   armyUnitSortChoices,
@@ -43,6 +44,7 @@ import type {
 export {
   type ArmyUnitBrowseQuery,
   armyUnitBrowseActiveLabels,
+  armyUnitBrowseFiltersCleared,
   armyUnitRosterChoices,
   armyUnitRosterFromInput,
   armyUnitSortChoices,

@@ -3,6 +3,7 @@ import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import {
   browseCommandCards,
   commandCardBrowseActiveLabels,
+  commandCardBrowseFiltersCleared,
   commandCardTraitChoices,
   commandCardTraitChoicesForUnits,
   commandCardUnitChoicesForUnits,
@@ -362,6 +363,43 @@ describe('army trait and unit filter choices', () => {
     expect(browsed.map((card) => card.name)).toStrictEqual([
       'Open',
       'Velites order',
+    ]);
+  }, 1000);
+});
+
+describe('command card browse controls', () => {
+  it('clears every filter and keeps the sort', () => {
+    expect.hasAssertions();
+    const cleared = commandCardBrowseFiltersCleared({
+      ...openCommandCardBrowse,
+      sort: 'cost-desc',
+      initiative: '2',
+      support: 'trait',
+      trait: 'shock',
+    });
+
+    expect(cleared).toStrictEqual({
+      ...openCommandCardBrowse,
+      sort: 'cost-desc',
+    });
+  }, 1000);
+
+  it('sorts by cost, high to low, ties by name', () => {
+    expect.hasAssertions();
+    const cards = [
+      { ...tempCommandCards[0], name: 'Beta', cost: 5 },
+      { ...tempCommandCards[0], name: 'Alpha', cost: 5 },
+      { ...tempCommandCards[0], name: 'Gamma', cost: 9 },
+    ];
+    const sorted = browseCommandCards(cards, {
+      ...openCommandCardBrowse,
+      sort: 'cost-desc',
+    });
+
+    expect(sorted.map((card) => card.name)).toStrictEqual([
+      'Gamma',
+      'Alpha',
+      'Beta',
     ]);
   }, 1000);
 });

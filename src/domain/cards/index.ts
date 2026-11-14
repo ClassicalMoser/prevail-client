@@ -2,6 +2,7 @@
 export {
   browseCommandCards,
   commandCardBrowseActiveLabels,
+  commandCardBrowseFiltersCleared,
   commandCardCommandChoices,
   commandCardCommandFromInput,
   commandCardCommitChoices,

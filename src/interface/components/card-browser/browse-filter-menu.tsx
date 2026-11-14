@@ -1,7 +1,7 @@
 import { Popover } from '@kobalte/core/popover';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { buttonVariants } from '../button';
+import { Button, buttonVariants } from '../button';
 
 /**
  * The bar over a list: the Filters plate first, so it never moves; the
@@ -15,6 +15,8 @@ const BrowseFilterMenu = (props: {
   labels: Accessor<readonly string[]>;
   /** The sort's select, at the bar's end. */
   sort: JSX.Element;
+  /** Opens every filter, keeping the sort. */
+  onClear: () => void;
   children: JSX.Element;
 }): JSX.Element => (
   <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
@@ -30,7 +32,25 @@ const BrowseFilterMenu = (props: {
           aria-label="Filters"
           class="lifted ground-light texture-leather-30 z-50 w-64 rounded-sm bg-leather p-4"
         >
-          {props.children}
+          <div class="flex flex-col gap-4">
+            {props.children}
+            {/* Kept focusable while there is nothing to clear, so it does not drop focus to the page after it clears. */}
+            <div>
+              <Button
+                type="button"
+                variant="bronze"
+                size="sm"
+                aria-disabled={props.labels().length === 0}
+                onClick={() => {
+                  if (props.labels().length > 0) {
+                    props.onClear();
+                  }
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
+          </div>
         </Popover.Content>
       </Popover.Portal>
     </Popover>

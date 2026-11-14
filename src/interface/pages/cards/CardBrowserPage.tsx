@@ -3,6 +3,7 @@ import {
   commandCardCommandFromInput,
   commandCardCommitFromInput,
   commandCardFaceDetail,
+  commandCardBrowseFiltersCleared,
   commandCardListMarks,
   commandCardInitiativeFromInput,
   commandCardSortFromInput,
@@ -138,6 +139,9 @@ export function CardBrowserPage(): JSX.Element {
         <CommandCardBrowseBar
           idPrefix="command-card"
           query={browse}
+          onClear={() => {
+            setBrowse(commandCardBrowseFiltersCleared(browse()));
+          }}
           onSort={(value) => {
             const sort = commandCardSortFromInput(value);
             if (sort === undefined) {

@@ -6,7 +6,12 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { traits } from '@classicalmoser/prevail-rules/domain';
 
-type CommandCardSort = 'initiative-desc' | 'initiative-asc' | 'name';
+type CommandCardSort =
+  | 'initiative-desc'
+  | 'initiative-asc'
+  | 'cost-desc'
+  | 'cost-asc'
+  | 'name';
 
 type CommandCardInitiativeFilter = 'any' | '1' | '2' | '3' | '4';
 
@@ -49,6 +54,8 @@ const commandCardSortChoices: readonly CommandCardBrowseChoice<CommandCardSort>[
   [
     { value: 'initiative-desc', label: 'Initiative, high to low' },
     { value: 'initiative-asc', label: 'Initiative, low to high' },
+    { value: 'cost-desc', label: 'Cost, high to low' },
+    { value: 'cost-asc', label: 'Cost, low to high' },
     { value: 'name', label: 'Name' },
   ];
 
@@ -359,17 +366,22 @@ function compareCommandCards(
   if (sort === 'name') {
     return byName;
   }
-  const direction = sort === 'initiative-desc' ? -1 : 1;
-  const byInitiative = (left.initiative - right.initiative) * direction;
-  if (byInitiative !== 0) {
-    return byInitiative;
+  const descending = sort === 'initiative-desc' || sort === 'cost-desc';
+  const direction = descending ? -1 : 1;
+  const byCost = sort === 'cost-desc' || sort === 'cost-asc';
+  const difference = byCost
+    ? left.cost - right.cost
+    : left.initiative - right.initiative;
+  const order = difference * direction;
+  if (order !== 0) {
+    return order;
   }
   return byName;
 }
 
 /**
  * Filter and sort the current command-card list for the browser.
- * Initiative ties break by name so the order stays stable.
+ * Initiative and cost ties break by name so the order stays stable.
  */
 function browseCommandCards(
   cards: readonly CommandCard[],
@@ -386,6 +398,17 @@ function browseCommandCards(
     compareCommandCards(query.sort, left, right),
   );
   return sorted;
+}
+
+/** The query with every filter open and its sort kept: what "Clear filters" leaves. */
+function commandCardBrowseFiltersCleared(
+  query: CommandCardBrowseQuery,
+): CommandCardBrowseQuery {
+  const cleared: CommandCardBrowseQuery = {
+    ...openCommandCardBrowse,
+    sort: query.sort,
+  };
+  return cleared;
 }
 
 /** Army composition order: higher initiative first, then name. */
@@ -425,5 +448,6 @@ export {
   commandCardCommandFromInput,
   browseCommandCards,
   commandCardBrowseActiveLabels,
+  commandCardBrowseFiltersCleared,
   commandCardsInInitiativeOrder,
 };

@@ -28,6 +28,7 @@ import {
   commandCardUnitChoicesForUnits,
   commandCardUnitTypeFromInput,
   commandCardBrowseActiveLabels,
+  commandCardBrowseFiltersCleared,
   commandCardsInInitiativeOrder,
 } from '@cards';
 import type {
@@ -58,6 +59,7 @@ import {
   armyUnitRosterFromInput,
   armyUnitSortChoices,
   armyUnitBrowseActiveLabels,
+  armyUnitBrowseFiltersCleared,
   armyUnitSortFromInput,
   browseArmyUnits,
   openArmyUnitBrowse,
@@ -192,6 +194,7 @@ export {
   commandCardUnitChoicesForUnits,
   commandCardUnitTypeFromInput,
   commandCardBrowseActiveLabels,
+  commandCardBrowseFiltersCleared,
   commandCardsInInitiativeOrder,
   type CommandCardBrowseQuery,
   AuthContext,
@@ -201,6 +204,7 @@ export {
   armyUnitRosterFromInput,
   armyUnitSortChoices,
   armyUnitBrowseActiveLabels,
+  armyUnitBrowseFiltersCleared,
   armyUnitSortFromInput,
   browseArmyUnits,
   openArmyUnitBrowse,
