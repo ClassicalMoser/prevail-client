@@ -101,7 +101,7 @@ const PhraseCell = (props: {
       .map(([, marks]) => marks);
   };
   return (
-    <span class="col-span-2 grid grid-cols-subgrid items-baseline @wide:col-span-1 @wide:block">
+    <span class="col-span-2 grid grid-cols-subgrid items-center @wide:col-span-1 @wide:block">
       <Lead marks={props.marks} group={props.group} />
       <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 @wide:flex-col @wide:items-start">
         <For each={lines()}>

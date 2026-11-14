@@ -64,8 +64,8 @@ interface CardListHeading {
 
 const headings: Record<CardListGroup, CardListHeading> = {
   initiative: { text: 'Initiative' },
-  commit: { text: 'Commit', lead: 'Commit' },
-  command: { text: 'Command' },
+  commit: { text: 'Commit' },
+  command: { text: 'Command', lead: 'Command' },
   round: { text: 'Round effect', lead: 'Round' },
   support: { text: 'Support', lead: 'Support' },
   traits: { text: 'Traits' },

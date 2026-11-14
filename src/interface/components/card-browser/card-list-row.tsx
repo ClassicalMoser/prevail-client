@@ -25,7 +25,7 @@ import {
  * A command card is its identity (name, initiative, commit, cost) and its
  * effects (command, round effect, support), which travel together.
  * - Wide: one line; each effect a column
- * - Below: initiative and commit beside the name, the cost at the end; then
+ * - Below: initiative, commit, and cost beside the name; then
  *   command, round effect, and support a line each, their leads in a column
  *   of their own
  *
@@ -48,7 +48,7 @@ const wideColumns: Record<PublishedCardKind, string> = {
 /** A row's own layout below wide, by named areas. From wide the row is a subgrid instead. */
 const narrowLayout: Record<PublishedCardKind, string> = {
   command:
-    "grid grid-cols-[minmax(0,max-content)_auto_auto_minmax(0,1fr)_auto] [grid-template-areas:'name_initiative_commit_._cost'_'effects_effects_effects_effects_effects'] items-center gap-x-4 gap-y-2 @wide:contents",
+    "grid grid-cols-[minmax(0,max-content)_auto_auto_auto_minmax(0,1fr)] [grid-template-areas:'name_initiative_commit_cost_.'_'effects_effects_effects_effects_effects'] items-center gap-x-4 gap-y-2 @wide:contents",
   unit: "grid grid-cols-[minmax(0,1fr)_auto_auto] [grid-template-areas:'name_limit_cost'_'stat_stat_stat'] items-center gap-x-4 gap-y-2 @wide:contents",
 };
 
@@ -91,7 +91,7 @@ const CommandFacts = (props: {
     <FiguresCell
       marks={props.marks}
       group="cost"
-      class={`${area.cost} justify-end @wide:justify-center`}
+      class={`${area.cost} @wide:justify-center`}
     />
   </span>
 );
@@ -213,7 +213,7 @@ const CardListRow = (props: {
   action?: JSX.Element;
 }): JSX.Element => {
   const name = (): JSX.Element => (
-    <span class="min-w-0 truncate font-medium">{props.name}</span>
+    <span class="min-w-0 truncate text-base font-semibold">{props.name}</span>
   );
   return (
     <li
