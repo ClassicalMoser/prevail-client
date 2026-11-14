@@ -99,7 +99,7 @@ One light, from the upper left, everywhere. An edge is shade, never a stroke.
 
 ## Textures
 
-The textures are hand-written SVG filters in `svglab/`, baked to WebP height maps. See `svglab/BAKED.md`.
+The textures are hand-written SVG filters, baked to WebP height maps in `src/assets/textures/`. The filters are kept beside them in `source/`; the client never loads them. They are worked on in `svglab/` (untracked); see `svglab/BAKED.md`.
 
 - Tiers are 7, 15, 30, 60, and 100. The tier is the strength, baked into the alpha. Pick it by file; never add an opacity on top
 - One utility per file: `texture-{material}-{tier}`. Tailwind emits only the ones a page uses, and the browser fetches only those

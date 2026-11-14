@@ -181,6 +181,5 @@
     <feColorMatrix in="texture" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" x="0" y="0" width="1024" height="1024"/>
   </filter>
 
-  <!-- Alpha is the soft-light strength. A background layer has no opacity of its own. -->
-  <rect x="-352" y="-224" width="1728" height="1472" fill="#000" filter="url(#metal)" opacity="0.30"/>
+  <rect x="-352" y="-224" width="1728" height="1472" fill="#000" filter="url(#metal)"/>
 </svg>
