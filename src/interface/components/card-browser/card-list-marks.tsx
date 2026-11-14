@@ -93,39 +93,63 @@ const FiguresCell = (props: {
   </span>
 );
 
-/** A phrase group: its lead, then each fact on a line of its own. */
+/**
+ * A phrase group: its facts, each on a line of its own. Below wide it is a
+ * line of the effects: its lead in the effects' first column (empty for a
+ * phrase that says what it is), its facts in the second. From wide it is a
+ * column, under its heading.
+ */
 const PhraseCell = (props: {
   marks: readonly CardListMark[];
   group: CardListGroup;
-  /** Placed by the row's layout under the group's name; omitted inside a wrapper that places it. */
+  /** Placed by the row's layout under the group's name, rather than in a line of effects. */
   placed?: boolean;
 }): JSX.Element => (
-  <span
-    style={props.placed === true ? { 'grid-area': props.group } : {}}
-    class="flex min-w-0 flex-col gap-0.5"
+  <Show
+    when={props.placed !== true}
+    fallback={
+      <span
+        style={{ 'grid-area': props.group }}
+        class="flex min-w-0 flex-col gap-0.5"
+      >
+        <For each={marksIn(props.marks, props.group)}>
+          {(mark) => <CardListMarkView mark={mark} />}
+        </For>
+      </span>
+    }
   >
-    <Show when={marksIn(props.marks, props.group).length > 0}>
-      <Lead heading={cardListHeading(props.group)} />
-    </Show>
-    <For each={marksIn(props.marks, props.group)}>
-      {(mark) => <CardListMarkView mark={mark} />}
-    </For>
-  </span>
+    <span class="col-span-2 grid grid-cols-subgrid items-baseline @wide:col-span-1 @wide:flex @wide:flex-col @wide:gap-0.5">
+      <span
+        aria-hidden="true"
+        class="caps text-xs text-muted-foreground @wide:hidden"
+      >
+        {marksIn(props.marks, props.group).length > 0
+          ? (cardListHeading(props.group).lead ?? '')
+          : ''}
+      </span>
+      <span class="flex min-w-0 flex-col gap-0.5 @wide:contents">
+        <For each={marksIn(props.marks, props.group)}>
+          {(mark) => <CardListMarkView mark={mark} />}
+        </For>
+      </span>
+    </span>
+  </Show>
 );
 
 /**
- * Half a unit's stats: four cells of one size, side by side, never broken.
- * The two halves wrap apart, never within.
+ * A unit's stats: a cell each, all one size. Below wide they are their own
+ * line of eight, or two even rows of four where that does not fit; from wide
+ * each is a column of the row, under its own heading.
  */
-const StatHalf = (props: {
-  marks: readonly CardListMark[];
-  group: CardListGroup;
-}): JSX.Element => (
-  <span class="flex flex-nowrap">
-    <For each={marksIn(props.marks, props.group)}>
-      {(mark) => <CardListMarkView mark={mark} class="w-12" />}
+const StatCells = (props: { marks: readonly CardListMark[] }): JSX.Element => (
+  <span
+    style={{ 'grid-area': 'stat' }}
+    class="grid grid-cols-[repeat(4,--spacing(12))] gap-y-1.5 @split:grid-cols-[repeat(8,--spacing(12))] @wide:contents"
+  >
+    <For each={marksIn(props.marks, 'stat')}>
+      {(mark) => <CardListMarkView mark={mark} class="@wide:justify-center" />}
     </For>
   </span>
 );
 
-export { FiguresCell, PhraseCell, StatHalf };
+export { FiguresCell, PhraseCell, StatCells };

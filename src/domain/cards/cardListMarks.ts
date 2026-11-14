@@ -32,9 +32,8 @@ type CardListRole = 'initiative' | 'commit' | 'detail' | 'stat' | 'cost';
  * Which part of a row a fact belongs to. A command row is its identity
  * (initiative, commit, cost, beside the name) and its effects (command,
  * round effect, support), which travel together. A unit row is its traits,
- * its stats in two halves that never split (offense: attack, range, speed,
- * flexibility; defense: reverse, retreat, rout, morale), its copies in an
- * army, and its cost.
+ * its stats (`stat`, eight equal cells: attack, range, speed, flexibility,
+ * reverse, retreat, rout, morale), its army limit, and its cost.
  */
 type CardListGroup =
   | 'initiative'
@@ -43,9 +42,8 @@ type CardListGroup =
   | 'round'
   | 'support'
   | 'traits'
-  | 'offense'
-  | 'defense'
-  | 'count'
+  | 'stat'
+  | 'limit'
   | 'cost';
 
 /**
@@ -65,11 +63,41 @@ const headings: Record<CardListGroup, CardListHeading> = {
   round: { text: 'Round effect', lead: 'Round' },
   support: { text: 'Support', lead: 'Support' },
   traits: { text: 'Traits' },
-  offense: { text: 'Attack & move' },
-  defense: { text: 'Defense & morale' },
-  count: { text: 'Copies', lead: 'Copies' },
+  stat: { text: 'Stats' },
+  limit: { text: 'Limit', lead: 'Limit' },
   cost: { text: 'Cost', lead: 'Cost' },
 };
+
+/** The stats a unit row shows, in order, by the name a heading gives each. */
+const statNames = {
+  attack: 'Attack',
+  range: 'Range',
+  speed: 'Speed',
+  flexibility: 'Flexibility',
+  reverse: 'Reverse',
+  retreat: 'Retreat',
+  rout: 'Rout',
+  morale: 'Morale',
+} as const;
+
+type CardListStat = keyof typeof statNames;
+
+/** The stats in the order a unit row shows them, for the headings over their cells. */
+const cardListStats: readonly CardListStat[] = [
+  'attack',
+  'range',
+  'speed',
+  'flexibility',
+  'reverse',
+  'retreat',
+  'rout',
+  'morale',
+];
+
+/** A stat's name, for its heading and its mark's label. */
+function cardListStatName(stat: CardListStat): string {
+  return statNames[stat];
+}
 
 /** The heading over a group, and its lead where there are no headings. */
 function cardListHeading(group: CardListGroup): CardListHeading {
@@ -240,19 +268,11 @@ const commandCardListMarks = (
 
 /**
  * Facts a unit row can show without opening the face: its traits in words,
- * then each stat with its icon, offense then defense, morale last.
+ * then each stat with its icon, morale last, then its army limit and cost.
  */
-const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
-  const stats: readonly [CardListGroup, CardListIcon, string, number][] = [
-    ['offense', 'attack', 'Attack', unit.stats.attack],
-    ['offense', 'range', 'Range', unit.stats.range],
-    ['offense', 'speed', 'Speed', unit.stats.speed],
-    ['offense', 'flexibility', 'Flexibility', unit.stats.flexibility],
-    ['defense', 'reverse', 'Reverse', unit.stats.reverse],
-    ['defense', 'retreat', 'Retreat', unit.stats.retreat],
-    ['defense', 'rout', 'Rout', unit.stats.rout],
-    ['defense', 'morale', 'Morale', unit.morale],
-  ];
+const unitCardListMarks = (unit: UnitType): CardListMark[] => {
+  const value = (stat: CardListStat): number =>
+    stat === 'morale' ? unit.morale : unit.stats[stat];
   const marks: CardListMark[] = [];
   if (unit.traits.length > 0) {
     const traits = unit.traits.map((trait) => traitLabel(trait));
@@ -261,35 +281,38 @@ const unitCardListMarks = (unit: UnitType, count?: number): CardListMark[] => {
       label: `Traits: ${traits.join(', ')}`,
     });
   }
-  for (const [group, icon, name, value] of stats) {
+  for (const stat of cardListStats) {
     marks.push({
       role: 'stat',
-      group,
-      icon,
-      text: String(value),
-      label: `${name} ${value}`,
+      group: 'stat',
+      icon: stat,
+      text: String(value(stat)),
+      label: `${cardListStatName(stat)} ${value(stat)}`,
     });
   }
-  if (count !== undefined) {
-    marks.push({
+  marks.push(
+    {
       role: 'detail',
-      group: 'count',
+      group: 'limit',
       icon: 'none',
-      text: `×${count}`,
-      label: `${count} copies`,
-    });
-  }
-  marks.push({
-    role: 'cost',
-    group: 'cost',
-    icon: 'none',
-    text: String(unit.cost),
-    label: `${unit.cost} cost`,
-  });
+      text: String(unit.limit),
+      label: `Limit ${unit.limit} per army`,
+    },
+    {
+      role: 'cost',
+      group: 'cost',
+      icon: 'none',
+      text: String(unit.cost),
+      label: `${unit.cost} cost`,
+    },
+  );
   return marks;
 };
 
 export {
+  cardListStatName,
+  cardListStats,
+  type CardListStat,
   type CardListGroup,
   type CardListHeading,
   cardListHeading,

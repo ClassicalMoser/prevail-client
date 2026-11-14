@@ -18,10 +18,7 @@ import { cva } from '@interface/lib';
  * Gold and silver are heraldic metals, so their letters are a colour, given a
  * hairline stroke: dark letters on a light plate read thinner than light on
  * dark. Bronze and iron are dark working metals, lettered white.
- * A plate at full size is lettered in Cinzel: a few words at size, read at a
- * glance. A small plate (`sm`, `xs`), the kind that repeats down a list or
- * sits in a form, is lettered in Pagella bold small caps (`caps`), where
- * Cinzel costs legibility and, repeated, crowds the page.
+ * Plate letters are Cinzel: a label of a few words, read at a glance.
  * The plate is square: its rims are straight gradients, and a radius would
  * only clip them.
  * A disabled plate stays opaque; `metal-plate` dulls it instead.
@@ -37,8 +34,8 @@ const buttonVariants = cva({
     },
     size: {
       default: 'h-9 gap-1.5 px-2.5 font-display tracking-wide',
-      xs: "h-6 gap-1 px-2 text-xs caps font-bold [&_svg:not([class*='size-'])]:size-3",
-      sm: 'h-8 gap-1 px-2.5 caps font-bold',
+      xs: "h-6 gap-1 px-2 text-xs font-display tracking-wide [&_svg:not([class*='size-'])]:size-3",
+      sm: 'h-8 gap-1 px-2.5 font-display tracking-wide',
       lg: 'h-10 gap-1.5 px-2.5 font-display tracking-wide',
       /** The home page's invitations. */
       xl: 'h-11 gap-2 px-5 font-display tracking-wide',

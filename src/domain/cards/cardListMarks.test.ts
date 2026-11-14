@@ -123,33 +123,36 @@ describe('card list marks', () => {
     expect(marks.some((mark) => mark.text === 'Melee · Phalanx')).toBe(true);
   }, 1000);
 
-  it('puts morale and the printed stats on a unit row', () => {
+  it('puts the stats, morale, limit, and cost on a unit row', () => {
     expect.hasAssertions();
-    const marks = unitCardListMarks({ ...tempUnits[0], cost: 8, morale: 2 }, 3);
+    const marks = unitCardListMarks({
+      ...tempUnits[0],
+      cost: 8,
+      morale: 2,
+      limit: 4,
+    });
     const morale = marks.find((mark) => mark.icon === 'morale');
 
     expect(morale?.text).toBe('2');
     expect(marks.at(-1)?.role).toBe('cost');
     expect(marks.at(-1)?.text).toBe('8');
-    expect(marks.some((mark) => mark.text === '×3')).toBe(true);
+    expect(marks.find((mark) => mark.group === 'limit')?.text).toBe('4');
     expect(marks.find((mark) => mark.label.startsWith('Rout'))?.icon).toBe(
       'rout',
     );
   }, 1000);
 
-  it("splits a unit row's stats into offense and defense, morale last", () => {
+  it("lays a unit row's stats in order, morale last", () => {
     expect.hasAssertions();
-    const marks = unitCardListMarks(tempUnits[0]);
-    const half = (group: string): string[] =>
-      marks.filter((mark) => mark.group === group).map((mark) => mark.icon);
+    const icons = unitCardListMarks(tempUnits[0])
+      .filter((mark) => mark.group === 'stat')
+      .map((mark) => mark.icon);
 
-    expect(half('offense')).toStrictEqual([
+    expect(icons).toStrictEqual([
       'attack',
       'range',
       'speed',
       'flexibility',
-    ]);
-    expect(half('defense')).toStrictEqual([
       'reverse',
       'retreat',
       'rout',
@@ -160,7 +163,7 @@ describe('card list marks', () => {
   it('gives each group a heading, and a lead where its facts need one', () => {
     expect.hasAssertions();
 
-    expect(cardListHeading('offense')).toStrictEqual({ text: 'Attack & move' });
+    expect(cardListHeading('stat')).toStrictEqual({ text: 'Stats' });
     expect(cardListHeading('round')).toStrictEqual({
       text: 'Round effect',
       lead: 'Round',

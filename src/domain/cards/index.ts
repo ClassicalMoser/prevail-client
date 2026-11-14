@@ -24,12 +24,15 @@ export type { CommandCardBrowseQuery } from './browseCommandCards';
 export { commandCardFaceDetail, unitCardFaceDetail } from './cardFaceDetail';
 export {
   cardListHeading,
+  cardListStatName,
+  cardListStats,
   commandCardListMarks,
   unitCardListMarks,
 } from './cardListMarks';
 export type {
   CardListGroup,
   CardListHeading,
+  CardListStat,
   CardListIcon,
   CardListMark,
   CardListRole,

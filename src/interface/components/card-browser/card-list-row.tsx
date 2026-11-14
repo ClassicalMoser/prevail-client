@@ -1,39 +1,41 @@
-import { cardListHeading } from '@application';
+import { cardListHeading, cardListStatName, cardListStats } from '@application';
 import type { CardListGroup, CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
+import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { FiguresCell, PhraseCell, StatHalf } from './card-list-marks';
+import { FiguresCell, PhraseCell, StatCells } from './card-list-marks';
 
 /*
  * A card list is two columns: the card, and its action, alone at the right
  * and centred. The card's facts are laid out in named areas, one fixed
- * layout per kind of card, with every width a step of the spacing scale, so
- * rows line up. Headings show only where the list is wide, on one line.
+ * layout per kind of card, every width a step of the spacing scale. Headings
+ * show only where the list is wide, on one line; below that, a fact that
+ * would not say what it is carries its lead word.
  *
  * A command card is its identity (name, initiative, commit, cost) and its
  * effects (command, round effect, support), which travel together.
- * - Wide: one line; the headings name each column
- * - From split: identity on the first line, the three effects side by side
- *   on the second
- * - Narrowest: identity, then command, round effect, and support, a line each
- * Below wide, a fact that would not say what it is carries its lead word.
+ * - Wide: one line, each effect a column under its heading
+ * - Below: the identity on the first line, initiative and commit beside the
+ *   name and the cost at the end; then command, round effect, and support,
+ *   a line each, their leads in a column of their own
  *
- * A unit card is its name, traits, stats, copies (in an army), and cost. Its
- * stats are two halves of four, offense and defense, that never break; when
- * they must wrap, they wrap between the halves.
- * - Wide: one line
- * - Below: name and cost, then traits, then stats
+ * A unit card is its name, traits, stats, army limit, and cost. Its stats
+ * are eight cells of one size.
+ * - Wide: one line, each stat a column under its own name. The stat columns
+ *   range between two sizes, so they give way first; a name too long for its
+ *   column breaks at a hyphen
+ * - Below: name, limit, and cost; then traits; then the stats, eight across,
+ *   or two even rows of four below split
  */
 const layouts: Record<PublishedCardKind, string> = {
   command:
-    "grid-cols-[minmax(0,1fr)_--spacing(8)_--spacing(24)_--spacing(16)] [grid-template-areas:'name_initiative_commit_cost'_'effects_effects_effects_effects'] @wide:grid-cols-[--spacing(40)_--spacing(20)_--spacing(16)_minmax(0,1fr)_--spacing(12)] @wide:[grid-template-areas:'name_initiative_commit_effects_cost']",
-  unit: "grid-cols-[minmax(0,1fr)_auto_--spacing(16)] [grid-template-areas:'name_count_cost'_'traits_traits_traits'_'stats_stats_stats'] @wide:grid-cols-[--spacing(40)_minmax(0,1fr)_auto_--spacing(16)_--spacing(12)] @wide:[grid-template-areas:'name_traits_stats_count_cost']",
+    "grid-cols-[minmax(0,max-content)_auto_auto_minmax(0,1fr)_auto] [grid-template-areas:'name_initiative_commit_._cost'_'effects_effects_effects_effects_effects'] @wide:grid-cols-[--spacing(40)_--spacing(20)_--spacing(16)_minmax(0,1fr)_--spacing(12)] @wide:[grid-template-areas:'name_initiative_commit_effects_cost']",
+  unit: "grid-cols-[minmax(0,1fr)_auto_auto] [grid-template-areas:'name_limit_cost'_'traits_traits_traits'_'stat_stat_stat'] @wide:grid-cols-[minmax(--spacing(28),1fr)_minmax(--spacing(20),1fr)_repeat(8,minmax(--spacing(10),--spacing(22)))_--spacing(12)_--spacing(12)] @wide:[grid-template-areas:'name_traits_._._._._._._._._limit_cost'] @wide:gap-x-3",
 };
 
 const areaClass = 'grid items-center gap-x-4 gap-y-2';
 const effectsClass =
-  'flex min-w-0 flex-col gap-1.5 @split:grid @split:grid-cols-3 @split:gap-x-5';
-const statsClass = 'flex flex-wrap gap-x-5 gap-y-1.5';
+  'grid min-w-0 grid-cols-[--spacing(16)_minmax(0,1fr)] gap-x-3 gap-y-1.5 @wide:grid-cols-3 @wide:gap-x-5';
 
 /** A command card's facts, in their areas. */
 const CommandFacts = (props: {
@@ -63,13 +65,10 @@ const CommandFacts = (props: {
 const UnitFacts = (props: { marks: readonly CardListMark[] }): JSX.Element => (
   <>
     <PhraseCell marks={props.marks} group="traits" placed />
-    <span style={{ 'grid-area': 'stats' }} class={statsClass}>
-      <StatHalf marks={props.marks} group="offense" />
-      <StatHalf marks={props.marks} group="defense" />
-    </span>
+    <StatCells marks={props.marks} />
     <FiguresCell
       marks={props.marks}
-      group="count"
+      group="limit"
       class="@wide:justify-center"
     />
     <FiguresCell marks={props.marks} group="cost" class="justify-end" />
@@ -97,7 +96,7 @@ const headings: Record<PublishedCardKind, () => JSX.Element> = {
       <span style={{ 'grid-area': 'name' }}>Name</span>
       <Heading group="initiative" placed class="text-center" />
       <Heading group="commit" placed class="text-center" />
-      <span style={{ 'grid-area': 'effects' }} class={effectsClass}>
+      <span style={{ 'grid-area': 'effects' }} class="grid grid-cols-3 gap-x-5">
         <Heading group="command" />
         <Heading group="round" />
         <Heading group="support" />
@@ -109,11 +108,12 @@ const headings: Record<PublishedCardKind, () => JSX.Element> = {
     <>
       <span style={{ 'grid-area': 'name' }}>Name</span>
       <Heading group="traits" placed />
-      <span style={{ 'grid-area': 'stats' }} class={statsClass}>
-        <Heading group="offense" class="w-48" />
-        <Heading group="defense" class="w-48" />
-      </span>
-      <Heading group="count" placed class="text-center" />
+      <For each={cardListStats}>
+        {(stat) => (
+          <span class="text-center hyphens-auto">{cardListStatName(stat)}</span>
+        )}
+      </For>
+      <Heading group="limit" placed class="text-center" />
       <Heading group="cost" placed class="text-right" />
     </>
   ),

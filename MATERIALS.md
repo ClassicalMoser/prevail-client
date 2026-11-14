@@ -74,7 +74,7 @@ How a letter was made decides where it may go.
 - On bare wood, nothing. Lettering on the table goes on a record or tag laid on it
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
 - Three faces, each kept to its job, with Pagella the most of the page:
-  - Cinzel: inscriptions, and the few words of a full-size plate or a tab. A small plate (`sm`, `xs`), the kind that repeats down a list or sits in a form, is Pagella bold small caps instead
+  - Cinzel: inscriptions, and the few words of a plate or a tab
   - Pagella: everything read, and the labels, legends, and hints of a form. Below about 0.8rem, Pagella in its true small caps (`caps`). Cinzel costs legibility there
   - Ysabeau Office (`font-sans`): only what you type or choose, the value in a field, select, combobox, or number field, an option, a checkbox's choice. It marks the part that is yours to change. Its figures are lining and tabular, so values line up
 - Counts and numerals elsewhere are Pagella bold
