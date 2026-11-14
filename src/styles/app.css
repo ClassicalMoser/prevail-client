@@ -552,10 +552,14 @@
   }
 }
 
-/* The main action in its context. A heraldic metal, so black letters, bold:
-   dark letters on a light plate read thinner than light on dark. */
+/*
+ * The main action in its context. A heraldic metal, so black letters.
+ * Dark letters on a light plate read thinner than light on dark, and Cinzel
+ * has no heavier cut here, so a hairline stroke in the letter's own colour
+ * thickens the stems without the smear of a synthetic bold.
+ */
 @utility metal-silver {
-  font-weight: 700;
+  -webkit-text-stroke: 0.35px currentColor;
   --plate: var(--color-silver);
   --metal-ink: var(--color-side-black);
   --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 45%, transparent);
@@ -567,7 +571,7 @@
 
 /* Reserved. One invitation on a page. */
 @utility metal-gold {
-  font-weight: 700;
+  -webkit-text-stroke: 0.35px currentColor;
   --plate: var(--color-gold);
   --metal-ink: var(--color-side-black);
   --metal-lip: 0 1px 0 color-mix(in oklab, var(--color-halo) 45%, transparent);
@@ -611,9 +615,9 @@
 }
 
 /*
- * Small lettering: Pagella in its true small caps. Cinzel is for
- * inscriptions, at size; at a button's or a label's size it costs
- * legibility.
+ * Small lettering: Pagella in its true small caps. Cinzel holds up on an
+ * inscription and on a plate's few words at size; below about 0.8rem, or
+ * in anything read rather than glanced at, it costs legibility.
  */
 @utility caps {
   font-family: var(--font-body);

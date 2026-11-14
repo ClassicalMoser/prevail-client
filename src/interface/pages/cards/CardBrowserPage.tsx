@@ -37,7 +37,7 @@ import {
  * lower edge, no shadow, full height. The other sits lower and in shade.
  */
 const tabClass =
-  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 caps text-sm tracking-wide outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
+  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
 
 const sortByName = <T extends { name: string }>(cards: readonly T[]): T[] =>
   [...cards].toSorted((left, right) => left.name.localeCompare(right.name));
