@@ -14,17 +14,17 @@ describe('card flights from events', () => {
     expect(flights).toStrictEqual([{ kind: 'play', side: 'black' }]);
   }, 1000);
 
-  it('turns both slots on a reveal and clears both on a discard', () => {
+  it('turns both slots on a reveal and retires both to the played pile', () => {
     expect.hasAssertions();
 
-    const discard = cardFlightsFromEvent({
+    const retire = cardFlightsFromEvent({
       eventType: 'gameEffect',
       effectType: 'discardPlayedCards',
     });
 
-    expect(discard).toStrictEqual([
-      { kind: 'discard', side: 'white' },
-      { kind: 'discard', side: 'black' },
+    expect(retire).toStrictEqual([
+      { kind: 'retire', side: 'white' },
+      { kind: 'retire', side: 'black' },
     ]);
   }, 1000);
 

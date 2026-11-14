@@ -28,6 +28,7 @@ export function PlaySeatPiles(props: {
       />
       <PlayCardStack
         label={() => 'Played'}
+        pile={`played-${props.side}`}
         count={() => props.economy().played}
       />
     </div>

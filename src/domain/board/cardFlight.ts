@@ -8,14 +8,15 @@ import type {
 /**
  * A card travelling between places on the table.
  * `play`: from a hand into the in-play slot. `reveal`: the slot's card turns
- * over. `discard`: from the in-play slot onto the discard pile.
+ * over. `retire`: from the in-play slot onto the played pile, when the
+ * rules clear the played cards (`discardPlayedCards`).
  * `cardId` names the hand card to fly from; it is absent when the card is
  * hidden from this viewer, and the flight starts from the hand as a whole.
  */
 type CardFlight =
   | { kind: 'play'; side: PlayerSide; cardId?: string }
   | { kind: 'reveal'; side: PlayerSide }
-  | { kind: 'discard'; side: PlayerSide };
+  | { kind: 'retire'; side: PlayerSide };
 
 const bothSides: readonly PlayerSide[] = ['white', 'black'];
 
@@ -42,7 +43,7 @@ function cardFlightsFromEvent(
     return bothSides.map((side): CardFlight => ({ kind: 'reveal', side }));
   }
   if (event.effectType === 'discardPlayedCards') {
-    return bothSides.map((side): CardFlight => ({ kind: 'discard', side }));
+    return bothSides.map((side): CardFlight => ({ kind: 'retire', side }));
   }
   return [];
 }

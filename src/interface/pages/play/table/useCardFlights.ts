@@ -136,9 +136,9 @@ function start(flight: CardFlight): void {
     }
     return;
   }
-  if (flight.kind === 'discard') {
+  if (flight.kind === 'retire') {
     // The pile's first child is the card back; the section also holds a caption.
-    const pile = find(`[data-pile="discard-${flight.side}"] > div`);
+    const pile = find(`[data-pile="played-${flight.side}"] > div`);
     if (pile !== undefined && slot.childElementCount > 0) {
       fly(slot, pile, undefined);
     }
@@ -152,7 +152,7 @@ function start(flight: CardFlight): void {
 
 /**
  * Plays the card flights the table is sent: hand to in-play, the turn-over of
- * a reveal, and in-play to the discard pile. Each flight reads where cards sit
+ * a reveal, and in-play to the played pile. Each flight reads where cards sit
  * now, so the flights must be sent before the event is folded into the view.
  * It finds the places by their data attributes, so it works for any page that
  * draws the hands, slots, and piles. With motion cut it does nothing.
