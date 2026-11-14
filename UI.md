@@ -64,7 +64,7 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 ## Materials
 
 - Every surface is a material: stone, wood, leather, metal, or cloth. A texture is a baked tier; pick the tier, never add an opacity
-- An edge is shade, not a stroke. A panel is `raised`, a field is `sunk`, a divider is a `groove-*`. No `border` or `ring` for structure. Focus rings stay
+- An edge is shade, not a stroke. A panel is `raised`, and so is a select, which is pressed. A field you type into is `sunk`. A divider is a `groove-*`. No `border` or `ring` for structure. Focus rings stay
 - Paper only where the thing is paper: a printed card, the select list. It is not a default ground
 - Lighting is gradient layers under the texture, never an inset shadow, so the grain carves it
 - A lit surface is square. A round one lights with radial gradients
