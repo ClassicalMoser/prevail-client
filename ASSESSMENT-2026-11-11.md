@@ -38,16 +38,20 @@ Every port has a double in `src/testing` (`@testing`), importable by specs only.
 
 ## Look and feel
 
-The material vocabulary is decided: the app bar on dark stone, catalogs and notices on limestone, card forms and filter panels on buff leather, the table and the army shelves on wood, army rows and the play bars on leather, actions on iron and bronze plates, gold for the one invitation. Paper is only a printed card and the select list. Edges are shade, not strokes: panels are `raised`, fields are `sunk`, dividers are grooves. Buttons hold to it everywhere (`Button`'s `bronze`, `iron`, `gold`). Cards do too (`Card`'s `surface`: notice, leather, wood; required, never flat).
+The visual standard is written down in [`MATERIALS.md`](./MATERIALS.md): every surface a material, a permanence order, the rule of tincture for letters, one light from the upper left, edges as shade, and metal plates ranked gold, silver, bronze, with iron for what destroys. The textures are baked tiers from `svglab/`. The whole site follows it: plaster walls, oak tables, pale hide records, dyed folios with fore-edge tabs, a madder banner, metal plates, cloth seat mats.
 
 Open:
 
-- **`Badge` is still the vega preset**, and so are `Button`'s flat variants (`default`, `ghost`): "← Armies", "Archive", the name control. They need a material for a secondary action.
+- **The army budget can't tell a shortfall from an excess.** `projectArmyBudget` reports met or not, so an unmet count shows in full ink but never red. An excess, which is a real breach, should be red. That needs the budget to report short or over.
+- **Centering.** The pile labels are fixed. Other centring problems were reported and not yet located.
+- **Typography.** Pagella small caps carry the small lettering. A flared or handmade sans may serve better; trying one means fetching a face.
 - **Selection rings on card thumbs** (`published-card-thumb`, `face-down-card-thumb`) are strokes that carry state. They stay until selection has a material form.
 - **The card backs' bronze edge** (`CardBackPile`, `useCardFlights`) is a stroke by design: a gilt edge on the printed back.
-- **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `iron`.
-- **The play bars spell their leather by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` now does.
-- Only the public pages (home, cards, the admin sign-in) were seen in a browser during this pass. The editors, lobby, armies and the table sit behind Auth0, so the wells, raised panels, and grooves on those pages have not been looked at.
+- **The card face** (the image from `cardSvgUrl`) is its own design object, with flat pills and its own palette. It has not been brought into the standard.
+- **The home hero hand-rolls its plates** (`ctaPlay`, `ctaBrowse` in `HomeHero.tsx`) instead of using `Button` with `gold` and `bronze`.
+- **The play bars spell their dyed hide by hand** in three files (`PlayHeader`, `PlayActionBar`, `BotVsBotHeader`), identically. A named bar surface would hold it once, as `Card` does.
+- **`public/textures/`** still holds the old SVGs. Nothing uses them, but they are the only tracked copy of the texture sources; `svglab/` is ignored.
+- **Tauri slowness.** The live filters were the likely cause. Per `svglab/BAKED.md`, confirm by repeating the slow interaction in the Tauri build.
 
 ## Open: marks in the code
 

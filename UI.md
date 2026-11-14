@@ -63,11 +63,15 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 
 ## Materials
 
-- Every surface is a material: stone, wood, leather, metal, or cloth. A texture is a baked tier; pick the tier, never add an opacity
-- An edge is shade, not a stroke. A panel is `raised`, and so is a select, which is pressed. A field you type into is `sunk`. A divider is a `groove-*`. No `border` or `ring` for structure. Focus rings stay
-- Paper only where the thing is paper: a printed card, the select list. It is not a default ground
-- Lighting is gradient layers under the texture, never an inset shadow, so the grain carves it
-- A lit surface is square. A round one lights with radial gradients
+The standard is [`MATERIALS.md`](./MATERIALS.md). The rules a change must keep:
+
+- Every surface is a material. No flat colour
+- A texture is a baked tier. Pick the tier; never add an opacity
+- An edge is shade, not a stroke: `raised`, `sunk`, `lifted`, `groove-*`. No `border` or `ring` for structure. Focus rings stay
+- Nothing more lasting rests on something less: stone and plaster, metal, wood, leather, cloth. Metal fittings excepted
+- Letters follow the tincture: metal on colour, colour on metal. No text on a mid-value ground
+- No lettering on bare wood. On bare stone, only inscriptions. Anything read goes on a `record`
+- Every button is a metal plate: gold, silver, bronze, or iron for what destroys
 
 ## Layout
 
@@ -94,7 +98,6 @@ These exist in the code now. Do not copy them. Fix one only when your task alrea
 - The facing-picker cell is a `<div>` with `aria-label` (`board.tsx`)
 - Unit and card previews are hover-only (`board.tsx`, `published-card-thumb.tsx`)
 - Hand cards use `aria-pressed` for "legal" (`PlayHandStrip.tsx`)
-- Default control colors are still the gray vega palette. Table and home colors are the ink, bronze, paper, and felt tokens
 - Tauri template leftovers: the `greet` command and the unused dialog plugin
 
 ## Before shipping UI
@@ -105,4 +108,5 @@ These exist in the code now. Do not copy them. Fix one only when your task alrea
 - [ ] Nothing depends on hover alone
 - [ ] The change works by keyboard, with visible focus
 - [ ] No raw color, and no new page-local variable
+- [ ] Every surface is a material, every edge is shade, and every letter sits where [`MATERIALS.md`](./MATERIALS.md) lets it
 - [ ] It holds at 1280×800 and at 150% zoom

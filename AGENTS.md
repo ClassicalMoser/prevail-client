@@ -4,6 +4,7 @@ Read the human docs and follow them. This file is only a pointer.
 
 - [`STYLE.md`](./STYLE.md) — functions, files, commentary, Solid
 - [`UI.md`](./UI.md) — semantics, accessibility, input, tokens, layout
+- [`MATERIALS.md`](./MATERIALS.md) — the visual standard: materials, permanence, tincture, lettering, light, controls
 - [`DESIGN.md`](./DESIGN.md) — rules package, purity, faults and absence, who writes state
 - [`src/ARCHITECTURE.md`](./src/ARCHITECTURE.md) — target layering, provider stack, current alignment
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) — package scripts; run `pnpm test` and `pnpm validate` often and before a commit
