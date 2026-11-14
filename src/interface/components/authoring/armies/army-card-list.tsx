@@ -9,7 +9,7 @@ import { markIconSrc } from '@interface/statIcon';
 import type { PublishedCardKind } from '@interface/lib';
 import { For, Index, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { rowElementId } from './army-card-face';
+import { ARMY_PINNED_CARD_ID, rowElementId } from './army-card-face';
 import type { ArmyPinnedCard } from './army-card-face';
 
 interface ArmyListCard {
@@ -105,7 +105,8 @@ const ArmyCardList = (props: {
                 name: card().name,
               })}
               class=" grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left  "
-              aria-current={pinned() ? 'true' : undefined}
+              aria-expanded={pinned()}
+              aria-controls={ARMY_PINNED_CARD_ID}
               onClick={() => {
                 props.onPin(card());
               }}
@@ -118,18 +119,12 @@ const ArmyCardList = (props: {
                     const src = markIconSrc(mark.icon);
                     return (
                       <span class={markClass(mark.role)}>
-                        <Show when={mark.role === 'initiative'}>
-                          <span class="sr-only">Initiative </span>
-                        </Show>
+                        <span class="sr-only">{mark.label}</span>
                         <Show when={src !== undefined}>
-                          <img
-                            src={src}
-                            alt={mark.text === '' ? mark.label : ''}
-                            class="size-4 object-contain"
-                          />
+                          <img src={src} alt="" class="size-4 object-contain" />
                         </Show>
                         <Show when={mark.text !== ''}>
-                          <span>{mark.text}</span>
+                          <span aria-hidden="true">{mark.text}</span>
                         </Show>
                       </span>
                     );
@@ -140,8 +135,8 @@ const ArmyCardList = (props: {
                 <For each={card().marks.filter((mark) => mark.role === 'cost')}>
                   {(mark) => (
                     <>
-                      {mark.text}
-                      <span class="sr-only"> cost</span>
+                      <span aria-hidden="true">{mark.text}</span>
+                      <span class="sr-only">{mark.label}</span>
                     </>
                   )}
                 </For>

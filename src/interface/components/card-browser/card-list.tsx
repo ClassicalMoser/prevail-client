@@ -6,6 +6,9 @@ import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
 
+/** The pinned card's panel, which a row's name button opens and closes. */
+const PINNED_CARD_ID = 'card-browser-pinned-card';
+
 /** One card in the browser's list: what the row shows and what pinning opens. */
 interface CardListItem {
   id: string;
@@ -153,6 +156,7 @@ const CardList = (props: {
       <Show when={activeCard()}>
         {(card) => (
           <aside
+            id={PINNED_CARD_ID}
             ref={(element) => {
               activeFace = element;
             }}
@@ -200,7 +204,8 @@ const CardList = (props: {
                   type="button"
                   ref={rememberName}
                   class=" grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left  "
-                  aria-current={activeId() === card.id ? 'true' : undefined}
+                  aria-expanded={activeId() === card.id}
+                  aria-controls={PINNED_CARD_ID}
                   onClick={() => {
                     pinCard(card.id);
                   }}
@@ -215,18 +220,16 @@ const CardList = (props: {
                         const src = markIconSrc(mark.icon);
                         return (
                           <span class={markClass(mark.role)}>
-                            <Show when={mark.role === 'initiative'}>
-                              <span class="sr-only">Initiative </span>
-                            </Show>
+                            <span class="sr-only">{mark.label}</span>
                             <Show when={src !== undefined}>
                               <img
                                 src={src}
-                                alt={mark.text === '' ? mark.label : ''}
+                                alt=""
                                 class="size-4 object-contain"
                               />
                             </Show>
                             <Show when={mark.text !== ''}>
-                              <span>{mark.text}</span>
+                              <span aria-hidden="true">{mark.text}</span>
                             </Show>
                           </span>
                         );
@@ -239,8 +242,8 @@ const CardList = (props: {
                     >
                       {(mark) => (
                         <>
-                          {mark.text}
-                          <span class="sr-only"> cost</span>
+                          <span aria-hidden="true">{mark.text}</span>
+                          <span class="sr-only">{mark.label}</span>
                         </>
                       )}
                     </For>

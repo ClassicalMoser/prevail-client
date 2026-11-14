@@ -4,6 +4,8 @@ import type { PublishedCardKind } from '@interface/lib';
 import type { Accessor, JSX } from 'solid-js';
 import { buttonVariants } from '@interface/components/button';
 
+/** The drawer's id, so a row's pin button can say it opens it. */
+const ARMY_PINNED_CARD_ID = 'army-pinned-card';
 interface ArmyPinnedCard {
   pane: 'roster' | 'browser';
   kind: PublishedCardKind;
@@ -59,6 +61,7 @@ const ArmyCardFace = (props: {
       }}
     >
       <Dialog.Content
+        id={ARMY_PINNED_CARD_ID}
         class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 ground-light texture-leather-30 bg-leather p-4 shadow-lg   "
         onInteractOutside={(event) => {
           event.preventDefault();
@@ -97,4 +100,4 @@ const ArmyCardFace = (props: {
   );
 };
 
-export { type ArmyPinnedCard, ArmyCardFace, rowElementId };
+export { type ArmyPinnedCard, ArmyCardFace, rowElementId, ARMY_PINNED_CARD_ID };
