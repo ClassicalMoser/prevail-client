@@ -5,7 +5,7 @@ import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { cx } from '@interface/lib';
 import { Button } from './button';
-import { listOptionClass } from './select';
+import { clothListClass, clothListboxClass, listOptionClass } from './select';
 import type { SelectChoice } from './select';
 
 /*
@@ -36,7 +36,7 @@ const ComboboxParts = (props: {
   description?: string;
 }): JSX.Element => (
   <>
-    <ComboboxPrimitive.Label class="text-sm leading-none font-medium select-none">
+    <ComboboxPrimitive.Label class="field-label">
       {props.label}
     </ComboboxPrimitive.Label>
     <ComboboxPrimitive.Control class="flex items-center gap-1">
@@ -45,7 +45,7 @@ const ComboboxParts = (props: {
         placeholder={props.placeholder}
         class="sunk h-9 w-full min-w-0 flex-1 rounded-md px-2.5 py-1 text-sm text-foreground placeholder:text-muted-foreground"
       />
-      <ComboboxPrimitive.Trigger class="metal-plate metal-bronze grid size-8 shrink-0 place-items-center rounded-sm">
+      <ComboboxPrimitive.Trigger class="stud size-8">
         <ComboboxPrimitive.Icon class="inline-flex">
           <ChevronDown class="size-4" />
         </ComboboxPrimitive.Icon>
@@ -57,8 +57,8 @@ const ComboboxParts = (props: {
       </ComboboxPrimitive.Description>
     </Show>
     <ComboboxPrimitive.Portal>
-      <ComboboxPrimitive.Content class="lifted ground-dark texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-sable">
-        <ComboboxPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
+      <ComboboxPrimitive.Content class={clothListClass}>
+        <ComboboxPrimitive.Listbox class={clothListboxClass} />
       </ComboboxPrimitive.Content>
     </ComboboxPrimitive.Portal>
   </>

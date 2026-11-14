@@ -154,7 +154,7 @@ export const ArmyCompositionPanel = (props: {
         </Show>
       </div>
 
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+      <div class="scroll-pane">
         <div class="flex flex-col gap-5 pb-2">
           <section
             class="flex flex-col gap-2"

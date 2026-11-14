@@ -19,7 +19,7 @@ const FormField = (props: {
   children: JSX.Element;
 }): JSX.Element => (
   <div class="flex flex-col gap-2">
-    <label for={props.for} class="text-sm leading-none font-medium select-none">
+    <label for={props.for} class="field-label">
       {props.label}
     </label>
     {props.children}

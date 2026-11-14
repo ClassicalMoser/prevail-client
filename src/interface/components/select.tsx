@@ -42,6 +42,13 @@ interface SelectProps<T extends string> {
  * An option in a cloth list, the select's or the combobox's. The highlighted
  * one is a raised band of weld cloth with dark letters.
  */
+/** A cloth list, the select's or the combobox's: black cloth lifted over whatever it opens on. */
+const clothListClass =
+  'lifted ground-dark texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-sable';
+
+/** The scrolling list inside a cloth list. */
+const clothListboxClass = 'max-h-72 overflow-y-auto py-1 outline-none';
+
 const listOptionClass =
   'relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld';
 
@@ -83,7 +90,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       )}
     >
       <Show when={props.label !== undefined}>
-        <SelectPrimitive.Label class="text-sm leading-none font-medium select-none">
+        <SelectPrimitive.Label class="field-label">
           {props.label}
         </SelectPrimitive.Label>
       </Show>
@@ -99,7 +106,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
         {/* A disabled select's stud dulls as a disabled plate does: the plate's own rule matches only the plate. */}
-        <SelectPrimitive.Icon class="metal-plate metal-bronze grid size-6 shrink-0 place-items-center rounded-sm group-disabled/trigger:brightness-80 group-disabled/trigger:saturate-30">
+        <SelectPrimitive.Icon class="stud size-6 group-disabled/trigger:brightness-80 group-disabled/trigger:saturate-30">
           <ChevronDown class="size-4" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
@@ -109,12 +116,19 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
         </SelectPrimitive.Description>
       </Show>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content class="lifted ground-dark texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-sable">
-          <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto py-1 outline-none" />
+        <SelectPrimitive.Content class={clothListClass}>
+          <SelectPrimitive.Listbox class={clothListboxClass} />
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive>
   );
 };
 
-export { listOptionClass, type SelectChoice, type SelectProps, Select };
+export {
+  clothListClass,
+  clothListboxClass,
+  listOptionClass,
+  type SelectChoice,
+  type SelectProps,
+  Select,
+};

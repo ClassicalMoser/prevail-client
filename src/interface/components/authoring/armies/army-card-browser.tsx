@@ -326,7 +326,7 @@ export const ArmyCardBrowser = (props: {
                   </p>
                 }
               >
-                <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+                <div class="scroll-pane">
                   <ArmyCardList
                     pane="browser"
                     cards={commandRows}
@@ -373,7 +373,7 @@ export const ArmyCardBrowser = (props: {
                 </p>
               }
             >
-              <div class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+              <div class="scroll-pane">
                 <ArmyCardList
                   pane="browser"
                   cards={unitRows}

@@ -32,7 +32,7 @@ export function BotVsBotHeader(props: {
     gameOutcomeDetail(props.outcome());
 
   return (
-    <header class="ground-dark texture-leather-30 edge-square flex shrink-0 flex-col bg-woad text-sm">
+    <header class="bar flex shrink-0 flex-col text-sm">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
         <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-muted-foreground">
           Bot vs bot

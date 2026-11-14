@@ -24,7 +24,7 @@ export function ArmiesPage(): JSX.Element {
   return (
     <main class="container mx-auto flex flex-col gap-6 p-4 py-8">
       <div>
-        <h1 class="font-display text-3xl tracking-wide text-minium">Armies</h1>
+        <h1 class="inscription">Armies</h1>
         <p class="record mt-2 rounded-sm px-3 py-1.5 text-sm text-muted-foreground">
           Owned armies for the authenticated player. The editor can check a
           draft against any mode. That check is not stored on the army.

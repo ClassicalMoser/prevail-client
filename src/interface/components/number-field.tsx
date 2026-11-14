@@ -75,8 +75,7 @@ const NumberField = (props: {
     }
   };
 
-  const stud =
-    'metal-plate metal-bronze grid size-6 shrink-0 place-items-center rounded-sm [&_svg]:size-3.5';
+  const stud = 'stud size-6 [&_svg]:size-3.5';
 
   return (
     <NumberFieldPrimitive
@@ -94,10 +93,7 @@ const NumberField = (props: {
       formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
     >
       <NumberFieldPrimitive.Label
-        class={cx(
-          'text-sm leading-none font-medium select-none',
-          props.hideLabel === true && 'sr-only',
-        )}
+        class={cx('field-label', props.hideLabel === true && 'sr-only')}
       >
         {props.label}
       </NumberFieldPrimitive.Label>

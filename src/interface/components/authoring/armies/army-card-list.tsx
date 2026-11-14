@@ -5,10 +5,7 @@ import type {
   UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import {
-  CardListCost,
-  CardListMarks,
-} from '@interface/components/card-browser/card-list-marks';
+import { CardListRow } from '@interface/components/card-browser/card-list-row';
 import type { PublishedCardKind } from '@interface/lib';
 import { createMemo, For, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -147,33 +144,22 @@ const ArmyCardList = (props: {
             });
           });
           return (
-            <li
-              ref={rememberRow}
-              class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-stretch ${pinned() ? 'bg-weld' : 'bg-leather'}`}
-            >
-              <button
-                type="button"
-                id={rowElementId({
-                  pane: props.pane,
-                  kind: card().kind,
-                  id: card().id,
-                })}
-                class="grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left"
-                aria-expanded={pinned()}
-                aria-controls={ARMY_PINNED_CARD_ID}
-                onClick={() => {
-                  props.onPin(card());
-                }}
-              >
-                <span class="sr-only">Pin this card at full size. </span>
-                <span class="truncate text-sm font-medium">{card().name}</span>
-                <CardListMarks marks={card().marks} />
-                <CardListCost marks={card().marks} />
-              </button>
-              <div class="flex shrink-0 items-center px-3 pb-3 @md:py-3 @md:pl-0">
-                {props.action(card)}
-              </div>
-            </li>
+            <CardListRow
+              name={card().name}
+              marks={card().marks}
+              pinned={pinned()}
+              controls={ARMY_PINNED_CARD_ID}
+              onPin={() => {
+                props.onPin(card());
+              }}
+              buttonId={rowElementId({
+                pane: props.pane,
+                kind: card().kind,
+                id: card().id,
+              })}
+              rowRef={rememberRow}
+              action={props.action(card)}
+            />
           );
         }}
       </For>

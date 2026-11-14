@@ -4,7 +4,7 @@ import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { PublishedCardFace } from '../authoring/published-card-face';
 import { Button } from '../button';
-import { CardListCost, CardListMarks } from './card-list-marks';
+import { CardListRow } from './card-list-row';
 
 /** The pinned card's panel, which a row's name button opens and closes. */
 const PINNED_CARD_ID = 'card-browser-pinned-card';
@@ -203,32 +203,17 @@ const CardList = (props: {
               nameButtons.set(card.id, element);
             };
             return (
-              <li
-                class={`raised ground-light texture-leather-30 flex w-full min-w-0 flex-col rounded-sm hover:brightness-105 @md:flex-row @md:items-stretch ${activeId() === card.id ? 'bg-weld' : 'bg-leather'}`}
-              >
-                <button
-                  type="button"
-                  ref={rememberName}
-                  class="grid min-h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-3 pr-3 pl-3 text-left"
-                  aria-expanded={activeId() === card.id}
-                  aria-controls={PINNED_CARD_ID}
-                  onClick={() => {
-                    pinCard(card.id);
-                  }}
-                >
-                  <span class="sr-only">Pin this card at full size. </span>
-                  <span class="truncate text-sm font-medium">{card.name}</span>
-                  <CardListMarks marks={card.marks} />
-                  <CardListCost marks={card.marks} />
-                </button>
-                <Show when={props.action}>
-                  {(action) => (
-                    <div class="flex shrink-0 items-center px-3 pb-3 @md:py-3 @md:pl-0">
-                      {action()(card)}
-                    </div>
-                  )}
-                </Show>
-              </li>
+              <CardListRow
+                name={card.name}
+                marks={card.marks}
+                pinned={activeId() === card.id}
+                controls={PINNED_CARD_ID}
+                onPin={() => {
+                  pinCard(card.id);
+                }}
+                buttonRef={rememberName}
+                action={props.action?.(card)}
+              />
             );
           }}
         </For>

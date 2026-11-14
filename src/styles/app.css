@@ -232,6 +232,36 @@
 }
 
 /*
+ * A stud: a small bronze fitting that works a control, such as the select's
+ * chevron or a number field's step. A fitting, not a plate, though it dulls
+ * like one when disabled. Size it where it is used.
+ */
+@utility stud {
+  @apply metal-plate metal-bronze grid shrink-0 place-items-center rounded-sm;
+}
+
+/* A bar: a band of woad-dyed hide across the play table, lettered light. */
+@utility bar {
+  @apply ground-dark texture-leather-30 edge-square;
+  background-color: var(--color-woad);
+}
+
+/* A page's title, cut into the plaster and filled with minium (MATERIALS.md Lettering). */
+@utility inscription {
+  @apply font-display text-3xl tracking-wide text-minium;
+}
+
+/* The name of a field, above or beside its control. */
+@utility field-label {
+  @apply text-sm leading-none font-medium select-none;
+}
+
+/* A region that scrolls inside a fixed-height column, without passing the scroll on to the page. */
+@utility scroll-pane {
+  @apply min-h-0 flex-1 overflow-y-auto overscroll-y-contain;
+}
+
+/*
  * A cut line, in place of a divider stroke. The wall facing away from the
  * light is in shade and the far wall is lit, a pixel each. On an edge it
  * is one lip of the stack, so it sits under a texture like any other.
