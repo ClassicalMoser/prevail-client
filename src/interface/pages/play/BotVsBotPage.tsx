@@ -60,7 +60,7 @@ export function BotVsBotPage(): JSX.Element {
       <Show
         when={table.placeholder()}
         fallback={
-          <div class="ground-dark texture-wood-7 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+          <div class="texture-wood-7 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
             <PlayTableFrame
               hands={() => true}
               farPiles={

@@ -713,8 +713,9 @@
   --color-plaster: oklch(0.91 0.01 85);
   /* Minium: the red painted into cut letters. An inscription's fill on plaster. */
   --color-minium: oklch(0.42 0.11 32);
-  /* Oiled wood, darkened with use. Furniture, never a page ground. Bare wood carries no lettering. */
-  --color-wood: oklch(0.38 0.055 55);
+  /* Scrubbed oak: a working table before stain and varnish, greyed and pale
+     with use, short of blond. Furniture, never a page ground. Bare wood carries no lettering. */
+  --color-wood: oklch(0.6 0.03 72);
   /* Iron-gall black, on hide or cloth, short of black: a dark ground with almost no hue. Light letters. */
   --color-sable: oklch(0.3 0.025 60);
   /* Undyed hide, pale: what stands in for parchment. Dark letters. */
