@@ -13,4 +13,4 @@ Read the human docs and follow them. This file is only a pointer.
 - [`TESTING.md`](./TESTING.md) — how a spec is written
 - [`AUDIT_PROCESS.md`](./AUDIT_PROCESS.md) — how an audit pass runs: marks, what it may change, commit order
 - [`src/AUDIT.md`](./src/AUDIT.md) — conventions audit; through `gameState`
-- [`ASSESSMENT-2026-11-11.md`](./ASSESSMENT-2026-11-11.md) — what is open now: marks, and what the next pass should walk
+- [`ASSESSMENT-2026-11-14.md`](./ASSESSMENT-2026-11-14.md) — what is open now: marks, and what the next pass should walk
