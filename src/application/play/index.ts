@@ -104,6 +104,7 @@ import {
   choiceInstruction,
   commitHint,
   routDiscardHint,
+  roundPhaseLabel,
   waitHint,
 } from '@hints';
 import {
@@ -115,6 +116,9 @@ import {
   playerSideChoices,
   cardStackAriaLabel,
   sideHandLabel,
+  botVsBotTableTitle,
+  routeDocumentTitle,
+  seatTableTitle,
 } from '@labels';
 import type { ArmyRowActionNames } from '@labels';
 import { connectionStatusLabel } from './labels/connectionStatusLabel';
@@ -204,6 +208,7 @@ export {
   choiceInstruction,
   commitHint,
   routDiscardHint,
+  roundPhaseLabel,
   waitHint,
   formatPressureChip,
   connectionStatusLabel,
@@ -224,4 +229,7 @@ export {
   type GridPosition,
   cardStackAriaLabel,
   sideHandLabel,
+  botVsBotTableTitle,
+  routeDocumentTitle,
+  seatTableTitle,
 };
