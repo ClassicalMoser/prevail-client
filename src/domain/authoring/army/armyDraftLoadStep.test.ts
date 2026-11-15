@@ -73,6 +73,21 @@ describe('armyDraftLoadStep function', () => {
     expect(armyDraftLoadStep(switching)).toStrictEqual({ kind: 'wait' });
   }, 1000);
 
+  it('keeps the author’s edits when a refetch of the open army fails', () => {
+    expect.hasAssertions();
+
+    // The draft was seeded from army "a"; a refetch on focus then failed,
+    // and the query still holds the copy it had.
+    const refetchFailed = {
+      ...settledLoad,
+      hydratedId: 'a',
+      hasDraft: true,
+      failed: true,
+    };
+
+    expect(armyDraftLoadStep(refetchFailed)).toStrictEqual({ kind: 'keep' });
+  }, 1000);
+
   it('says the army could not be loaded when its first fetch fails', () => {
     expect.hasAssertions();
 

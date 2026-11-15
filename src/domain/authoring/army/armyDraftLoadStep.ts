@@ -74,8 +74,10 @@ function armyDraftLoadStep(inputs: ArmyDraftLoadInputs): ArmyDraftLoadStep {
     return waiting;
   }
 
-  // The fetch failed and there is nothing of this army to show.
-  if (failed) {
+  // The fetch failed. A draft of this army stands, since what the author
+  // edited is theirs and the cache keeps the copy it had; only an army never
+  // seeded has nothing to show.
+  if (failed && !editingThisArmy) {
     const fault: ArmyDraftLoadStep = { kind: 'failed' };
     // The caller says the army could not be loaded.
     return fault;

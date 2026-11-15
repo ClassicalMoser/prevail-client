@@ -181,7 +181,7 @@ function useArmyEditor(
       return;
     }
 
-    // TODO(wrong): this branch does not check `hydratedId`, so a background refetch that fails (the client refetches on focus by default) drops the draft the player is editing and shows "could not be loaded". Settle by keeping the draft when `hydratedId() === id`, and showing the failure beside it.
+    // The army could not be loaded, and no draft of it was open.
     if (step.kind === 'failed') {
       setDraft(undefined);
       setLoadErrorMessage(
