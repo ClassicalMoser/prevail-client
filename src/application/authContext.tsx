@@ -43,10 +43,14 @@ interface AuthViewModel {
   authUser: () => AuthState['authUser'];
   /** A token for a server call; undefined means signed out. */
   getAccessToken: AuthPort['getAccessToken'];
-  /** Start the interactive sign-in. */
-  login: AuthPort['login'];
-  /** End the session. */
-  logout: AuthPort['logout'];
+  /**
+   * Start the interactive sign-in. Never rejects: a failure to start it is in
+   * the session's `fault`, which the port records, so a click handler may pass
+   * this straight to `onClick`.
+   */
+  login: () => Promise<void>;
+  /** End the session. Never rejects, for the reason `login` does not. */
+  logout: () => Promise<void>;
 }
 
 /**
@@ -73,6 +77,17 @@ const useAuth = (): AuthViewModel => {
     onCleanup(unsubscribe);
   });
 
+  // A sign-in or sign-out the port could not start has already put its fault in
+  // the port's state. This is where the browser's click lands, so the rejection
+  // ends here and does not become an unhandled one.
+  async function settleRedirect(start: Promise<void>): Promise<void> {
+    try {
+      await start;
+    } catch {
+      // The fault is in `AuthState.fault`; there is nothing more to do here.
+    }
+  }
+
   // The caller gets accessors over the signal, and the port's own sign-in,
   // sign-out and token calls bound so they keep their meaning when passed on.
   return {
@@ -80,8 +95,8 @@ const useAuth = (): AuthViewModel => {
     isLoading: () => state().isLoading,
     authUser: () => state().authUser,
     getAccessToken: port.getAccessToken.bind(port),
-    login: port.login.bind(port),
-    logout: port.logout.bind(port),
+    login: () => settleRedirect(port.login()),
+    logout: () => settleRedirect(port.logout()),
   };
 };
 

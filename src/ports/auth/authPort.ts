@@ -63,10 +63,16 @@ interface AuthPort {
    * the token could not be got for any other reason. See {@link AccessTokenGetter}.
    */
   getAccessToken: AccessTokenGetter;
-  /** Start the interactive login. */
-  login: () => void;
-  /** End the session. */
-  logout: () => void;
+  /**
+   * Start the interactive login. Resolves once the browser is sent to Auth0;
+   * rejects if it could not be, and then `AuthState.fault` says so too.
+   */
+  login: () => Promise<void>;
+  /**
+   * End the session. Resolves once the browser is sent back; rejects if it could
+   * not be, and then `AuthState.fault` says so too.
+   */
+  logout: () => Promise<void>;
 }
 
 export type { AuthUser, AuthState, AccessTokenGetter, AuthPort };

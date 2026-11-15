@@ -49,9 +49,11 @@ function createFakeAuthPort(initial: AuthState = SIGNED_IN): FakeAuthPort {
     getAccessToken: () => Promise.resolve(session.token),
     login: () => {
       session.logins += 1;
+      return Promise.resolve();
     },
     logout: () => {
       session.logouts += 1;
+      return Promise.resolve();
     },
   };
 

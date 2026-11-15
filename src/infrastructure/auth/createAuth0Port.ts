@@ -203,20 +203,31 @@ export async function createAuth0Port(): Promise<AuthPort> {
       return cachedTokenRequest;
     },
 
-    // Sends the browser to Auth0; the person returns to this page.
-    // TODO(wrong): the promise from `loginWithRedirect` is dropped, so a failure to start the redirect is an unhandled rejection the player never sees. What would settle it: `login` returns the promise, or the fault becomes state.
-    login(): void {
-      client.loginWithRedirect({
-        appState: { targetUrl: globalThis.location.pathname },
-      });
+    // Sends the browser to Auth0; the person returns to this page. A failure to
+    // start the redirect is put in the state, where a page can say it, and
+    // rejects, so the caller that clicked knows too.
+    async login(): Promise<void> {
+      try {
+        await client.loginWithRedirect({
+          appState: { targetUrl: globalThis.location.pathname },
+        });
+      } catch (error) {
+        setState({ ...state, fault: authFaultMessage(error) });
+        throw error;
+      }
     },
 
-    // Ends the session at Auth0 and returns the browser to the app's root.
-    // TODO(wrong): the promise from `logout` is dropped, as `login` drops its own.
-    logout(): void {
-      client.logout({
-        logoutParams: { returnTo: globalThis.location.origin },
-      });
+    // Ends the session at Auth0 and returns the browser to the app's root. A
+    // failure is reported as `login`'s is.
+    async logout(): Promise<void> {
+      try {
+        await client.logout({
+          logoutParams: { returnTo: globalThis.location.origin },
+        });
+      } catch (error) {
+        setState({ ...state, fault: authFaultMessage(error) });
+        throw error;
+      }
     },
   };
 }
