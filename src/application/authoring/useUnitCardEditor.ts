@@ -33,5 +33,7 @@ const unitCardKind: CardEditorKind<UnitType> = {
 export function useUnitCardEditor(
   cardId: Accessor<string | undefined>,
 ): CardEditor<UnitType> {
+  // The caller gets the shared editor, set up with the unit card's catalog,
+  // schema, blank draft and words. Its state is the editor's own.
   return useCardEditor(unitCardKind, cardId);
 }

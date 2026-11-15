@@ -33,5 +33,7 @@ const commandCardKind: CardEditorKind<CommandCard> = {
 export function useCommandCardEditor(
   cardId: Accessor<string | undefined>,
 ): CardEditor<CommandCard> {
+  // The caller gets the shared editor, set up with the command card's
+  // catalog, schema, blank draft and words. Its state is the editor's own.
   return useCardEditor(commandCardKind, cardId);
 }
