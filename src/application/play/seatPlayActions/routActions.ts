@@ -1,6 +1,5 @@
 import { toggleRoutDiscardCard } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
-import { unlockDraft } from './unlockDraft';
 
 /**
  * The handler for picking a hand card to pay a rout's Morale (§9.3.2). The last
@@ -11,8 +10,6 @@ export function createRoutActions(deps: SeatPlayActionsDeps): {
 } {
   return {
     onToggleRoutCard: (cardId) => {
-      // TODO(wrong): `unlockDraft` clears `pending` before the click is read, and the board is not disabled while a choice is pending, so a second click on a one-click choice passes the `pending` guard in `submitPlayerChoice` and sends the choice twice. Settle by releasing only when the click changes the draft, or by disabling the board while `choicePending`.
-      unlockDraft(deps);
       const options = deps.legalOptions();
 
       // TODO(wrong): a soft guard behind a gate another layer owns. `activateHandCard` routes here only under a rout-discard choice, which has options. Settle by throwing.

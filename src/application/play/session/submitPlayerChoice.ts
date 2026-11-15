@@ -25,7 +25,6 @@ function submitPlayerChoice(
   choice: PlayerChoiceEvent,
 ): void {
   // One choice at a time: the server answers each before the seat sends the next.
-  // TODO(wrong): this guard is defeated by `unlockDraft`, which clears `pending` on every board click before the click reaches `submit`. See the TODO(wrong) in `boardActions`.
   if (deps.submission.pending()) {
     return;
   }

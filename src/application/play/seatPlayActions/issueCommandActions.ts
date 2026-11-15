@@ -5,7 +5,6 @@ import {
   selectIssueCommand,
 } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
-import { unlockDraft } from './unlockDraft';
 
 /**
  * The handlers for issuing a command (§4.3.1): pick which offered command to
@@ -18,8 +17,6 @@ export function createIssueCommandActions(deps: SeatPlayActionsDeps): {
 } {
   return {
     onSelectIssueCommand: (index) => {
-      // TODO(wrong): `unlockDraft` clears `pending` before the click is read, and the board is not disabled while a choice is pending, so a second click on a one-click choice passes the `pending` guard in `submitPlayerChoice` and sends the choice twice. Settle by releasing only when the click changes the draft, or by disabling the board while `choicePending`.
-      unlockDraft(deps);
       const options = deps.legalOptions();
       const state = deps.gameState();
 

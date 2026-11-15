@@ -27,7 +27,6 @@ Choices staged, then confirmed
 The draft and the rejection
 
 - `createDraftActions` — `onUndo`, `onResetSelection`, `onRetryLastChoice`, `clearRejection`
-- `unlockDraft` — a click on the draft stops the seat waiting on the last choice
 
 ## What stays out
 

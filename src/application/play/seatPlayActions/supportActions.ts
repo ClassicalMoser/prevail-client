@@ -4,7 +4,6 @@ import {
   selectAssignUnitSupportCard,
 } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
-import { unlockDraft } from './unlockDraft';
 
 /**
  * The handlers for the unit support assignment (§10.4.4): pick which category
@@ -33,8 +32,6 @@ export function createSupportActions(deps: SeatPlayActionsDeps): {
       }
     },
     onSelectAssignUnitSupportCard: (card) => {
-      // TODO(wrong): `unlockDraft` clears `pending` before the click is read, and the board is not disabled while a choice is pending, so a second click on a one-click choice passes the `pending` guard in `submitPlayerChoice` and sends the choice twice. Settle by releasing only when the click changes the draft, or by disabling the board while `choicePending`.
-      unlockDraft(deps);
       const options = deps.legalOptions();
 
       // TODO(wrong): a soft guard behind a gate another layer owns. Category buttons and hand clicks route here only under an assignment choice, which has options. Settle by throwing.

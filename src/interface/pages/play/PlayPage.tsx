@@ -40,7 +40,6 @@ import { PlayTableFrame } from './table/PlayTableFrame';
 // route `/admin/play/$gameId/$side`. It reads `core.game` (the shared snapshot
 // projections) and the seat session, and hands accessors down.
 // TODO(composition): the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
-// TODO(wrong): the board is disabled only when the game is finished (`gameFinished()`), never while a choice is pending, so a second click on a one-click choice is sent twice; this is the other half of the double-submit in `seatPlayActions`.
 // TODO(wrong): play has no live region, so the phase and turn, the opponent's move, a rejection, a stream fault and the outcome are not announced (UI.md ARIA: one polite live region owned by the page; WCAG 4.1.3 status messages).
 // TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
 // TODO(wrong): Escape does nothing here; UI.md Input says Escape cancels a staged selection.
@@ -79,6 +78,11 @@ export function PlayPage(): JSX.Element {
           const gameFinished = createMemo(
             () => core.game.outcome().status !== 'ongoing',
           );
+
+          // The board takes no clicks when the game is over or while the
+          // seat waits for the server's answer to the choice it sent.
+          const boardHeld = (): boolean =>
+            gameFinished() || session.choicePending();
 
           // Whether the hand is live is a fact about the open choice, read
           // once here.
@@ -169,11 +173,14 @@ export function PlayPage(): JSX.Element {
                       onMovePlaybackDone={session.onMovePlaybackDone}
                       // A finished board takes no clicks, facings or previews;
                       // the handlers are withdrawn, not the board hidden.
+                      // While a choice is on its way to the server the board
+                      // takes no clicks either, as the hand and the rail do,
+                      // so a second click cannot send the choice again.
                       onCellClick={
-                        gameFinished() ? undefined : session.onCellClick
+                        boardHeld() ? undefined : session.onCellClick
                       }
                       onFacingClick={
-                        gameFinished() ? undefined : session.onFacingClick
+                        boardHeld() ? undefined : session.onFacingClick
                       }
                       onMovePreview={
                         gameFinished() ? undefined : session.onMovePreview
