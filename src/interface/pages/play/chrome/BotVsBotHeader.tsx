@@ -39,7 +39,7 @@ export function BotVsBotHeader(props: {
         </span>
         <p class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           <Show when={props.hasGame()}>
-            <span class="caps tracking-wide text-foreground">
+            <span class="heading tracking-wide text-foreground">
               R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
               {' · '}
             </span>

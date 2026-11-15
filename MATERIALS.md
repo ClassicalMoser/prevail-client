@@ -78,7 +78,7 @@ How a letter was made decides where it may go.
 - On a card row the name and the command are both rubricated in minium; the typeface tells them apart, Cinzel for the name and Ysabeau a step larger, at medium, for the command
 - Lettering takes the colour of an ink or a pigment, never a dye: iron-gall and carbon black for writing, minium for rubrics and inscriptions. A dye colours cloth and hide, not letters
   - Ysabeau Office: the page's face, everything read, every value a reader writes or chooses. Its figures are lining and tabular, so values line up. Never a heading, and never heavier than medium: set large or bold it turns cartoonish. Counts and figures, a tag's number included, are Ysabeau at medium
-  - Pagella, regular only (its bold is heavy and its bold figures worse): the form's own words, its labels, legends, and hints, set apart from the values in Ysabeau; and its true small caps (`caps`) for headers: a section's title, a table's column headings, a lead word
+  - Pagella, regular only (its bold is heavy and its bold figures worse): the form's own words, its labels, legends, and hints, set apart from the values in Ysabeau; and headers (`heading`): a section's title, a table's column headings, a lead word. Plain, not small caps, which crowded Cinzel's look
 - Centred, tracked text takes an indent equal to its letter-spacing, which otherwise trails after the last letter
 - Light letters on a dark ground look heavier than dark letters on a light one. Dark letters on silver and gold take a hairline stroke in their own colour; Cinzel has no heavier cut
 

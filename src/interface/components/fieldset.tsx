@@ -72,7 +72,9 @@ const FormSection = (props: {
       )}
     >
       <legend class={legendClass}>
-        <h2 class="caps text-base leading-normal font-medium">{props.title}</h2>
+        <h2 class="heading text-base leading-normal font-medium">
+          {props.title}
+        </h2>
       </legend>
       <Show when={props.description !== undefined}>
         <p

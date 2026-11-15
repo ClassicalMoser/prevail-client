@@ -589,14 +589,12 @@
 }
 
 /*
- * Small lettering: Pagella in its true small caps. Cinzel holds up on an
- * inscription and on a plate's few words at size; below about 0.8rem, or
- * in anything read rather than glanced at, it costs legibility.
+ * A header in Pagella: a section's title, a table's column headings, a lead
+ * word. Plain, not small caps, which only crowded Cinzel's look; Pagella's
+ * serif already sets it apart from the Ysabeau it heads.
  */
-@utility caps {
+@utility heading {
   font-family: var(--font-body);
-  font-variant-caps: small-caps;
-  letter-spacing: 0.04em;
 }
 
 @font-face {
@@ -662,8 +660,8 @@
   --font-body: 'Pagella', serif;
   /*
    * The page's face is Ysabeau (font-sans), for everything read. Cinzel
-   * letters titles, names, plates, and tabs (font-display); Pagella is kept
-   * for its true small caps, the headers (caps).
+   * letters titles, names, plates, and tabs (font-display); Pagella sets the
+   * headers (heading) and a form's labels.
    */
   --default-font-family: var(--font-sans);
   /*
@@ -832,7 +830,7 @@
   /*
    * Ysabeau is for what is read and what is written; set as a heading, or
    * bold, it turns cartoonish. A heading or a group's name is Pagella unless
-   * it is lettered in Cinzel or small caps.
+   * it is lettered in Cinzel.
    */
   /*
    * Scrollbars take the material's colour where the browser allows it

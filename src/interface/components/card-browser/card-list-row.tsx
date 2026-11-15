@@ -186,7 +186,7 @@ const CardRows = (props: {
     >
       <div
         aria-hidden="true"
-        class="caps hidden items-end px-3 text-xs text-muted-foreground @wide:col-span-full @wide:grid @wide:grid-cols-subgrid"
+        class="heading hidden items-end px-3 text-xs text-muted-foreground @wide:col-span-full @wide:grid @wide:grid-cols-subgrid"
       >
         <span class="col-[1/-2] grid grid-cols-subgrid items-end">
           {headings[props.kind]()}

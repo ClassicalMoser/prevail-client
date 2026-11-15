@@ -32,7 +32,7 @@ export const FaceDownCardThumb = (props: {
         <span
           class={
             props.size === 'inPlay'
-              ? 'caps text-sm tracking-widest text-foreground'
+              ? 'heading text-sm tracking-widest text-foreground'
               : 'text-foreground text-[0.6rem] tracking-wide uppercase'
           }
         >

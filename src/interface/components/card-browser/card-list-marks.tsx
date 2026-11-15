@@ -61,7 +61,7 @@ const Lead = (props: {
 }): JSX.Element => (
   <span
     aria-hidden="true"
-    class="caps text-xs text-muted-foreground @wide:hidden"
+    class="heading text-xs text-muted-foreground @wide:hidden"
   >
     {marksIn(props.marks, props.group).length > 0
       ? (cardListHeading(props.group).lead ?? '')
