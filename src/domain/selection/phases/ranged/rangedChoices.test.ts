@@ -17,10 +17,12 @@ const placed = (
   placement: { coordinate, facing: 'north' },
 });
 
+// Two cells in one column; the tests only name the units and read their cells,
+// so range and arc are not tested.
 const shooter = placed('black', 'E-5');
 const target = placed('white', 'C-5');
 
-describe('ranged choices', () => {
+describe('handleChooseShooterCellClick and initialRangedSelection functions', () => {
   it('names the clicked unit as the one to fire', () => {
     expect.hasAssertions();
     const options: Extract<

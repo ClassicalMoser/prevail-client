@@ -24,6 +24,8 @@ const blackEquites = (coordinate: Coordinate): UnitWithPlacement => ({
   placement: { coordinate, facing: 'north' },
 });
 
+// One unit on one cell stands in for the whole army: each case reads only
+// whether a cell holds an ordered unit.
 const origin: Coordinate = 'E-5';
 const unit = blackEquites(origin);
 
@@ -36,6 +38,9 @@ const chooseOptions: Extract<
   moveUnits: { player: 'black', units: [unit] },
 };
 
+// Two paths reach E-4 facing north (a plain step, and a longer one that turns
+// and turns back), and one turns on the spot. The cheaper of the first two must
+// win (§5.1, §5.2).
 const moves: MoveResult[] = [
   {
     placement: { coordinate: 'E-4', facing: 'north' },
@@ -67,7 +72,7 @@ const moveOptions: Extract<
   moves,
 };
 
-describe('choosing the unit to move', () => {
+describe('applyChooseMovingUnitHighlights and handleChooseMovingUnitCellClick functions', () => {
   it('marks every ordered unit that may move', () => {
     expect.hasAssertions();
     const draft = emptyHighlightDraft();
@@ -103,7 +108,7 @@ describe('choosing the unit to move', () => {
   }, 1000);
 });
 
-describe('moving the named unit', () => {
+describe('applyMoveUnitHighlights and handleMoveUnitFacingClick functions', () => {
   it('shows facing arrows on every ending without cell chrome', () => {
     expect.hasAssertions();
     const draft = emptyHighlightDraft();
@@ -146,6 +151,8 @@ describe('moving the named unit', () => {
   }, 1000);
 });
 
+// The state is the engine's empty board with one commander set on a space,
+// since the factory places none.
 function withCommanderAt(state: GameState, coordinate: Coordinate): GameState {
   const space = state.boardState.board[coordinate];
   if (space === undefined) {
@@ -163,7 +170,7 @@ function withCommanderAt(state: GameState, coordinate: Coordinate): GameState {
   };
 }
 
-describe('bringing the commander', () => {
+describe('handleMoveUnitFacingClick, toggleBringCommander and commanderWithMovingUnit functions', () => {
   it('rides along only when the player chose to bring it', () => {
     expect.hasAssertions();
     const result = handleMoveUnitFacingClick({
@@ -197,6 +204,7 @@ describe('bringing the commander', () => {
 
   it('offers the choice only when the commander stands in the unit space', () => {
     expect.hasAssertions();
+    // A mini board suffices: only the moving unit's own space is read.
     const empty = createEmptyGameState('mini');
     const withCommander = withCommanderAt(empty, origin);
 

@@ -10,10 +10,13 @@ type IssueOptions = Extract<
   { choiceType: 'issueCommand' }
 >;
 
-describe('offered issue command', () => {
+describe('ensureIssueSelection function', () => {
   it('takes the first remaining command when several slots are the same offer', () => {
     expect.hasAssertions();
     const command = tempCommandCards[0].command;
+    // The second slot is a copy of the first: the remaining slots are one offer
+    // (§4.3.3), so the first is the one taken. Identity is compared, so the
+    // copy cannot be mistaken for it.
     const options = {
       choiceType: 'issueCommand',
       issueCommands: {
@@ -21,6 +24,8 @@ describe('offered issue command', () => {
         commands: [command, { ...command }],
       },
     } as unknown as IssueOptions; // Only issueCommands is read.
+    // An empty board is enough: the test reads only the chosen command, not the
+    // cells lit for it.
     const selection = ensureIssueSelection(
       options,
       initialIssueCommandSelection(),
@@ -33,6 +38,7 @@ describe('offered issue command', () => {
   it('keeps a command that is already staged', () => {
     expect.hasAssertions();
     const command = tempCommandCards[0].command;
+    // A second command that differs from the staged one, so a swap would show.
     const other = tempCommandCards[1].command;
     const options = {
       choiceType: 'issueCommand',
@@ -48,6 +54,8 @@ describe('offered issue command', () => {
       lineStart: undefined,
       legalUnitCoordinates: [],
     };
+    // The player's chosen command is kept even though the offer lists another
+    // first.
     const selection = ensureIssueSelection(
       options,
       staged,
