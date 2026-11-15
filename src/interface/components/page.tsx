@@ -11,10 +11,14 @@ import { buttonVariants } from './button';
  * table or the army builder, lays out its own `<main>`.
  */
 const Page = (props: {
+  /** `narrow` for a page that is a single form. */
   width?: 'default' | 'narrow';
+  /** Extra classes for the column. */
   class?: string;
+  /** The page's content. */
   children: JSX.Element;
 }): JSX.Element => (
+  // The one `<main>` of the page, so a screen reader can jump to it.
   <main
     class={cx(
       'page-column flex flex-col gap-6 p-4 py-8',
@@ -33,8 +37,11 @@ const Page = (props: {
  * The actions move under the title when the header is narrow.
  */
 const PageHeader = (props: {
+  /** The page's h1. */
   title: string;
+  /** A line under the title, set on a record. */
   lede?: string;
+  /** The page's actions, at the end of the title's row. */
   actions?: JSX.Element;
 }): JSX.Element => (
   <div class="@container">
@@ -61,9 +68,12 @@ const PageHeader = (props: {
 
 /** Back to the page a sub-page belongs to: a bronze plate, its arrow hidden from assistive technology. */
 const BackLink = (props: {
+  /** The page to return to. */
   to: LinkProps['to'];
+  /** The words on the plate; the arrow is added. */
   label: string;
 }): JSX.Element => (
+  // A link, since it goes to a page, drawn as a plate to match the actions.
   <Link to={props.to} class={buttonVariants({ variant: 'bronze', size: 'sm' })}>
     <span aria-hidden="true">←</span> {props.label}
   </Link>
@@ -77,10 +87,13 @@ const BackLink = (props: {
  * cloth lie on wood, the less lasting on the more.
  */
 const TableTop = (props: {
+  /** Extra classes for the board, such as its height. */
   class?: string;
+  /** What lies on the table. */
   children: JSX.Element;
 }): JSX.Element => (
   <div
+    // `rounded-xl` is a soft corner; see the mark on `Card`.
     class={cx(
       'raised texture-wood-15 rounded-xl bg-wood p-3 sm:p-4',
       props.class,

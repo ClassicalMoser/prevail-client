@@ -13,18 +13,27 @@ import type { JSX } from 'solid-js';
  * (UI.md Layout).
  */
 function markClass(role: CardListRole): string {
+  // Initiative is a tag of madder cloth: it is the house colour and a figure
+  // the player compares down the list.
   if (role === 'initiative') {
     return 'raised ground-dark texture-fabric-7 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-madder px-1.5 font-medium text-sm tabular-nums';
   }
+  // The command is rubricated, as an instruction in a manuscript was.
   if (role === 'order') {
     return 'text-base font-medium text-minium';
   }
+
+  // A phrase is quiet, so the name and the command lead.
   if (role === 'detail') {
     return 'text-muted-foreground text-sm';
   }
+
+  // Cost is a figure in full ink: it is what an army spends.
   if (role === 'cost') {
     return 'text-sm font-medium tabular-nums';
   }
+
+  // Stats and commits: muted figures beside their icons.
   return 'text-muted-foreground inline-flex shrink-0 items-center gap-1 text-sm tabular-nums';
 }
 
@@ -33,6 +42,8 @@ const MarkView = (props: { mark: CardListMark }): JSX.Element => {
   const src = (): string | undefined => markIconSrc(props.mark.icon);
   return (
     <span class={markClass(props.mark.role)}>
+      {/* The label carries the whole fact for a screen reader ("Attack 3"), */}
+      {/* so the icon and the figure are hidden from it and not read twice. */}
       <span class="sr-only">{props.mark.label}</span>
       <Show when={src()}>
         {(icon) => <img src={icon()} alt="" class="size-4 object-contain" />}
@@ -56,9 +67,13 @@ const marksIn = (
  * themselves. The marks' labels already say it to assistive technology.
  */
 const Lead = (props: {
+  /** The row's marks. */
   marks: readonly CardListMark[];
+  /** The group whose lead word to show. */
   group: CardListGroup;
 }): JSX.Element => (
+  // Hidden from assistive technology: the marks' labels already say it. A
+  // group with no marks shows no lead, so an empty cell stays empty.
   <span
     aria-hidden="true"
     class="heading text-xs text-muted-foreground @wide:hidden"
@@ -71,8 +86,11 @@ const Lead = (props: {
 
 /** A group of figures or icons, side by side after its lead. */
 const FiguresCell = (props: {
+  /** The row's marks. */
   marks: readonly CardListMark[];
+  /** The group this cell shows. */
   group: CardListGroup;
+  /** Placement classes from the row's layout. */
   class?: string;
 }): JSX.Element => (
   <span class={`flex min-w-0 items-center gap-1.5 ${props.class ?? ''}`}>
@@ -92,9 +110,13 @@ const FiguresCell = (props: {
  * together with a separator, never both.
  */
 const PhraseCell = (props: {
+  /** The row's marks. */
   marks: readonly CardListMark[];
+  /** The group this cell shows. */
   group: CardListGroup;
 }): JSX.Element => {
+  // A command and what it changes are one group but two lines: each mark
+  // says which line it is on, and the lines are shown in that order.
   const lines = (): CardListMark[][] => {
     const byLine = new Map<number, CardListMark[]>();
     for (const mark of marksIn(props.marks, props.group)) {
@@ -112,6 +134,8 @@ const PhraseCell = (props: {
         <For each={lines()}>
           {(line, index) => (
             <>
+              {/* Below wide the lines run together, so a dot divides them; */}
+              {/* from wide each has its own line and the dot is hidden. */}
               <Show when={index() > 0}>
                 <span
                   aria-hidden="true"
@@ -132,6 +156,8 @@ const PhraseCell = (props: {
 };
 
 /** A unit's traits, under or beside its name, smaller and muted: subordinate to it. */
+// The trait text is hidden from a screen reader and its label read instead,
+// so "Traits: Heavy, Shock" is one phrase, not a run of words.
 const TraitsLine = (props: { marks: readonly CardListMark[] }): JSX.Element => (
   <For each={marksIn(props.marks, 'traits')}>
     {(mark) => (
@@ -149,7 +175,9 @@ const TraitsLine = (props: { marks: readonly CardListMark[] }): JSX.Element => (
  * they sit is the row's layout.
  */
 const StatCells = (props: {
+  /** The row's marks. */
   marks: readonly CardListMark[];
+  /** Which four of the eight stats to show. */
   half: 'first' | 'second';
 }): JSX.Element => (
   <For

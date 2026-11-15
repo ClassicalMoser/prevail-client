@@ -12,14 +12,18 @@ import { Button, buttonVariants } from '../button';
  * a select's list opens as its own layer over it, and the panel stays open.
  */
 const BrowseFilterMenu = (props: {
+  /** The filters now in force, in words; empty when none narrows the list. */
   labels: Accessor<readonly string[]>;
   /** The sort's select, at the bar's end. */
   sort: JSX.Element;
   /** Opens every filter, keeping the sort. */
   onClear: () => void;
+  /** The filters' controls, which fill the panel. */
   children: JSX.Element;
 }): JSX.Element => (
   <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
+    {/* A popover, so the filters can be reached by keyboard and closed by */}
+    {/* Escape, and the bar stays one line. */}
     <Popover>
       <Popover.Trigger
         type="button"
@@ -28,6 +32,9 @@ const BrowseFilterMenu = (props: {
         Filters
       </Popover.Trigger>
       <Popover.Portal>
+        {/* The panel is pale leather because its labels are read */}
+        {/* (MATERIALS); `ground-light` sets dark inks on it though the bar */}
+        {/* is dark. */}
         <Popover.Content
           aria-label="Filters"
           class="lifted ground-light texture-leather-30 z-50 w-64 rounded-sm bg-leather p-4"
@@ -40,6 +47,8 @@ const BrowseFilterMenu = (props: {
                 type="button"
                 variant="bronze"
                 size="sm"
+                // `aria-disabled`, not `disabled`: see the note above the
+                // button. The click is ignored while there is nothing to clear.
                 aria-disabled={props.labels().length === 0}
                 onClick={() => {
                   if (props.labels().length > 0) {

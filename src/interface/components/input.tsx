@@ -5,6 +5,11 @@ import { cx } from '@interface/lib';
 /** Text input: a well cut into the surface it sits on. */
 type InputProps = ComponentProps<'input'>;
 
+/**
+ * A text field the player types into. Used inside `FormField` and the card
+ * and army forms; it reads `class` and passes the rest (value, onInput, id)
+ * to the native input, so the label and the browser's own behaviour stay.
+ */
 const Input = (props: InputProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 

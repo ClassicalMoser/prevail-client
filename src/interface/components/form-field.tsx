@@ -12,10 +12,13 @@ const fieldDescriptionId = (controlId: string): string =>
  * with a hint points at it with aria-describedby, by `fieldDescriptionId`.
  */
 const FormField = (props: {
+  /** The field's name, as the player reads it. */
   label: string;
   /** The control's id. The label names it, and the hint's id is built from it. */
   for: string;
+  /** A hint under the control, outside its name. */
   description?: string;
+  /** The control the label names. */
   children: JSX.Element;
 }): JSX.Element => (
   <div class="flex flex-col gap-2">

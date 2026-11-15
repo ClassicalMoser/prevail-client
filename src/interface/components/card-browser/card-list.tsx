@@ -11,10 +11,15 @@ const PINNED_CARD_ID = 'card-browser-pinned-card';
 
 /** One card in the browser's list: what the row shows and what pinning opens. */
 interface CardListItem {
+  /** The card's id, which names its published face. */
   id: string;
+  /** The card's name, shown on the row and over the pinned face. */
   name: string;
+  /** The published version whose face is shown when pinned. */
   version: string;
+  /** The quiet caption for the card, from application. */
   detail: string;
+  /** The row's facts, as application built them. */
   marks: readonly CardListMark[];
 }
 
@@ -24,9 +29,14 @@ function focusCardName(
   id: string,
 ): void {
   const name = buttons.get(id);
+
+  // The row has left the list, so there is nowhere to put focus.
   if (name === undefined) {
     return;
   }
+
+  // Focus returns to where the player started, so a keyboard user is not
+  // left at the top of the page.
   name.focus();
 }
 
@@ -37,9 +47,13 @@ function focusCardName(
  */
 function listenForEscape(dismiss: () => void): () => void {
   const onKey = (event: KeyboardEvent): void => {
+    // Only a plain Escape that nothing else handled closes the card.
     if (event.key !== 'Escape' || event.defaultPrevented) {
       return;
     }
+
+    // A select list or panel open above is the top layer, so Escape closes
+    // that and the card stays pinned.
     const inLayer =
       event.target instanceof Element &&
       event.target.closest('[role="dialog"], [role="listbox"]') !== null;
@@ -48,6 +62,9 @@ function listenForEscape(dismiss: () => void): () => void {
     }
     dismiss();
   };
+
+  // On the window, since focus may be anywhere in the page when Escape is
+  // pressed. The caller removes it when the card closes.
   globalThis.addEventListener('keydown', onKey);
   const stop = (): void => {
     globalThis.removeEventListener('keydown', onKey);
@@ -63,10 +80,16 @@ function listenForEscape(dismiss: () => void): () => void {
  * One card is pinned at a time. The pinned row is marked, including its action.
  */
 const CardList = (props: {
+  /** The cards to list, or undefined while they load. */
   cards: Accessor<readonly CardListItem[] | undefined>;
+  /** Which kind of card, which decides the row's layout. */
   kind: PublishedCardKind;
+  /** A control for the row's end, such as Add to army; owned by the page. */
   action?: (card: CardListItem) => JSX.Element;
 }): JSX.Element => {
+  // Mounted by `CardBrowserPage` and the army card browser. The one signal
+  // here is the pinned card's id, owned and written by this list alone; it
+  // lives as long as the list, and the cards stay the page's.
   const [activeId, setActiveId] = createSignal<string | undefined>();
   const nameButtons = new Map<string, HTMLElement>();
   let dismissWatch: (() => void) | undefined = undefined;
@@ -77,6 +100,8 @@ const CardList = (props: {
     dismissWatch = undefined;
   };
 
+  // Close from the Close button: focus goes back to the card's name, since the
+  // button that held it is leaving.
   const clearActive = (): void => {
     const id = activeId();
     setActiveId(undefined);
@@ -108,6 +133,9 @@ const CardList = (props: {
 
   // Drop the face when this list no longer contains it, and listen for
   // Escape only while a face is open.
+  // This effect keeps two outside things in step with the pinned card: the
+  // window's Escape listener, and the list itself (a filter can remove the
+  // pinned row). A memo would not do, since both are things to start and stop.
   createEffect(() => {
     const id = activeId();
     if (id === undefined) {
@@ -140,6 +168,7 @@ const CardList = (props: {
   };
 
   const pinCard = (id: string): void => {
+    // Pressing the pinned card's name again closes it.
     if (activeId() === id) {
       setActiveId(undefined);
       clearWatch();
@@ -147,6 +176,9 @@ const CardList = (props: {
     }
     setActiveId(id);
     watchEscape();
+
+    // The face opens above the rows, so it is scrolled into view only after
+    // it exists, or a long list would leave it off screen.
     // The face mounts above the rows in this update.
     queueMicrotask(() => {
       activeFace?.scrollIntoView({ block: 'nearest' });
@@ -159,6 +191,8 @@ const CardList = (props: {
         The face is stacked on the list, never beside it.
         A side column took width away from every row the moment a card was pinned.
       */}
+      {/* An aside named "Pinned card", so a screen reader can find it; the */}
+      {/* rows' name buttons say they control it. */}
       <Show when={activeCard()}>
         {(card) => (
           <aside
@@ -169,6 +203,8 @@ const CardList = (props: {
             aria-label="Pinned card"
             class="flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden"
           >
+            {/* Close is a real button in the card's header: Escape also */}
+            {/* closes, but a pointer user needs a visible way. */}
             <div class="flex items-center justify-between gap-2">
               <p class="min-w-0 truncate font-display text-sm tracking-wide">
                 {card().name}

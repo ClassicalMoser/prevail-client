@@ -12,9 +12,15 @@ type SeparatorProps<T extends ValidComponent = 'hr'> = PolymorphicProps<
 > &
   Pick<ComponentProps<T>, 'class'>;
 
+/**
+ * A divider: a shaded wall beside a lit one, a pixel each, never a stroke.
+ * It reads `class` and Kobalte's orientation.
+ */
+// TODO(composition): nothing mounts `Separator` (searched src/); it is exported from `index.ts` only. What would settle it: remove it, or use it.
 const Separator = <T extends ValidComponent = 'hr'>(
   props: SeparatorProps<T>,
 ): JSX.Element => {
+  // A divider runs across by default; a vertical one is asked for.
   const mergedProps = mergeProps({ orientation: 'horizontal' } as const, props);
   const [local, others] = splitProps(mergedProps as SeparatorProps, ['class']);
 

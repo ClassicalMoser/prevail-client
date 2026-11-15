@@ -74,7 +74,9 @@ const statHalfClass = 'flex gap-x-4 @wide:contents';
 
 /** A command card's facts. */
 const CommandFacts = (props: {
+  /** The card's name, already lettered. */
   name: JSX.Element;
+  /** The row's marks. */
   marks: readonly CardListMark[];
 }): JSX.Element => (
   <span class={narrowLayout.command}>
@@ -104,7 +106,9 @@ const CommandFacts = (props: {
 
 /** A unit card's facts. */
 const UnitFacts = (props: {
+  /** The card's name, already lettered. */
   name: JSX.Element;
+  /** The row's marks. */
   marks: readonly CardListMark[];
 }): JSX.Element => (
   <span class={narrowLayout.unit}>
@@ -137,7 +141,9 @@ const UnitFacts = (props: {
 
 /** A heading over a group. */
 const Heading = (props: {
+  /** The group the heading is over. */
   group: CardListGroup;
+  /** Alignment classes, matching the cell below. */
   class?: string;
 }): JSX.Element => (
   <span class={props.class}>{cardListHeading(props.group).text}</span>
@@ -176,8 +182,11 @@ const headings: Record<PublishedCardKind, () => JSX.Element> = {
  * technology, so they are hidden from it.
  */
 const CardRows = (props: {
+  /** Which kind of card, which decides the columns. */
   kind: PublishedCardKind;
+  /** Receives the list element, for a caller that must find a row. */
   listRef?: (element: HTMLUListElement) => void;
+  /** The rows, as `CardListRow` items. */
   children: JSX.Element;
 }): JSX.Element => (
   <div class="@container w-full min-w-0">
@@ -211,28 +220,42 @@ const CardRows = (props: {
  * `CardRows`.
  */
 const CardListRow = (props: {
+  /** Which kind of card, which decides the row's layout. */
   kind: PublishedCardKind;
+  /** The card's name, lettered in minium. */
   name: string;
+  /** The row's facts, as application built them. */
   marks: readonly CardListMark[];
+  /** Whether this row's card is the one shown at full size. */
   pinned: boolean;
   /** The id of the panel the pin button opens. */
   controls: string;
+  /** Called when the player presses the card's name to pin or unpin it. */
   onPin: () => void;
+  /** The pin button's id, for a caller that points at it. */
   buttonId?: string;
+  /** Receives the pin button, so focus can return to it after a close. */
   buttonRef?: (element: HTMLButtonElement) => void;
+  /** Receives the row, for a caller that must scroll to it. */
   rowRef?: (element: HTMLLIElement) => void;
+  /** The row's own control, such as Add to army, kept apart from the pin. */
   action?: JSX.Element;
 }): JSX.Element => {
+  // The name is Cinzel in minium: a card's name on a row is rubricated.
   const name = (): JSX.Element => (
     <span class="min-w-0 font-display text-base tracking-wide text-minium">
       {props.name}
     </span>
   );
   return (
+    // A row is a record of pale hide, dyed weld while pinned, so the chosen
+    // card is shown by dye and by `aria-expanded`, not by hue alone.
     <li
       ref={props.rowRef}
       class={`raised ground-light texture-leather-30 col-span-full grid grid-cols-subgrid items-center rounded-sm hover:brightness-105 ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
     >
+      {/* The pin is a button, not the whole row, so the row's own action */}
+      {/* stays a separate control and focus has one place on the facts. */}
       <button
         type="button"
         id={props.buttonId}
@@ -244,6 +267,8 @@ const CardListRow = (props: {
           props.onPin();
         }}
       >
+        {/* Says what pressing does; the facts after it are the button's */}
+        {/* name. */}
         <span class="sr-only">Pin this card at full size. </span>
         {props.kind === 'command' ? (
           <CommandFacts name={name()} marks={props.marks} />
@@ -251,6 +276,8 @@ const CardListRow = (props: {
           <UnitFacts name={name()} marks={props.marks} />
         )}
       </button>
+      {/* The action sits in its own cell at the right, with the pin's */}
+      {/* padding, so it is a 24px+ target and never inside the pin button. */}
       <div class="flex items-center justify-end px-3 py-3">{props.action}</div>
     </li>
   );

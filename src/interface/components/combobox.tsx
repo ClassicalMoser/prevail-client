@@ -15,6 +15,10 @@ import type { SelectChoice } from './select';
  * select's: black cloth, lifted over whatever it opens on.
  */
 
+/**
+ * One option in the list, with a tick on the chosen ones, as the select shows
+ * it.
+ */
 const ComboboxItem = <T extends string>(
   itemProps: ComboboxRootItemComponentProps<SelectChoice<T>>,
 ): JSX.Element => (
@@ -30,15 +34,21 @@ const ComboboxItem = <T extends string>(
 
 /** The label, the well and its stud, the hint, and the list. Shared by both kinds. */
 const ComboboxParts = (props: {
+  /** The field's name, as the player reads it. */
   label: string;
+  /** The input's id. */
   id?: string;
+  /** What the input shows while it is empty. */
   placeholder?: string;
+  /** A hint under the field. */
   description?: string;
 }): JSX.Element => (
   <>
     <ComboboxPrimitive.Label class="field-label">
       {props.label}
     </ComboboxPrimitive.Label>
+    {/* The stud opens the whole list for a player who would rather scan */}
+    {/* than type. */}
     <ComboboxPrimitive.Control class="flex items-center gap-1">
       <ComboboxPrimitive.Input
         id={props.id}
@@ -66,16 +76,24 @@ const ComboboxParts = (props: {
 
 /** Pick one of many, by typing part of its name or opening the list. */
 const Combobox = <T extends string>(props: {
+  /** Every option, in the order shown. */
   choices: readonly SelectChoice<T>[];
   /** Undefined shows the placeholder. */
   value: T | undefined;
+  /** Called with the value the player picked. */
   onChange: (value: T) => void;
+  /** The field's name, as the player reads it. */
   label: string;
+  /** The input's id. */
   id?: string;
+  /** What the input shows while it is empty. */
   placeholder?: string;
+  /** A hint under the field. */
   description?: string;
+  /** Extra classes for the whole field. */
   class?: string;
 }): JSX.Element => {
+  // The choice whose value is current, or none to show the placeholder.
   const selected = (): SelectChoice<T> | null =>
     props.choices.find((choice) => choice.value === props.value) ?? null;
 
@@ -88,10 +106,13 @@ const Combobox = <T extends string>(props: {
       optionLabel="label"
       value={selected()}
       onChange={(choice) => {
+        // Clearing the input gives null; the page keeps its value until the
+        // player picks another.
         if (choice !== null) {
           props.onChange(choice.value);
         }
       }}
+      // Typing "ega" finds "Legion": a name is matched anywhere in it.
       defaultFilter="contains"
       gutter={4}
       itemComponent={ComboboxItem}
@@ -112,19 +133,28 @@ const Combobox = <T extends string>(props: {
  * taken out without opening the list.
  */
 const MultiCombobox = <T extends string>(props: {
+  /** Every option, in the order shown. */
   choices: readonly SelectChoice<T>[];
+  /** The values chosen now. */
   values: readonly T[];
+  /** Called with the whole new set after each pick or removal. */
   onChange: (values: T[]) => void;
+  /** The field's name, as the player reads it. */
   label: string;
   /** What is listed when nothing is chosen. */
   emptyText: string;
   /** The accessible name of a chosen one's Remove, from application. */
   removeName: (label: string) => string;
+  /** The input's id. */
   id?: string;
+  /** What the input shows while it is empty. */
   placeholder?: string;
+  /** A hint under the field. */
   description?: string;
+  /** Extra classes for the whole field. */
   class?: string;
 }): JSX.Element => {
+  // The chosen options in the list's order, so the readout does not shuffle.
   const chosen = (): SelectChoice<T>[] =>
     props.choices.filter((choice) => props.values.includes(choice.value));
 
@@ -142,6 +172,7 @@ const MultiCombobox = <T extends string>(props: {
           props.onChange(choices.map((choice) => choice.value));
         }}
         defaultFilter="contains"
+        // The list stays open after a pick so several can be ticked in a row.
         closeOnSelection={false}
         gutter={4}
         itemComponent={ComboboxItem}
@@ -153,6 +184,8 @@ const MultiCombobox = <T extends string>(props: {
           description={props.description}
         />
       </ComboboxPrimitive>
+      {/* Chosen ones are listed outside the closed list, each with a */}
+      {/* Remove, so they can be read and taken out without opening it. */}
       <Show
         when={chosen().length > 0}
         fallback={<p class="field-hint">{props.emptyText}</p>}

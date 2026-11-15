@@ -26,15 +26,25 @@ const cardSurfaceClass = (surface: CardSurface): string =>
 
 /** A raised panel of one material. Its edge is shade, not a stroke. */
 type CardProps = ComponentProps<'div'> & {
+  // TODO(wrong): no caller passes `size` (searched src/), so every `data-[size=sm]` branch here and in the parts below is dead. What would settle it: remove the prop and the branches, or use it.
+  /** The card's padding scale; `sm` is tighter. */
   size?: 'default' | 'sm';
   /** The card's material, by role. A card is never a flat panel, and there is no default. */
   surface: CardSurface;
 };
 
+/**
+ * A raised panel of one material, chosen by role. Mounted by pages for each
+ * section they lay out; it reads `surface`, `size` and `class` and passes the
+ * rest to its div.
+ */
 const Card = (props: CardProps): JSX.Element => {
   const mergedProps = mergeProps({ size: 'default' } as const, props);
   const [local, others] = splitProps(mergedProps, ['class', 'size', 'surface']);
 
+  // The material comes from the role, not from a caller's colour, so every card
+  // of one role looks the same. `rounded-xl` is a soft corner on a lit surface.
+  // TODO(misleading): MATERIALS says a lit surface is square and corners are cut edges (--radius 0.125rem); `rounded-xl` on a raised panel is a soft app corner, here and in `CardHeader`, `CardFooter`, `FormSection` and `TableTop`. What would settle it: use the radius token.
   return (
     <div
       data-slot="card"
@@ -51,6 +61,10 @@ const Card = (props: CardProps): JSX.Element => {
 
 type CardHeaderProps = ComponentProps<'div'>;
 
+/**
+ * The top of a card: its title, and its description and action if it has
+ * them. The grid grows a second column only when an action is present.
+ */
 const CardHeader = (props: CardHeaderProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 
@@ -92,6 +106,7 @@ const CardTitle = (props: CardTitleProps): JSX.Element => {
 
 type CardDescriptionProps = ComponentProps<'div'>;
 
+/** A card's quiet line under its title, in the ground's muted ink. */
 const CardDescription = (props: CardDescriptionProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 
@@ -106,6 +121,9 @@ const CardDescription = (props: CardDescriptionProps): JSX.Element => {
 
 type CardActionProps = ComponentProps<'div'>;
 
+/**
+ * A control set at the header's far corner, beside the title and description.
+ */
 const CardAction = (props: CardActionProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 
@@ -123,6 +141,7 @@ const CardAction = (props: CardActionProps): JSX.Element => {
 
 type CardContentProps = ComponentProps<'div'>;
 
+/** A card's body, padded to line up with its header. */
 const CardContent = (props: CardContentProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 
@@ -137,6 +156,7 @@ const CardContent = (props: CardContentProps): JSX.Element => {
 
 type CardFooterProps = ComponentProps<'div'>;
 
+/** A card's foot, for its closing actions, padded to line up with the body. */
 const CardFooter = (props: CardFooterProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 

@@ -27,6 +27,11 @@ type CheckboxProps<T extends ValidComponent = 'div'> = PolymorphicProps<
     label?: JSX.Element;
   };
 
+/**
+ * A box the player ticks to say yes or no to one thing, with its label. Used
+ * by the card and army forms; it reads `label`, `id` and `class` and hands
+ * the rest (checked, onChange, disabled) to Kobalte.
+ */
 const Checkbox = <T extends ValidComponent = 'div'>(
   props: CheckboxProps<T>,
 ): JSX.Element => {
@@ -36,6 +41,9 @@ const Checkbox = <T extends ValidComponent = 'div'>(
     'label',
   ]);
 
+  // The real input is hidden but stays in the tab order, so the keyboard and
+  // screen readers meet a native checkbox; the sighted box is its control.
+  // TODO(wrong): a disabled checkbox fades with `opacity-50`; MATERIALS says a disabled plate is dulled, never faded. What would settle it: dull the well, not the whole control.
   return (
     <CheckboxRoot
       data-slot="checkbox"
@@ -47,6 +55,11 @@ const Checkbox = <T extends ValidComponent = 'div'>(
         class="peer sr-only"
         id={local.id}
       />
+      {/* The focus ring is drawn on the box when the hidden input has */}
+      {/* focus, and the pseudo-element widens the pointer target to 24px+. */}
+      {/* TODO(misleading): checked is a flat `bg-bronze`, not a metal inlay */}
+      {/* as MATERIALS describes; what would settle it: a bronze inlay with */}
+      {/* the plate's lighting. */}
       <CheckboxControl
         class={cx(
           'sunk peer-focus-visible:focus-ring relative flex size-4 shrink-0 items-center justify-center rounded-sm after:absolute after:-inset-x-3 after:-inset-y-2 data-checked:bg-bronze data-checked:text-side-white',

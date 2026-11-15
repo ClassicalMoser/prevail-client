@@ -24,17 +24,27 @@ interface SelectChoice<T extends string> {
  * fitting that opens it. A field you type into is sunk; this is not one.
  */
 interface SelectProps<T extends string> {
+  /** The options, in the order shown. */
   readonly choices: readonly SelectChoice<T>[];
   /** Undefined shows the placeholder. */
   readonly value: T | undefined;
+  /** Called with the value the player picked. */
   readonly onChange: (value: T) => void;
+  /** The trigger's id, for a hint or a test to point at. */
   readonly id?: string;
+  /** The visible name. Without one, pass `aria-label`. */
   readonly label?: string;
+  /** The name for a select with no visible label, such as a sort. */
   readonly 'aria-label'?: string;
+  /** A hint under the trigger. */
   readonly description?: string;
+  /** What the trigger shows while no value is chosen. */
   readonly placeholder?: string;
+  /** `sm` is the bar's height. */
   readonly size?: 'sm' | 'default';
+  /** Stops the player opening the list. */
   readonly disabled?: boolean;
+  /** Extra classes for the whole select. */
   readonly class?: string;
 }
 
@@ -43,16 +53,25 @@ interface SelectProps<T extends string> {
  * one is a raised band of weld cloth with dark letters.
  */
 /** A cloth list, the select's or the combobox's: black cloth lifted over whatever it opens on. */
+// TODO(misleading): the header above this one ("An option in a cloth list...") describes `listOptionClass` below, not this constant. What would settle it: move that sentence onto `listOptionClass`.
 const clothListClass =
   'lifted ground-dark texture-fabric-15 z-50 min-w-(--kb-popper-anchor-width) rounded-md bg-sable';
 
 /** The scrolling list inside a cloth list. */
 const clothListboxClass = 'max-h-72 overflow-y-auto py-1 outline-none';
 
+// TODO(wrong): the highlighted option is shown only by `data-highlighted:bg-weld raised`, and Kobalte moves a virtual focus, so in forced colours (where backgrounds and shadows are replaced) the keyboard highlight is invisible. What would settle it: a system-colour outline on `data-highlighted`.
+/** One option row in a cloth list; the highlighted one is raised weld cloth. */
 const listOptionClass =
   'relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld';
 
+/**
+ * Pick one of a short list from a strap of black hide. Mounted by the forms,
+ * the card browser's bar and the play lobby; it reads `choices` and `value`
+ * and calls `onChange`, and holds no value of its own.
+ */
 const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
+  // The choice whose value is current; Kobalte is told the whole choice.
   const selected = (): SelectChoice<T> | undefined =>
     props.choices.find((choice) => choice.value === props.value);
 
@@ -64,12 +83,16 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       optionTextValue="label"
       value={selected() ?? null}
       onChange={(choice) => {
+        // `disallowEmptySelection` means a pick is never null, so this guard
+        // only satisfies the type Kobalte gives.
         if (choice !== null) {
           props.onChange(choice.value);
         }
       }}
       placeholder={props.placeholder}
       disabled={props.disabled}
+      // The player must keep a value: picking the chosen row again does not
+      // clear it.
       disallowEmptySelection
       gutter={4}
       itemComponent={(itemProps) => (
