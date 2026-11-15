@@ -43,7 +43,6 @@ import { PlayTableFrame } from './table/PlayTableFrame';
 // TODO(composition): the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
 // TODO(wrong): the opponent's last move is not in the live region's sentence; no module words a move in plain terms yet (see `tableAnnouncement`).
 // TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
-// TODO(wrong): Escape does nothing here; UI.md Input says Escape cancels a staged selection.
 export function PlayPage(): JSX.Element {
   // The route says which table and which seat; both are read as accessors so a
   // route change reseats the page.
@@ -95,8 +94,33 @@ export function PlayPage(): JSX.Element {
           // theirs.
           const farSide = (): PlayerSide =>
             humanSide() === 'white' ? 'black' : 'white';
+
+          // Escape cancels a staged selection, the same action as the Cancel
+          // control (UI.md Input). A layer that handled the key itself (a
+          // popover or select closing on Escape) has marked it handled, and
+          // a key typed inside a dialog is not the table's, so neither is
+          // taken. With nothing staged the key does nothing.
+          const cancelOnEscape = (event: KeyboardEvent): void => {
+            if (event.key !== 'Escape' || event.defaultPrevented) {
+              return;
+            }
+            const target = event.target;
+            const inLayer =
+              target instanceof Element &&
+              target.closest(
+                '[role="dialog"], [role="listbox"], [role="menu"]',
+              ) !== null;
+            if (inLayer || !session.canUndo()) {
+              return;
+            }
+            event.preventDefault();
+            session.onResetSelection();
+          };
           return (
-            <>
+            // `contents` adds no box: it only gives the key listener a node
+            // that holds the whole game, so a key typed elsewhere on the page
+            // never fires the shortcut.
+            <div class="contents" onKeyDown={cancelOnEscape}>
               {/* One polite live region for the whole page, always mounted. */}
               <PlayLiveRegion text={session.announcement} />
               <PlayHeader
@@ -211,7 +235,7 @@ export function PlayPage(): JSX.Element {
 
               {/* The rail is below, so acting need not cross the board. */}
               <PlayActionBar session={session} outcome={core.game.outcome} />
-            </>
+            </div>
           );
         }}
       </Show>
