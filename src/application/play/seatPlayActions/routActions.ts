@@ -27,7 +27,7 @@ export function createRoutActions(deps: SeatPlayActionsDeps): {
       );
 
       // The draft with the card picked or put back.
-      deps.setSelection(result.selection);
+      deps.draft.stage(result.selection);
 
       // The card that makes the count owed sends the discard.
       if (result.submit !== undefined) {

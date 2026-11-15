@@ -16,7 +16,7 @@ export function createMoveActions(deps: SeatPlayActionsDeps): {
         return;
       }
       // The ride is flipped and read when the player clicks the unit's ending.
-      deps.setSelection(toggleBringCommander(deps.selection()));
+      deps.draft.stage(toggleBringCommander(deps.selection()));
     },
   };
 }

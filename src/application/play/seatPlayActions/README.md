@@ -2,7 +2,7 @@
 
 What happens when the player clicks. A cell, a facing arrow, a card, a list button, Confirm, Undo: each becomes the next staged selection, or a player choice sent to the server.
 
-`createSeatPlayActions` takes `SeatPlayActionsDeps` and returns `SeatPlayActions`, one handler per kind of click. It owns no state. The deps carry the accessors (`legalOptions`, `selection`, `gameState`), the `submit` that sends a choice, the narrow `submission` transitions (`lastAttempt`, `release`, `dismiss`), and `setSelection`. `useSeatPlaySession` builds the deps and owns the selection signal. No port is reached here.
+`createSeatPlayActions` takes `SeatPlayActionsDeps` and returns `SeatPlayActions`, one handler per kind of click. It owns no state. The deps carry the accessors (`legalOptions`, `selection`, `gameState`), the `submit` that sends a choice, the narrow `submission` transitions (`lastAttempt`, `release`, `dismiss`), and `draft` (`stage`, `undo`, `restart`). `useSeatPlaySession` builds the deps; `createSeatDraft` owns the selection signal. No port is reached here.
 
 ## Where to look
 
@@ -36,5 +36,4 @@ The draft and the rejection
 
 ## As it is now
 
-- `setSelection` in the deps is the selection signal's raw setter. DESIGN.md asks for a named writer.
 - Handlers return quietly when `legalOptions()` or `gameState()` is undefined, instead of throwing.

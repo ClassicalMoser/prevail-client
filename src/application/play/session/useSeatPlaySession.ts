@@ -26,14 +26,11 @@ import type {
 import { createSeatPlayActions } from '../seatPlayActions';
 import { bindSeatSelection } from './seatSelectionSync';
 import { activateHandCard } from './activateHandCard';
-import {
-  supportKind,
-  legalOptionsForSeat,
-  resetStagedSelection,
-} from '@selection';
+import { supportKind, legalOptionsForSeat } from '@selection';
 import { watchSeatStream } from './watchSeatStream';
 import type { SeatSelection } from '@selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
+import { createSeatDraft } from './createSeatDraft';
 import { createSeatSubmission } from './createSeatSubmission';
 import { createTableStream } from './createTableStream';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
@@ -132,13 +129,12 @@ function useSeatPlaySession(
   const stream = createTableStream();
   // The choice in flight. Its three parts change together, through named transitions.
   const submission = createSeatSubmission();
-  // Signals this hook owns, each living as long as the seat's page. The staged
-  // draft is written by the click handlers and by `bindSeatSelection`; the
-  // preview cell by the page's hover; the send function by the socket session.
+  // The staged draft. Its transitions are the only way it changes.
+  const draft = createSeatDraft();
+  // Signals this hook owns, each living as long as the seat's page. The
+  // preview cell is written by the page's hover; the send function by the
+  // socket session.
   // Nothing else may write them. The game state is the core store's, not ours.
-  const [selection, setSelection] = createSignal<SeatSelection>(
-    resetStagedSelection(),
-  );
   const [movePreviewCoordinate, setMovePreviewCoordinate] = createSignal<
     string | undefined
   >();
@@ -158,9 +154,8 @@ function useSeatPlaySession(
   // Drop a staged draft when the options it belonged to are gone.
   bindSeatSelection({
     legalOptions,
-    selection,
-    setSelection,
     gameState: core.game.state,
+    draft,
     submission,
   });
 
@@ -188,8 +183,8 @@ function useSeatPlaySession(
   const actions = createSeatPlayActions({
     submission,
     legalOptions,
-    selection,
-    setSelection,
+    selection: draft.selection,
+    draft,
     gameState: core.game.state,
     submit,
   });
@@ -197,7 +192,7 @@ function useSeatPlaySession(
   // Derived views. The board, hand, and rail read these. They do not rebuild them.
   const view = createSeatPlayViewMemos({
     legalOptions,
-    selection,
+    selection: draft.selection,
     choicePending: submission.pending,
     choiceRejected: submission.rejection,
     lastAttempt: submission.lastAttempt,
@@ -307,7 +302,7 @@ function useSeatPlaySession(
     issuedCommands: view.issuedCommands,
     cardEconomy: view.cardEconomy,
     combatContext: view.combatContext,
-    selection,
+    selection: draft.selection,
     movePlayback: stream.movePlayback,
     cardFlights: stream.cardFlights,
     onMovePlaybackDone: stream.playbackDone,

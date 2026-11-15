@@ -8,13 +8,14 @@ import type {
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem, SeatSelection } from '@selection';
+import type { SeatDraft } from '../session/createSeatDraft';
 import type { SeatSubmission } from '../session/createSeatSubmission';
 
 /**
  * What the click handlers may use. `useSeatPlaySession` builds it and owns
  * every
  * signal behind it; the handlers read the accessors and write only through
- * `submission`, `setSelection` and `submit`. It lives as long as the seat's
+ * `submission`, `draft` and `submit`. It lives as long as the seat's
  * page.
  */
 interface SeatPlayActionsDeps {
@@ -27,10 +28,10 @@ interface SeatPlayActionsDeps {
   /** The staged draft. */
   selection: () => SeatSelection;
   /**
-   * Replaces the staged draft. Every handler that stages a pick calls it.
+   * The draft's transitions the handlers use: a click's result is staged, a
+   * pick is taken back, the choice begins again.
    */
-  // TODO(composition): this is the selection signal's raw setter, handed to about twelve handlers and two sync effects, so no one can say who changes the draft. DESIGN: a module receives a named writer, as `submission` does. Settle by a `createSeatDraft` owner with transitions (stage, reset, undo) in place of this member.
-  setSelection: (selection: SeatSelection) => void;
+  draft: Pick<SeatDraft, 'stage' | 'undo' | 'restart'>;
   /** The game as the seat sees it; `undefined` until the first snapshot. */
   gameState: Accessor<GameState | undefined>;
   /** Sends a finished choice to the server through `submitPlayerChoice`. */

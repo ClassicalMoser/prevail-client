@@ -13,7 +13,7 @@ export function createSetupActions(deps: SeatPlayActionsDeps): {
     onSelectSetupUnit: (unit) => {
       // The chosen unit is in hand for the next click on the zone; one already
       // placed is lifted.
-      deps.setSelection(selectSetupUnit(deps.selection(), unit));
+      deps.draft.stage(selectSetupUnit(deps.selection(), unit));
     },
   };
 }

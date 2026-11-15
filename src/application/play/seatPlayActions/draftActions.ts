@@ -1,10 +1,9 @@
-import { resetStagedSelection, undoStagedSelection } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
 /**
  * The handlers for the draft and the rejection: Undo, start again, retry, and
  * dismiss the notice. Owns no state; each calls a named `submission` transition
- * or sets the draft.
+ * or changes the draft through a named `draft` transition.
  */
 export function createDraftActions(deps: SeatPlayActionsDeps): {
   onUndo: () => void;
@@ -19,13 +18,7 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
 
       // One staged step is taken back; the rail offers Undo only when
       // `hasStagedUndo` holds.
-      deps.setSelection(
-        undoStagedSelection(
-          deps.selection(),
-          deps.legalOptions(),
-          deps.gameState(),
-        ),
-      );
+      deps.draft.undo(deps.legalOptions(), deps.gameState());
     },
     onResetSelection: () => {
       // Starting over also drops the rejection, since it was about the draft
@@ -33,9 +26,7 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
       deps.submission.dismiss();
 
       // The choice begins again from an empty draft.
-      deps.setSelection(
-        resetStagedSelection(deps.legalOptions(), deps.gameState()),
-      );
+      deps.draft.restart(deps.legalOptions(), deps.gameState());
     },
     onRetryLastChoice: () => {
       // The last choice sent or refused is read before the rejection is

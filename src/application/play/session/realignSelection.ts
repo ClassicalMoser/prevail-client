@@ -2,16 +2,16 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '../core/types/seatSelection';
-import { resetStagedSelection } from './resetStagedSelection';
-import { selectionForOptions } from './selectionForOptions';
+import { resetStagedSelection, selectionForOptions } from '@selection';
+import type { SeatSelection } from '@selection';
 
 /**
  * What the seat does with its draft when the choice owed may have changed: the
  * draft to hold in its place, or `'keep'` to leave the player's picks as they
- * are. Called by `createSeatDraft`.
+ * are. Pure; called by `createSeatDraft`. It sits in application only because
+ * `@selection` exports no way to add it; it reads nothing application owns.
  */
-export function realignSelection(
+function realignSelection(
   options: LegalPlayerChoiceOptions | undefined,
   selection: SeatSelection,
   state: GameState | undefined,
@@ -38,3 +38,5 @@ export function realignSelection(
   // owed starts from its own default draft.
   return resetStagedSelection(options, state);
 }
+
+export { realignSelection };

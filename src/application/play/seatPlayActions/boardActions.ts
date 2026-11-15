@@ -30,7 +30,7 @@ export function createBoardActions(deps: SeatPlayActionsDeps): {
         state,
       });
       // The draft after the click; unchanged when the click had no use.
-      deps.setSelection(result.selection);
+      deps.draft.stage(result.selection);
 
       // A click that completes the choice (naming a unit, a cell to move to) is
       // sent at once.
@@ -48,7 +48,7 @@ export function createBoardActions(deps: SeatPlayActionsDeps): {
       });
 
       // The draft after the arrow; unchanged when the arrow had no use.
-      deps.setSelection(result.selection);
+      deps.draft.stage(result.selection);
 
       // An arrow on a unit move completes the choice, so it is sent at once.
       if (result.submit !== undefined) {

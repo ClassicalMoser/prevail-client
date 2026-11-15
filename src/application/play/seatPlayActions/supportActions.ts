@@ -40,7 +40,7 @@ export function createSupportActions(deps: SeatPlayActionsDeps): {
       }
 
       // Unit clicks now fill this category's places (§10.4.4).
-      deps.setSelection(
+      deps.draft.stage(
         selectAssignUnitSupportCard(options, deps.selection(), card),
       );
     },

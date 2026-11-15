@@ -35,7 +35,7 @@ export function createIssueCommandActions(deps: SeatPlayActionsDeps): {
 
       // The player starts filling in this command, with its eligible units lit
       // (§4.3.4).
-      deps.setSelection(selectIssueCommand(options, entry.command, state));
+      deps.draft.stage(selectIssueCommand(options, entry.command, state));
     },
     onConfirmIssueCommand: () => {
       const options = deps.legalOptions();
