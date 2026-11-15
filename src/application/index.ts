@@ -1,3 +1,7 @@
+// What the interface and composition read from application: the editors, the
+// queries, the play session and the contexts, and, passed through, the names
+// of the domain layers they draw on.
+// TODO(composition): this barrel also re-exports domain names (`@cards`, `@gameState`, the play barrel's `@selection` and `@stateViews`) so the interface need not import domain; the README lists that as intended for play. Settle by deciding whether the interface may import those domain layers directly (boundaries.ts) and trimming the pass-through.
 import {
   cardListLabel,
   cardsAbsentFromCurrent,
