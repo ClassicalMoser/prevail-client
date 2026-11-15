@@ -1,6 +1,5 @@
 import {
   allCommandCardsQueryOptions,
-  commandCardByIdQueryOptions,
   commandCardsByIdsQueryOptions,
   currentCommandCardsQueryOptions,
 } from './options';
@@ -13,7 +12,6 @@ import {
 } from './mutations';
 import {
   useAllCommandCardsQuery,
-  useCommandCardByIdQuery,
   useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCurrentCommandCardsQuery,
@@ -21,7 +19,6 @@ import {
 
 export {
   allCommandCardsQueryOptions,
-  commandCardByIdQueryOptions,
   commandCardsByIdsQueryOptions,
   currentCommandCardsQueryOptions,
   useCertifyLatestCommandCardVersionsMutation,
@@ -30,7 +27,6 @@ export {
   useDeleteEmptyCommandCardsMutation,
   usePreviewCommandCardMutation,
   useAllCommandCardsQuery,
-  useCommandCardByIdQuery,
   useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCurrentCommandCardsQuery,

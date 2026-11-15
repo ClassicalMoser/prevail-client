@@ -14,12 +14,10 @@ import {
 } from './games';
 import {
   allCommandCardsQueryOptions,
-  commandCardByIdQueryOptions,
   commandCardsByIdsQueryOptions,
   currentCommandCardsQueryOptions,
   useAllCommandCardsQuery,
   useCertifyLatestCommandCardVersionsMutation,
-  useCommandCardByIdQuery,
   useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCreateCommandCardVersionMutation,
@@ -31,7 +29,6 @@ import {
 import {
   allUnitCardsQueryOptions,
   currentUnitCardsQueryOptions,
-  unitCardByIdQueryOptions,
   unitCardsByIdsQueryOptions,
   useAllUnitCardsQuery,
   useCertifyLatestUnitCardVersionsMutation,
@@ -40,7 +37,6 @@ import {
   useCurrentUnitCardsQuery,
   useDeleteEmptyUnitCardsMutation,
   usePreviewUnitCardMutation,
-  useUnitCardByIdQuery,
   useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 } from './unitCards';
@@ -60,12 +56,10 @@ export {
   useCreateBotVsBotGameMutation,
   useCreateVsBotGameMutation,
   allCommandCardsQueryOptions,
-  commandCardByIdQueryOptions,
   commandCardsByIdsQueryOptions,
   currentCommandCardsQueryOptions,
   useAllCommandCardsQuery,
   useCertifyLatestCommandCardVersionsMutation,
-  useCommandCardByIdQuery,
   useStoredCommandCardQuery,
   useCommandCardsByIdsQuery,
   useCreateCommandCardVersionMutation,
@@ -75,7 +69,6 @@ export {
   usePreviewCommandCardMutation,
   allUnitCardsQueryOptions,
   currentUnitCardsQueryOptions,
-  unitCardByIdQueryOptions,
   unitCardsByIdsQueryOptions,
   useAllUnitCardsQuery,
   useCertifyLatestUnitCardVersionsMutation,
@@ -84,7 +77,6 @@ export {
   useCurrentUnitCardsQuery,
   useDeleteEmptyUnitCardsMutation,
   usePreviewUnitCardMutation,
-  useUnitCardByIdQuery,
   useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 };

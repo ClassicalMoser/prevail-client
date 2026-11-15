@@ -34,5 +34,4 @@ Games
 ## As it is now
 
 - The `*QueryOptions` functions (`ownedArmiesQueryOptions`, `currentCommandCardsQueryOptions`, and the rest) are not called outside this folder. The hooks repeat the same keys and functions inline.
-- `useCommandCardByIdQuery` and `useStoredCommandCardQuery` file under the same `detail(id)` key with different data. The same holds for unit cards. Nothing outside this folder calls the `ById` hooks yet.
 - `gameKeys` is exported and used by no hook.

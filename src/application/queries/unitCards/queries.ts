@@ -52,39 +52,10 @@ function useCurrentUnitCardsQuery(): UseQueryResult<UnitType[], Error> {
 }
 
 /**
- * One published unit card by id; none is asked for while `id` is undefined.
- * Key: `unitCardKeys.detail(id)`, refreshed when that card is saved.
- */
-// TODO(wrong): shares `unitCardKeys.detail(id)` with `useStoredUnitCardQuery`, which caches a different shape under it; whichever runs first fills the cache for the other. Nothing outside this folder calls this hook.
-function useUnitCardByIdQuery(
-  id: Accessor<string | undefined>,
-  options?: { enabled?: Accessor<boolean> },
-): UseQueryResult<UnitType, Error> {
-  const unitCards = useUnitCards();
-
-  return useQuery(() => {
-    const resolvedId = id();
-    return {
-      queryKey: unitCardKeys.detail(resolvedId ?? ''),
-      queryFn: () => {
-        // TODO(composition): `enabled` already keeps this from running without an id, so the throw is a second guard; settle by relying on `enabled` alone.
-        if (resolvedId === undefined) {
-          throw new Error('Unit card id is required.');
-        }
-
-        return unitCards.getById(resolvedId);
-      },
-      enabled: resolvedId !== undefined && (options?.enabled?.() ?? true),
-    };
-  });
-}
-
-/**
  * The stored body of a unit card, recovered for editing: the card, what it
  * fails, and what the server changed. Key: `unitCardKeys.detail(id)`, refreshed
  * when that card is saved. Held by `enabled` until the catalog lists a version.
  */
-// TODO(wrong): shares `unitCardKeys.detail(id)` with `useUnitCardByIdQuery` and caches a recovered draft there, not a card; see the mark on that hook.
 function useStoredUnitCardQuery(
   id: Accessor<string | undefined>,
   options?: { enabled?: Accessor<boolean> },
@@ -135,7 +106,6 @@ function useUnitCardsByIdsQuery(
 export {
   useAllUnitCardsQuery,
   useCurrentUnitCardsQuery,
-  useUnitCardByIdQuery,
   useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 };

@@ -1,7 +1,6 @@
 import {
   allUnitCardsQueryOptions,
   currentUnitCardsQueryOptions,
-  unitCardByIdQueryOptions,
   unitCardsByIdsQueryOptions,
 } from './options';
 import {
@@ -14,7 +13,6 @@ import {
 import {
   useAllUnitCardsQuery,
   useCurrentUnitCardsQuery,
-  useUnitCardByIdQuery,
   useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 } from './queries';
@@ -22,7 +20,6 @@ import {
 export {
   allUnitCardsQueryOptions,
   currentUnitCardsQueryOptions,
-  unitCardByIdQueryOptions,
   unitCardsByIdsQueryOptions,
   useCertifyLatestUnitCardVersionsMutation,
   useCreateEmptyUnitCardMutation,
@@ -31,7 +28,6 @@ export {
   usePreviewUnitCardMutation,
   useAllUnitCardsQuery,
   useCurrentUnitCardsQuery,
-  useUnitCardByIdQuery,
   useStoredUnitCardQuery,
   useUnitCardsByIdsQuery,
 };

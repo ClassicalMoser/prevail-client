@@ -46,27 +46,6 @@ function currentUnitCardsQueryOptions(
  * and fetch inline.
  */
 // TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
-function unitCardByIdQueryOptions(
-  unitCards: UnitCards,
-  id: string,
-): QueryOptions<
-  UnitType,
-  Error,
-  UnitType,
-  ReturnType<typeof unitCardKeys.detail>
-> {
-  return queryOptions({
-    queryKey: unitCardKeys.detail(id),
-    queryFn: () => unitCards.getById(id),
-  });
-}
-
-/**
- * The key and fetch for one query, written as options a loader could share.
- * No code outside this folder calls it; the matching hook repeats the same key
- * and fetch inline.
- */
-// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function unitCardsByIdsQueryOptions(
   unitCards: UnitCards,
   ids: readonly string[],
@@ -85,6 +64,5 @@ function unitCardsByIdsQueryOptions(
 export {
   allUnitCardsQueryOptions,
   currentUnitCardsQueryOptions,
-  unitCardByIdQueryOptions,
   unitCardsByIdsQueryOptions,
 };

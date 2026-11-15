@@ -9,7 +9,9 @@ export const unitCardKeys = {
   /** The cards with these ids, in a stable order so the key ignores order. */
   byIds: (ids: readonly string[]) =>
     ['unitCards', 'list', 'byIds', ...[...ids].toSorted()] as const,
-  // TODO(wrong): the published card and the stored draft are both cached under `detail(id)` with different data shapes (`useCommandCardByIdQuery` and `useStoredCommandCardQuery` and their unit twins). Nothing calls the ById hook yet, so it is latent. Settle by a separate `stored(id)` key.
-  /** One card by id. */
+  /**
+   * One card by id: its stored body, recovered for the editor
+   * (`useStoredUnitCardQuery`). Nothing else is cached under it.
+   */
   detail: (id: string) => ['unitCards', 'detail', id] as const,
 };
