@@ -1,0 +1,288 @@
+import {
+  addCommanderToBoard,
+  applyEvent,
+  getLegalPlayerChoiceOptions,
+  getSingleUnitWithPlacementAtCoordinate,
+  updateBoardState,
+} from '@classicalmoser/prevail-rules/domain';
+import type {
+  AuthoritativeGameState,
+  GameState,
+  LegalPlayerChoiceOptions,
+  UnitWithPlacement,
+} from '@classicalmoser/prevail-rules/domain';
+import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
+import {
+  applyEffectsUntilChoice,
+  createPlayableGame,
+  createTestUnit,
+  readyToAimShot,
+  readyToWriteMove,
+  resolvingMoveOrder,
+  resolvingShootOrder,
+} from '@classicalmoser/prevail-rules/testing';
+
+/**
+ * Real legal options for the seat's specs: each scenario plays the rules
+ * package's own engines to the point where a choice is owed, then asks
+ * `getLegalPlayerChoiceOptions` what is legal. A spec imports one of these and
+ * never writes the options by hand. Imported only by specs.
+ */
+
+type OptionsOf<T extends LegalPlayerChoiceOptions['choiceType']> = Extract<
+  LegalPlayerChoiceOptions,
+  { choiceType: T }
+>;
+
+/** A scenario: the game where the choice is owed, and what is legal there. */
+interface Scenario<T extends LegalPlayerChoiceOptions['choiceType']> {
+  state: AuthoritativeGameState;
+  options: OptionsOf<T>;
+}
+
+// Plays the game's own effects until a player must decide, then reads the
+// legal options the rules give for that choice.
+function owedOptions(state: AuthoritativeGameState): {
+  state: AuthoritativeGameState;
+  options: LegalPlayerChoiceOptions;
+} {
+  const reached = applyEffectsUntilChoice(state);
+  const options = getLegalPlayerChoiceOptions(reached.state);
+  if (options === null) {
+    throw new Error('The scenario reached no choice');
+  }
+  return { state: reached.state, options };
+}
+
+// The unit standing on a coordinate of the scenario's board.
+function unitAt(
+  state: GameState,
+  coordinate: 'E-5' | 'E-7',
+): UnitWithPlacement {
+  return getSingleUnitWithPlacementAtCoordinate(state.boardState, coordinate);
+}
+
+/**
+ * White, holding initiative, owes the deployment of two units it has in
+ * reserve (§3.5).
+ */
+function setupScenario(): Scenario<'setupUnits'> {
+  const game = createPlayableGame(
+    [
+      { coord: 'A-1', facing: 'south', player: 'white' },
+      { coord: 'I-9', facing: 'north', player: 'black' },
+    ],
+    { initiative: 'white' },
+  );
+  // Two white units wait in reserve; the rules list them as the units to place.
+  const reserved = {
+    ...game,
+    reservedUnits: [
+      createTestUnit('white', { instanceNumber: 1 }),
+      createTestUnit('white', { instanceNumber: 2 }),
+    ],
+  };
+  const owed = owedOptions(reserved);
+  if (owed.options.choiceType !== 'setupUnits') {
+    throw new Error('Expected setup');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+// Black holds a units Move order and initiative; its units stand on E-5 and
+// E-7 and its commander on E-5. White's unit and commander are far off on A-1.
+function blackIssuingGame(): AuthoritativeGameState {
+  // A units order with no restriction, found by what it does, is black's card.
+  const unitsOrder = tempCommandCards.find(
+    (card) =>
+      card.command.size === 'units' &&
+      card.command.type === 'movement' &&
+      card.command.restrictions.restrictionType === 'none',
+  );
+  if (unitsOrder === undefined) {
+    throw new Error('The catalog has no unrestricted units order');
+  }
+  // Each hand holds extra cards so playing one does not empty it (§11.1). The
+  // other cards share the order's initiative, so a tie leaves it with black,
+  // who holds it, and black issues first.
+  const sameInitiative = tempCommandCards.filter(
+    (card) =>
+      card.initiative === unitsOrder.initiative && card.id !== unitsOrder.id,
+  );
+  const game = createPlayableGame(
+    [
+      { coord: 'E-5', facing: 'north', player: 'black' },
+      { coord: 'E-7', facing: 'north', player: 'black' },
+      { coord: 'A-1', facing: 'south', player: 'white' },
+    ],
+    {
+      initiative: 'black',
+      hands: {
+        black: [unitsOrder, ...sameInitiative.slice(0, 2)],
+        white: sameInitiative.slice(2, 5),
+      },
+    },
+  );
+  // Each side's commander stands on the board, or the rules owe it no move.
+  return updateBoardState(
+    game,
+    addCommanderToBoard(
+      addCommanderToBoard(game.boardState, 'black', 'E-5'),
+      'white',
+      'A-1',
+    ),
+  );
+}
+
+// Plays card choices and commander moves until a player owes `wanted`. Each
+// card is the first the rules list; each commander stays where it stands.
+function playUntilOwed(
+  start: AuthoritativeGameState,
+  wanted: LegalPlayerChoiceOptions['choiceType'],
+): { state: AuthoritativeGameState; options: LegalPlayerChoiceOptions } {
+  let state = start;
+  for (let step = 0; step < 8; step += 1) {
+    const owed = owedOptions(state);
+    state = owed.state;
+    const options = owed.options;
+    if (options.choiceType === wanted) {
+      return { state, options };
+    }
+    if (options.choiceType === 'chooseCard') {
+      const first = options.events[0];
+      if (first === undefined) {
+        throw new Error('No card to choose');
+      }
+      state = applyEvent(first, state);
+    } else if (
+      options.choiceType === 'moveCommander' &&
+      options.startingCoordinate !== null &&
+      options.playerSource !== 'bothPlayers'
+    ) {
+      state = applyEvent(
+        {
+          eventType: 'playerChoice',
+          choiceType: 'moveCommander',
+          player: options.playerSource,
+          from: options.startingCoordinate,
+          to: options.startingCoordinate,
+        },
+        state,
+      );
+    } else {
+      throw new Error(`Unexpected choice ${options.choiceType}`);
+    }
+  }
+  throw new Error(`Nobody owed ${wanted}`);
+}
+
+/** Both players owe the card they play this round (§4.1). */
+function chooseCardScenario(): Scenario<'chooseCard'> {
+  const owed = playUntilOwed(blackIssuingGame(), 'chooseCard');
+  if (owed.options.choiceType !== 'chooseCard') {
+    throw new Error('Expected chooseCard');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** Black, with its commander on E-5, owes the commander's move (§4.2). */
+function moveCommanderScenario(): Scenario<'moveCommander'> {
+  const owed = playUntilOwed(blackIssuingGame(), 'moveCommander');
+  if (owed.options.choiceType !== 'moveCommander') {
+    throw new Error('Expected moveCommander');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** Black has played a units Move order and moved its commander; it owes the order's units (§4.3.2). */
+function issueCommandScenario(): Scenario<'issueCommand'> {
+  const owed = playUntilOwed(blackIssuingGame(), 'issueCommand');
+  if (owed.options.choiceType !== 'issueCommand') {
+    throw new Error('Expected issueCommand');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+// Black's Speed-2 units on E-5 and E-7, white far off so both armies stay.
+function blackMoveOrderGame(): AuthoritativeGameState {
+  const game = createPlayableGame(
+    [
+      { coord: 'E-5', facing: 'north', player: 'black', speed: 2 },
+      { coord: 'E-7', facing: 'north', player: 'black', speed: 2 },
+      { coord: 'A-1', facing: 'south', player: 'white' },
+    ],
+    { initiative: 'black' },
+  );
+  return resolvingMoveOrder(game, [
+    unitAt(game, 'E-5').unit,
+    unitAt(game, 'E-7').unit,
+  ]);
+}
+
+/** Black carrying out a Move order for two units, owing the unit to move. */
+function chooseMovingUnitScenario(): Scenario<'chooseMovingUnit'> {
+  const owed = owedOptions(blackMoveOrderGame());
+  if (owed.options.choiceType !== 'chooseMovingUnit') {
+    throw new Error('Expected chooseMovingUnit');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** Black's unit on E-5 named for the move, no card committed; the path is owed. */
+function moveUnitScenario(): Scenario<'moveUnit'> {
+  const order = blackMoveOrderGame();
+  const ready = readyToWriteMove(order, unitAt(order, 'E-5'), null);
+  const owed = owedOptions(ready);
+  if (owed.options.choiceType !== 'moveUnit') {
+    throw new Error('Expected moveUnit');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+// Black's Range-2 units on E-5 and E-7; white units on C-7 and C-5 within range.
+function blackShootOrderGame(): AuthoritativeGameState {
+  const game = createPlayableGame(
+    [
+      { coord: 'E-5', facing: 'north', player: 'black', range: 2 },
+      { coord: 'E-7', facing: 'north', player: 'black', range: 2 },
+      { coord: 'C-7', facing: 'south', player: 'white' },
+    ],
+    { initiative: 'black' },
+  );
+  return resolvingShootOrder(game, [
+    unitAt(game, 'E-5').unit,
+    unitAt(game, 'E-7').unit,
+  ]);
+}
+
+/** Black carrying out a Shoot order for two units, owing the shooter. */
+function chooseShooterScenario(): Scenario<'chooseShooter'> {
+  const owed = owedOptions(blackShootOrderGame());
+  if (owed.options.choiceType !== 'chooseShooter') {
+    throw new Error('Expected chooseShooter');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** Black's unit on E-5 named as shooter, no card committed; the target is owed. */
+function performRangedAttackScenario(): Scenario<'performRangedAttack'> {
+  const order = blackShootOrderGame();
+  const ready = readyToAimShot(order, unitAt(order, 'E-5'), null);
+  const owed = owedOptions(ready);
+  if (owed.options.choiceType !== 'performRangedAttack') {
+    throw new Error('Expected performRangedAttack');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+export {
+  chooseCardScenario,
+  chooseMovingUnitScenario,
+  chooseShooterScenario,
+  issueCommandScenario,
+  moveCommanderScenario,
+  moveUnitScenario,
+  performRangedAttackScenario,
+  setupScenario,
+  type Scenario,
+};
