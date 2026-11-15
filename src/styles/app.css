@@ -406,6 +406,9 @@
   /* A chip or a pinned row on a dark ground is a wash of light, not a pale patch. */
   --muted: oklch(1 0 0 / 0.12);
   color: var(--foreground);
+  /* A scrollbar on a dark ground: a pale thumb, the track the ground itself. */
+  scrollbar-color: color-mix(in oklab, var(--color-leather) 70%, transparent)
+    transparent;
 }
 
 @utility ground-light {
@@ -416,6 +419,8 @@
   --ring: oklch(0.55 0.04 75);
   --muted: oklch(0.93 0.014 95);
   color: var(--foreground);
+  /* A scrollbar on a light ground: a bronze thumb, the track the ground itself. */
+  scrollbar-color: var(--color-bronze) transparent;
 }
 
 /*
@@ -829,6 +834,19 @@
    * bold, it turns cartoonish. A heading or a group's name is Pagella unless
    * it is lettered in Cinzel or small caps.
    */
+  /*
+   * Scrollbars take the material's colour where the browser allows it
+   * (scrollbar-color, which is inherited, so each ground sets its own):
+   * bronze on plaster and pale hide, a pale thumb on dyed hide and cloth.
+   * The track is the ground, and the width the platform's, so a scrollbar
+   * stays as easy to grab as ever. Where the property is not supported, as
+   * in Safari, the platform's own scrollbar shows; nothing forces one on
+   * macOS, where they appear only while scrolling.
+   */
+  :root {
+    scrollbar-color: var(--color-bronze) transparent;
+  }
+
   :where(h1, h2, h3, h4, h5, h6, legend) {
     font-family: var(--font-body);
   }
