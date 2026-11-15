@@ -12,11 +12,6 @@ import type { ArmyLensMode } from '@application';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import {
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   buttonVariants,
   FolioTabs,
   Page,
@@ -72,10 +67,6 @@ export function ArmiesPage(): JSX.Element {
       <div class="flex flex-col gap-2 @split:flex-row @split:items-start @split:justify-between">
         <div>
           <p class="font-display tracking-wide">{armyDisplayName(army)}</p>
-          <p class="text-muted-foreground text-xs">
-            {army.units.length} unit type(s) · {army.commandCards.length}{' '}
-            command card(s)
-          </p>
         </div>
         <div class="flex flex-wrap gap-2">
           <Link
@@ -113,20 +104,6 @@ export function ArmiesPage(): JSX.Element {
         lede="Owned armies for the authenticated player. The editor can check a draft against any mode. That check is not stored on the army."
       />
 
-      <Card surface="folio">
-        <CardHeader>
-          <CardTitle>Create</CardTitle>
-          <CardDescription>
-            Creates an empty army, then opens the editor.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link to="/armies/new" class={buttonVariants({ variant: 'silver' })}>
-            New army
-          </Link>
-        </CardContent>
-      </Card>
-
       {/* Your armies on the table, a tab per mode an army is played in, and None for those that meet no mode, as a rules update can leave them. */}
       <TableTop>
         <FolioTabs
@@ -134,6 +111,14 @@ export function ArmiesPage(): JSX.Element {
           tabs={armyTabs}
           value={tab()}
           onChange={setTab}
+          actions={
+            <Link
+              to="/armies/new"
+              class={buttonVariants({ variant: 'silver' })}
+            >
+              New army
+            </Link>
+          }
         >
           <Show
             when={!armies.isLoading}

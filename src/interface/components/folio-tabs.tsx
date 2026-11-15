@@ -1,5 +1,5 @@
 import { Tabs } from '@kobalte/core/tabs';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { cx } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
@@ -47,6 +47,12 @@ const FolioTabs = <T extends string>(props: {
   value: T;
   onChange: (value: T) => void;
   class?: string;
+  /**
+   * Actions on the board beside the tabs, at the right end of their row: for
+   * the whole collection (a new army), not one tab's contents. Outside the
+   * tablist, which holds only tabs.
+   */
+  actions?: JSX.Element;
   children: JSX.Element;
 }): JSX.Element => {
   const dye = (): string => {
@@ -65,18 +71,25 @@ const FolioTabs = <T extends string>(props: {
         }
       }}
     >
-      <Tabs.List aria-label={props.label} class="flex shrink-0 items-end gap-1">
-        <For each={props.tabs}>
-          {(tab) => (
-            <Tabs.Trigger
-              value={tab.value}
-              class={`${tabClass} ${FOLIO_DYES[tab.dye]}`}
-            >
-              {tab.label}
-            </Tabs.Trigger>
-          )}
-        </For>
-      </Tabs.List>
+      <div class="flex shrink-0 flex-wrap-reverse items-end justify-between gap-x-4 gap-y-2">
+        <Tabs.List aria-label={props.label} class="flex items-end gap-1">
+          <For each={props.tabs}>
+            {(tab) => (
+              <Tabs.Trigger
+                value={tab.value}
+                class={`${tabClass} ${FOLIO_DYES[tab.dye]}`}
+              >
+                {tab.label}
+              </Tabs.Trigger>
+            )}
+          </For>
+        </Tabs.List>
+        <Show when={props.actions !== undefined}>
+          <div class="ml-auto flex flex-wrap-reverse justify-end gap-2 pb-2">
+            {props.actions}
+          </div>
+        </Show>
+      </div>
       <For each={props.tabs}>
         {(tab) => (
           <Tabs.Content
