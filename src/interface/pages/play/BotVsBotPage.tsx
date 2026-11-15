@@ -1,4 +1,5 @@
 import {
+  botVsBotTableTitle,
   initiativeLabel,
   initiativeScreenEdge,
   useBotVsBotTable,
@@ -48,7 +49,6 @@ const ignoreCard = (): void => {
 // The watcher sees two bots at a table, both hands open, and steps the game one
 // choice at a time. Mounted by the route `/admin/play/bot-vs-bot/$gameId`. It
 // reads `useBotVsBotTable`, which holds its own snapshot and projections.
-// TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
 // TODO(composition): the table keeps its own `GameState`, board cells, phase label and outcome instead of the shared `createGameStateProjections` (assessment, twoContainers); this page and `PlayPage` repeat the same table frame.
 export function BotVsBotPage(): JSX.Element {
   // One watch per game id; the hook opens the watch socket for it.
@@ -62,6 +62,8 @@ export function BotVsBotPage(): JSX.Element {
     <main class="flex h-full min-h-0 flex-col overflow-hidden">
       {/* One polite live region for the whole page, always mounted. */}
       <PlayLiveRegion text={table.announcement} />
+      {/* The watch's name, for a screen reader's heading list. */}
+      <h1 class="sr-only">{botVsBotTableTitle()}</h1>
       <BotVsBotHeader
         hasGame={table.hasGame}
         roundNumber={table.roundNumber}

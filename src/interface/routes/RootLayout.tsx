@@ -1,6 +1,7 @@
+import { routeDocumentTitle } from '@application';
 import { Outlet, useRouterState } from '@tanstack/solid-router';
 import { AppNav } from '@interface/components';
-import { Show } from 'solid-js';
+import { createEffect, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /**
@@ -20,12 +21,23 @@ const isImmersivePlayPath = (pathname: string): boolean => {
  * on top, except on a seat or a watch, where the table fills the window.
  * Mounted once by `routeTree` as the root route.
  */
-// TODO(wrong): nothing here moves focus or announces a route change, and no route sets a document title (WCAG 2.4.2, 2.4.3), so after a link press focus stays on the old link and a screen reader hears nothing. Settle by one polite live region and a focus move to the page's heading in this frame, with a title per route in `routeTree`.
+// TODO(wrong): nothing here moves focus or announces a route change (WCAG 2.4.3), so after a link press focus stays on the old link. The document title is set below; settle the rest by a focus move to the page's heading in this frame.
 export function RootLayout(): JSX.Element {
   // The nav is hidden by path, not by a page prop, so a page need not know it
   // is immersive.
   const hideAppNav = useRouterState({
     select: (state) => isImmersivePlayPath(state.location.pathname),
+  });
+
+  // The tab and the history name the page, not the site alone (WCAG 2.4.2). A
+  // route change is told to a screen reader by the title and the new page's
+  // `<h1>`; no extra announcement is made. An effect, not a memo: it keeps the
+  // document's title, which lives outside Solid, in step with the route.
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  createEffect(() => {
+    document.title = routeDocumentTitle(pathname());
   });
 
   return (

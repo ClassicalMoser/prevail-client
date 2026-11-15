@@ -3,6 +3,7 @@ import {
   handStripControl,
   initiativeLabel,
   initiativeScreenEdge,
+  seatTableTitle,
   useCore,
   useSeatPlaySession,
 } from '@application';
@@ -42,7 +43,6 @@ import { PlayTableFrame } from './table/PlayTableFrame';
 // projections) and the seat session, and hands accessors down.
 // TODO(composition): the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
 // TODO(wrong): the opponent's last move is not in the live region's sentence; no module words a move in plain terms yet (see `tableAnnouncement`).
-// TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
 export function PlayPage(): JSX.Element {
   // The route says which table and which seat; both are read as accessors so a
   // route change reseats the page.
@@ -127,6 +127,9 @@ export function PlayPage(): JSX.Element {
             >
               {/* One polite live region for the whole page, always mounted. */}
               <PlayLiveRegion text={session.announcement} />
+              {/* The table's name, for a screen reader's heading list; the
+                  header and the board already show it to the eye. */}
+              <h1 class="sr-only">{seatTableTitle(humanSide())}</h1>
               <PlayHeader
                 humanSide={humanSide}
                 session={session}

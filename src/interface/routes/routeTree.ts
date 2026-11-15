@@ -15,7 +15,7 @@ import {
 import { AdminLayout } from './AdminLayout';
 import { RootLayout } from './RootLayout';
 
-// TODO(wrong): no route sets a document title, so every page is titled the same in the tab and the history (WCAG 2.4.2). Settle by a `head` title on each route, taken from the page's own heading.
+// Each route's document title is set by `RootLayout` from the address (`routeDocumentTitle`).
 const rootRoute = createRootRoute({
   component: RootLayout,
 });
