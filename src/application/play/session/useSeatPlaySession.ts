@@ -37,6 +37,8 @@ import { submitPlayerChoice } from './submitPlayerChoice';
 import { createSeatSubmission } from './createSeatSubmission';
 import { createTableStream } from './createTableStream';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
+import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
+import { seatTurnLine } from '@hints';
 
 /**
  * What the play page reads and calls for one seat: the accessors that draw the
@@ -50,6 +52,11 @@ type UseSeatPlaySessionResult = {
    * no notice.
    */
   choiceRejectedMessage: Accessor<string | undefined>;
+  /**
+   * What the page's polite live region says: the phase, whose turn, the
+   * result of the seat's choice, a fault, the outcome. Empty before a game.
+   */
+  announcement: Accessor<string>;
   /** A server fault: the stream sent something this client cannot read. */
   streamFaultMessage: Accessor<string | undefined>;
   /** A choice is in flight. */
@@ -205,6 +212,23 @@ function useSeatPlaySession(
     movePreviewCoordinate,
   });
 
+  // What a screen reader hears when the table changes. The turn sentence
+  // carries the open choice's title so a new choice in the same phase is heard.
+  const announcement = createTableAnnouncementMemo({
+    hasGame: core.game.hasGameState,
+    roundNumber: core.game.roundNumber,
+    phaseLabel: core.game.phaseLabel,
+    outcome: core.game.outcome,
+    fault: stream.fault,
+    rejection: view.choiceRejectedMessage,
+    turn: () =>
+      seatTurnLine({
+        pending: submission.pending(),
+        choiceTitle: view.choicePresentation()?.title,
+        waitHint: view.waitHint(),
+      }),
+  });
+
   // List buttons carry an id. The event they submit stays on the internal item.
   const onChoiceItem = (id: string): void => {
     const item = view.choiceItemsInternal().find((entry) => entry.id === id);
@@ -265,6 +289,7 @@ function useSeatPlaySession(
   // The page reads accessors and calls intents; no setter leaves this hook.
   return {
     connectionStatus: stream.status,
+    announcement,
     choiceRejectedMessage: view.choiceRejectedMessage,
     streamFaultMessage: stream.fault,
     choicePending: submission.pending,

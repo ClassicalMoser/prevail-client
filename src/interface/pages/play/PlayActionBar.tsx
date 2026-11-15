@@ -16,7 +16,6 @@ import type { Accessor, JSX } from 'solid-js';
 // The player sees what is being asked of them, controls for it, Undo and Cancel
 // while a draft is staged, and a refusal with Retry. Mounted by `PlayPage`. The
 // rejection and the stream fault appear as plain text.
-// TODO(wrong): the rejection and the stream fault are not announced to a screen reader (no live region; UI.md ARIA).
 // TODO(composition): the "Rejected: " prefix is built here, where UI.md says the interface renders the string it is given.
 // TODO(wrong): focus falls to `<body>` after Undo, Cancel, Retry or Dismiss, because each button unmounts with its `<Show>` (UI.md Input: focus is never lost to `<body>`).
 export function PlayActionBar(props: {

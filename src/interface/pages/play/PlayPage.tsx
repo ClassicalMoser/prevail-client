@@ -13,6 +13,7 @@ import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
+import { PlayLiveRegion } from './chrome/PlayLiveRegion';
 import { PlayActionBar } from './PlayActionBar';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
@@ -40,7 +41,7 @@ import { PlayTableFrame } from './table/PlayTableFrame';
 // route `/admin/play/$gameId/$side`. It reads `core.game` (the shared snapshot
 // projections) and the seat session, and hands accessors down.
 // TODO(composition): the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
-// TODO(wrong): play has no live region, so the phase and turn, the opponent's move, a rejection, a stream fault and the outcome are not announced (UI.md ARIA: one polite live region owned by the page; WCAG 4.1.3 status messages).
+// TODO(wrong): the opponent's last move is not in the live region's sentence; no module words a move in plain terms yet (see `tableAnnouncement`).
 // TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
 // TODO(wrong): Escape does nothing here; UI.md Input says Escape cancels a staged selection.
 export function PlayPage(): JSX.Element {
@@ -96,6 +97,8 @@ export function PlayPage(): JSX.Element {
             humanSide() === 'white' ? 'black' : 'white';
           return (
             <>
+              {/* One polite live region for the whole page, always mounted. */}
+              <PlayLiveRegion text={session.announcement} />
               <PlayHeader
                 humanSide={humanSide}
                 session={session}

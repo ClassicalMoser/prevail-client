@@ -40,11 +40,13 @@ import type {
 import {
   boardOrientationForSeat,
   initiativeScreenEdge,
+  boardKeyMove,
   projectPlayBoardCells,
 } from '@board';
 import type {
   BoardOrientation,
   InitiativeEdge,
+  GridPosition,
   PlayBoardCellView,
   CardFlight,
   MovePlayback,
@@ -216,8 +218,10 @@ export {
   type UseBotVsBotTableResult,
   boardOrientationForSeat,
   initiativeScreenEdge,
+  boardKeyMove,
   type BoardOrientation,
   type InitiativeEdge,
+  type GridPosition,
   cardStackAriaLabel,
   sideHandLabel,
 };

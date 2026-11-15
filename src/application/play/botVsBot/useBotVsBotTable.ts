@@ -26,6 +26,7 @@ import { cardEconomyFromState, playCardSlotsFromState } from '@stateViews';
 import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
 import type { CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
+import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { createBotVsBotSession } from './botVsBotSession';
 import { botVsBotStepLabel, canStepBotVsBot } from '@botVsBot';
 import type { BotVsBotStepStatus } from '@botVsBot';
@@ -75,6 +76,8 @@ interface UseBotVsBotTableResult {
   canStep: Accessor<boolean>;
   /** A step has been asked for and not yet answered. */
   stepPending: Accessor<boolean>;
+  /** What the page's polite live region says; empty before a game. */
+  announcement: Accessor<string>;
   /**
    * Why the server played nothing for the last step; `undefined` when there is
    * no notice.
@@ -305,6 +308,30 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
 
   const stepError = createMemo((): string | undefined => refusal());
 
+  // What a screen reader hears: the phase, the last step's result or why it
+  // failed, the outcome. The step's own words are the turn sentence.
+  const announcement = createTableAnnouncementMemo({
+    hasGame,
+    roundNumber,
+    phaseLabel: phaseText,
+    outcome,
+    fault: stream.fault,
+    turn: () => {
+      const failed = stepError();
+      // A failed step is said with its reason, ahead of the ready line.
+      if (failed !== undefined) {
+        const sentence = `Step failed. ${failed}`;
+
+        // The watcher hears why nothing was played.
+        return sentence;
+      }
+      const ready = stepLabel();
+
+      // The watcher hears what the last step did.
+      return ready;
+    },
+  });
+
   const step = (): void => {
     const send = sendStep();
 
@@ -341,6 +368,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     stepLabel,
     canStep,
     stepPending: stepPendingNow,
+    announcement,
     stepError,
     step,
     movePlayback: stream.movePlayback,

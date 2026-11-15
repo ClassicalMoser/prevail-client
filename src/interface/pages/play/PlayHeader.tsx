@@ -25,7 +25,6 @@ import type { Accessor, JSX } from 'solid-js';
 // TODO(composition): `R{round} · {phase}` is assembled here from two accessors, where UI.md says the interface renders the string it is given; application should supply the line.
 // TODO(composition): the Leave game link is repeated in `BotVsBotHeader`, and is a bare icon, neither a plate nor a stud (MATERIALS.md Controls: every button is a metal plate).
 // TODO(wrong): `focus-visible:outline-foreground` on the Leave link is dead: the global focus ring wins and a control does not choose its own focus colour (MATERIALS.md Light and edges).
-// TODO(wrong): no live region announces a change of phase, a stream fault or the outcome.
 export function PlayHeader(props: {
   /** The side this seat plays; named in the status line. */
   humanSide: Accessor<PlayerSide>;
