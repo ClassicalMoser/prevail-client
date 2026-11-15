@@ -52,7 +52,6 @@ Contexts are defined (with their consumer hooks) in `src/application`; `AppShell
 
 - A seat's server state lives in the store built for the local engine, filed under a stand-in game mode (`useSeatPlaySession`), and nothing clears it when the player leaves the table.
 - A bot-vs-bot watch keeps its own game-state signal and derives its own board cells, phase and outcome, beside the store.
-- Composition keeps its dependencies in a module global that `AppShell` reads back, rather than passing them in. `queryClient` is a second module singleton.
 - `infrastructure/engineStorage` re-implements the in-memory storage the rules package already publishes.
 - The seat's staged draft is written through a raw setter handed to every `seatPlayActions` module.
 

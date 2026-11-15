@@ -21,13 +21,13 @@ const bootScreen = (message: string): JSX.Element => (
 const disposeLoading = render(() => bootScreen('Loading…'), root);
 
 try {
-  // The return value is not used: `AppShell` reads the same singletons back
-  // from `appDependencies`.
-  await initializeAppDependencies();
+  // The ports, the local game's supplies and the query cache, built once and
+  // passed down to the shell.
+  const dependencies = await initializeAppDependencies();
 
   // The ports exist, so the loading screen gives way to the app.
   disposeLoading();
-  render(() => <AppShell />, root);
+  render(() => <AppShell dependencies={dependencies} />, root);
 } catch (error: unknown) {
   // Startup failed (a session service that cannot be reached, for instance);
   // the player is told why instead of being left on "Loading…".

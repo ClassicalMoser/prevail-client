@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/solid-query';
 import type {
   AuthPort,
   EngineStorage,
@@ -11,7 +12,7 @@ import {
 } from '@infrastructure';
 import { createLocalGameSupplies } from './localGameSupplies';
 
-/** The four singletons the root builds once and the shell hands down. */
+/** The five singletons the root builds once and the shell hands down. */
 interface AppDependencies {
   /** The session, signed in or not. */
   authPort: AuthPort;
@@ -21,10 +22,9 @@ interface AppDependencies {
   engineStorage: EngineStorage;
   /** The local game's random source and starter armies. */
   localGame: LocalGameSupplies;
+  /** The query cache every query and mutation hook shares. */
+  queryClient: QueryClient;
 }
-
-// TODO(composition): the dependencies live in a module global that `src/index.tsx` ignores the return value of and `AppShell` reads back through `appDependencies`; the value could be passed to the shell as a prop. Settle by passing it, which also removes the throw below.
-const dependencyHolder: { value?: AppDependencies } = {};
 
 /**
  * Build the session-stable port singletons exactly once, before the app renders.
@@ -50,30 +50,26 @@ async function initializeAppDependencies(): Promise<AppDependencies> {
   // not in application.
   const localGame = createLocalGameSupplies();
 
-  const dependencies = { authPort, serverPorts, engineStorage, localGame };
+  // The one cache every query and mutation hook shares. Its two refetch
+  // defaults are written down because pages lean on them: a query refetches
+  // when the window regains focus and when the network returns. `useArmyEditor`
+  // shows no spinner on such a background refetch of an army already open.
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { refetchOnWindowFocus: true, refetchOnReconnect: true },
+    },
+  });
 
-  // Held so `AppShell` can read them back when it mounts.
-  dependencyHolder.value = dependencies;
+  const dependencies = {
+    authPort,
+    serverPorts,
+    engineStorage,
+    localGame,
+    queryClient,
+  };
 
-  // The caller gets the four singletons, the same ones `appDependencies`
-  // answers afterward.
+  // The caller (`src/index.tsx`) hands them to `AppShell`; nothing else holds them.
   return dependencies;
 }
 
-/** Read the singletons built by {@link initializeAppDependencies}. */
-function appDependencies(): AppDependencies {
-  const dependencies = dependencyHolder.value;
-
-  // Asked before the root finished building: a wiring fault in startup order,
-  // not an absence the shell could answer.
-  if (dependencies === undefined) {
-    throw new Error(
-      'App dependencies accessed before initializeAppDependencies() resolved.',
-    );
-  }
-
-  // The caller gets the singletons built at startup.
-  return dependencies;
-}
-
-export { type AppDependencies, initializeAppDependencies, appDependencies };
+export { type AppDependencies, initializeAppDependencies };
