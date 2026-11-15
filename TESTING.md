@@ -6,7 +6,7 @@ How to write a test. Code shape for a test is also [`STYLE.md`](./STYLE.md). The
 
 A spec is colocated with the module it exercises: `foo.ts` and `foo.test.ts` in the same directory.
 
-Vite runs tests in the `node` environment and includes `src/**/*.test.ts` and `scripts/**/*.test.ts` only. A component test that needs a DOM is not the current suite. Prefer extracting the pure function and testing that.
+Vite runs tests in the `node` environment and includes `src/**/*.test.ts`, `src/**/*.test.tsx` and `scripts/**/*.test.ts`. A `.test.tsx` spec may run Solid in a `createRoot`; a component test that needs a DOM is not the current suite. Prefer extracting the pure function and testing that.
 
 ## What a test builds
 
