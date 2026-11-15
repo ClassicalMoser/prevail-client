@@ -36,8 +36,11 @@ const facingDegrees: Record<UnitFacing, number> = {
  * north-west to north is +45° and the token never spins back round 315°.
  */
 interface MovePlaybackFrame {
+  /** The space the token rests on at this frame. */
   coordinate: Coordinate;
+  /** The way it faces here; a commander always reads north. */
   facing: UnitFacing;
+  /** Cumulative degrees turned, so the token turns the short way round. */
   angle: number;
   /** What got the token here from the frame before; `start` for the first. */
   motion: 'start' | 'step' | 'turn';
@@ -50,6 +53,7 @@ interface MovePlaybackFrame {
 interface MovePlayback {
   /** What travels: a unit chip, facing the way it began, or a commander. */
   token: PlaybackToken;
+  /** Where the token passes, first to last; the last is where the state leaves it. */
   frames: MovePlaybackFrame[];
 }
 
@@ -65,7 +69,11 @@ type PlaybackToken =
  */
 function turnDegrees(from: UnitFacing, to: UnitFacing): number {
   const raw = (facingDegrees[to] - facingDegrees[from] + 360) % 360;
+
+  // A turn is 45° either way or 180° about (§5.2.1); the signed form takes
+  // the short way so the token never spins the long way round on screen.
   const signed = raw > 180 ? raw - 360 : raw;
+  // The caller gets the degrees to add to the token's running angle.
   return signed;
 }
 
@@ -84,9 +92,12 @@ function framesForPath(
   start: UnitPlacement,
   path: readonly MoveDelta[],
 ): MovePlaybackFrame[] | undefined {
+  // TODO(wrong): an empty path means a move event that moves nothing; the rules validate a move before it is applied, so asking for its frames is a fault, yet this answers undefined and the replay silently does not play. Settle by whether the stream may carry such a move (then say so) or it should throw.
   if (path.length === 0) {
     return undefined;
   }
+
+  // The first frame is the unit where its move began, with no motion yet.
   const frames: MovePlaybackFrame[] = [
     {
       coordinate: start.coordinate,
@@ -97,13 +108,18 @@ function framesForPath(
   ];
   let previous = start;
   let angle = facingDegrees[start.facing];
+
+  // One frame per step or turn (§5.1, §5.2), so the token can be animated move by move.
   for (const [index, delta] of path.entries()) {
+    // Each placement is the rules' answer for the path so far, never worked
+    // out here, so the replay agrees with the state that follows.
     const placement = findPlacementAfterPath(
       board,
       start,
       path.slice(0, index + 1),
       'advance',
     );
+    // TODO(wrong): `findPlacementAfterPath` answers undefined only for a step off the board, which a validated move never makes; this guard hides that fault as "no replay". Settle by throwing here, as DESIGN asks of a question that should not be asked.
     if (placement === undefined) {
       return undefined;
     }
@@ -116,6 +132,7 @@ function framesForPath(
     });
     previous = placement;
   }
+  // The caller gets the start and every step or turn after it, in order.
   return frames;
 }
 
@@ -133,12 +150,18 @@ function movePlaybackFromEvent(
   before: GameState,
   event: MoveUnitEvent,
 ): MovePlayback | undefined {
+  // A move is made while a movement resolves (§4.3.10); the unit and where it
+  // began are read from that resolution, since the event names only the path.
   const movement = findMovementResolutionState(before);
+
+  // TODO(wrong): a moveUnit event outside a movement resolution cannot be legal, so this is a fault answered with "nothing to show". Settle by whether replay is meant to be best-effort cosmetics (keep, and say so) or a loud fault.
   if (movement === undefined) {
     return undefined;
   }
   const { placement, unit } = movement.movingUnit;
   const frames = framesForPath(before.boardState, placement, event.path);
+
+  // No frames: the replay is skipped and the board jumps to the end state.
   if (frames === undefined) {
     return undefined;
   }
@@ -149,6 +172,8 @@ function movePlaybackFromEvent(
     },
     frames,
   };
+  // The caller gets a unit token and its frames, to draw the move before the
+  // state's new board is shown.
   return playback;
 }
 
@@ -162,9 +187,13 @@ function movePlaybackFromEvent(
 function commanderPlaybackFromEvent(
   event: MoveCommanderEvent,
 ): MovePlayback | undefined {
+  // A commander may stay where it is (§4.2.6), so there is no slide to show.
   if (event.from === event.to) {
     return undefined;
   }
+
+  // A commander has no facing (§4.2.3), so both frames face north and the
+  // angle never changes: the token only slides.
   const playback: MovePlayback = {
     token: { kind: 'commander', side: event.player },
     frames: [
@@ -172,6 +201,7 @@ function commanderPlaybackFromEvent(
       { coordinate: event.to, facing: 'north', angle: 0, motion: 'step' },
     ],
   };
+  // The caller gets a commander marker sliding from its old space to the new.
   return playback;
 }
 
@@ -182,17 +212,24 @@ function commanderPlaybackFromEvent(
  * @param before - The state before the event
  * @param event - Any player choice
  * @returns The playback, or undefined when the choice moves nothing to show
+ *
+ * Read by `foldStreamEvent`, which stores the playback for the board to draw.
  */
 function movePlaybackFromChoice(
   before: GameState,
   event: PlayerChoiceEvent | ProjectedPlayerChoiceEvent,
 ): MovePlayback | undefined {
+  // A unit's move (§4.3.10) is replayed from its path.
   if (event.choiceType === 'moveUnit') {
     return movePlaybackFromEvent(before, event);
   }
+
+  // The commander's move in Phase 2 (§4.2.1) is a slide.
   if (event.choiceType === 'moveCommander') {
     return commanderPlaybackFromEvent(event);
   }
+
+  // Every other choice moves nothing on the board, so there is nothing to replay.
   return undefined;
 }
 
