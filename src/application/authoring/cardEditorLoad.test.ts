@@ -5,13 +5,15 @@ import {
   publishedCardFace,
 } from './cardEditorLoad';
 
+// A published row with a name; the decisions read only its version and name,
+// so one row stands for every card.
 const item: CardListItem = {
   id: 'card-1',
   version: '3',
   name: 'Velites',
 };
 
-describe('card editor load', () => {
+describe('cardEditorIsLoading, cardEditorLoadError and publishedCardFace functions', () => {
   it('does not block when the id is missing or a draft is already parked', () => {
     expect.hasAssertions();
     const noId = cardEditorIsLoading({
