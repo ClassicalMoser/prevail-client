@@ -2,10 +2,13 @@ import type { CellHighlight } from '@application';
 import type { BoardCellViewProps } from './types';
 
 /** Shared wash used by legal, selected, and preview. Idle cells add nothing. */
-// TODO(wrong): legal, selected and preview cells differ by hue alone (a tinted wash and an inset stroke), and in forced-colours mode both vanish, so a player who cannot tell the hues cannot tell the states apart (UI.md Tokens: contrast for UI boundaries). The cell's accessible name carries the state in words, but the eye gets none.
+// Each state also has a shape, so hue is not the only difference: a corner
+// mark that is a circle (legal), a square (selected) or a diamond (preview),
+// and in forced colours, where washes vanish, a system-colour outline that is
+// dotted, solid or dashed.
 // TODO(composition): `--color-legal`, `--color-selected` and `--color-lit` are raw `rgb()` in the theme and the cell state is drawn as inset strokes, where MATERIALS.md says never an inset shadow and UI.md says no raw colour outside the theme.
 const cellWash =
-  "after:pointer-events-none after:absolute after:inset-[4%] after:z-120 after:rounded-[0.2rem] after:content-['']";
+  "after:pointer-events-none after:absolute after:inset-[4%] after:z-120 after:rounded-[0.2rem] after:content-[''] before:pointer-events-none before:absolute before:bottom-[6%] before:left-[6%] before:z-120 before:aspect-square before:w-[14%] before:content-[''] forced-colors:before:bg-[Highlight]";
 
 /**
  * The grid fills the square frame. Column and row counts are CSS variables
@@ -24,7 +27,7 @@ function cellHighlightClass(
 ): string {
   // A legal cell is a place the staged choice may go.
   if (highlight === 'legal') {
-    const legal = `${cellWash} after:bg-legal/12 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--color-legal)_75%,transparent)]`;
+    const legal = `${cellWash} before:rounded-full before:bg-legal forced-colors:after:[outline:2px_dotted_Highlight] after:bg-legal/12 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--color-legal)_75%,transparent)]`;
 
     // The caller gets the legal wash.
     return legal;
@@ -32,7 +35,7 @@ function cellHighlightClass(
 
   // The cell the player has picked.
   if (highlight === 'selected') {
-    const selected = `${cellWash} after:bg-selected/18 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--color-selected)_95%,transparent)]`;
+    const selected = `${cellWash} before:bg-selected forced-colors:after:[outline:2px_solid_Highlight] after:bg-selected/18 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--color-selected)_95%,transparent)]`;
 
     // The caller gets the selected wash.
     return selected;
@@ -40,7 +43,7 @@ function cellHighlightClass(
 
   // A cell a ranged attack could reach, shown while the player looks at it.
   if (highlight === 'preview') {
-    const preview = `${cellWash} after:bg-ring/18 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--ring)_80%,transparent)]`;
+    const preview = `${cellWash} before:bg-ring before:[clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] forced-colors:after:[outline:2px_dashed_Highlight] after:bg-ring/18 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--ring)_80%,transparent)]`;
 
     // The caller gets the in-range wash.
     return preview;
