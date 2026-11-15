@@ -17,11 +17,15 @@ export function RouteError(props: ErrorComponentProps): JSX.Element {
 
   return (
     <Page width="narrow">
+      {/* The one `role="alert"` in the interface: a thrown fault is */}
+      {/* announced at once, since the page the player was on is gone. */}
       <section role="alert" class="flex flex-col gap-4">
         <PageHeader
           title="This page stopped"
           lede="Something went wrong that the page could not recover from. Retrying reloads it."
         />
+        {/* The raw message is folded away: a player needs to know the page */}
+        {/* stopped, and only whoever reports it needs the text. */}
         <Notice tone="destructive">
           <details>
             <summary>Details for a report</summary>
@@ -29,6 +33,7 @@ export function RouteError(props: ErrorComponentProps): JSX.Element {
           </details>
         </Notice>
         <div>
+          {/* Silver: the one thing to do here. */}
           <Button variant="silver" onClick={() => props.reset()}>
             Retry
           </Button>

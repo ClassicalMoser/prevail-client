@@ -15,7 +15,15 @@ const isImmersivePlayPath = (pathname: string): boolean => {
   return seat || watch;
 };
 
+/**
+ * The frame around every page: a full-height plaster scroller with the app nav
+ * on top, except on a seat or a watch, where the table fills the window.
+ * Mounted once by `routeTree` as the root route.
+ */
+// TODO(wrong): nothing here moves focus or announces a route change, and no route sets a document title (WCAG 2.4.2, 2.4.3), so after a link press focus stays on the old link and a screen reader hears nothing. Settle by one polite live region and a focus move to the page's heading in this frame, with a title per route in `routeTree`.
 export function RootLayout(): JSX.Element {
+  // The nav is hidden by path, not by a page prop, so a page need not know it
+  // is immersive.
   const hideAppNav = useRouterState({
     select: (state) => isImmersivePlayPath(state.location.pathname),
   });
@@ -28,11 +36,14 @@ export function RootLayout(): JSX.Element {
     // visually hidden label is one) is placed and clipped inside it rather
     // than against the page, where it gave the document a second scrollbar.
     <div class="texture-stone-60 relative flex h-dvh flex-col overflow-y-auto bg-plaster text-foreground">
+      {/* The banner sticks to the top so the way home is always in reach. */}
       <Show when={!hideAppNav()}>
         <div class="sticky top-0 z-40 shrink-0">
           <AppNav />
         </div>
       </Show>
+      {/* `min-h-0` lets a page that fills the window shrink to the space */}
+      {/* under the banner instead of pushing the frame taller. */}
       <div class="min-h-0 flex-1">
         <Outlet />
       </div>

@@ -15,6 +15,7 @@ import {
 import { AdminLayout } from './AdminLayout';
 import { RootLayout } from './RootLayout';
 
+// TODO(wrong): no route sets a document title, so every page is titled the same in the tab and the history (WCAG 2.4.2). Settle by a `head` title on each route, taken from the page's own heading.
 const rootRoute = createRootRoute({
   component: RootLayout,
 });
@@ -32,12 +33,16 @@ const cardsRoute = createRoute({
   pendingComponent: CardBrowserRoutePending,
 });
 
+// The signed-in gate: `AdminLayout` wraps every route below it, so each page
+// can assume a session.
 const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'admin',
   component: AdminLayout,
 });
 
+// The old card lists now live in one browser at `/cards`, so the old paths send
+// the visitor there.
 const commandCardsRedirect = createRoute({
   getParentRoute: () => rootRoute,
   path: 'command-cards',
