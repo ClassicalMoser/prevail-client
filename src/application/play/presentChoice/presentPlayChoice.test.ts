@@ -79,7 +79,7 @@ const knownChoiceTypes = {
   setupUnits: true,
 } as const satisfies Record<LegalPlayerChoiceOptions['choiceType'], true>;
 
-describe('present play choice', () => {
+describe('presentPlayChoice function', () => {
   it('returns undefined when the seat has no legal options', () => {
     expect.hasAssertions();
     const presentation = presentPlayChoice(baseArgs());

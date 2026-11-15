@@ -2,7 +2,7 @@ import type { GameSeatConnectionStatus } from '@ports';
 
 import { connectionStatusLabel } from './connectionStatusLabel';
 
-describe('connection status labels', () => {
+describe('connectionStatusLabel function', () => {
   it('names an open seat stream in words', () => {
     expect.hasAssertions();
     const status: GameSeatConnectionStatus = 'open';

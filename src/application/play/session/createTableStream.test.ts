@@ -8,7 +8,7 @@ const playback: MovePlayback = {
 };
 
 /** What a table shows about its socket across a reconnect and a recovery. */
-describe('table stream', () => {
+describe('createTableStream function', () => {
   it('drops the last game’s fault and replay when a new game connects', () => {
     expect.hasAssertions();
     const stream = createTableStream();

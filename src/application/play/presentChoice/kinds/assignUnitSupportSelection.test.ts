@@ -69,7 +69,7 @@ function draft(
   return { activeSupport, assignments, kind: 'assignUnitSupport' };
 }
 
-describe('assign unit support selection', () => {
+describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCellClick, canConfirmAssignUnitSupport, applySupportHighlights and presentPlayChoice functions', () => {
   const skirmisher = whiteUnit(velites, 1);
   const heavy = whiteUnit(legion, 1);
 

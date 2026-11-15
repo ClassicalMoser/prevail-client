@@ -9,7 +9,7 @@ const choice: PlayerChoiceEvent = {
 };
 
 /** Which parts of the choice in flight each transition changes, and which it keeps. */
-describe('seat submission', () => {
+describe('createSeatSubmission function', () => {
   it('waits on a sent choice and keeps it for a retry', () => {
     expect.hasAssertions();
     const submission = createSeatSubmission();

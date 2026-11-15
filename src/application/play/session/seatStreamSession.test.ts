@@ -85,7 +85,7 @@ const choice: PlayerChoiceEvent = {
 };
 
 /** How a seat's socket session talks to the server, played by a fake seat. */
-describe('seat stream session', () => {
+describe('createSeatStreamSession function', () => {
   it('connects as its side and asks for a snapshot rather than trusting the open-time push', async () => {
     expect.hasAssertions();
     const seat = createFakeGameSeat();

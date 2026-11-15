@@ -69,7 +69,7 @@ async function watching(fake: FakeGameBotVsBot): Promise<{
 }
 
 /** How a bot-vs-bot watch talks to the server, played by a fake socket. */
-describe('bot-vs-bot session', () => {
+describe('createBotVsBotSession function', () => {
   it('connects to the game and asks for a snapshot', async () => {
     expect.hasAssertions();
     const fake = createFakeGameBotVsBot();

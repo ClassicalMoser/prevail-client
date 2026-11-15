@@ -29,7 +29,7 @@ function presentation(
   return view;
 }
 
-describe('hand strip control', () => {
+describe('handStripControl function', () => {
   it('treats a hand choice as the control without a refuse', () => {
     expect.hasAssertions();
     const hand = presentation('chooseCard', { choicePending: true });

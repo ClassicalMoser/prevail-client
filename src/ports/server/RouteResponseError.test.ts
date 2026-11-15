@@ -3,7 +3,7 @@ import {
   isRouteResponseError,
 } from './RouteResponseError';
 
-describe('route response error', () => {
+describe('createRouteResponseError and isRouteResponseError functions', () => {
   it('carries the HTTP status on the error', () => {
     expect.hasAssertions();
     const error = createRouteResponseError('missing', 404);
