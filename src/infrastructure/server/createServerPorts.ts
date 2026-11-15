@@ -16,8 +16,12 @@ import {
   createUnitCardResources,
 } from './resources';
 
+// The server's address for HTTP, from the Vite environment; the local dev
+// server when none is set.
 const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:7412';
 
+// The server's address for the two sockets: `VITE_WS_URL`, else the HTTP
+// address with its scheme turned to `ws`.
 const WS_URL =
   import.meta.env.VITE_WS_URL ?? SERVER_URL.replace(/^http/iu, 'ws');
 
@@ -36,13 +40,18 @@ const WS_URL =
 export function createServerPorts(
   getAccessToken: AccessTokenGetter,
 ): ServerPorts {
+  // The one transport. It asks the auth port for a token only for routes that
+  // need a session.
   const routeFetch = createRouteFetch(getAccessToken);
   const callers = createCallers(SERVER_URL, routeFetch);
+  // Resources map each contract route to a call; one set per area.
   const armyResources = createArmyResources(callers);
   const gameResources = createGameResources(callers);
   const commandCardResources = createCommandCardResources(callers);
   const unitCardResources = createUnitCardResources(callers);
 
+  // The caller (composition) gets the six ports. The two socket ports take the
+  // WebSocket address and ask `getAccessToken` through the seat's connect.
   return {
     armies: createArmiesAdapter(armyResources),
     games: createGamesAdapter(gameResources),

@@ -26,7 +26,9 @@ import type {
  * Implemented by {@link createRouteFetch}. Callers depend on this interface —
  * not on `fetch` or auth — so tests can substitute fakes without network I/O.
  */
+// TODO(composition): the five JSON verbs below (GET, POST, PUT, PATCH, created POST) are one call with a different verb and status; the signatures repeat the same four type parameters. Compared: PUT, PATCH and POST differ only in `method`. A single `fetchJson(verb, ...)` would settle it.
 export interface RouteFetch {
+  /** GET a route's JSON, parsed with its data schema. Refusals are values. */
   fetchGetResponse: <
     TData,
     TParams extends Record<string, unknown>,

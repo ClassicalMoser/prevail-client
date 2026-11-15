@@ -7,6 +7,7 @@ import { buildRequestUrl } from '../http';
 import type { BodyRouteCallArgs, MediaPostResponse } from '../http';
 import type { CallerDependencies } from './callerDependencies';
 
+// The shape of a POST that returns a file: a contract route and a JSON body.
 type CallMediaPost = <
   TContentType extends MediaContentType,
   TParams extends Record<string, unknown>,
@@ -31,12 +32,15 @@ function createMediaPostCaller({
     route: MediaPostRoute<TParams, TQuery, TBody, TContentType>,
     args: BodyRouteCallArgs<TParams, TQuery, TBody>,
   ): Promise<MediaPostResponse<MediaPayload<TContentType>>> {
+    // The route's path takes the caller's params and query, so the resource
+    // names a contract and its values, never a URL.
     const url = buildRequestUrl(serverUrl, {
       path: route.path,
       params: args.params,
       query: args.query,
     });
 
+    // The caller gets the file as text or bytes, or the server's refusal.
     return routeFetch.fetchMediaPostResponse(url, route, args.body);
   };
 }

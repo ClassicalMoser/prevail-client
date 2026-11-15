@@ -10,6 +10,7 @@ import type {
 } from '../http';
 import type { CallerDependencies } from './callerDependencies';
 
+// TODO(composition): the overloads below are two assertions of one type and STYLE allows an overload only where one signature cannot say the return. The return does depend on the route's `successStatus`, which is why they exist; a route type that carries its response type would let one signature do. The 200 and 201 branches are also what `parseRouteEnvelope200` and `201` repeat. The shape of a POST call: 200-route in, `PostResponse` out; 201-route in, `CreatedPostResponse` out.
 interface CallPost {
   <
     TData,
@@ -67,16 +68,22 @@ function createPostCaller({
       | CreatedPostRoute<TParams, TQuery, TBody, TData>,
     args: BodyRouteCallArgs<TParams, TQuery, TBody>,
   ): Promise<PostResponse<TData> | CreatedPostResponse<TData>> {
+    // The route's path takes the caller's params and query, so the resource
+    // names a contract and its values, never a URL.
     const url = buildRequestUrl(serverUrl, {
       path: route.path,
       params: args.params,
       query: args.query,
     });
 
+    // The contract says which status the route answers, so the matching parse
+    // (201 Created, or 200) is used.
     if (route.successStatus === 201) {
+      // The caller gets the created record's data or the server's refusal.
       return routeFetch.fetchCreatedPostResponse(url, route, args.body);
     }
 
+    // The caller gets the route's parsed data or the server's refusal.
     return routeFetch.fetchPostResponse(url, route, args.body);
   }
 

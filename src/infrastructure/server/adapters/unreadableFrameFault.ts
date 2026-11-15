@@ -2,7 +2,9 @@ import type { GameSeatStreamFault } from '@ports';
 
 /** The part of a zod issue the fault text reads. */
 interface SchemaIssue {
+  /** Where in the payload the field failed. */
   path: PropertyKey[];
+  /** Zod's message for it. */
   message: string;
 }
 
@@ -13,7 +15,9 @@ const MAX_LISTED_ISSUES = 3;
  * Which fields a schema rejected and why, as "path: message" for the first
  * few, so the cause is visible and not just the fact.
  */
+// Callers: the `parse*Outbound` functions, for the reason in a `streamFault`.
 function schemaIssuesDetail(issues: readonly SchemaIssue[]): string {
+  // A few fields are enough to name the cause; the rest are counted.
   const listed = issues
     .slice(0, MAX_LISTED_ISSUES)
     .map((issue) => {
@@ -24,6 +28,8 @@ function schemaIssuesDetail(issues: readonly SchemaIssue[]): string {
   const hidden = issues.length - MAX_LISTED_ISSUES;
   const more = hidden > 0 ? ` (+${hidden} more)` : '';
   const detail = `${listed}${more}`;
+
+  // The caller gets the failing fields in one line, such as "state.round: ...".
   return detail;
 }
 
@@ -43,12 +49,16 @@ function unreadableFrameFault(
   what: string,
   detail: string,
 ): GameSeatStreamFault {
+  // The message is kept whole: what arrived and why it could not be read, so
+  // the player and a bug report both see the cause.
   const fault: GameSeatStreamFault = {
     type: 'streamFault',
     payload: {
       reason: `The server sent ${what} this client cannot read. ${detail}`,
     },
   };
+
+  // The caller gets the message the table shows as a stream fault.
   return fault;
 }
 
