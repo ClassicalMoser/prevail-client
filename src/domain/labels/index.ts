@@ -4,7 +4,11 @@ export { armyRowActionNames } from './armyRowActionNames';
 export { armyUnitCounts } from './armyUnitCounts';
 export type { ArmyRowActionNames } from './armyRowActionNames';
 export { formatPressureChip } from './formatPressureChip';
-export { cardStackAriaLabel, sideHandLabel } from './playPileLabels';
+export {
+  cardStackAriaLabel,
+  seatPilesLabel,
+  sideHandLabel,
+} from './playPileLabels';
 export { botVsBotTableTitle, seatTableTitle } from './playTableTitles';
 export { routeDocumentTitle } from './routeDocumentTitle';
 export { playerChoiceTitle } from './playerChoiceTitle';

@@ -14,6 +14,17 @@ function sideHandLabel(side: PlayerSide, count: number): string {
   return label;
 }
 
+/** Accessible name for the group of one side's piles: "White card piles". */
+// Called by the seat-piles component; the two seats' piles are told apart by
+// side, since both groups hold a discard, a burnt and a played pile.
+function seatPilesLabel(side: PlayerSide): string {
+  // The side is named so the two groups are not alike to a listener.
+  const label = `${playerSideLabel(side)} card piles`;
+
+  // The caller gets the group's spoken name.
+  return label;
+}
+
 /** Accessible name for a facedown pile with a visible label and count. */
 // Called by the card stack component for each pile on the table (§10.1).
 function cardStackAriaLabel(label: string, count: number): string {
@@ -25,4 +36,4 @@ function cardStackAriaLabel(label: string, count: number): string {
   return aria;
 }
 
-export { sideHandLabel, cardStackAriaLabel };
+export { sideHandLabel, cardStackAriaLabel, seatPilesLabel };
