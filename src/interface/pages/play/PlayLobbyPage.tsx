@@ -13,22 +13,34 @@ import type {
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import {
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+  FolioTabs,
   Select,
   Page,
   PageHeader,
+  TableTop,
 } from '@interface/components';
+import type { FolioTab } from '@interface/components';
 import { useNavigate } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { PlayLobbyArmyField } from './PlayLobbyArmyField';
 
+/** A failed request's own message, or the fallback when it threw something else. */
+const errorText = (error: unknown, fallback: string): string =>
+  error instanceof Error ? error.message : fallback;
+
+type LobbyTab = 'player-vs-player' | 'player-vs-bot' | 'bot-vs-bot';
+
+/** The kinds of game, as fore-edge tabs: each its own folio and form. */
+const lobbyTabs: readonly FolioTab<LobbyTab>[] = [
+  { value: 'player-vs-player', label: 'Player vs player', dye: 'madder' },
+  { value: 'player-vs-bot', label: 'Player vs bot', dye: 'woad' },
+  { value: 'bot-vs-bot', label: 'Bot vs bot', dye: 'sable' },
+];
+
 /**
- * Lobby for starting a server game.
+ * Lobby for starting a server game, one tab per kind of game. Player vs
+ * player is not yet implemented: the server hosts only games with a bot.
  * Standard is the opening mode. Mini is the smaller board, still offered.
  * Three gates, in order: the army query is loading, it failed, or the account
  * owns nothing yet. Past those, both army selects are always shown.
@@ -42,6 +54,7 @@ export function PlayLobbyPage(): JSX.Element {
   const createVsBot = useCreateVsBotGameMutation();
   const createBotVsBot = useCreateBotVsBotGameMutation();
   const navigate = useNavigate();
+  const [tab, setTab] = createSignal<LobbyTab>('player-vs-bot');
 
   // Standard is the game this page starts unless the select moves to mini.
   const [gameMode, setGameMode] =
@@ -116,120 +129,138 @@ export function PlayLobbyPage(): JSX.Element {
     });
   };
 
+  /** What every new game asks: the mode, then the armies. The side is asked before them, only vs a bot. */
+  const gameFields = (withSide: boolean): JSX.Element => (
+    <>
+      <Select
+        label="Mode"
+        choices={hostedGameModeChoices}
+        value={gameMode()}
+        onChange={setGameMode}
+      />
+      <Show when={withSide}>
+        <Select
+          label="Your side"
+          choices={playerSideChoices}
+          value={humanSide()}
+          onChange={setHumanSide}
+        />
+      </Show>
+      <PlayLobbyArmyField
+        label="White army"
+        armies={armies}
+        armyId={whiteArmyId}
+        warnings={whiteWarnings}
+        onArmyId={setWhiteArmyId}
+      />
+      <PlayLobbyArmyField
+        label="Black army"
+        armies={armies}
+        armyId={blackArmyId}
+        warnings={blackWarnings}
+        onArmyId={setBlackArmyId}
+      />
+    </>
+  );
+
+  /**
+   * A tab's form, once the account's armies are loaded and it owns one:
+   * otherwise why not, in place of the form.
+   */
+  const withArmies = (form: () => JSX.Element): JSX.Element => (
+    <Show
+      when={!armiesQuery.isLoading}
+      fallback={<p class="text-muted-foreground text-sm">Loading armies…</p>}
+    >
+      <Show
+        when={!armiesQuery.isError}
+        fallback={
+          <p class="text-destructive text-sm">
+            {errorText(armiesQuery.error, 'Failed to load armies.')}
+          </p>
+        }
+      >
+        <Show
+          when={armies().length > 0}
+          fallback={
+            <p class="text-muted-foreground text-sm">
+              You need at least one owned army. Create armies under Armies
+              first.
+            </p>
+          }
+        >
+          {form()}
+        </Show>
+      </Show>
+    </Show>
+  );
+
   return (
     <Page width="narrow">
-      <PageHeader
-        title="Play"
-        lede="Start a standard or mini game. Take one seat against a bot, or leave both seats to bots."
-      />
+      <PageHeader title="Play" />
 
-      {/* The play table: wood, and the form on it is a record laid on the table. */}
-      <Card surface="table" class="gap-0 p-3">
-        <div class="record flex flex-col gap-6 rounded-sm py-6">
-          <CardHeader>
-            <CardTitle>New game</CardTitle>
-            <CardDescription>
-              Standard is the full board. Mini is the smaller one. Warnings are
-              advice. The server still validates the armies.
-            </CardDescription>
-          </CardHeader>
-          <CardContent class="flex flex-col gap-4">
-            <Show
-              when={!armiesQuery.isLoading}
-              fallback={
-                <p class="text-muted-foreground text-sm">Loading armies…</p>
-              }
-            >
-              <Show
-                when={!armiesQuery.isError}
-                fallback={
-                  <p class="text-destructive text-sm">
-                    {armiesQuery.error instanceof Error
-                      ? armiesQuery.error.message
-                      : 'Failed to load armies.'}
-                  </p>
-                }
-              >
-                <Show
-                  when={armies().length > 0}
-                  fallback={
-                    <p class="text-muted-foreground text-sm">
-                      You need at least one owned army. Create armies under
-                      Armies first.
-                    </p>
-                  }
-                >
-                  <Select
-                    label="Mode"
-                    choices={hostedGameModeChoices}
-                    value={gameMode()}
-                    onChange={setGameMode}
-                  />
-
-                  <Select
-                    label="Your side"
-                    description="Used when you take a seat against a bot."
-                    choices={playerSideChoices}
-                    value={humanSide()}
-                    onChange={setHumanSide}
-                  />
-
-                  <PlayLobbyArmyField
-                    label="White army"
-                    armies={armies}
-                    armyId={whiteArmyId}
-                    warnings={whiteWarnings}
-                    onArmyId={setWhiteArmyId}
-                  />
-                  <PlayLobbyArmyField
-                    label="Black army"
-                    armies={armies}
-                    armyId={blackArmyId}
-                    warnings={blackWarnings}
-                    onArmyId={setBlackArmyId}
-                  />
-
+      {/* The play table: oak, and on it a folio per kind of game, each holding its form on a record. */}
+      <TableTop>
+        <FolioTabs
+          label="Kind of game"
+          tabs={lobbyTabs}
+          value={tab()}
+          onChange={setTab}
+        >
+          <div class="record flex flex-col gap-4 rounded-sm p-4">
+            <Show when={tab() === 'player-vs-player'}>
+              <p class="text-muted-foreground text-sm">Not yet implemented.</p>
+            </Show>
+            <Show when={tab() === 'player-vs-bot'}>
+              {withArmies(() => (
+                <>
+                  {gameFields(true)}
                   <Show when={createVsBot.isError}>
                     <p class="text-destructive text-sm">
-                      {createVsBot.error instanceof Error
-                        ? createVsBot.error.message
-                        : 'Failed to create game.'}
+                      {errorText(createVsBot.error, 'Failed to create game.')}
                     </p>
                   </Show>
-                  <Show when={createBotVsBot.isError}>
-                    <p class="text-destructive text-sm">
-                      {createBotVsBot.error instanceof Error
-                        ? createBotVsBot.error.message
-                        : 'Failed to create bot-vs-bot game.'}
-                    </p>
-                  </Show>
-
-                  <div class="flex flex-wrap gap-2">
+                  <div class="flex justify-end">
                     <Button
                       type="button"
                       variant="silver"
                       disabled={!canSubmit()}
                       onClick={handleCreateVsBot}
                     >
-                      {createVsBot.isPending ? 'Creating…' : 'Start vs bot'}
+                      {createVsBot.isPending ? 'Creating…' : 'Start game'}
                     </Button>
+                  </div>
+                </>
+              ))}
+            </Show>
+            <Show when={tab() === 'bot-vs-bot'}>
+              {withArmies(() => (
+                <>
+                  {gameFields(false)}
+                  <Show when={createBotVsBot.isError}>
+                    <p class="text-destructive text-sm">
+                      {errorText(
+                        createBotVsBot.error,
+                        'Failed to create bot-vs-bot game.',
+                      )}
+                    </p>
+                  </Show>
+                  <div class="flex justify-end">
                     <Button
                       type="button"
-                      variant="bronze"
+                      variant="silver"
                       disabled={!canSubmit()}
                       onClick={handleCreateBotVsBot}
                     >
-                      {createBotVsBot.isPending
-                        ? 'Creating…'
-                        : 'Start bot vs bot'}
+                      {createBotVsBot.isPending ? 'Creating…' : 'Start game'}
                     </Button>
                   </div>
-                </Show>
-              </Show>
+                </>
+              ))}
             </Show>
-          </CardContent>
-        </div>
-      </Card>
+          </div>
+        </FolioTabs>
+      </TableTop>
     </Page>
   );
 }

@@ -4,10 +4,12 @@ import type { JSX } from 'solid-js';
 import { cx } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
 
-/** The dyes a folio comes in. Each kind of card keeps its own, wherever it is browsed. */
+/** The dyes a folio comes in. Each kind of card keeps its own, wherever it is browsed; the play lobby's tabs take the rest. */
 const FOLIO_DYES = {
   woad: 'bg-woad',
   purple: 'bg-purple',
+  madder: 'bg-madder',
+  sable: 'bg-sable',
 } as const;
 
 type FolioDye = keyof typeof FOLIO_DYES;
