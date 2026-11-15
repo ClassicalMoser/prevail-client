@@ -30,10 +30,11 @@ In an editor that type-checks as you type and applies fixes on save, a lot of th
 
 - [`STYLE.md`](./STYLE.md) — functions, files, commentary, Solid
 - [`UI.md`](./UI.md) — semantics, accessibility, input, tokens, layout
-- [`DESIGN.md`](./DESIGN.md) — rules package, purity, immutability, events
+- [`DESIGN.md`](./DESIGN.md) — rules package, purity, state in a single-page app, faults and absence, who writes state, events
 - [`src/ARCHITECTURE.md`](./src/ARCHITECTURE.md) — target layering, provider stack, current alignment
 - [`LAYERS.md`](./LAYERS.md) — what each layer is for
 - [`boundaries.ts`](./boundaries.ts) — which package may import which
 - [`TESTING.md`](./TESTING.md) — how a spec is written and where it lives
 - [`src/ports/README.md`](./src/ports/README.md) — ports are contracts only
 - [`src/infrastructure/engineStorage/README.md`](./src/infrastructure/engineStorage/README.md) — the local engine's in-memory storage
+- [`AUDIT_PROCESS.md`](./AUDIT_PROCESS.md) — how an audit pass runs; [`src/AUDIT.md`](./src/AUDIT.md) — which scopes are scouted and read

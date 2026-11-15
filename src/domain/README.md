@@ -1,6 +1,6 @@
 # Domain
 
-Import as `@domain`.
+There is no `@domain` alias. Each inner layer below has its own.
 
 Pure functions and types: no state, no I/O, no Solid. The client's own logic of the game and of the player's view of it lives here, built on the rules package. Application calls it with plain values; nothing here knows about ports, adapters, or the page.
 

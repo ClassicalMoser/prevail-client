@@ -46,7 +46,17 @@ Contexts are defined (with their consumer hooks) in `src/application`; `AppShell
 
 ## Current status
 
-**Aligned:** Dependencies are built once at startup (outside the reactive system) and provided as constant singletons—mirroring `queryClient`. The core stack is created once in `CoreProvider`; `useCore()` reads that instance. Authoritative game snapshots live in `GameStateStore` (ingest seam for the local engine today and a future transport); `core.game.*` exposes projection accessors. Authoring query/mutation hooks resolve ports synchronously under the provider tree. Seat play presentation is contracted at `@ports/play`, except the board cell, which application paints as `BoardUnitView` chips and the interface draws. Each remaining port value holds a rules object (`LegalPlayerChoiceOptions`, `CommandCard`, `Command`, `UnitType`, `PlayerChoiceEvent`) and required UI traits. Idle UI state is a value (`'none'`, `false`, `''`, or `[]`). The interface reads `options.choiceType`.
+**Aligned:** Dependencies are built once at startup, outside the reactive system, and provided as constant values. The core stack is created once in `CoreProvider`; `useCore()` reads that instance. `GameStateStore` holds the snapshot, and `core.game.*` exposes projections of it. Authoring query and mutation hooks resolve ports synchronously under the provider tree. Seat play presentation is contracted at `@ports/play`, except the board cell, which domain builds (`@gameState`, `@board`) and the interface draws. Each remaining port value holds a rules object (`LegalPlayerChoiceOptions`, `CommandCard`, `Command`, `UnitType`, `PlayerChoiceEvent`) and required UI traits. Idle UI state is a value (`'none'`, `false`, `''`, or `[]`). The interface reads `options.choiceType`.
+
+**Not yet aligned.** Each is named in [`ASSESSMENT-2026-11-14.md`](../ASSESSMENT-2026-11-14.md) and most carry a mark in the code.
+
+- A seat's server state lives in the store built for the local engine, filed under a stand-in game mode (`useSeatPlaySession`), and nothing clears it when the player leaves the table.
+- A bot-vs-bot watch keeps its own game-state signal and derives its own board cells, phase and outcome, beside the store.
+- Composition keeps its dependencies in a module global that `AppShell` reads back, rather than passing them in. `queryClient` is a second module singleton.
+- Application picks the local engine's random source and imports the rules package's starter armies itself (`bootstrap.ts`).
+- `infrastructure/engineStorage` re-implements the in-memory storage the rules package already publishes.
+- The seat's staged draft is written through a raw setter handed to every `seatPlayActions` module.
+- `Core.handlePlayerChoiceSubmission` has no caller: a seat sends its choices over its socket.
 
 **Still evolving:** `BoardComponent` draws the chips it is given. Coordinate order lives in `boardGridLayout`; the component still turns that into grid CSS variables. Further features should extend the `Core` API or dedicated application modules rather than re-calling engine services from the UI.
 

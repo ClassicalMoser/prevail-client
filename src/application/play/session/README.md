@@ -2,13 +2,16 @@
 
 Signals and the socket for one seat. `useSeatPlaySession` is the only Solid entry.
 
-| File                 | Job                                                         |
-| -------------------- | ----------------------------------------------------------- |
-| `useSeatPlaySession` | Signals, then the pieces below                              |
-| `watchSeatStream`    | Open and close the socket when the game or side changes     |
-| `seatStreamSession`  | The socket itself, without Solid                            |
-| `gameStateIngest`    | Write a snapshot or a folded state into the core store      |
-| `seatSelectionSync`  | Reset the staged draft when the legal options change        |
-| `submitPlayerChoice` | Send one choice and remember it for retry                   |
-| `activateHandCard`   | Turn a hand click into the selection action for this choice |
-| `logSeatStream`      | Dev logging for the socket                                  |
+| File                   | Job                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `useSeatPlaySession`   | Signals, then the pieces below                                                                                             |
+| `watchSeatStream`      | Open and close the socket when the game or side changes                                                                    |
+| `seatStreamSession`    | The socket itself, without Solid                                                                                           |
+| `createTableStream`    | Owns what a table shows about its socket: status, fault, the motion still playing; shared with a bot-vs-bot watch          |
+| `foldStreamEvent`      | Fold one event the server applied onto the table's state, with its replay and card flights; shared with a bot-vs-bot watch |
+| `createSeatSubmission` | Owns the choice in flight: pending, rejection, the last attempt; changed only through named transitions                    |
+| `gameStateIngest`      | Write a snapshot or a folded state into the core store                                                                     |
+| `seatSelectionSync`    | Reset the staged draft when the legal options change                                                                       |
+| `submitPlayerChoice`   | Send one choice and remember it for retry                                                                                  |
+| `activateHandCard`     | Turn a hand click into the selection action for this choice                                                                |
+| `logSeatStream`        | Dev logging for the socket                                                                                                 |
