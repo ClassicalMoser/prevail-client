@@ -1,7 +1,10 @@
-import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
+import {
+  tempUnits,
+  whiteStandardStarterArmy,
+} from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 
-import { validateArmyShape } from './validateArmyDraft';
+import { armiesForMode, validateArmyShape } from './validateArmyDraft';
 
 /** African Elephants may be fielded at most twice in any army. */
 const elephants = tempUnits.find(
@@ -25,5 +28,21 @@ describe('validate army shape', () => {
       messages: ['Count must be less than or equal to unit type limit.'],
       success: false,
     });
+  }, 1000);
+});
+
+describe('armies for a mode', () => {
+  it('keeps the armies that meet the mode and drops the rest', () => {
+    expect.hasAssertions();
+    const empty: Army = {
+      commandCards: [],
+      id: '44444444-4444-4444-8444-444444444444',
+      name: 'Empty',
+      units: [],
+    };
+
+    expect(
+      armiesForMode([whiteStandardStarterArmy, empty], 'standard'),
+    ).toStrictEqual([whiteStandardStarterArmy]);
   }, 1000);
 });

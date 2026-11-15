@@ -1,4 +1,6 @@
 import {
+  armiesForMode,
+  gameModeLabel,
   hostedGameModeChoices,
   lobbyArmyWarnings,
   playerSideChoices,
@@ -43,9 +45,10 @@ const lobbyTabs: readonly FolioTab<LobbyTab>[] = [
  * player is not yet implemented: the server hosts only games with a bot.
  * Standard is the opening mode. Mini is the smaller board, still offered.
  * Three gates, in order: the army query is loading, it failed, or the account
- * owns nothing yet. Past those, both army selects are always shown.
- * Warnings under a select are advice. Start stays enabled once both ids are set,
- * even when a list looks empty or illegal. The create call is what the server judges.
+ * owns nothing yet. Past those, the army selects offer only the armies that
+ * meet the chosen mode (armiesForMode); if none does, the form says so, and
+ * changing the mode lets go of a chosen army that no longer meets it. The
+ * create call is still what the server judges.
  * Versus a bot, the browser goes to the human's seat. Bot versus bot goes to the
  * watch table. That game has no human seat.
  */
@@ -66,6 +69,21 @@ export function PlayLobbyPage(): JSX.Element {
   const [blackArmyId, setBlackArmyId] = createSignal('');
 
   const armies = createMemo(() => armiesQuery.data ?? []);
+  // Only the armies a game in this mode can be started with are offered.
+  const modeArmies = createMemo(() => armiesForMode(armies(), gameMode()));
+
+  // A chosen army that does not meet the new mode is let go, rather than
+  // kept hidden behind a list that no longer offers it.
+  const chooseMode = (mode: CreateVsBotGameBody['gameMode']): void => {
+    setGameMode(mode);
+    const offered = new Set(modeArmies().map((army) => army.id));
+    if (!offered.has(whiteArmyId())) {
+      setWhiteArmyId('');
+    }
+    if (!offered.has(blackArmyId())) {
+      setBlackArmyId('');
+    }
+  };
   const whiteArmy = createMemo(() =>
     armies().find((army) => army.id === whiteArmyId()),
   );
@@ -136,7 +154,7 @@ export function PlayLobbyPage(): JSX.Element {
         label="Mode"
         choices={hostedGameModeChoices}
         value={gameMode()}
-        onChange={setGameMode}
+        onChange={chooseMode}
       />
       <Show when={withSide}>
         <Select
@@ -146,20 +164,30 @@ export function PlayLobbyPage(): JSX.Element {
           onChange={setHumanSide}
         />
       </Show>
-      <PlayLobbyArmyField
-        label="White army"
-        armies={armies}
-        armyId={whiteArmyId}
-        warnings={whiteWarnings}
-        onArmyId={setWhiteArmyId}
-      />
-      <PlayLobbyArmyField
-        label="Black army"
-        armies={armies}
-        armyId={blackArmyId}
-        warnings={blackWarnings}
-        onArmyId={setBlackArmyId}
-      />
+      <Show
+        when={modeArmies().length > 0}
+        fallback={
+          <p class="text-muted-foreground text-sm">
+            None of your armies meets the {gameModeLabel(gameMode())}{' '}
+            composition. Choose another mode, or adjust an army under Armies.
+          </p>
+        }
+      >
+        <PlayLobbyArmyField
+          label="White army"
+          armies={modeArmies}
+          armyId={whiteArmyId}
+          warnings={whiteWarnings}
+          onArmyId={setWhiteArmyId}
+        />
+        <PlayLobbyArmyField
+          label="Black army"
+          armies={modeArmies}
+          armyId={blackArmyId}
+          warnings={blackWarnings}
+          onArmyId={setBlackArmyId}
+        />
+      </Show>
     </>
   );
 

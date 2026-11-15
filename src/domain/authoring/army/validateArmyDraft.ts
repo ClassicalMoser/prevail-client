@@ -32,7 +32,19 @@ function validateArmyForMode(
   return { success: false, messages };
 }
 
+/**
+ * The armies that meet a mode's composition, in their order: those a game in
+ * that mode can be started with.
+ */
+function armiesForMode(armies: readonly Army[], mode: GameModeName): Army[] {
+  const valid = armies.filter(
+    (army) => validateArmyForMode(army, mode).success,
+  );
+  return valid;
+}
+
 export {
+  armiesForMode,
   type ArmyDraftValidationResult,
   validateArmyShape,
   validateArmyForMode,

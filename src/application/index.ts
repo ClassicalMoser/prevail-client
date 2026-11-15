@@ -75,6 +75,7 @@ import {
   removeChoiceName,
   unitTypeChoices,
   maxCardModifiers,
+  armiesForMode,
 } from './authoring';
 import type {
   ArmyUnitBrowseQuery,
@@ -267,6 +268,7 @@ export {
   armyLobbyOptionLabel,
   armyRowActionNames,
   type ArmyRowActionNames,
+  armiesForMode,
   lobbyArmyWarnings,
   hostedGameModeChoices,
   playerSideChoices,
