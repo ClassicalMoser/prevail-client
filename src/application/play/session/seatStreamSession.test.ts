@@ -166,6 +166,30 @@ describe('createSeatStreamSession function', () => {
     expect(reports.statuses).toStrictEqual(['connecting', 'error']);
   }, 1000);
 
+  it('stops waiting on the choice in flight when the socket closes', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    // The server goes away with a choice on the wire; no answer can come.
+    opened(seat).setStatus('closed');
+
+    expect([reports.statuses, reports.unlocks]).toStrictEqual([
+      ['connecting', 'closed'],
+      1,
+    ]);
+  }, 1000);
+
+  it('stops waiting on the choice in flight when the socket cannot open', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    seat.failConnects(new Error('refused'));
+    const { session, reports } = seatSession(seat);
+    await session.start();
+
+    expect(reports.unlocks).toBe(1);
+  }, 1000);
+
   it('closes its connection and ignores the server once disposed', async () => {
     expect.hasAssertions();
     const seat = createFakeGameSeat();

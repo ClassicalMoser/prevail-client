@@ -275,11 +275,19 @@ function createSeatStreamSession(
         logSeatStreamOutbound(choice);
         return connected.sendChoice(choice);
       });
-      // TODO(wrong): a socket that goes `closed` or `error` is only reported to the header. A choice in flight is never released, so the seat waits for an answer that cannot come, and nothing reconnects. Settle by releasing `pending` here (and in the connect failure below), and by deciding whether a dropped seat reconnects.
+      // TODO(composition): a seat whose socket closes or fails stays closed; nothing reconnects. Settle whether a dropped seat reconnects and asks for a snapshot, or the player reloads.
       unsubStatus = connected.subscribeStatus((status) => {
-        if (!disposed) {
-          deps.onStatus(status);
+        if (disposed) {
+          return;
         }
+
+        // A socket that has closed or failed cannot carry the server's answer
+        // to a choice in flight, so the seat stops waiting for one; the
+        // header shows why nothing more arrives.
+        if (status === 'closed' || status === 'error') {
+          deps.onUnlockPending();
+        }
+        deps.onStatus(status);
       });
       // Messages are folded as they arrive.
       unsubMessages = connected.subscribe(handleMessage);
@@ -289,8 +297,10 @@ function createSeatStreamSession(
       // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.
       console.error(error);
 
-      // TODO(wrong): same as the status subscription above: `pending` is not released when the connect fails.
+      // No socket opened, so no answer can come to a choice in flight; the
+      // seat stops waiting and the header says the table is not available.
       if (!disposed) {
+        deps.onUnlockPending();
         deps.onStatus('error');
       }
     }
