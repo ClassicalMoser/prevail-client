@@ -17,6 +17,7 @@ type FakeSeatConnection = GameSeatConnection &
 
 /** A seat port whose connections the test plays, and what the client asked of it. */
 interface FakeGameSeat {
+  /** The port to hand to code under test, in place of the real adapter. */
   gameSeat: GameSeat;
   /** Every connection opened, oldest first. */
   connections: FakeSeatConnection[];
@@ -28,13 +29,18 @@ interface FakeGameSeat {
 
 /** Build a seat port that opens fake connections until the test says otherwise. */
 function createFakeGameSeat(): FakeGameSeat {
+  // The record of what the client opened and asked, for the test to read back.
   const connections: FakeSeatConnection[] = [];
   const connectArgs: GameSeatConnectArgs[] = [];
+
+  // Set by `failConnects` to play a server that cannot be reached.
   const failure: { error: Error | undefined } = { error: undefined };
 
   const gameSeat: GameSeat = {
     connect: (args) => {
       connectArgs.push(args);
+
+      // A refused connect rejects, as a socket that fails to open would.
       if (failure.error !== undefined) {
         return Promise.reject(failure.error);
       }
@@ -53,6 +59,7 @@ function createFakeGameSeat(): FakeGameSeat {
         },
       };
       connections.push(connection);
+      // The caller gets an open connection the test now plays as the server.
       return Promise.resolve(connection);
     },
   };
@@ -65,6 +72,7 @@ function createFakeGameSeat(): FakeGameSeat {
       failure.error = error;
     },
   };
+  // The caller gets the port and the controls to play the server.
   return fake;
 }
 

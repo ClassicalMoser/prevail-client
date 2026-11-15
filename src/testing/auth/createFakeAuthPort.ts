@@ -2,6 +2,7 @@ import type { AuthPort, AuthState } from '@ports';
 
 /** An auth port whose session the test sets, and what the client asked of it. */
 interface FakeAuthPort {
+  /** The port to hand to code under test, in place of the real adapter. */
   authPort: AuthPort;
   /** Change the session, and tell every subscriber, as a login or a lapse would. */
   setState: (state: AuthState) => void;
@@ -9,6 +10,7 @@ interface FakeAuthPort {
   setToken: (token: string | undefined) => void;
   /** How many times the client started a login, and ended the session. */
   logins: () => number;
+  /** How many times the client ended the session. */
   logouts: () => number;
 }
 
@@ -20,8 +22,13 @@ const SIGNED_IN: AuthState = {
 };
 
 /** Build an auth port, signed in with a fixed token, until the test says otherwise. */
+// TODO(composition): no spec uses `createFakeAuthPort` (searched src/ for it; only the two socket fakes are used). Settle by a spec of `useAuth` that uses it, or by removing it.
 function createFakeAuthPort(initial: AuthState = SIGNED_IN): FakeAuthPort {
+  // The subscribers a real port would notify when the session changes.
   const listeners = new Set<() => void>();
+
+  // The session's whole state, held in one place so a test can set it and
+  // read what the client did.
   const session: {
     state: AuthState;
     token: string | undefined;
@@ -37,6 +44,8 @@ function createFakeAuthPort(initial: AuthState = SIGNED_IN): FakeAuthPort {
         listeners.delete(onStoreChange);
       };
     },
+    // Every request gets the fixed token, whatever scopes or refresh it asks
+    // for: no spec here depends on those.
     getAccessToken: () => Promise.resolve(session.token),
     login: () => {
       session.logins += 1;
@@ -50,6 +59,8 @@ function createFakeAuthPort(initial: AuthState = SIGNED_IN): FakeAuthPort {
     authPort,
     setState: (state) => {
       session.state = state;
+
+      // A login or a lapse tells every listener, as the real port does.
       for (const listener of listeners) {
         listener();
       }
@@ -60,6 +71,7 @@ function createFakeAuthPort(initial: AuthState = SIGNED_IN): FakeAuthPort {
     logins: () => session.logins,
     logouts: () => session.logouts,
   };
+  // The caller gets the port and the controls to play the session.
   return fake;
 }
 

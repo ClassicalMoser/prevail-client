@@ -1,3 +1,5 @@
+// What a spec reads: a double for each port, so application is tested without
+// infrastructure. Lint refuses this import outside `*.test.ts`.
 import { createFakeAuthPort } from './auth/createFakeAuthPort';
 import type { FakeAuthPort } from './auth/createFakeAuthPort';
 import { createFakeEngineStorage } from './engine/createFakeEngineStorage';

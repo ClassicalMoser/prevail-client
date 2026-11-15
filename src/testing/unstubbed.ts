@@ -5,10 +5,13 @@
  */
 function unstubbed(port: string, method: string): () => never {
   const call = (): never => {
+    // The message names the port and method so the failing test says which
+    // call it did not expect.
     throw new Error(
       `${port}.${method} was called, but this test did not stub it.`,
     );
   };
+  // The caller gets a function to put where a port method belongs.
   return call;
 }
 

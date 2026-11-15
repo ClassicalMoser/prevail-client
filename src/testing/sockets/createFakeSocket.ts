@@ -7,11 +7,15 @@ import type { GameSeatConnectionStatus } from '@ports';
  * what the client asked for.
  */
 interface FakeSocket<Outbound> {
+  /** Listen for server messages; the return value stops listening. */
   subscribe: (listener: (message: Outbound) => void) => () => void;
+  /** Listen for status changes; the return value stops listening. */
   subscribeStatus: (
     listener: (status: GameSeatConnectionStatus) => void,
   ) => () => void;
+  /** The client asks for the game's snapshot; false if the socket is shut. */
   requestGameSnapshot: () => boolean;
+  /** The client closes the connection. */
   close: () => void;
   /** The server sends a message to every current subscriber. */
   emit: (message: Outbound) => void;
@@ -29,8 +33,12 @@ interface FakeSocket<Outbound> {
 
 /** Build a fake socket, open, with nobody subscribed and nothing asked. */
 function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
+  // The subscribers a real socket would deliver server messages and status
+  // changes to.
   const listeners = new Set<(message: Outbound) => void>();
   const statusListeners = new Set<(status: GameSeatConnectionStatus) => void>();
+
+  // What the client has done to the socket, for the test to read back.
   const state = { open: true, closed: false, snapshotRequests: 0 };
 
   const socket: FakeSocket<Outbound> = {
@@ -55,10 +63,12 @@ function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
       return true;
     },
     close: () => {
+      // A closed connection stays shut and refuses every later send.
       state.closed = true;
       state.open = false;
     },
     emit: (message) => {
+      // The server's message reaches every client listener, as a frame would.
       for (const listener of listeners) {
         listener(message);
       }
@@ -75,6 +85,7 @@ function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
     snapshotRequests: () => state.snapshotRequests,
     closed: () => state.closed,
   };
+  // The caller gets a socket that is open, with nothing yet sent or asked.
   return socket;
 }
 
