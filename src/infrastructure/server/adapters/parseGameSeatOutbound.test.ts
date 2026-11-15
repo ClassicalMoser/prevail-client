@@ -55,20 +55,20 @@ describe('parseGameSeatOutbound function', () => {
     });
   }, 1000);
 
-  it('synthesizes a readable choiceRejected when the payload fails schema', () => {
+  it('raises a stream fault for an unreadable choiceRejected, not a rejection the player could retry', () => {
     expect.hasAssertions();
     const message = parseGameSeatOutbound(
       'white',
       JSON.stringify({ type: 'choiceRejected', payload: { broken: true } }),
     );
-    // Narrow the union so the assertion can read the rejection reason.
-    const rejected = message as
-      | Extract<GameSeatOutbound, { type: 'choiceRejected' }>
+    // Narrow the union so the assertion can read the fault reason.
+    const fault = message as
+      | Extract<GameSeatOutbound, { type: 'streamFault' }>
       | undefined;
 
-    expect(rejected?.type).toBe('choiceRejected');
-    expect(rejected?.payload.errorReason).toBe(
-      'Choice rejected (unreadable server payload). You can retry.',
+    expect(fault?.type).toBe('streamFault');
+    expect(fault?.payload.reason).toMatch(
+      /^The server sent a rejection this client cannot read\. .+/u,
     );
   }, 1000);
 

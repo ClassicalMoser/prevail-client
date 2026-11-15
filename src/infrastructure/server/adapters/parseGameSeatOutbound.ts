@@ -124,18 +124,14 @@ function parseGameSeatOutbound(
       if (!parsed.success) {
         console.error('Seat WS: invalid choiceRejected', parsed.error);
 
-        // TODO(wrong): an unreadable `choiceRejected` is turned into a made-up rejection ("You can retry"), against the port's contract that an unreadable frame is a `streamFault`. It tells the player a server fault was a refusal they can retry, and the real reason is lost. What would settle it: return `unreadableFrameFault('a rejection', ...)` as the other cases do.
-        const message: GameSeatOutbound = {
-          type: 'choiceRejected',
-          payload: {
-            result: false,
-            errorReason:
-              'Choice rejected (unreadable server payload). You can retry.',
-          },
-        };
+        const fault = unreadableFrameFault(
+          'a rejection',
+          schemaIssuesDetail(parsed.error.issues),
+        );
 
-        // The caller gets a rejection that never came from the server.
-        return message;
+        // The caller gets a fault, not a made-up refusal: nothing the player
+        // did was refused, so there is nothing for them to retry.
+        return fault;
       }
       const message: GameSeatOutbound = {
         type: 'choiceRejected',
