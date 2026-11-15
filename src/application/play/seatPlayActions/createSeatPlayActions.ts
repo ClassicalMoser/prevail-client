@@ -14,6 +14,8 @@ import type { SeatPlayActions, SeatPlayActionsDeps } from './types';
 export function createSeatPlayActions(
   deps: SeatPlayActionsDeps,
 ): SeatPlayActions {
+  // The handlers are grouped by choice and merged into one bag, so the page
+  // sees one set of intents.
   return {
     ...createBoardActions(deps),
     ...createChoiceListActions(deps),
