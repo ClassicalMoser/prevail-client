@@ -15,6 +15,7 @@ import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import {
   applyEffectsUntilChoice,
   createPlayableGame,
+  createTestCard,
   createTestUnit,
   readyToAimShot,
   readyToWriteMove,
@@ -211,7 +212,18 @@ function blackMoveOrderGame(): AuthoritativeGameState {
       { coord: 'E-7', facing: 'north', player: 'black', speed: 2 },
       { coord: 'A-1', facing: 'south', player: 'white' },
     ],
-    { initiative: 'black' },
+    {
+      initiative: 'black',
+      // Black holds a card that adds Speed, one that adds Flexibility and one
+      // that does neither, so two of the three may be committed for a move.
+      hands: {
+        black: [
+          createTestCard({ name: 'Swift', modifiers: ['speed'] }),
+          createTestCard({ name: 'Supple', modifiers: ['flexibility'] }),
+          createTestCard({ name: 'Steadfast', modifiers: ['defense'] }),
+        ],
+      },
+    },
   );
   return resolvingMoveOrder(game, [
     unitAt(game, 'E-5').unit,
@@ -224,6 +236,26 @@ function chooseMovingUnitScenario(): Scenario<'chooseMovingUnit'> {
   const owed = owedOptions(blackMoveOrderGame());
   if (owed.options.choiceType !== 'chooseMovingUnit') {
     throw new Error('Expected chooseMovingUnit');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** Black has named its unit on E-5 to move; it owes the card it commits, or none (§8). */
+function commitToMovementScenario(): Scenario<'commitToMovement'> {
+  const order = blackMoveOrderGame();
+  // Black's named unit is the one the rules list as ready to move.
+  const named = applyEvent(
+    {
+      eventType: 'playerChoice',
+      choiceType: 'chooseMovingUnit',
+      player: 'black',
+      unit: unitAt(order, 'E-5'),
+    },
+    order,
+  );
+  const owed = owedOptions(named);
+  if (owed.options.choiceType !== 'commitToMovement') {
+    throw new Error('Expected commitToMovement');
   }
   return { state: owed.state, options: owed.options };
 }
@@ -279,6 +311,7 @@ export {
   chooseCardScenario,
   chooseMovingUnitScenario,
   chooseShooterScenario,
+  commitToMovementScenario,
   issueCommandScenario,
   moveCommanderScenario,
   moveUnitScenario,
