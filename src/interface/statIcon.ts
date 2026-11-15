@@ -11,7 +11,6 @@ import RoutIcon from '../assets/Icons/Rout Icon.svg';
 import SpeedIcon from '../assets/Icons/Speed Icon.svg';
 
 /** The artwork for each stat and for the commander's reach. */
-// TODO(composition): `modifier.tsx` imports three of the same icons by its own path; one table of stat icons would serve both. What would settle it: remove `modifier.tsx` (unused) or have it read this.
 const statIconSrc: Record<Exclude<CardListIcon, 'none'>, string> = {
   attack: AttackIcon,
   range: RangeIcon,
