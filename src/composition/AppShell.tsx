@@ -18,8 +18,9 @@ export function AppShell(props: {
   // The singletons the root built before rendering and passed in; read once,
   // since they are the same for the whole session.
   // eslint-disable-next-line solid/reactivity -- constants built once at the root, never replaced
+  const dependencies = props.dependencies;
   const { authPort, serverPorts, engineStorage, localGame, queryClient } =
-    props.dependencies;
+    dependencies;
 
   // Auth is outermost, since the server ports' token getter and the nav read
   // the session. The cache sits outside the ports so every query hook can
