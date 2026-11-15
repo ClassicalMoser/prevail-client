@@ -5,9 +5,13 @@ import { cardSurfaceClass } from './card';
 
 /*
  * A legend floated to the full width sits in the fieldset's flow like any
- * block, instead of on its border where browsers draw it by default.
+ * block, instead of on its border where browsers draw it by default. Its
+ * margin below is the whole gap to what follows (clearance puts the next
+ * block at the float's margin edge, so a negative margin on that block does
+ * nothing): wide before the controls, a hair before a hint.
  */
-const legendClass = 'float-left mb-2 w-full p-0';
+const legendClass = (hasHint: boolean): string =>
+  cx('float-left w-full p-0', hasHint ? 'mb-1' : 'mb-2');
 
 /**
  * A group of inputs, named by its legend (UI.md Elements). Its controls go in
@@ -38,15 +42,15 @@ const Fieldset = (props: {
       aria-describedby={descriptionId()}
       class="@container m-0 min-w-0 border-0 p-0"
     >
-      <legend class={cx(legendClass, 'field-label')}>{props.legend}</legend>
+      <legend
+        class={cx(legendClass(props.description !== undefined), 'field-label')}
+      >
+        {props.legend}
+      </legend>
       <Show when={props.description !== undefined}>
-        {/* TODO(misleading): `-mt-1` is meant to tuck the hint under the */}
-        {/* legend, but the legend floats with `mb-2` and `clear-both` */}
-        {/* absorbs the pull, so it does nothing. What would settle it: drop */}
-        {/* it, or restructure. */}
         <p
           id={descriptionId()}
-          class="clear-both -mt-1 mb-2 text-xs text-muted-foreground"
+          class="clear-both mb-2 text-xs text-muted-foreground"
         >
           {props.description}
         </p>
@@ -88,15 +92,13 @@ const FormSection = (props: {
         cardSurfaceClass('leather'),
       )}
     >
-      <legend class={legendClass}>
+      <legend class={legendClass(props.description !== undefined)}>
         <h2 class="heading text-base leading-normal">{props.title}</h2>
       </legend>
       <Show when={props.description !== undefined}>
-        {/* TODO(misleading): as in `Fieldset`, `-mt-1.5` after the floated */}
-        {/* legend is absorbed by `clear-both` and does nothing. */}
         <p
           id={descriptionId()}
-          class="clear-both -mt-1.5 mb-3 text-xs text-muted-foreground"
+          class="clear-both mb-3 text-xs text-muted-foreground"
         >
           {props.description}
         </p>
