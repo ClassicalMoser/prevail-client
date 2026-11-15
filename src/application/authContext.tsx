@@ -53,6 +53,17 @@ interface AuthViewModel {
   logout: () => Promise<void>;
 }
 
+// A sign-in or sign-out the port could not start has already put its fault in
+// the port's state. This is where the browser's click lands, so the rejection
+// ends here and does not become an unhandled one.
+async function settleRedirect(start: Promise<void>): Promise<void> {
+  try {
+    await start;
+  } catch {
+    // The fault is in `AuthState.fault`; there is nothing more to do here.
+  }
+}
+
 /**
  * The session as accessors, for a component that shows who is signed in.
  * Read by `AppNav`, `HomeHero` and the card browser page. Throws outside the
@@ -76,17 +87,6 @@ const useAuth = (): AuthViewModel => {
     const unsubscribe = port.subscribe(() => setState(port.getState()));
     onCleanup(unsubscribe);
   });
-
-  // A sign-in or sign-out the port could not start has already put its fault in
-  // the port's state. This is where the browser's click lands, so the rejection
-  // ends here and does not become an unhandled one.
-  async function settleRedirect(start: Promise<void>): Promise<void> {
-    try {
-      await start;
-    } catch {
-      // The fault is in `AuthState.fault`; there is nothing more to do here.
-    }
-  }
 
   // The caller gets accessors over the signal, and the port's own sign-in,
   // sign-out and token calls bound so they keep their meaning when passed on.
