@@ -25,21 +25,21 @@ Dependency order: a module is read after what it imports.
 
 ## Domain
 
-- [ ] `utils/` (`@utils`) — scouted [ ] read [ ]
-- [ ] `gameState/` (`@gameState`) — scouted [ ] read [ ]
-- [ ] `authoring/` (`@authoring`) — scouted [ ] read [ ]
+- [ ] `utils/` (`@utils`) — scouted [x] 2026-11-14 read [ ]
+- [ ] `gameState/` (`@gameState`) — scouted [x] 2026-11-14 read [ ]
+- [ ] `authoring/` (`@authoring`) — scouted [x] 2026-11-14 read [ ]
   - [ ] `army/`
-- [ ] `cards/` (`@cards`) — scouted [ ] read [ ]
-- [ ] `botVsBot/` (`@botVsBot`) — scouted [ ] read [ ]
-- [ ] `stateViews/` (`@stateViews`) — scouted [ ] read [ ]
+- [ ] `cards/` (`@cards`) — scouted [x] 2026-11-14 read [ ]
+- [ ] `botVsBot/` (`@botVsBot`) — scouted [x] 2026-11-14 read [ ]
+- [ ] `stateViews/` (`@stateViews`) — scouted [x] 2026-11-14 read [ ]
   - [ ] `playVisibility/`
-- [ ] `selection/` (`@selection`) — scouted [ ] read [ ]
+- [ ] `selection/` (`@selection`) — scouted [x] 2026-11-14 read [ ]
   - [ ] `core/`
   - [ ] `dispatch/`
   - [ ] `phases/` — `setup`, `issueCommand`, `move`, `ranged`, `support`, `commit`, `resolve`, `rout`
-- [ ] `board/` (`@board`) — scouted [ ] read [ ]
-- [ ] `hints/` (`@hints`) — scouted [ ] read [ ]
-- [ ] `labels/` (`@labels`) — scouted [ ] read [ ]
+- [ ] `board/` (`@board`) — scouted [x] 2026-11-14 read [ ]
+- [ ] `hints/` (`@hints`) — scouted [x] 2026-11-14 read [ ]
+- [ ] `labels/` (`@labels`) — scouted [x] 2026-11-14 read [ ]
 
 ## Ports
 
