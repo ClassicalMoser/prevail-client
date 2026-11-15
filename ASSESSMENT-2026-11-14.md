@@ -113,35 +113,54 @@ The standards and the commentary come first, so every later change is made again
 
 ### 1. Bugs
 
-refresh, lock, stuck, cardSwitch, refetch, side, rejection, cacheKey, iconCase. Each with a failing spec where one can be written, each in its own commit.
+Done: refresh, rejection (seat), iconCase, cacheKey, refetch (with `armyDraftLoadStep` pulled out and specced), cardSwitch, side, lock, stuck (seat and bot-vs-bot), and the store's `ingest` now refuses a snapshot of a game it does not follow.
 
-Done 2026-11-14: refresh, rejection (seat), iconCase, cacheKey, refetch (with `armyDraftLoadStep` pulled out and specced), cardSwitch, side.
+Two came with a choice the author was away for; the defaults taken:
 
-Open, each needing a decision because it changes what the player can do:
+- **lock** — the board takes no clicks while a choice is pending, as the hand and the rail already did, and `unlockDraft` is gone. The lock is released only by the server's answer, Retry, Undo or Reset.
+- **stuck** — a closed or failed socket releases the lock (a watch ends its step) and the header shows the status. Nothing reconnects; that is a `TODO(composition)` in both sessions.
 
-- **lock** — `unlockDraft` releases the seat's lock on every board click, on purpose ("a fresh click is the player's answer"), and that is what lets a double click send twice. Either the board is disabled while a choice is pending (the hand and setup strips already are), or a click releases the lock only when it changes the draft.
-- **stuck** — a closed or failed socket leaves `pending` set and nothing reconnects. Either the session releases `pending` and shows the closed status, or it reconnects and asks for a snapshot.
-- **rejection (bot-vs-bot)** — the same made-up refusal for an unreadable `stepRejected`. Turning it into a stream fault would hide it mid-game, because a watch shows faults only before its first snapshot (twoContainers, phase 3), so it waits for that.
+Open: **rejection (bot-vs-bot)** — an unreadable `stepRejected` is still a made-up refusal. Turning it into a stream fault would hide it mid-game until the watch shows its faults (twoContainers).
 
 ### 2. Layers and composition
 
-engineCopy, bootstrapAdapters, globalDeps, authFaults, unwrap, logNotHandle, boundaryGaps, coreDead, pureInApplication; then passThrough and byKind together.
+Done: coreDead, bootstrapAdapters (composition supplies the random source and starter armies through `LocalGameSupplies`), globalDeps (AppShell receives its dependencies; no module global or singleton QueryClient), authFaults (a token fault rejects with its own error; a failed session read is carried as `AuthState.fault`; login and logout return their promises; the unread `permissions` and `roles` are gone), boundaryGaps (specs may import `@testing` and nothing else their layer forbids; `.test.tsx` lints and runs as a spec; Vite aliases come from `boundaries.ts`; selection imports its own layer by relative path), logNotHandle (the `ingest` half).
+
+Open:
+
+- **engineCopy** — blocked. `prevail-rules/dist` was built before the in-memory storage factories were exported, so the client cannot import them. Rebuild prevail-rules (`pnpm build` there; it has uncommitted source edits, so it was not done here), then apply the prepared swap. The behaviour that changes is in the marks in `infrastructure/engineStorage`.
+- **unwrap** — proposed, not done, because it changes how reactivity reaches the rules and could not be seen in a browser. Proposal: `GameStateStore` exposes one plain snapshot, a memo over `plainGameState(store.gameState)` that reads the whole tree and so recomputes on any change; every rules call (legal options, folds, clicks) reads that, and the per-call `cloneDraft`s in `@selection` and the editor go. Measure the cost of one clone per change against today's several per click.
+- **logNotHandle** — the engine subscriber's `onError` still only logs; nothing on the home page could show it.
+- **pureInApplication**, **passThrough**, **byKind** — not started.
+- Some own-layer imports must stay aliased: the boundary plugin demands an alias for a target at a layer's root or one folder below, and no option turns that off.
 
 ### 3. State
 
-selectionWriters (a `createSeatDraft` owner), twoContainers, useAuth, pinEffects; the silent guards in `seatPlayActions` and domain, each decided.
+Done: selectionWriters (`createSeatDraft` owns the draft with `stage`, `undo`, `restart`, `realign`; `bindSeatSelection` is one effect over the pure `realignSelection`; `createSeatSend` owns the socket's send function), useAuth (subscribes at setup, so no change is missed).
+
+Open: twoContainers, pinEffects, the silent guards (each marked `TODO(wrong)` where it stands). `realignSelection` is pure but sits in application; it belongs in `@selection`.
 
 ### 4. Accessibility
 
-live, focus, grid, escape first: they block keyboard and screen-reader play. Then cardText, inPlayKeyboard, plainLabels, hueOnly, toggleNames, titles, builtStrings, fieldErrors.
+Done: live (one polite live region on each table, built from a pure `tableAnnouncement`), focus (Confirm, Done issuing and the like stay mounted and disabled; a new choice or a played card moves focus to a named place), grid (one tab stop, arrow keys follow the seat's view through `boardKeyMove`, watch-only boards have named cells and no dead buttons, the facing picker is a named group that returns focus), escape, titles (an `h1` on each table; every route sets the document title), plainLabels, toggleNames, builtStrings, hueOnly (a corner mark per cell state, and forced-colour outlines).
+
+None of it was seen in a browser or with a screen reader; the table sits behind Auth0.
+
+Visible changes to check: Done issuing now shows disabled rather than hidden; cells carry a small corner mark (circle legal, square selected, diamond preview).
+
+Open: cardText, inPlayKeyboard, fieldErrors, the opponent's move in the announcement, focus on route change, the hover-only unit card.
 
 ### 5. Look and feel
 
-forcedColors, metrics, fieldsetHint, plateContrast, weights, metalRank, offSystem, flatSurfaces, deadFocus, deadStyle. Visual choices that are the author's (the felt, the metal for toggles) are proposed, not made.
+Done: deadStyle (dark theme, unused tokens, animations, the shadcn rule, unused sizes and components), weights (no synthesised bold; `font-synthesis: none`), forcedColors (tabs, toggles, highlighted options, grooves, studs), fieldsetHint, metrics (`trim-caps` on field labels and the select's value), plateContrast (bronze and iron on the metal-60 tier: white is at least 4.0:1 at the rarest grain peak on bronze, 5.1 on iron), the `record-lifted` utility.
+
+Open, the author's to decide: the board felt (green earth), metal rank for toggles and options, selection rings on thumbs, the card face. Also: offSystem colours on the board, flatSurfaces on the table, the hand-written record in three play files, inputs not yet trimmed.
 
 ### 6. Rigor
 
-specs for `@selection` first; dead code with an unused-export check in `validate`; `noUncheckedIndexedAccess`; largeModules.
+Done: specs for `@selection` — 59 cases over dispatch, setup, support, commit, rout and retreat, each reaching a real choice through the rules package's scenario fixtures. They found one bug, marked: `applyMoveCommanderHighlights` overwrites the commander's own selected cell as legal.
+
+Open: specs for melee resolution and rally; dead code with an unused-export check in `validate`; `noUncheckedIndexedAccess`; largeModules.
 
 ## Progress
 
@@ -150,9 +169,9 @@ specs for `@selection` first; dead code with an unused-export check in `validate
 - [x] 0.3 Stale docs
 - [x] 0.4 READMEs
 - [x] 0.5 Commentary pass
-- [ ] 1 Bugs
-- [ ] 2 Layers and composition
-- [ ] 3 State
-- [ ] 4 Accessibility
-- [ ] 5 Look and feel
-- [ ] 6 Rigor
+- [x] 1 Bugs (one open)
+- [ ] 2 Layers and composition (most done)
+- [ ] 3 State (half)
+- [ ] 4 Accessibility (the blocking half)
+- [ ] 5 Look and feel (the clear half)
+- [ ] 6 Rigor (selection specs)
