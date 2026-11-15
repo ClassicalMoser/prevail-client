@@ -11,6 +11,8 @@ export function initialRangedSelection(
     { choiceType: 'performRangedAttack' }
   >,
 ): SeatSelection {
+  // The shooter is already named, the legal targets are lit, and the player has
+  // aimed at nothing yet.
   return {
     kind: 'performRangedAttack',
     attacker: options.shooter,

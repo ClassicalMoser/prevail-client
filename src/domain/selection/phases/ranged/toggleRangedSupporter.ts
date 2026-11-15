@@ -11,6 +11,11 @@ import { switchRangedTarget } from './switchRangedTarget';
 
 type RangedSelection = Extract<SeatSelection, { kind: 'performRangedAttack' }>;
 
+/**
+ * A click once a target is chosen: another legal target moves the aim there;
+ * otherwise a legal supporter is named or released (§7.3.4). Anything else
+ * leaves the draft. Called by `handleRangedCellClick`.
+ */
 export function switchRangedTargetOrToggleSupporter(args: {
   coordinate: Coordinate;
   options: Extract<
@@ -20,6 +25,7 @@ export function switchRangedTargetOrToggleSupporter(args: {
   selection: RangedSelection;
   state: GameState;
 }): CellClickResult {
+  // A click on another legal target re-aims first.
   const switched = switchRangedTarget(args);
   if (switched !== undefined) {
     return switched;
@@ -30,6 +36,9 @@ export function switchRangedTargetOrToggleSupporter(args: {
     return { selection };
   }
   const targets = options.targets;
+
+  // Only a unit that could independently make this same shot may support it
+  // (§7.3.4), so the rules list who.
   const supportersLegal = getLegalRangedAttackSupporters(
     selection.attacker,
     selection.target,
@@ -39,8 +48,11 @@ export function switchRangedTargetOrToggleSupporter(args: {
     (candidate) => candidate.placement.coordinate === coordinate,
   );
   if (supporterHit === undefined) {
+    // The cell is neither a target nor a legal supporter; the draft stays.
     return { selection };
   }
+
+  // A second click on a named supporter releases it, giving back its shot.
   const already = selection.supporters.some(
     (u) => unitKey(u.unit) === unitKey(supporterHit.unit),
   );
@@ -49,6 +61,7 @@ export function switchRangedTargetOrToggleSupporter(args: {
         (u) => unitKey(u.unit) !== unitKey(supporterHit.unit),
       )
     : [...selection.supporters, supporterHit];
+  // The draft with the supporter named or released.
   return {
     selection: {
       ...selection,

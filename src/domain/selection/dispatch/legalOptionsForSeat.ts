@@ -15,11 +15,13 @@ import { isHumanTurn } from '../core/isHumanTurn';
 function legalOptionsFromEngine(
   state: GameState,
 ): LegalPlayerChoiceOptions | undefined {
+  // Ask the rules for the choice they expect next.
   const options = getLegalPlayerChoiceOptions(state);
   // Null and undefined both mean "no choice"; the seat speaks only undefined.
   if (options === null) {
     return undefined;
   }
+  // A choice is owed.
   return options;
 }
 
@@ -36,11 +38,14 @@ function legalOptionsForSeat(
   if (state === undefined) {
     return undefined;
   }
+  // Ask the rules what is owed; they answer for the whole table, not this seat.
   const engineOptions = legalOptionsFromEngine(state);
   // No engine choice, or the choice belongs to the other seat.
   if (engineOptions === undefined || !isHumanTurn(engineOptions, humanSide)) {
     return undefined;
   }
+  // The seat is owed this choice, so it gets the options as the rules gave
+  // them.
   return engineOptions;
 }
 

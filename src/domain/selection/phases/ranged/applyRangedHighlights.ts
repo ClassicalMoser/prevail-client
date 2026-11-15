@@ -1,23 +1,36 @@
 import type { SeatSelection } from '@selection/core/types/seatSelection';
 import type { HighlightDraft } from '@selection/core/highlightDraft';
 
+/**
+ * Lights the shot being aimed: the cells the next click may pick, then the
+ * shooter, target and supporters already chosen. Called by `computeHighlights`.
+ */
 export function applyRangedHighlights(
   draft: HighlightDraft,
   selection: SeatSelection,
 ): void {
+  // For the render before `seatSelectionSync` swaps in this choice's draft, the
+  // old draft lights nothing here.
   if (selection.kind !== 'performRangedAttack') {
     return;
   }
   const { cells } = draft;
+
+  // The legal targets, and once one is chosen the legal supporters beside them
+  // (§4.3.11 steps 3 and 4).
   for (const coordinate of selection.legalUnitCoordinates) {
     cells[coordinate] = 'legal';
   }
+
+  // The shooter shows as picked so the player sees whose shot this is.
   if (selection.attacker !== undefined) {
     cells[selection.attacker.placement.coordinate] = 'selected';
   }
+  // The target shows as picked over its legal mark.
   if (selection.target !== undefined) {
     cells[selection.target.placement.coordinate] = 'selected';
   }
+  // Each supporter named shows as picked; naming one spends its shot (§7.3.4).
   for (const supporter of selection.supporters) {
     cells[supporter.placement.coordinate] = 'selected';
   }

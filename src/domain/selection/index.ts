@@ -1,3 +1,5 @@
+// TODO(composition): this index imports every module by path and ignores the sub-barrels (`core/index.ts`, `dispatch/index.ts`, `phases/*/index.ts`), so each name is listed twice and the two lists drift. Several core exports are used by nothing outside this layer (`concretePlayer`, `finalizeHighlights`, `placementForCoordinate`, `placementForCoordinateAndFacing`, `facingsForCoordinate`, `isHumanTurn`). Settle by re-exporting from the sub-barrels and exporting only what other layers call.
+// TODO(composition): about 60 modules under `phases/` import their own layer through `@selection/...`; the domain README says within a layer import by relative path. Settle by turning those imports relative.
 import { defaultFacingForSide } from './core/defaultFacingForSide';
 import { emptySelection } from './core/emptySelection';
 import { formatPlayerChoiceZodIssues } from './core/preflight/formatPlayerChoiceZodIssues';

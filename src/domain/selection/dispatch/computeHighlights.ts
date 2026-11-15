@@ -24,16 +24,29 @@ import { applyRoutDiscardHighlights } from '../phases/rout/applyRoutDiscardHighl
 import { applySetupHighlights } from '../phases/setup/applySetupHighlights';
 import { applySupportHighlights } from '../phases/support/applySupportHighlights';
 
+/**
+ * What the table lights for the current choice and draft: legal cells and
+ * cards, picks already staged, and cells that show facing arrows. Rebuilt on
+ * every change, from the options and the draft alone. Called by
+ * `boardCellsMemo`
+ * and the hand memos.
+ */
 export function computeHighlights(
   options: LegalPlayerChoiceOptions | undefined,
   selection: SeatSelection,
   state?: GameState,
 ): PlayHighlights {
+  // Each call lights the table afresh, so a finished choice leaves nothing lit.
   const draft = emptyHighlightDraft();
+
+  // No choice is owed to this seat, so nothing is lit.
   if (options === undefined) {
     return finalizeHighlights(draft);
   }
 
+  // What lights up is the choice's own legal picks. Some choices light from
+  // the options alone (the pick is one click), others from the draft too (a
+  // pick already made changes what is still legal).
   switch (options.choiceType) {
     case 'setupUnits': {
       applySetupHighlights(draft, options, selection);
@@ -91,9 +104,12 @@ export function computeHighlights(
       break;
     }
     default: {
+      // A choice with no board or hand gesture (a list, a yes or no) lights
+      // nothing.
       break;
     }
   }
 
+  // The table lights what the handler marked.
   return finalizeHighlights(draft);
 }

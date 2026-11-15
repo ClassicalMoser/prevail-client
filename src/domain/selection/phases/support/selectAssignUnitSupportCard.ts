@@ -22,5 +22,7 @@ export function selectAssignUnitSupportCard(
   if (category === undefined) {
     return selection;
   }
+
+  // The draft with unit clicks now filling this category.
   return { ...selection, activeSupport: category.unitSupport };
 }

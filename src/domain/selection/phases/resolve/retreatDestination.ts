@@ -37,21 +37,30 @@ export function retreatDestination(
   state: GameState,
   event: ChooseRetreatOptionEvent,
 ): Coordinate | undefined {
+  // TODO(misleading): the header says the rules do not export this walk. `findPlacementAfterPath(board, start, path, 'retreat')` is exported from the rules domain and does it, with `getTurnedFacing` for the turns; this compass and `turnSteps` repeat it. Settle by calling it (it answers `undefined` off the board, as here) and deleting the table.
+  // The path is walked from where the retreating unit stands; with no retreat
+  // in progress there is no start and no ending.
   const start = findRetreatState(state, event.player)?.retreatingUnit.placement;
   if (start === undefined) {
     return undefined;
   }
   let { coordinate, facing } = start;
+
+  // A retreat is steps back and turns of 45° or about (§9.1.4); each moves the
+  // unit along its facing or changes it.
   for (const delta of event.path) {
     if (delta === 'step') {
       // A retreat steps backward along the current facing.
       const next = findRearwardSpace(state.boardState, coordinate, facing);
+      // A step off the board ends nowhere.
       if (next === undefined) {
         return undefined;
       }
       coordinate = next;
       continue;
     }
+
+    // A turn shifts the facing around the compass.
     const index = compass.indexOf(facing) + turnSteps[delta];
     const turned = compass[(index + compass.length) % compass.length];
     if (turned === undefined) {
@@ -59,5 +68,7 @@ export function retreatDestination(
     }
     facing = turned;
   }
+
+  // The space the retreat leaves the unit on, as a cell to light or name.
   return coordinate;
 }

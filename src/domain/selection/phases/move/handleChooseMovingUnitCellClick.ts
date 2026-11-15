@@ -20,12 +20,18 @@ export function handleChooseMovingUnitCellClick(args: {
   selection: SeatSelection;
 }): CellClickResult {
   const { coordinate, options, selection } = args;
+  // Only an ordered unit that has not yet moved is a unit to name (§4.3.9).
   const unit = options.moveUnits.units.find(
     (candidate) => candidate.placement.coordinate === coordinate,
   );
   if (unit === undefined) {
+    // The cell holds no unit that may move now; the draft stays.
     return { selection };
   }
+
+  // Naming the unit is the whole choice, so the click sends it; the card and
+  // path come as later choices.
+  // TODO(composition): `cloneDraft(unit)` is one more unwrap before the wire; see the TODO(composition) on `legalDestinationsForUnit`.
   return {
     selection,
     submit: {

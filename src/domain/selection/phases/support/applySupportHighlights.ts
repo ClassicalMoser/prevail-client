@@ -8,6 +8,11 @@ import type { SeatSelection } from '@selection/core/types/seatSelection';
 import type { HighlightDraft } from '@selection/core/highlightDraft';
 import { supportKind } from './supportKind';
 
+/**
+ * Lights the unit support assignment (§10.4.4): units already given a place
+ * show as picked, and units that could still fill the active category show as
+ * legal. Called by `computeHighlights`.
+ */
 export function applySupportHighlights(
   draft: HighlightDraft,
   source: {
@@ -20,12 +25,17 @@ export function applySupportHighlights(
   },
 ): void {
   const { options, selection, state } = source;
+
+  // Units are found on the board through the snapshot; without one nothing can
+  // be lit.
   if (state === undefined) {
     return;
   }
 
   const support = options.assignUnitSupport;
   const { cells } = draft;
+  // Which support place the player is filling now; its eligible units are the
+  // ones to light.
   const activeKind =
     selection.kind === 'assignUnitSupport' &&
     selection.activeSupport !== undefined
@@ -35,15 +45,20 @@ export function applySupportHighlights(
   // Hand cards are not highlighted: the hand sums into categories, so no
   // single card is used. The rail's category buttons carry that state.
 
+  // For the render before `seatSelectionSync` swaps in this choice's draft, the
+  // old draft lights nothing.
   if (selection.kind !== 'assignUnitSupport') {
     return;
   }
 
+  // A unit takes only one place (§10.4.4), so a unit already given one is no
+  // longer offered to another.
   const covered = new Set(
     selection.assignments.flatMap((assignment) =>
       assignment.units.map(unitKey),
     ),
   );
+  // Units given a place show as picked, wherever they stand.
   for (const assignment of selection.assignments) {
     for (const unit of assignment.units) {
       // Unit already off the board: there is no space to mark.
@@ -54,12 +69,18 @@ export function applySupportHighlights(
     }
   }
 
+  // The category being filled is the one the rail's buttons made active.
   const activeCategory = support.categories.find(
     (category) => supportKind(category.unitSupport) === activeKind,
   );
   if (activeCategory === undefined) {
+    // No category is active, so no unit is offered.
     return;
   }
+
+  // Units that match this category (§10.4.4) and are not yet placed show as
+  // legal; a place may be left open if no unit matches, but must be filled if
+  // one could (§10.4.5).
   for (const unit of activeCategory.eligibleUnits) {
     if (!covered.has(unitKey(unit))) {
       // Unit already off the board: there is no space to mark.

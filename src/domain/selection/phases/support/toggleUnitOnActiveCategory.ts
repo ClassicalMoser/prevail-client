@@ -13,6 +13,12 @@ type SupportCategory = Extract<
   { choiceType: 'assignUnitSupport' }
 >['assignUnitSupport']['categories'][number];
 
+/**
+ * Gives the unit a place in the active category, or takes it out if it held one
+ * there. A unit holds one place only (§10.4.4), so giving it a new one removes
+ * the old. A full category (§10.4.2) refuses another. Called by
+ * `handleSupportCellClick`.
+ */
 export function toggleUnitOnActiveCategory(args: {
   selection: SupportSelection;
   spaceUnit: UnitInstance;
@@ -20,6 +26,9 @@ export function toggleUnitOnActiveCategory(args: {
 }): CellClickResult {
   const { category, selection, spaceUnit } = args;
   const active = selection.activeSupport;
+
+  // Only the active category takes a unit; a click for another leaves the
+  // draft.
   if (
     active === undefined ||
     supportKind(active) !== supportKind(category.unitSupport)
@@ -27,6 +36,8 @@ export function toggleUnitOnActiveCategory(args: {
     return { selection };
   }
 
+  // A unit may take only one place (§10.4.4), so it is first taken out of
+  // whatever place it held.
   const withoutUnit = selection.assignments
     .map((assignment) => ({
       unitSupport: assignment.unitSupport,
@@ -36,6 +47,8 @@ export function toggleUnitOnActiveCategory(args: {
     }))
     .filter((assignment) => assignment.units.length > 0);
 
+  // Clicking a unit that already holds this place is how the player takes it
+  // back out.
   const wasOnActive =
     selection.assignments
       .find(
@@ -45,17 +58,24 @@ export function toggleUnitOnActiveCategory(args: {
       ?.units.some((unit) => isSameUnitInstance(unit, spaceUnit)) === true;
 
   if (wasOnActive) {
+    // The draft with the unit out of its place.
     return { selection: { ...selection, assignments: withoutUnit } };
   }
 
+  // The units already in this category, without the one being moved.
   const activeAssignment = withoutUnit.find(
     (assignment) =>
       supportKind(assignment.unitSupport) === supportKind(category.unitSupport),
   );
+
+  // A category holds only as many units as its cards give places (§10.4.2);
+  // when it is full, the click is refused.
   if ((activeAssignment?.units.length ?? 0) >= category.unitSupport.count) {
     return { selection };
   }
 
+  // The category takes the unit and moves to the end of the list, which is the
+  // order Undo walks back (see `undoSupport`).
   const nextActive = {
     unitSupport: category.unitSupport,
     units: [...(activeAssignment?.units ?? []), spaceUnit],
@@ -68,5 +88,7 @@ export function toggleUnitOnActiveCategory(args: {
     ),
     nextActive,
   ];
+
+  // The draft with the unit given its new place.
   return { selection: { ...selection, assignments } };
 }

@@ -18,14 +18,22 @@ export function handleFacingClick(args: {
   selection: SeatSelection;
 }): CellClickResult {
   const { coordinate, facing, options, selection } = args;
+  // Called by `boardActions.onFacingClick`. Only two choices use arrows: setup
+  // (place the unit facing that way) and the unit move (choose the ending and
+  // so the path). For any other choice the arrow does nothing.
+  // No choice is owed, so an arrow changes nothing.
   if (options === undefined) {
     return { selection };
   }
 
+  // A deployment is a cell with a facing (§3.5.1), so the arrow places the
+  // unit.
   if (options.choiceType === 'setupUnits') {
     return handleSetupFacingClick({ coordinate, facing, options, selection });
   }
 
+  // A unit move ends on a cell with a facing (§5.3), so the arrow chooses the
+  // move and sends it.
   if (options.choiceType === 'moveUnit') {
     return handleMoveUnitFacingClick({
       coordinate,
@@ -35,5 +43,6 @@ export function handleFacingClick(args: {
     });
   }
 
+  // Every other choice has no arrows, so the draft stays.
   return { selection };
 }

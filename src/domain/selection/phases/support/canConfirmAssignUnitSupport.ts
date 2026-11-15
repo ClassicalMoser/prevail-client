@@ -11,6 +11,9 @@ export function canConfirmAssignUnitSupport(
   selection: SeatSelection,
   options: LegalPlayerChoiceOptions | undefined,
 ): boolean {
+  // Called by `choiceGatesMemo` for the Confirm button and by
+  // `buildAssignUnitSupportSubmit`.
+  // Without both a support draft and its options there is nothing to confirm.
   if (
     selection.kind !== 'assignUnitSupport' ||
     options?.choiceType !== 'assignUnitSupport'
@@ -18,6 +21,7 @@ export function canConfirmAssignUnitSupport(
     return false;
   }
 
+  // Count the places each category has used, and which units already hold one.
   const covered = new Set<string>();
   const usedByKind = new Map<string, number>();
   for (const assignment of selection.assignments) {
@@ -30,6 +34,8 @@ export function canConfirmAssignUnitSupport(
     }
   }
 
+  // "If a place is still open and any uncovered unit could fill it, you must
+  // fill it" (§10.4.5): Confirm stays off while one could be.
   for (const category of options.assignUnitSupport.categories) {
     const used = usedByKind.get(supportKind(category.unitSupport)) ?? 0;
     const remaining = category.unitSupport.count - used;
@@ -38,10 +44,13 @@ export function canConfirmAssignUnitSupport(
         (unit) => !covered.has(unitKey(unit)),
       );
       if (canCoverMore) {
+        // A place could still be filled, so the assignment is not yet allowed.
         return false;
       }
     }
   }
 
+  // Every place that could be filled is, so the player may confirm; any unit
+  // left over routs (§10.4.6).
   return true;
 }

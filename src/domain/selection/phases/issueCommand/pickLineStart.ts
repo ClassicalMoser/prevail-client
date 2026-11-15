@@ -24,14 +24,23 @@ export function pickLineStart(args: {
   state: GameState;
 }): CellClickResult {
   const { coordinate, command, player, issueSelection, state } = args;
+  // The rules list every legal line for this order (§4.3.5); a first end must
+  // be an end of one.
   const lines = getLegalLines(command, player, state);
   const start = lines
     .flatMap((line) => line.ends)
     .find((end) => end.placement.coordinate === coordinate);
   if (start === undefined) {
+    // The cell is no end of a legal line; the draft stays.
     return { selection: issueSelection };
   }
+
+  // Lines that can still be completed from this end; their other ends are the
+  // cells to light next.
   const open = linesWithEnd(lines, start);
+
+  // The draft with the first end chosen, no units picked yet, and the possible
+  // second ends lit.
   return {
     selection: {
       ...issueSelection,

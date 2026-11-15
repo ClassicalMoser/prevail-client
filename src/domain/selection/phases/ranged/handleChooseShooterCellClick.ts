@@ -17,12 +17,18 @@ export function handleChooseShooterCellClick(args: {
   selection: SeatSelection;
 }): CellClickResult {
   const { coordinate, options, selection } = args;
+  // Only an ordered unit that can shoot is a shooter to name (§4.3.11 step 1).
   const unit = options.rangedAttackers.attackers.find(
     (candidate) => candidate.placement.coordinate === coordinate,
   );
   if (unit === undefined) {
+    // The cell holds no unit that may shoot now; the draft stays.
     return { selection };
   }
+
+  // Naming the shooter is the whole choice, so the click sends it; the card and
+  // target come as later choices.
+  // TODO(composition): `cloneDraft(unit)` is one more unwrap before the wire; see the TODO(composition) on `legalDestinationsForUnit`.
   return {
     selection,
     submit: {

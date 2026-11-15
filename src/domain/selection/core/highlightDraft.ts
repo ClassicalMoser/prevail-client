@@ -1,14 +1,36 @@
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import type { CellHighlight, PlayHighlights } from './types/playHighlights';
 
+/**
+ * The highlights one phase handler writes into on the way to a
+ * `PlayHighlights`.
+ * `computeHighlights` makes one, passes it to the `apply*Highlights` for the
+ * choice, and finalizes it. A handler writes it; nothing reads it until then.
+ */
 interface HighlightDraft {
+  /**
+   * Board cells to light, by coordinate: a legal pick, or one already staged.
+   */
   cells: Partial<Record<string, CellHighlight>>;
+  /** Command cards to light, by card id. */
   cardIds: Partial<Record<string, CellHighlight>>;
+  /**
+   * Cells that show the facing arrows, so the player chooses a facing there.
+   */
   facingPickerCells: Set<string>;
+  /**
+   * The arrows each picker cell offers; a cell with none listed offers all
+   * eight.
+   */
   facingPickerFacings: Partial<Record<string, readonly UnitFacing[]>>;
 }
 
+/**
+ * A draft with nothing lit. `computeHighlights` starts every call from it, so
+ * no choice inherits another's cells.
+ */
 function emptyHighlightDraft(): HighlightDraft {
+  // Nothing is lit until a handler marks a cell, card or picker.
   return {
     cells: {},
     cardIds: {},
@@ -17,7 +39,12 @@ function emptyHighlightDraft(): HighlightDraft {
   };
 }
 
+/**
+ * The finished highlights the board and hand read, from a handler's draft.
+ * Called once at the end of `computeHighlights`.
+ */
 function finalizeHighlights(draft: HighlightDraft): PlayHighlights {
+  // The board and hand get the draft's four maps as read-only highlights.
   return {
     cells: draft.cells,
     cardIds: draft.cardIds,

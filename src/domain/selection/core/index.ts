@@ -1,3 +1,4 @@
+// TODO(composition): this sub-barrel is not used by `selection/index.ts`, which imports each core file by path, so the two barrels list the same names twice and can drift. Settle by making `selection/index.ts` re-export from `core/index.ts` (and `dispatch/index.ts`, `phases/*/index.ts`) or by deleting the sub-barrels.
 import { concretePlayer } from './concretePlayer';
 import { defaultFacingForSide } from './defaultFacingForSide';
 import { emptySelection } from './emptySelection';
