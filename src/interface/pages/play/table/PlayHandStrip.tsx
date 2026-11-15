@@ -2,8 +2,9 @@ import { playerSideLabel } from '@application';
 import type { PlayHandCardView } from '@ports';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For, onCleanup, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { focusIfLost } from '../focusIfLost';
 import {
   handCard,
   handHit,
@@ -25,7 +26,6 @@ import {
 // clicking it plays it. Mounted by `PlayPage` (near) and `BotVsBotPage` (both).
 // TODO(wrong): when `selectable()` is false the card is a `<span>` with no focus, so a hand that cannot be chosen from cannot be inspected by keyboard; in-play thumbs likewise (UI.md Input: nothing reachable only by hover).
 // TODO(wrong): `aria-pressed` marks a card as legal or selected, but a legal card is not a toggle that is on; `aria-pressed` is for on/off only (UI.md ARIA; listed under Known violations).
-// TODO(wrong): a played hand card leaves the `<For>` and focus falls to `<body>` (UI.md Input: after an action focus goes somewhere sensible).
 // TODO(composition): the `handCard`/`handLift`/`handHit` trio is applied here twice (the skip card and each hand card) and again in `PlaySetupUnitStrip`.
 export function PlayHandStrip(props: {
   /** The belt this strip is on; not a claim that it is the viewer's hand. */
@@ -76,10 +76,27 @@ export function PlayHandStrip(props: {
     return count;
   };
 
+  // The hand's container, where focus rests when the card the player was on
+  // is played and no card is left to take it.
+  let section: HTMLElement | undefined;
+
+  // The player's place: the next card that can be chosen, else the hand.
+  const nextCardOrHand = (): HTMLElement | undefined => {
+    const next = section?.querySelector<HTMLElement>('button:not(:disabled)');
+
+    // The caller gets the next live card, or the hand itself.
+    return next ?? section;
+  };
+
   return (
     // An empty hand draws nothing, so no band holds the place of cards.
     <Show when={total() > 0}>
       <section
+        ref={(element) => {
+          section = element;
+        }}
+        // Focusable by script only, as the place focus returns to.
+        tabindex="-1"
         class={sectionClass()}
         style={{ '--hand-count': handCount() }}
         data-hand={props.side()}
@@ -125,10 +142,25 @@ export function PlayHandStrip(props: {
                   !props.choicePending();
                 return allowed;
               };
+              // The card the player is on may be the one just played. It leaves
+              // the row, and focus would fall to the page, so the cleanup
+              // sends it to the next card, or the hand, once the card is
+              // gone. It runs before the DOM is cleared, so focus is still
+              // readable here.
+              let cardElement: HTMLDivElement | undefined;
+              onCleanup(() => {
+                const held = cardElement?.contains(document.activeElement);
+                if (held === true) {
+                  focusIfLost(nextCardOrHand);
+                }
+              });
               return (
                 <Show when={card()}>
                   {(view) => (
                     <div
+                      ref={(element) => {
+                        cardElement = element;
+                      }}
                       class={handCard}
                       data-hand-card={id}
                       data-lit={selected() || legal() ? '' : undefined}

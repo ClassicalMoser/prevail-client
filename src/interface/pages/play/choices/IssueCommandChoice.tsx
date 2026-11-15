@@ -6,7 +6,6 @@ import type { Accessor, JSX } from 'solid-js';
 // confirm the command, and say when they are done issuing. Mounted by
 // `PlayChoicePanel`.
 // TODO(composition): the hint `<p class="text-xs text-muted-foreground">` is repeated in five choices (commit, rout, support, issue command, move unit, ranged); one `ChoiceHint` would hold it.
-// TODO(wrong): Confirm is inside `<Show when={canConfirm()}>` rather than disabled, so when it unmounts after a click focus falls to `<body>` (UI.md Input: focus is never lost to `<body>`).
 export function IssueCommandChoice(props: {
   /** How many commands are issued and which remain, from application. */
   progress: Accessor<string | undefined>;
@@ -26,17 +25,26 @@ export function IssueCommandChoice(props: {
           <p class="text-xs text-muted-foreground">{progress()}</p>
         )}
       </Show>
-      <Show when={props.canConfirm()}>
-        <Button type="button" variant="silver" onClick={props.onConfirm}>
-          Confirm
-        </Button>
-      </Show>
-      {/* Done issuing is bronze; Confirm is the main action here. */}
-      <Show when={props.canDoneIssuing()}>
-        <Button type="button" variant="bronze" onClick={props.onDoneIssuing}>
-          Done issuing
-        </Button>
-      </Show>
+      {/* Disabled, not hidden: the focused control stays mounted, so focus is
+          not lost to the body when the command is confirmed. */}
+      <Button
+        type="button"
+        variant="silver"
+        disabled={!props.canConfirm()}
+        onClick={props.onConfirm}
+      >
+        Confirm
+      </Button>
+      {/* Done issuing is bronze; Confirm is the main action here. It stays
+          mounted for the same reason. */}
+      <Button
+        type="button"
+        variant="bronze"
+        disabled={!props.canDoneIssuing()}
+        onClick={props.onDoneIssuing}
+      >
+        Done issuing
+      </Button>
     </>
   );
 }

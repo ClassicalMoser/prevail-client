@@ -6,7 +6,6 @@ import { Button } from '@interface/components';
 // where a commander stands with the unit, they choose whether it rides along
 // (§4.3.10). Mounted by `PlayChoicePanel`.
 // TODO(composition): the hint `<p class="text-xs text-muted-foreground">` is repeated in five choices (commit, rout, support, issue command, move unit, ranged); one `ChoiceHint` would hold it.
-// TODO(wrong): the toggle swaps its name ("Commander rides along" / "Commander stays") as `aria-pressed` flips, so a screen reader hears the state twice and the name is not stable; a toggle's name stays fixed and `aria-pressed` carries the state (UI.md ARIA).
 export function MoveUnitChoice(props: {
   /** What to click next, in words from application. */
   progress: Accessor<string | undefined>;
@@ -22,13 +21,15 @@ export function MoveUnitChoice(props: {
         {(ride) => (
           <Button
             type="button"
+            // The name is fixed and `aria-pressed` carries the state, so a
+            // screen reader hears "Commander rides along, pressed" or not.
             // Silver marks the active state beside the bronze plates; that is a
             // metal standing in for a state (assessment, metalRank).
             variant={ride().bringing ? 'silver' : 'bronze'}
             aria-pressed={ride().bringing}
             onClick={props.onToggleBringCommander}
           >
-            {ride().bringing ? 'Commander rides along' : 'Commander stays'}
+            Commander rides along
           </Button>
         )}
       </Show>

@@ -2,8 +2,9 @@ import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/dom
 import { isCommitChoiceType, isListChoiceType } from '@application';
 import type { PlayChoicePresentation, PlayViewIntents } from '@ports';
 import { Button } from '@interface/components';
-import { Show } from 'solid-js';
+import { createEffect, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { focusIfLost } from '../focusIfLost';
 import { ChoiceListButtons } from './ChoiceListButtons';
 import { CommitChoice } from './CommitChoice';
 import { IssueCommandChoice } from './IssueCommandChoice';
@@ -49,12 +50,35 @@ function PlayChoicePanel(
           const kind = view().options.choiceType;
           return kind;
         };
+        // The heading is where focus rests when a new choice replaces the
+        // last one, so the player hears what is now asked.
+        let heading: HTMLHeadingElement | undefined;
+
+        // When the choice changes, the control the player was on may be gone
+        // with the old choice's controls. If focus fell to the page, it
+        // returns to the heading; a player on the board is left there. An
+        // effect, not a memo: it moves a real focus in the document.
+        createEffect(
+          on(choiceType, () => {
+            focusIfLost(() => heading);
+          }),
+        );
         return (
           // One row. Each `<Show>` below mounts for the choice types it serves,
           // so exactly one control set is in the rail; the swap is where focus
-          // is lost (UI.md Input).
-          // TODO(wrong): the panel swaps its contents as the choice changes and focus falls to `<body>` after an action; focus should move to the new choice's first control.
+          // is lost (UI.md Input); the heading takes focus then.
           <div class="flex flex-nowrap items-center gap-x-2 gap-y-1">
+            {/* Named for a screen reader and hidden until focused, so the
+                focus ring shows where the player has been put. */}
+            <h2
+              ref={(element) => {
+                heading = element;
+              }}
+              tabindex="-1"
+              class="sr-only text-xs heading tracking-wide whitespace-nowrap focus:not-sr-only"
+            >
+              {view().title}
+            </h2>
             <Show when={choiceType() === 'setupUnits'}>
               <SetupChoice
                 awaitingCommander={() => view().awaitingCommander}

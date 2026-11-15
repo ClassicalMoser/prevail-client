@@ -6,7 +6,6 @@ import type { Accessor, JSX } from 'solid-js';
 // Mounted by `PlayChoicePanel` for choosing the shooter and performing the
 // attack.
 // TODO(composition): the hint `<p class="text-xs text-muted-foreground">` is repeated in five choices (commit, rout, support, issue command, move unit, ranged); one `ChoiceHint` would hold it.
-// TODO(wrong): Confirm is inside `<Show when={canConfirm()}>` rather than disabled, so focus falls to `<body>` when it unmounts (UI.md Input).
 export function RangedChoice(props: {
   /** What to click next, in words from application. */
   progress: Accessor<string | undefined>;
@@ -22,11 +21,16 @@ export function RangedChoice(props: {
           <p class="text-xs text-muted-foreground">{progress()}</p>
         )}
       </Show>
-      <Show when={props.canConfirm()}>
-        <Button type="button" variant="silver" onClick={props.onConfirm}>
-          Confirm attack
-        </Button>
-      </Show>
+      {/* Disabled, not hidden: the focused control stays mounted, so focus is
+          not lost to the body when the attack is confirmed. */}
+      <Button
+        type="button"
+        variant="silver"
+        disabled={!props.canConfirm()}
+        onClick={props.onConfirm}
+      >
+        Confirm attack
+      </Button>
     </>
   );
 }
