@@ -104,7 +104,7 @@ Phases run in order. Within a phase, work follows [`AUDIT_PROCESS.md`](./AUDIT_P
 The standards and the commentary come first, so every later change is made against written rules and read in commented code.
 
 1. **Standards.** STYLE's commentary and test sections take what prevail-rules has and the client lacks: the measure defined, a comment on every `return`, the gameplay meaning stated before a file is done, the integration story, plain writing, no placeholder comments, the `describe` title convention. DESIGN says what statelessness and immutability mean in a single-page app. AUDIT_PROCESS takes the scope checks, the duplication section, the audit index and the stuck list.
-2. **Measure.** `pnpm check:commentary`, ported from prevail-rules, reports in-body density per boundary. It gates nothing.
+2. **Measure.** `pnpm check:commentary`, ported from prevail-rules, reports in-body density per boundary. It gates nothing. At the start of the pass: source 3% of 18,815 body lines, specs 1% of 4,357; `ports` 24%, every other boundary 0–7%.
 3. **Stale docs.** Fix staleDocs and coreDead's half in DESIGN. `src/AUDIT.md` becomes an index of the human read, by scope, in the rules package's form.
 4. **READMEs.** Every boundary and every sub-area of a dozen modules or more has one, in the rules package's form: what it answers, where to look, what stays out.
 5. **Commentary pass.** A scout pass over every scope in dependency order: headers, in-body commentary, marks. Commentary and marks only, one commit per scope.
@@ -135,10 +135,10 @@ specs for `@selection` first; dead code with an unused-export check in `validate
 
 ## Progress
 
-- [ ] 0.1 Standards
-- [ ] 0.2 Measure
-- [ ] 0.3 Stale docs
-- [ ] 0.4 READMEs
+- [x] 0.1 Standards
+- [x] 0.2 Measure
+- [x] 0.3 Stale docs
+- [x] 0.4 READMEs
 - [ ] 0.5 Commentary pass
 - [ ] 1 Bugs
 - [ ] 2 Layers and composition
