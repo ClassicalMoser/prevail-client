@@ -12,15 +12,10 @@ import type { BoardCellViewProps, BoardUnitViewProps } from './types';
  */
 // The player sees one square of the board and clicks it to choose a cell, a
 // destination or a unit. Mounted by `BoardComponent`, once per coordinate; it
-// reads its own cell from `cells()` so a change repaints one cell. TODO(wrong):
-// every cell is its own tab stop, so a keyboard player tabs through the whole
-// grid to reach a move (UI.md Input: Tab order follows reading order; a grid
-// wants one stop and arrow keys, or a roving tabindex). TODO(wrong): a
-// `<button>` is rendered even when `onCellClick` is absent (the tutorial, a
-// bot-vs-bot watch, a finished game), so watch-only boards offer controls that
-// do nothing. TODO(wrong): the facing-picker cell is a `<div>` with
-// `aria-label`, which a screen reader drops (UI.md ARIA: `aria-label` goes on
-// an interactive element or a landmark).
+// reads its own cell from `cells()` so a change repaints one cell.
+// TODO(wrong): every cell is its own tab stop, so a keyboard player tabs through the whole grid to reach a move (UI.md Input: Tab order follows reading order; a grid wants one stop and arrow keys, or a roving tabindex).
+// TODO(wrong): a `<button>` is rendered even when `onCellClick` is absent (the tutorial, a bot-vs-bot watch, a finished game), so watch-only boards offer controls that do nothing.
+// TODO(wrong): the facing-picker cell is a `<div>` with `aria-label`, which a screen reader drops (UI.md ARIA: `aria-label` goes on an interactive element or a landmark).
 function BoardCell(props: {
   /** The cell's address as the board keys it, such as `C-4`. */
   coordinate: string;
@@ -90,9 +85,8 @@ function BoardCell(props: {
           }}
           onMouseLeave={leaveCell}
           // Focus previews a move as hover does, so the keyboard sees what the
-          // pointer sees. The unit's card is not opened on focus. TODO(wrong):
-          // the unit preview is hover-only (UI.md Input: nothing reachable only
-          // by hover); focus shows the move preview but not the card.
+          // pointer sees. The unit's card is not opened on focus.
+          // TODO(wrong): the unit preview is hover-only (UI.md Input: nothing reachable only by hover); focus shows the move preview but not the card.
           onFocus={() => props.onMovePreview?.(props.coordinate)}
           onBlur={() => props.onMovePreviewEnd?.()}
         >

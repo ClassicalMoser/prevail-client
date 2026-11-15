@@ -43,10 +43,8 @@ function facedownOf(
 }
 
 // One seat's mat with the card it has chosen or revealed (§4.1: both choose
-// face down, then reveal). Only `PlayInPlayRow` mounts it. TODO(wrong): the
-// in-play thumbs have no keyboard path to inspect a card, and their hover
-// preview is switched off (`disableHoverPreview`), so a revealed card's text is
-// reachable by no one but the image (UI.md Input).
+// face down, then reveal). Only `PlayInPlayRow` mounts it.
+// TODO(wrong): the in-play thumbs have no keyboard path to inspect a card, and their hover preview is switched off (`disableHoverPreview`), so a revealed card's text is reachable by no one but the image (UI.md Input).
 function SlotView(props: {
   /** What the seat has put in play: a revealed card, a face-down one, or none. */
   slot: Accessor<PlayCardSlotView>;
@@ -104,9 +102,7 @@ function SlotView(props: {
  */
 // The player sees the card each seat has put in play, the opponent's above and
 // their own below. Mounted by `PlayPage` and `BotVsBotPage` in the rail.
-// TODO(wrong): `aria-label` on a plain `<div>` is dropped by assistive
-// technology (UI.md ARIA); its seats' states are read through each slab's
-// sr-only text.
+// TODO(wrong): `aria-label` on a plain `<div>` is dropped by assistive technology (UI.md ARIA); its seats' states are read through each slab's sr-only text.
 export function PlayInPlayRow(props: {
   /** What each seat has in play. */
   slots: Accessor<Record<PlayerSide, PlayCardSlotView>>;

@@ -29,8 +29,8 @@ function commitmentLine(
 /** Active melee engagement and commitment status. */
 // The player reads which engagement is being fought and what each side has
 // committed (§8). Not mounted by any page today; `PlayActionBar` shows the
-// engagement line instead. TODO(composition): no page mounts this panel, and
-// `PlayActionBar` repeats its engagement line; either mount it or remove it.
+// engagement line instead.
+// TODO(composition): no page mounts this panel, and `PlayActionBar` repeats its engagement line; either mount it or remove it.
 export function CombatContextPanel(props: {
   /** The engagement being resolved, or nothing outside a melee. */
   context: Accessor<CombatContextView | undefined>;

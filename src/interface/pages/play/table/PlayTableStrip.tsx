@@ -29,9 +29,8 @@ function remainingLine(
  * Both sides are named. This strip does not offer a choice.
  */
 // The player reads which commands each side has left to issue and which have
-// been issued this phase (§4.3). Not mounted by any page. TODO(composition): no
-// page mounts `PlayTableStrip`; the rail does not show remaining or issued
-// commands. Mount it or remove it.
+// been issued this phase (§4.3). Not mounted by any page.
+// TODO(composition): no page mounts `PlayTableStrip`; the rail does not show remaining or issued commands. Mount it or remove it.
 export function PlayTableStrip(props: {
   /** The commands each side still has to issue. */
   remaining: Accessor<PlayRemainingCommandsView>;

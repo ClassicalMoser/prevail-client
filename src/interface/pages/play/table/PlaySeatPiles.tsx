@@ -5,9 +5,8 @@ import { PlayCardStack } from './PlayCardStack';
 
 /** Discard / burnt / played stacks for one seat — always visible on the table. */
 // The player sees where each seat's played, discarded and burnt cards lie.
-// Mounted by `PlayPage` and `BotVsBotPage`, two sets in the rail. TODO(wrong):
-// `aria-label="Card piles"` is on a plain `<div>` and is dropped by assistive
-// technology; it also names both seats' piles alike.
+// Mounted by `PlayPage` and `BotVsBotPage`, two sets in the rail.
+// TODO(wrong): `aria-label="Card piles"` is on a plain `<div>` and is dropped by assistive technology; it also names both seats' piles alike.
 export function PlaySeatPiles(props: {
   /** How many cards this seat holds in each place (§10.1). */
   economy: Accessor<SideCardEconomy>;

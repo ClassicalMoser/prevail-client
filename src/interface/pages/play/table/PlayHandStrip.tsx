@@ -23,16 +23,10 @@ import {
 // The player sees a row of cards peeking along their belt; pointing at or
 // focusing one lifts and enlarges it, and when a choice is answered by a card,
 // clicking it plays it. Mounted by `PlayPage` (near) and `BotVsBotPage` (both).
-// TODO(wrong): when `selectable()` is false the card is a `<span>` with no
-// focus, so a hand that cannot be chosen from cannot be inspected by keyboard;
-// in-play thumbs likewise (UI.md Input: nothing reachable only by hover).
-// TODO(wrong): `aria-pressed` marks a card as legal or selected, but a legal
-// card is not a toggle that is on; `aria-pressed` is for on/off only (UI.md
-// ARIA; listed under Known violations). TODO(wrong): a played hand card leaves
-// the `<For>` and focus falls to `<body>` (UI.md Input: after an action focus
-// goes somewhere sensible). TODO(composition): the
-// `handCard`/`handLift`/`handHit` trio is applied here twice (the skip card and
-// each hand card) and again in `PlaySetupUnitStrip`.
+// TODO(wrong): when `selectable()` is false the card is a `<span>` with no focus, so a hand that cannot be chosen from cannot be inspected by keyboard; in-play thumbs likewise (UI.md Input: nothing reachable only by hover).
+// TODO(wrong): `aria-pressed` marks a card as legal or selected, but a legal card is not a toggle that is on; `aria-pressed` is for on/off only (UI.md ARIA; listed under Known violations).
+// TODO(wrong): a played hand card leaves the `<For>` and focus falls to `<body>` (UI.md Input: after an action focus goes somewhere sensible).
+// TODO(composition): the `handCard`/`handLift`/`handHit` trio is applied here twice (the skip card and each hand card) and again in `PlaySetupUnitStrip`.
 export function PlayHandStrip(props: {
   /** The belt this strip is on; not a claim that it is the viewer's hand. */
   side: Accessor<PlayerSide>;

@@ -11,8 +11,7 @@ import { CardBackPile } from './CardBackPile';
  */
 // The player sees how many cards the opponent holds, face down (§11: the hand
 // is the army's will to fight). Mounted by `PlayPage` above the board.
-// TODO(wrong): `aria-label` on a plain `<div>` is dropped by assistive
-// technology, so the hand's name and size are never read (UI.md ARIA).
+// TODO(wrong): `aria-label` on a plain `<div>` is dropped by assistive technology, so the hand's name and size are never read (UI.md ARIA).
 export function PlayOpponentHand(props: {
   /** The opponent's side. */
   side: Accessor<PlayerSide>;

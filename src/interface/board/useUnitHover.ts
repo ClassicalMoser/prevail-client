@@ -11,9 +11,7 @@ const hoverDelayMs = 420;
  */
 // Owner: the `BoardComponent` that calls it; the cells hold the two writers
 // (`showUnitHover`, `clearUnitHover`) and the board reads the two accessors.
-// TODO(wrong): the card opens by pointer hover only; focus and an explicit
-// action do not (UI.md Input: card previews open on hover, on focus, and on an
-// explicit action).
+// TODO(wrong): the card opens by pointer hover only; focus and an explicit action do not (UI.md Input: card previews open on hover, on focus, and on an explicit action).
 function useUnitHover(): {
   /** Schedule the unit's card to open beside `el` after the hover delay. */
   showUnitHover: (unit: BoardUnitViewProps, el: HTMLElement) => void;

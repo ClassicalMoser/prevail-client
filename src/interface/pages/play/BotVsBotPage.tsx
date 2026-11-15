@@ -47,13 +47,9 @@ const ignoreCard = (): void => {
 // The watcher sees two bots at a table, both hands open, and steps the game one
 // choice at a time. Mounted by the route `/admin/play/bot-vs-bot/$gameId`. It
 // reads `useBotVsBotTable`, which holds its own snapshot and projections.
-// TODO(wrong): play has no live region, so a step's result, the phase and the
-// outcome are not announced (UI.md ARIA: one polite live region owned by the
-// page; WCAG 4.1.3). TODO(wrong): the page has no `<h1>` and sets no title for
-// the route (UI.md Elements: headings go in order). TODO(composition): the
-// table keeps its own `GameState`, board cells, phase label and outcome instead
-// of the shared `createGameStateProjections` (assessment, twoContainers); this
-// page and `PlayPage` repeat the same table frame.
+// TODO(wrong): play has no live region, so a step's result, the phase and the outcome are not announced (UI.md ARIA: one polite live region owned by the page; WCAG 4.1.3).
+// TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
+// TODO(composition): the table keeps its own `GameState`, board cells, phase label and outcome instead of the shared `createGameStateProjections` (assessment, twoContainers); this page and `PlayPage` repeat the same table frame.
 export function BotVsBotPage(): JSX.Element {
   // One watch per game id; the hook opens the watch socket for it.
   const params = useParams({ from: '/admin/play/bot-vs-bot/$gameId' });

@@ -17,8 +17,8 @@ import {
  */
 // The player sees one card per unit type still to place and clicks one to take
 // the next unit of that type onto the board (§3.5). Mounted by `PlayPage` in
-// place of the hand during setup. TODO(composition): the
-// `handCard`/`handLift`/`handHit` trio is repeated from `PlayHandStrip`.
+// place of the hand during setup.
+// TODO(composition): the `handCard`/`handLift`/`handHit` trio is repeated from `PlayHandStrip`.
 export function PlaySetupUnitStrip(props: {
   /** The unit types, each with how many remain and whether it is picked. */
   groups: Accessor<PlaySetupUnitGroup[]>;

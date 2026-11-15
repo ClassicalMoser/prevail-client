@@ -13,9 +13,7 @@ const cellWash =
  */
 // The board's ground. `bg-felt` is a green cloth. MATERIALS.md names the play
 // table as oak, so green felt is a surface the standard did not choose.
-// TODO(wrong): the felt is green earth, which the author rejected, and its
-// shadow falls straight down (`0 0.25rem`) where MATERIALS.md has one light,
-// from the upper left.
+// TODO(wrong): the felt is green earth, which the author rejected, and its shadow falls straight down (`0 0.25rem`) where MATERIALS.md has one light, from the upper left.
 const boardGridClass =
   'relative grid h-auto max-h-full w-[min(100%,calc(100cqh*var(--board-cols)/var(--board-rows)))] max-w-full bg-felt bg-repeat shadow-[0_0.25rem_0.85rem_color-mix(in_oklab,var(--color-side-black)_16%,transparent)] [aspect-ratio:var(--board-cols)/var(--board-rows)] [background-size:calc(100%/var(--board-cols))_calc(100%/var(--board-rows))] [grid-template-columns:repeat(var(--board-cols),1fr)] [grid-template-rows:repeat(var(--board-rows),1fr)]';
 

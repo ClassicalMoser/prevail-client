@@ -38,23 +38,13 @@ import { PlayTableFrame } from './table/PlayTableFrame';
 // The player sits at one side of the table: their hand and piles near, the
 // opponent's far, the board between, the choice rail below. Mounted by the
 // route `/admin/play/$gameId/$side`. It reads `core.game` (the shared snapshot
-// projections) and the seat session, and hands accessors down. TODO(wrong):
-// `useSeatPlaySession(..., () => side() ?? 'white')` connects a white seat for
-// an unreadable side, while the page shows a dead end; the session behind it
-// still runs as White. The session should not be opened until `side()` is
-// known. TODO(composition): `() => gameId()` and the `() => ...` wrappers
-// around the session's accessors (`() => session.cardEconomy()[farSide()]` and
-// the like) are thunks around values the page could pass as accessors (DESIGN:
-// pass the accessor). TODO(wrong): the board is disabled only when the game is
-// finished (`gameFinished()`), never while a choice is pending, so a second
-// click on a one-click choice is sent twice; this is the other half of the
-// double-submit in `seatPlayActions`. TODO(wrong): play has no live region, so
-// the phase and turn, the opponent's move, a rejection, a stream fault and the
-// outcome are not announced (UI.md ARIA: one polite live region owned by the
-// page; WCAG 4.1.3 status messages). TODO(wrong): the page has no `<h1>` and
-// sets no title for the route (UI.md Elements: headings go in order).
-// TODO(wrong): Escape does nothing here; UI.md Input says Escape cancels a
-// staged selection.
+// projections) and the seat session, and hands accessors down.
+// TODO(wrong): `useSeatPlaySession(..., () => side() ?? 'white')` connects a white seat for an unreadable side, while the page shows a dead end; the session behind it still runs as White. The session should not be opened until `side()` is known.
+// TODO(composition): `() => gameId()` and the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
+// TODO(wrong): the board is disabled only when the game is finished (`gameFinished()`), never while a choice is pending, so a second click on a one-click choice is sent twice; this is the other half of the double-submit in `seatPlayActions`.
+// TODO(wrong): play has no live region, so the phase and turn, the opponent's move, a rejection, a stream fault and the outcome are not announced (UI.md ARIA: one polite live region owned by the page; WCAG 4.1.3 status messages).
+// TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
+// TODO(wrong): Escape does nothing here; UI.md Input says Escape cancels a staged selection.
 export function PlayPage(): JSX.Element {
   // The route says which table and which seat; both are read as accessors so a
   // route change reseats the page.

@@ -19,11 +19,8 @@ import { useUnitHover } from './useUnitHover';
 // The player sees the battlefield as a grid of squares, turned so their own
 // edge is at the bottom, and may rest on a token to read its card. Mounted by
 // `PlayPage`, `BotVsBotPage` and the home tutorial; it reads accessors only.
-// TODO(wrong): the grid is a role-less `<div>` with `aria-labelledby`, which a
-// screen reader ignores, so the "Board" heading names nothing; a `role="grid"`
-// or a labelled group would carry it. TODO(wrong): the far seat's board is
-// turned with CSS `rotate-180`, so its DOM and Tab order run opposite to what
-// the player sees.
+// TODO(wrong): the grid is a role-less `<div>` with `aria-labelledby`, which a screen reader ignores, so the "Board" heading names nothing; a `role="grid"` or a labelled group would carry it.
+// TODO(wrong): the far seat's board is turned with CSS `rotate-180`, so its DOM and Tab order run opposite to what the player sees.
 function BoardComponent(props: {
   /** The board the cells are drawn for; nothing is drawn until it exists. */
   board: Accessor<Board | undefined>;

@@ -57,12 +57,9 @@ const lobbyTabs: readonly FolioTab<LobbyTab>[] = [
 // The player chooses a kind of game, a mode, their side and armies, and starts
 // it; the browser then goes to their seat or to the watch. Mounted by the route
 // `/play`. It owns the form's signals; the two create mutations and the army
-// query are application's. TODO(composition): `hostedGameModeChoices` in
-// application repeats the words of `gameModeLabel`, and the mode select and the
-// "None of your armies meets the ... composition" message take their wording
-// from two places. TODO(wrong): both `onError: console.error` handlers log and
-// nothing else; the mutation's error is already shown beneath the form, so the
-// log is a second copy that DESIGN calls not a handling.
+// query are application's.
+// TODO(composition): `hostedGameModeChoices` in application repeats the words of `gameModeLabel`, and the mode select and the "None of your armies meets the ... composition" message take their wording from two places.
+// TODO(wrong): both `onError: console.error` handlers log and nothing else; the mutation's error is already shown beneath the form, so the log is a second copy that DESIGN calls not a handling.
 export function PlayLobbyPage(): JSX.Element {
   // The armies are read once for all three tabs; the query is the single copy.
   const armiesQuery = useOwnedArmiesQuery();

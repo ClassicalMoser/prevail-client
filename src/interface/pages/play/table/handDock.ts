@@ -9,9 +9,7 @@
 // The `handFit`, `handLift`, `handCard`, `handHit` family is class strings for
 // the strips along the bottom and top of the board. The player sees a row of
 // overlapping cards that rise and grow when pointed at or focused.
-// TODO(composition): the `handCard`, `handLift` and `handHit` trio is applied
-// three times, in `PlayHandStrip` twice and in `PlaySetupUnitStrip`; a
-// component holding the trio would replace the copies.
+// TODO(composition): the `handCard`, `handLift` and `handHit` trio is applied three times, in `PlayHandStrip` twice and in `PlaySetupUnitStrip`; a component holding the trio would replace the copies.
 const handFit =
   '[--hand-count:1] [--face:min(9rem,max(1.75rem,calc((100cqi_-_1.5rem)/(0.4_+_0.6_*_var(--hand-count)))))] [--peek:max(2.25rem,min(calc(var(--face)_*_7_/_12),20cqh))] [--scale:min(2.4,max(1.35,calc(9rem_/_var(--face))))] [--full:calc(var(--face)*7/5)] [--lift-x:calc((var(--face)*(1_-_var(--scale)))/2)] [--halo:calc(0.95rem*var(--scale))]';
 

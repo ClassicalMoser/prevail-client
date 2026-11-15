@@ -16,14 +16,11 @@ import type { Accessor, JSX } from 'solid-js';
  * longer sentence does not slide the button.
  */
 // The watcher reads the round, phase and last step's result, may press Step,
-// and may leave. Mounted by `BotVsBotPage`. TODO(composition): `R{round} ·
-// {phase}` is assembled here, as in `PlayHeader`, where UI.md says the
-// interface renders the string it is given. TODO(composition): the Leave game
-// link is the same as in `PlayHeader` and is a bare icon, neither a plate nor a
-// stud (MATERIALS.md Controls). TODO(wrong): `focus-visible:outline-foreground`
-// on the Leave link is dead: the global focus ring wins (MATERIALS.md Light and
-// edges). TODO(wrong): the step sentence, the outcome and a step error are not
-// announced; no live region.
+// and may leave. Mounted by `BotVsBotPage`.
+// TODO(composition): `R{round} · {phase}` is assembled here, as in `PlayHeader`, where UI.md says the interface renders the string it is given.
+// TODO(composition): the Leave game link is the same as in `PlayHeader` and is a bare icon, neither a plate nor a stud (MATERIALS.md Controls).
+// TODO(wrong): `focus-visible:outline-foreground` on the Leave link is dead: the global focus ring wins (MATERIALS.md Light and edges).
+// TODO(wrong): the step sentence, the outcome and a step error are not announced; no live region.
 export function BotVsBotHeader(props: {
   /** A snapshot has arrived, so a round and phase exist to show. */
   hasGame: Accessor<boolean>;

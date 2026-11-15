@@ -10,11 +10,9 @@ import type { Accessor, JSX } from 'solid-js';
  */
 // The player sees a round silver coin on the board's rail, nearer their own
 // edge or the opponent's: the side that holds initiative goes first in every
-// phase (§4.1). Mounted by `PlayPage` and `BotVsBotPage`. TODO(wrong):
-// `aria-label` on a plain `<p>` is dropped by assistive technology, so the full
-// sentence ("White has initiative") is never read. TODO(wrong): `heading
-// font-semibold` resolves to Pagella Bold, which MATERIALS.md forbids (Pagella
-// is regular only).
+// phase (§4.1). Mounted by `PlayPage` and `BotVsBotPage`.
+// TODO(wrong): `aria-label` on a plain `<p>` is dropped by assistive technology, so the full sentence ("White has initiative") is never read.
+// TODO(wrong): `heading font-semibold` resolves to Pagella Bold, which MATERIALS.md forbids (Pagella is regular only).
 export function PlayInitiativeMark(props: {
   /** Which belt the coin rests nearest, or nothing before a round has a side. */
   edge: Accessor<InitiativeEdge | undefined>;

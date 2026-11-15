@@ -6,8 +6,7 @@ import type { Accessor, JSX } from 'solid-js';
 /** Endgame banner. Names the winning side. It does not say victory or defeat. */
 // The player reads who won, and a sentence on how it stands. Not mounted by any
 // page today; the header and the action bar draw the same words inline.
-// TODO(composition): no page mounts this banner; `PlayHeader` and
-// `PlayActionBar` repeat its headline and detail. Mount it or remove it.
+// TODO(composition): no page mounts this banner; `PlayHeader` and `PlayActionBar` repeat its headline and detail. Mount it or remove it.
 export function PlayGameOverBanner(props: {
   /** Whether the game is going, ending or over; the banner shows only the last two. */
   outcome: Accessor<GameOutcome>;
