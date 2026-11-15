@@ -26,12 +26,21 @@ import { Select } from '../select';
  * focus that just pressed it, and the hint says why.
  */
 export const ModifierListEditor = (props: {
+  /**
+   * Keeps the ids of this editor's controls apart from another editor's on the
+   * same page.
+   */
   idPrefix: string;
   /** The fewest the part may hold: 1 for a round effect, which must change something. Default 0. */
   min?: number;
+  /** The modifiers as they stand in the draft. */
   modifiers: Accessor<Modifier[]>;
+  /**
+   * Hands back the whole new list; the editor hook replaces the draft with it.
+   */
   onChange: (modifiers: Modifier[]) => void;
 }): JSX.Element => {
+  // One line changes; the others are copied as they were.
   const updateModifier = (index: number, patch: Partial<Modifier>): void => {
     props.onChange(
       props.modifiers().map((modifier, modifierIndex) => {
@@ -46,6 +55,8 @@ export const ModifierListEditor = (props: {
     );
   };
 
+  // The bounds the rules set on a card part; the Add and Remove buttons stay
+  // focusable at them (see the header) and the guards here refuse the press.
   const full = (): boolean => props.modifiers().length >= maxCardModifiers;
   const atMin = (): boolean => props.modifiers().length <= (props.min ?? 0);
   const hint = (): string =>
@@ -93,6 +104,10 @@ export const ModifierListEditor = (props: {
             {(modifier, index) => (
               <li>
                 <fieldset class="m-0 flex min-w-0 items-center gap-2 border-0 p-0">
+                  {/* The legend names the line for a screen reader ("Attack */}
+                  {/* +1"), so the Stat, Value and Remove controls need not */}
+                  {/* repeat it; it is hidden from the eye because the */}
+                  {/* controls already show it. */}
                   <legend class="sr-only">{modifierName(modifier())}</legend>
                   <Select
                     aria-label="Stat"
@@ -105,6 +120,9 @@ export const ModifierListEditor = (props: {
                       updateModifier(index, { type });
                     }}
                   />
+                  {/* The value's label is hidden from the eye (the stat */}
+                  {/* beside it says what it is) and kept for assistive tech. */}
+                  {/* -2 to +2 is the range a card may carry. */}
                   <NumberField
                     hideLabel
                     id={`${props.idPrefix}-modifier-value-${index}`}

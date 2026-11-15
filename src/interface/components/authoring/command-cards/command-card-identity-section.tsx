@@ -1,5 +1,6 @@
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { FormSection } from '@interface/fieldset';
 import { FormField } from '@interface/form-field';
 import { Input } from '@interface/input';
@@ -7,9 +8,14 @@ import { NumberField } from '@interface/number-field';
 
 /** Name, version, initiative, and cost on one line where there is room. */
 export const CommandCardIdentitySection = (props: {
+  /** The command card draft. */
   card: Accessor<CommandCard>;
+  /**
+   * Hands back the whole new card; the editor hook replaces the draft with it.
+   */
   onChange: (card: CommandCard) => void;
 }): JSX.Element => {
+  // One field changes; the rest of the card is copied as it was.
   const update = (patch: Partial<CommandCard>): void => {
     props.onChange({ ...props.card(), ...patch });
   };
@@ -38,6 +44,8 @@ export const CommandCardIdentitySection = (props: {
           }}
         />
       </FormField>
+      {/* A lower initiative takes the initiative (§4.1.3), so 1 acts before */}
+      {/* 4. */}
       <NumberField
         id="command-card-initiative"
         label="Initiative"

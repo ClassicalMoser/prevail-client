@@ -15,14 +15,24 @@ import type { Accessor, JSX } from 'solid-js';
 import { ARMY_PINNED_CARD_ID, rowElementId } from './army-card-face';
 import type { ArmyPinnedCard } from './army-card-face';
 
+/**
+ * One card as a list row shows it: built from a unit or command card by
+ * `unitListCard` and `commandListCard`.
+ */
 interface ArmyListCard {
+  /** The card's id. */
   id: string;
+  /** The card's name. */
   name: string;
+  /** The card's version, for its image path. */
   version: string;
+  /** Which kind of card. */
   kind: PublishedCardKind;
+  /** The row's marks: the card's text, from application. */
   marks: readonly CardListMark[];
 }
 
+/** A unit card as a list row. */
 const unitListCard = (unit: UnitType): ArmyListCard => {
   const row: ArmyListCard = {
     id: unit.id,
@@ -34,6 +44,10 @@ const unitListCard = (unit: UnitType): ArmyListCard => {
   return row;
 };
 
+/**
+ * A command card as a list row; its marks name units, so the unit names are
+ * passed in.
+ */
 const commandListCard = (
   card: CommandCard,
   unitNames: ReadonlyMap<string, string>,
@@ -76,6 +90,7 @@ const focusRowAt = (
   section: Element | null,
   index: number,
 ): void => {
+  // A list that left the page has no rows to focus.
   const rows = list.isConnected ? list.children : undefined;
   const row = rows?.item(index) ?? rows?.item(rows.length - 1);
   const target =
@@ -91,13 +106,25 @@ const focusRowAt = (
  * goes. Every card in one list is the same kind, so the id is enough.
  */
 const ArmyCardList = (props: {
+  /** Which list this is, so a pin remembers where it came from. */
   pane: ArmyPinnedCard['pane'];
+  /** The rows, all of one kind. */
   cards: Accessor<readonly ArmyListCard[]>;
+  /**
+   * The id of the card pinned in this list, if any, so its row shows as open.
+   */
   pinnedId: Accessor<string | undefined>;
+  /**
+   * The kind of that card; an id alone could match a card of the other kind.
+   */
   pinnedKind: Accessor<PublishedCardKind | undefined>;
+  /** The author asked to open a row's card large. */
   onPin: (card: ArmyListCard) => void;
+  /** The row's own buttons, such as count or add/remove. */
   action: (card: Accessor<ArmyListCard>) => JSX.Element;
 }): JSX.Element => {
+  // The list element and each row are remembered so that, when a row is removed
+  // while it holds focus, focus can move to a neighbour.
   let list: HTMLUListElement | undefined;
 
   const ids = createMemo(() => props.cards().map((card) => card.id));
@@ -116,6 +143,8 @@ const ArmyCardList = (props: {
       <For each={ids()}>
         {(id, index) => {
           const first = byId().get(id);
+
+          // An id with no card is a row that has already gone.
           if (first === undefined) {
             return;
           }
@@ -124,6 +153,7 @@ const ArmyCardList = (props: {
             (last) => byId().get(id) ?? last,
             first,
           );
+          // The row is open only if both the id and the kind match.
           const pinned = (): boolean =>
             props.pinnedId() === card().id &&
             props.pinnedKind() === card().kind;

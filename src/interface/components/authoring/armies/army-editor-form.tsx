@@ -22,19 +22,36 @@ import { ArmyCompositionPanel } from './army-composition-panel';
  * The army's cards share one scroll. The browser's catalog scrolls on its own.
  */
 export const ArmyEditorForm = (props: {
+  /** The army being built. */
   army: Accessor<Army>;
+  /**
+   * What the army costs and holds against its mode's limits; `undefined` until
+   * worked out.
+   */
   budget: Accessor<ArmyBudgetProjection | undefined>;
+  /** Whether the army meets its mode's rules. */
   isModeValid: Accessor<boolean>;
+  /** Every current unit card; `undefined` while loading. */
   unitCatalog: Accessor<UnitType[] | undefined>;
+  /** The unit catalog is still loading. */
   isUnitCatalogLoading: Accessor<boolean>;
+  /** Every current command card; `undefined` while loading. */
   commandCatalog: Accessor<CommandCard[] | undefined>;
+  /** The command catalog is still loading. */
   isCommandCatalogLoading: Accessor<boolean>;
+  /** Which catalog the browser's tab shows; owned by `ArmyEditorPage`. */
   browserKind: Accessor<PublishedCardKind>;
+  /** The author chose the other tab. */
   onBrowserKind: (kind: PublishedCardKind) => void;
+  /** What the row buttons read and do; built by `ArmyEditorPage`. */
   actions: ArmyRowActions;
 }): JSX.Element => {
+  // The one card open large, shared by both lists: the form owns it so only one
+  // drawer can be open and either list can close it.
   const [pinned, setPinned] = createSignal<ArmyPinnedCard | undefined>();
 
+  // Pressing a row's pin button again closes the drawer; pressing another
+  // card's swaps it.
   const pinCard = (card: ArmyPinnedCard): void => {
     const current = pinned();
     const same =
@@ -83,6 +100,8 @@ export const ArmyEditorForm = (props: {
           onClosePin={closePin}
           actions={props.actions}
         />
+        {/* The drawer overlays the lists' right edge and takes no space from */}
+        {/* them. */}
         <Show when={pinned()}>
           {(card) => (
             <ArmyCardFace

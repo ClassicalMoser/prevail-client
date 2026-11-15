@@ -22,16 +22,22 @@ type PublishedCardFaceSize = keyof typeof sizeClass;
 
 /** Published card face from the CDN (same asset path as the public gallery). */
 const PublishedCardFace = (rawProps: {
+  /** Which kind of card, for its image path. */
   kind: PublishedCardKind;
+  /** The card's id, for its image path. */
   id: string;
+  /** The card's version, for its image path. */
   version: string;
+  /** The card's name; the image's text. */
   name: string;
+  /** How big the face is drawn; see `sizeClass`. Default `sm`. */
   size?: PublishedCardFaceSize;
   /**
    * `chrome` — raised tile (catalog).
    * `bare` — art only; the SVG already carries its own edge (play hand).
    */
   frame?: 'chrome' | 'bare';
+  /** Extra classes from the host. */
   class?: string;
 }): JSX.Element => {
   const props = mergeProps(
@@ -49,9 +55,12 @@ const PublishedCardFace = (rawProps: {
         props.class,
       )}
     >
+      {/* TODO(wrong): the alt is the card's name, but the card's rules text lives only in the SVG, so assistive tech never gets it (WCAG 1.1.1). Settle by the card's text equivalent from application (the row marks, as `ArmyCardFace` uses) beside or in place of the name. */}
       <img
         src={cardSvgUrl(props.kind, props.id, props.version)}
         alt={props.name}
+        // Faces are many in a list, and most are off screen, so they load as
+        // they come into view.
         loading="lazy"
         class={
           props.size === 'inPlay'

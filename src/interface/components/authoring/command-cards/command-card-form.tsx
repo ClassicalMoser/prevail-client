@@ -17,11 +17,19 @@ import { CommandCardUnitSupportSection } from './command-card-unit-support-secti
  * needs to read it.
  */
 export const CommandCardForm = (props: {
+  /** The command card draft. */
   card: Accessor<CommandCard>;
+  /**
+   * Hands back the whole new card; the editor hook replaces the draft with it.
+   */
   onChange: (card: CommandCard) => void;
+  /** The unit cards to choose from; `undefined` while they load. */
   unitCatalog: Accessor<UnitType[] | undefined>;
+  /** The unit catalog is still loading. */
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => (
+  // The form sizes to its own container, not the window (UI.md, Layout), so the
+  // editor page can give it any width. Mounted by `CommandCardEditorPage`.
   <div class="@container flex flex-col gap-4">
     <CommandCardIdentitySection card={props.card} onChange={props.onChange} />
     <div class="grid items-start gap-4 @split:grid-cols-[minmax(11rem,1fr)_minmax(0,2fr)]">

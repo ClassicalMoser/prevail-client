@@ -1,15 +1,19 @@
 import { unitArtworkUrlFromInput } from '@application';
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { FormSection } from '@interface/fieldset';
 import { FormField, fieldDescriptionId } from '@interface/form-field';
 import { Input } from '@interface/input';
 
 /** Name and version on one line, the version narrow; the artwork URL under them. */
 export const UnitCardIdentitySection = (props: {
+  /** The unit card draft. */
   unit: Accessor<UnitType>;
+  /** Hands back the whole new unit. */
   onChange: (unit: UnitType) => void;
 }): JSX.Element => {
+  // One field changes; the rest of the unit is copied as it was.
   const update = (patch: Partial<UnitType>): void => {
     props.onChange({ ...props.unit(), ...patch });
   };
@@ -46,10 +50,14 @@ export const UnitCardIdentitySection = (props: {
         >
           <Input
             id="unit-artwork-url"
+            // The field's hint is read with it, so the author knows the URL is
+            // optional.
             aria-describedby={fieldDescriptionId('unit-artwork-url')}
             type="url"
             value={props.unit().imageUrl ?? ''}
             onInput={(event) => {
+              // Application reads the text as a URL, or as none when it is
+              // blank.
               update({
                 imageUrl: unitArtworkUrlFromInput(event.currentTarget.value),
               });

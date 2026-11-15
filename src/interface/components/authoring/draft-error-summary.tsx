@@ -11,10 +11,17 @@ const DRAFT_ERRORS_ID = 'draft-errors';
  * press seeming to do nothing.
  */
 const DraftErrorSummary = (props: {
+  /**
+   * The messages, in the order to be read; empty hides the summary. Mounted by
+   * `CardEditorPage`.
+   */
   errors: Accessor<readonly string[]>;
 }): JSX.Element => (
   <Show when={props.errors().length > 0}>
     <Notice tone="destructive">
+      {/* `tabindex="-1"`: focusable by script only, so it can take focus */}
+      {/* after a failed Publish without joining the tab order. */}
+      {/* TODO(wrong): `outline-none` with `focus-visible:focus-ring` shows nothing when focus is moved by script after a mouse press, because `:focus-visible` usually does not match then, so a pointer user sees no focus. UI.md: focus is always visible. Settle by checking in Chrome and Safari and, if so, showing the ring on `:focus`. */}
       <div
         id={DRAFT_ERRORS_ID}
         tabindex="-1"

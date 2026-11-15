@@ -11,11 +11,20 @@ import { PageHeader } from '../page';
  * runs does nothing.
  */
 export const EditorToolbar = (props: {
+  /** The card's name, as the page's heading. */
   title: Accessor<string>;
+  /** Which version this is, under the heading. */
   subtitle: Accessor<string>;
+  /** A publish is in flight. */
   isSaving: Accessor<boolean>;
+  /** A preview is being made. */
   isPreviewing: Accessor<boolean>;
+  /**
+   * Publish the version; mounted by `CardEditorPage`, which wraps it to move
+   * focus to any errors.
+   */
   onSave: () => void;
+  /** Make a preview; wrapped the same way. */
   onPreview: () => void;
 }): JSX.Element => (
   <PageHeader
@@ -23,6 +32,8 @@ export const EditorToolbar = (props: {
     lede={props.subtitle()}
     actions={
       <>
+        {/* Bronze: Preview is an ordinary action, and Publish after it is */}
+        {/* the main one (silver). */}
         <Button
           type="button"
           variant="bronze"

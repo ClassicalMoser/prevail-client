@@ -15,6 +15,7 @@ import {
   traitChoices,
   unitTypeChoices,
 } from '@application';
+// TODO(composition): `Checkbox`, `MultiCombobox`, `Fieldset`, `NumberField` and `Select` are imported by path, not through `components/index.ts`; the other form files of this folder do the same. Settle by exporting them from the barrel and importing from it.
 import { Checkbox } from '../checkbox';
 import { MultiCombobox } from '../combobox';
 import { Fieldset } from '../fieldset';
@@ -27,11 +28,23 @@ import { Select } from '../select';
  * columns where there is room; unit cards are found by name.
  */
 export const RestrictionsEditor = (props: {
+  /**
+   * Keeps the ids of this editor's controls apart from another editor's on the
+   * same page.
+   */
   idPrefix: string;
+  /** Who the effect reaches, as the draft holds it. */
   restrictions: Accessor<Restrictions>;
+  /**
+   * Hands back the whole new restrictions; the editor hook replaces the draft
+   * with them.
+   */
   onChange: (restrictions: Restrictions) => void;
+  /** The unit cards to choose from; `undefined` while they load. */
   unitCatalog: Accessor<UnitType[] | undefined>;
 }): JSX.Element => {
+  // A restriction names traits or unit cards, never both (see the hint on the
+  // select), so a trait is checked only under the trait filter.
   const traitChecked = (trait: Trait): boolean => {
     const restrictions = props.restrictions();
     if (restrictions.restrictionType !== 'trait') {
@@ -60,6 +73,8 @@ export const RestrictionsEditor = (props: {
     );
   };
 
+  // The rules store "no range" as -1; the field shows it blank, so the author
+  // never sees the sentinel.
   const range = (): number | undefined => {
     const value = props.restrictions().inspirationRangeRestriction;
     return value === -1 ? undefined : value;
@@ -98,6 +113,8 @@ export const RestrictionsEditor = (props: {
         }}
       />
 
+      {/* Traits are few, so they are checkboxes; unit cards are many, so */}
+      {/* they are found by name (UI.md, Components). */}
       <Show when={props.restrictions().restrictionType === 'trait'}>
         <Fieldset
           legend="Traits"

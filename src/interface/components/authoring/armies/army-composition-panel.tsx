@@ -30,7 +30,12 @@ import type { ArmyListCard } from './army-card-list';
  * is a real breach.
  */
 const CompositionNotes = (props: {
+  /** What the army costs and holds against the mode's limits. */
   budget: Accessor<ArmyBudgetProjection>;
+  /**
+   * Whether the army meets its mode's rules; when it does not, the list says
+   * so.
+   */
   isModeValid: Accessor<boolean>;
 }): JSX.Element => (
   <ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
@@ -39,9 +44,13 @@ const CompositionNotes = (props: {
         <li
           class={`inline-flex items-center gap-0.5 ${note.met ? 'text-muted-foreground' : 'text-foreground'}`}
         >
+          {/* The check is a picture of state that the screen-reader text */}
+          {/* already says, so it is hidden from assistive tech. */}
           <Show when={note.met}>
             <Check class="size-3" aria-hidden="true" />
           </Show>
+          {/* The short text is for the eye; the longer label, with the state */}
+          {/* in words, is for a screen reader. */}
           <span aria-hidden="true">{note.text}</span>
           <span class="sr-only">{note.label}</span>
         </li>
@@ -58,17 +67,32 @@ const CompositionNotes = (props: {
  * Legality stays put. Units and command cards share one scroll.
  * Counts match the browser. The magnified card lives in the page drawer.
  */
+// TODO(misleading): the header above says a "sable-dyed hide folio", but the panel below is `bg-madder`, the house red; sable is black. Settle by naming the dye the code uses.
 export const ArmyCompositionPanel = (props: {
+  /** The army being built. */
   army: Accessor<Army>;
+  /**
+   * What the army costs and holds against its mode's limits; `undefined` until
+   * it is worked out.
+   */
   budget: Accessor<ArmyBudgetProjection | undefined>;
+  /** Whether the army meets its mode's rules. */
   isModeValid: Accessor<boolean>;
+  /** The unit catalog, to name the units a command card reaches. */
   unitCatalog: Accessor<UnitType[] | undefined>;
+  /** The command catalog; `undefined` while loading. */
   commandCatalog: Accessor<CommandCard[] | undefined>;
+  /** The card open large, from either list. */
   pinned: Accessor<ArmyPinnedCard | undefined>;
+  /** The author asked to open a row's card large. */
   onPin: (card: ArmyPinnedCard) => void;
+  /** Closes the large card. */
   onClosePin: () => void;
+  /** What the row buttons read and do. */
   actions: ArmyRowActions;
 }): JSX.Element => {
+  // Command cards are listed in initiative order, which is the order they
+  // matter in play (§4.1.3).
   const commandCards = createMemo(() => {
     const ordered = commandCardsInInitiativeOrder(props.army().commandCards);
     return ordered;
@@ -91,6 +115,7 @@ export const ArmyCompositionPanel = (props: {
     return rows;
   });
 
+  // The pin counts as this list's only while its card is still in the army.
   const rosterPin = createMemo(() => {
     const pin = props.pinned();
     if (pin === undefined || pin.pane !== 'roster') {
@@ -107,6 +132,8 @@ export const ArmyCompositionPanel = (props: {
   });
 
   // Removing the last copy drops the row, so the stored pin goes with it.
+  // An effect, not a memo: it writes the page's pin, which a memo may not.
+  // TODO(composition): the twin of the pin-closing effect in `army-card-browser`, which carries the full note; one visible pin derived in `army-editor-form` would remove both.
   createEffect(() => {
     const pin = props.pinned();
     if (pin === undefined || pin.pane !== 'roster') {
@@ -139,10 +166,14 @@ export const ArmyCompositionPanel = (props: {
   );
 
   return (
+    // Dyed hide: the army is a folio of its own, madder like the armies list,
+    // and a dark ground sets its letters light.
     <section
       class="ground-dark texture-leather-15 flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-xl bg-madder p-3 raised"
       aria-labelledby="army-roster-heading"
     >
+      {/* Names the region for a screen reader; the panel is evident to the */}
+      {/* eye. */}
       <h2 id="army-roster-heading" class="sr-only">
         Roster
       </h2>
@@ -154,12 +185,18 @@ export const ArmyCompositionPanel = (props: {
         </Show>
       </div>
 
+      {/* The legality notes above stay put; the units and command cards */}
+      {/* scroll together beneath them. */}
       <div class="scroll-pane">
         <div class="flex flex-col gap-5 pb-2">
           <section
             class="flex flex-col gap-2"
             aria-labelledby="army-units-heading"
           >
+            {/* `data-list-heading` and `tabindex="-1"`: when the last unit */}
+            {/* is removed the list is gone, and focus moves to this heading */}
+            {/* (see `focusRowAt`) instead of falling to the page. */}
+            {/* TODO(wrong): `outline-none` with no replacement, so the heading shows no focus when it takes it. UI.md: focus is always visible. Settle by `focus-visible:focus-ring`. */}
             <h3
               id="army-units-heading"
               data-list-heading
@@ -189,6 +226,8 @@ export const ArmyCompositionPanel = (props: {
             class="flex flex-col gap-2"
             aria-labelledby="army-commands-heading"
           >
+            {/* The same focus fallback and the same missing focus ring as */}
+            {/* the units heading. */}
             <h3
               id="army-commands-heading"
               data-list-heading

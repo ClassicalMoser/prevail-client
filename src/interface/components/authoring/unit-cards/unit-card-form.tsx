@@ -12,9 +12,15 @@ import { UnitCardTraitsSection } from './unit-card-traits-section';
  * needs to read it.
  */
 export const UnitCardForm = (props: {
+  /** The unit card draft. */
   unit: Accessor<UnitType>;
+  /**
+   * Hands back the whole new unit; the editor hook replaces the draft with it.
+   */
   onChange: (unit: UnitType) => void;
 }): JSX.Element => (
+  // The form sizes to its own container, not the window (UI.md, Layout), so the
+  // editor page can give it any width. Mounted by `UnitCardEditorPage`.
   <div class="@container flex flex-col gap-4">
     <UnitCardIdentitySection unit={props.unit} onChange={props.onChange} />
     <div class="grid items-start gap-4 @split:grid-cols-2">

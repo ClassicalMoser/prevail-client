@@ -4,15 +4,20 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { supportTypeChoices } from '@application';
 import type { Accessor, JSX } from 'solid-js';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { NumberField } from '@interface/number-field';
 import { Select } from '@interface/select';
 import { UnitSupportVariantFields } from './unit-support-variant-fields';
 
 /** What the support counts and how many, on one line; then which trait or unit card. */
 export const UnitSupportEditor = (props: {
+  /** The card's unit support as the draft holds it. */
   unitSupport: Accessor<UnitSupport>;
+  /** Hands back the whole new support. */
   onChange: (unitSupport: UnitSupport) => void;
+  /** The unit cards to choose from; `undefined` while they load. */
   unitCatalog: Accessor<UnitType[] | undefined>;
+  /** The unit catalog is still loading. */
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => (
   <div class="flex flex-col gap-4">
@@ -45,6 +50,7 @@ export const UnitSupportEditor = (props: {
           });
         }}
       />
+      {/* Places the card adds to the check (§10.4.2); one to four. */}
       <NumberField
         id="unit-support-count"
         label="Count"

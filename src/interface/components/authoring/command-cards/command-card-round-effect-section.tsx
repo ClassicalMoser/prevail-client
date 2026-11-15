@@ -3,6 +3,7 @@ import type {
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { Fieldset, FormSection } from '@interface/fieldset';
 import { ModifierListEditor } from '../modifier-list-editor';
 import { RestrictionsEditor } from '../restrictions-editor';
@@ -13,8 +14,13 @@ import {
 
 /** The round's passive effect: its restrictions and its modifiers side by side. */
 export const CommandCardRoundEffectSection = (props: {
+  /** The command card draft. */
   card: Accessor<CommandCard>;
+  /**
+   * Hands back the whole new card; the editor hook replaces the draft with it.
+   */
   onChange: (card: CommandCard) => void;
+  /** The unit cards to choose from; `undefined` while they load. */
   unitCatalog: Accessor<UnitType[] | undefined>;
 }): JSX.Element => {
   // Cards may omit roundEffect until the author edits this section.
@@ -53,6 +59,8 @@ export const CommandCardRoundEffectSection = (props: {
       <Fieldset legend="Modifiers">
         <ModifierListEditor
           idPrefix="round-effect"
+          // A round effect must change something, so its list never goes below
+          // one (see `ModifierListEditor`).
           min={1}
           modifiers={() => props.card().roundEffect?.modifiers ?? []}
           onChange={(modifiers) => {

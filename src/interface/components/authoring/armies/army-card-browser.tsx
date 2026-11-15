@@ -53,24 +53,41 @@ const browserTabs: readonly FolioTab<PublishedCardKind>[] = [
  * Counts and add/remove match the army. The magnified card lives in the page drawer.
  */
 export const ArmyCardBrowser = (props: {
+  /**
+   * The army's units, so a card already in it can be told from one that is not.
+   */
   units: Accessor<UnitCount[]>;
+  /** Every current unit card; `undefined` while loading. */
   unitCatalog: Accessor<UnitType[] | undefined>;
+  /** The unit catalog is still loading. */
   isUnitCatalogLoading: Accessor<boolean>;
+  /** The army's command cards. */
   commandCards: Accessor<CommandCard[]>;
+  /** Every current command card; `undefined` while loading. */
   commandCatalog: Accessor<CommandCard[] | undefined>;
+  /** The command catalog is still loading. */
   isCommandCatalogLoading: Accessor<boolean>;
+  /** Which catalog the tab shows; owned by `ArmyEditorPage`. */
   kind: Accessor<PublishedCardKind>;
+  /** The author chose the other tab. */
   onKind: (kind: PublishedCardKind) => void;
+  /** The card open large, from either list. */
   pinned: Accessor<ArmyPinnedCard | undefined>;
+  /** The author asked to open a row's card large. */
   onPin: (card: ArmyPinnedCard) => void;
+  /** Closes the large card. */
   onClosePin: () => void;
+  /** What the row buttons read and do. */
   actions: ArmyRowActions;
 }): JSX.Element => {
+  // The filters are this panel's own state: each catalog keeps its own query,
+  // so switching tabs does not lose them.
   const [unitBrowse, setUnitBrowse] =
     createSignal<ArmyUnitBrowseQuery>(openArmyUnitBrowse);
   const [commandBrowse, setCommandBrowse] =
     createSignal<CommandCardBrowseQuery>(openCommandCardBrowse);
 
+  // So the catalog can offer to show only what is, or is not, in the army.
   const armyUnitIds = createMemo(() => {
     const ids = new Set(props.units().map((unit) => unit.unitType.id));
     return ids;
@@ -90,6 +107,8 @@ export const ArmyCardBrowser = (props: {
     return units;
   });
 
+  // A command card is useful only if the army has units it reaches, so the
+  // trait and unit filters offer what the roster has.
   const traitChoices = createMemo(() => {
     const choices = commandCardTraitChoicesForUnits(rosterUnits());
     return choices;
@@ -138,6 +157,8 @@ export const ArmyCardBrowser = (props: {
   // TODO(composition): the pin-closing effects here and in army-composition-panel repeat what browserPin and rosterPin already decide. One visible pin derived in army-editor-form would remove both, but the browser's filters are its own state, so the form cannot see which rows are listed without the browser reporting them.
   const browsedCommands = createMemo(() => {
     const catalog = props.commandCatalog();
+
+    // Still loading, so there is no list yet.
     if (catalog === undefined) {
       return;
     }
@@ -145,6 +166,8 @@ export const ArmyCardBrowser = (props: {
     return browsed;
   });
 
+  // The rows shown in each tab: the catalog after the filters, as the list
+  // takes them.
   const unitRows = createMemo(() => {
     const rows = (browsedUnits() ?? []).map((unit) => {
       const row = unitListCard(unit);
@@ -162,6 +185,8 @@ export const ArmyCardBrowser = (props: {
     return rows;
   });
 
+  // The pin counts as this list's only while its card is still listed here; a
+  // card the filters have hidden must not show its row as open.
   const browserPin = createMemo(() => {
     const pin = props.pinned();
     if (
@@ -180,6 +205,7 @@ export const ArmyCardBrowser = (props: {
   });
 
   // A face for a card the filters just hid, or the other catalog, comes down.
+  // An effect, not a memo: it writes the page's pin, which a memo may not.
   createEffect(() => {
     const pin = props.pinned();
     if (pin === undefined || pin.pane !== 'browser') {
@@ -217,6 +243,8 @@ export const ArmyCardBrowser = (props: {
     props.onPin(pinned);
   };
 
+  // Each row carries the same count or add/remove as the roster, so the author
+  // can build from either list.
   const rowControls = (card: Accessor<ArmyListCard>): JSX.Element => (
     <ArmyCardActionButtons card={card} actions={props.actions} />
   );
@@ -226,6 +254,8 @@ export const ArmyCardBrowser = (props: {
       class="flex min-h-0 min-w-0 flex-1 flex-col"
       aria-labelledby="army-browser-heading"
     >
+      {/* The heading names the region for a screen reader; the folio's tabs */}
+      {/* already say what it holds, so it is hidden from the eye. */}
       <h2 id="army-browser-heading" class="sr-only">
         Card browser
       </h2>
@@ -250,6 +280,10 @@ export const ArmyCardBrowser = (props: {
               <CommandCardBrowseBar
                 idPrefix="army-command"
                 query={effectiveCommandBrowse}
+                // Each filter hands back text; application reads it as a
+                // filter, and an unreadable value leaves the query as it was.
+                // Changes start from the effective query, so a trait that left
+                // the army does not come back.
                 onClear={() => {
                   setCommandBrowse(
                     commandCardBrowseFiltersCleared(effectiveCommandBrowse()),
@@ -281,6 +315,8 @@ export const ArmyCardBrowser = (props: {
                   if (support === undefined) {
                     return;
                   }
+                  // Choosing another kind of support clears the trait and unit
+                  // filters, which belong to the kind that was dropped.
                   const trait =
                     support === 'trait'
                       ? effectiveCommandBrowse().trait
@@ -303,6 +339,9 @@ export const ArmyCardBrowser = (props: {
                   }
                   setCommandBrowse({ ...effectiveCommandBrowse(), trait });
                 }}
+                // Only traits and units the roster has are offered; with no
+                // roster the whole catalog stands in, so cards can be chosen
+                // before units.
                 traitChoices={traitChoices}
                 unitChoices={unitChoices}
                 onUnit={(value) => {
@@ -333,6 +372,8 @@ export const ArmyCardBrowser = (props: {
                   </p>
                 }
               >
+                {/* The catalog scrolls on its own, so the filters above it */}
+                {/* stay in view. */}
                 <div class="scroll-pane">
                   <ArmyCardList
                     pane="browser"

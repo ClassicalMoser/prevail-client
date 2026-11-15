@@ -5,6 +5,7 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { Combobox } from '@interface/combobox';
 import { Select } from '@interface/select';
 import { PublishedCardFace } from '../published-card-face';
@@ -15,9 +16,13 @@ import { PublishedCardFace } from '../published-card-face';
  * chosen card's face shows beside the picker.
  */
 export const UnitSupportVariantFields = (props: {
+  /** The card's unit support as the draft holds it. */
   unitSupport: Accessor<UnitSupport>;
+  /** Hands back the whole new support. */
   onChange: (unitSupport: UnitSupport) => void;
+  /** The unit cards to choose from; `undefined` while they load. */
   unitCatalog: Accessor<UnitType[] | undefined>;
+  /** The unit catalog is still loading. */
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => {
   // Narrow per-variant once so reads stay type-safe across accessor calls.
@@ -81,6 +86,9 @@ export const UnitSupportVariantFields = (props: {
                     props.onChange({ ...unitSupport(), unitTypeId });
                   }}
                 />
+                {/* The support names a unit the catalog no longer has: the */}
+                {/* author is told in words, so they pick another rather than */}
+                {/* keep a hidden choice. */}
                 <Show
                   when={
                     unitSupport().unitTypeId.length > 0 &&

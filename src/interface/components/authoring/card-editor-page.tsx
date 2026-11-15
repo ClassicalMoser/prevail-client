@@ -39,13 +39,19 @@ const EDITOR_WORDS = {
 const CardEditorPage = <
   TDraft extends { name: string; version: string },
 >(props: {
+  /** Which kind of card is edited; picks the words the page uses. */
   kind: PublishedCardKind;
+  /**
+   * The editor hook's result: the draft, its errors, and `save` and `preview`.
+   * Mounted by `CommandCardEditorPage` and `UnitCardEditorPage`.
+   */
   editor: CardEditor<TDraft>;
   /** The form for the draft. */
   children: (draft: Accessor<TDraft>) => JSX.Element;
 }): JSX.Element => {
   const words = (): (typeof EDITOR_WORDS)[PublishedCardKind] =>
     EDITOR_WORDS[props.kind];
+  // Gentle notes about the draft (not errors); they do not stop a publish.
   const notices = (): readonly string[] => props.editor.notices();
 
   return (
@@ -56,6 +62,7 @@ const CardEditorPage = <
 
       <Show
         when={!props.editor.isLoading()}
+        // TODO(wrong): the wait is plain text with no live region. Settle with the live region decision in `RootLayout`.
         fallback={<Notice>{words().loading}</Notice>}
       >
         <Show
@@ -99,12 +106,17 @@ const CardEditorPage = <
               {/* TODO(wrong): no field gets aria-invalid or aria-describedby for its own error: the messages reach the interface without the field they belong to. Settle with each message carrying its field from application. */}
               <DraftErrorSummary errors={props.editor.validationErrors} />
 
+              {/* TODO(wrong): a failed publish is plain text with no `role="alert"`, and a successful one is silent: the author is not told either happened. Settle by announcing both through the page's live region. */}
               <Show when={props.editor.publish.error}>
                 {(error) => (
                   <Notice tone="destructive">{error().message}</Notice>
                 )}
               </Show>
 
+              {/* The form and its preview sit side by side from the page's */}
+              {/* `lg` width, and the preview stays in view while the form */}
+              {/* scrolls. The preview lies on a bounded oak table */}
+              {/* (MATERIALS, Wood). */}
               <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 {props.children(draft)}
                 <TableTop class="flex flex-col gap-4 lg:sticky lg:top-4">
@@ -113,6 +125,8 @@ const CardEditorPage = <
                     alt={words().preview}
                     errorMessage={props.editor.previewError}
                   />
+                  {/* The version already published is shown beside the */}
+                  {/* draft's preview so the author can compare them. */}
                   <Show when={props.editor.publishedFace()}>
                     {(face) => (
                       <Card surface="leather">

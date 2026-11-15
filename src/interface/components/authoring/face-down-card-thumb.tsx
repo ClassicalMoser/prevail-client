@@ -9,7 +9,12 @@ import type { JSX } from 'solid-js';
  * here, and with no label there is no caption.
  */
 export const FaceDownCardThumb = (props: {
+  /**
+   * The card's name for assistive tech and the caption, when it is known; a
+   * hidden card has none.
+   */
   label?: string;
+  /** A second caption line, such as who holds the card. */
   meta?: string;
   /** The word on the back. */
   stamp: string;
@@ -18,6 +23,8 @@ export const FaceDownCardThumb = (props: {
   /** Keep the name for assistive tech without printing it under the face. */
   hideCaption?: boolean;
 }): JSX.Element => {
+  // The back and its caption are one tile. The back is a picture, so it is
+  // hidden from assistive tech and the caption carries the name.
   const body = (
     <>
       <div
@@ -29,6 +36,7 @@ export const FaceDownCardThumb = (props: {
         )}
         aria-hidden="true"
       >
+        {/* Light letters on the dark madder back (`ground-dark`). */}
         <span
           class={
             props.size === 'inPlay'
@@ -44,6 +52,8 @@ export const FaceDownCardThumb = (props: {
           <p
             class={cx(
               'truncate font-body font-medium leading-tight',
+              // Hidden from the eye but kept for assistive tech: the name is
+              // still how this card is told from another.
               props.hideCaption === true && 'sr-only',
               props.size === 'inPlay'
                 ? 'max-w-40 text-[0.7rem] text-ink'

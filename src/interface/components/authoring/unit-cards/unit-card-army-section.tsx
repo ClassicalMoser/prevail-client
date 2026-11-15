@@ -1,13 +1,19 @@
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
 import { FormSection } from '@interface/fieldset';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { NumberField } from '@interface/number-field';
 
 /** What the unit costs an army and how it routs, as a stat sheet like the stats. */
 export const UnitCardArmySection = (props: {
+  /** The unit card draft. */
   unit: Accessor<UnitType>;
+  /**
+   * Hands back the whole new unit; the editor hook replaces the draft with it.
+   */
   onChange: (unit: UnitType) => void;
 }): JSX.Element => {
+  // One field changes; the rest of the unit is copied as it was.
   const update = (patch: Partial<UnitType>): void => {
     props.onChange({ ...props.unit(), ...patch });
   };
@@ -41,6 +47,8 @@ export const UnitCardArmySection = (props: {
           update({ limit });
         }}
       />
+      {/* Morale is the cards the owner discards when the unit routs */}
+      {/* (§9.3.2). */}
       <NumberField
         inline
         id="unit-morale"
