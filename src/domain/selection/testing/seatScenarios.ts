@@ -299,6 +299,93 @@ function routDiscardScenario(): Scenario<'chooseRoutDiscard'> {
   return { state: owed.state, options: owed.options };
 }
 
+// Black's slower unit marches two steps north from G-5 into the front of
+// white's faster unit on E-5, which has open ground behind it. White is asked
+// for a commitment first, and declines it.
+function whiteFacingFrontEngagement(
+  behindWhite: 'open' | 'blocked',
+): AuthoritativeGameState {
+  const game = createPlayableGame(
+    [
+      { coord: 'G-5', facing: 'north', player: 'black', speed: 2 },
+      { coord: 'E-5', facing: 'south', player: 'white', speed: 3 },
+      { coord: 'I-1', facing: 'north', instanceNumber: 2, player: 'black' },
+      { coord: 'A-9', facing: 'south', instanceNumber: 2, player: 'white' },
+      // A black unit on D-5 stands with its back to white's: it bars the
+      // straight step back (§9.1.7) and leaves two equal retreats, a turn
+      // either way and a step.
+      ...(behindWhite === 'blocked'
+        ? [
+            {
+              coord: 'D-5',
+              facing: 'north',
+              instanceNumber: 3,
+              player: 'black',
+            } as const,
+          ]
+        : []),
+    ],
+    { initiative: 'black' },
+  );
+  const attacker = getSingleUnitWithPlacementAtCoordinate(
+    game.boardState,
+    'G-5',
+  );
+  const ready = readyToWriteMove(
+    resolvingMoveOrder(game, [attacker.unit]),
+    attacker,
+    null,
+  );
+  const moved = applyEvent(
+    {
+      eventType: 'playerChoice',
+      choiceType: 'moveUnit',
+      player: 'black',
+      path: ['step', 'step'],
+      moveCommander: false,
+    },
+    ready,
+  );
+  const engaging = applyEffectsUntilChoice(moved).state;
+  return applyEvent(
+    {
+      eventType: 'playerChoice',
+      choiceType: 'commitToMovement',
+      player: 'white',
+      committedCard: null,
+    },
+    engaging,
+  );
+}
+
+/** White's defender, faster than the attacker and with room behind it, is asked whether to fall back (§6.3.2). */
+function chooseWhetherToRetreatScenario(): Scenario<'chooseWhetherToRetreat'> {
+  const owed = owedOptions(whiteFacingFrontEngagement('open'));
+  if (owed.options.choiceType !== 'chooseWhetherToRetreat') {
+    throw new Error('Expected chooseWhetherToRetreat');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** White has chosen to fall back and owes the retreat itself (§9.1.3). */
+function chooseRetreatOptionScenario(): Scenario<'chooseRetreatOption'> {
+  const asked = owedOptions(whiteFacingFrontEngagement('blocked'));
+  if (asked.options.choiceType !== 'chooseWhetherToRetreat') {
+    throw new Error('Expected chooseWhetherToRetreat');
+  }
+  const retreat = asked.options.events.find((event) => event.choosesToRetreat);
+  if (retreat === undefined) {
+    throw new Error('Retreating was not offered');
+  }
+  const owed = owedOptions(applyEvent(retreat, asked.state));
+  if (owed.options.choiceType !== 'chooseRetreatOption') {
+    throw new Error(
+      `Expected chooseRetreatOption, got ${owed.options.choiceType}`,
+    );
+  }
+  return { state: owed.state, options: owed.options };
+}
+
 /** The first two cards white may discard for the rout, as the rules listed them. */
 function routDiscardCardIds(
   options: Extract<
@@ -363,7 +450,9 @@ function performRangedAttackScenario(): Scenario<'performRangedAttack'> {
 export {
   chooseCardScenario,
   chooseMovingUnitScenario,
+  chooseRetreatOptionScenario,
   chooseShooterScenario,
+  chooseWhetherToRetreatScenario,
   commitToMovementScenario,
   issueCommandScenario,
   moveCommanderScenario,
