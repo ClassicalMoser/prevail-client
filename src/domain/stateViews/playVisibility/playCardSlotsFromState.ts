@@ -10,6 +10,7 @@ import type {
  * A facedown slot has no card: the rules marked the awaiting card `'hidden'`.
  * Empty means nothing is selected and nothing is in play.
  */
+// TODO(composition): the 'In play', 'Selected' and 'No card yet' labels are written here in three places; if the table's wording is meant to live in @labels, settle by moving them there.
 type PlayCardSlotView =
   | { kind: 'empty'; label: string }
   | { kind: 'facedown'; label: string }
@@ -23,6 +24,7 @@ function slotFromOwned(
   awaitingPlay: CommandCard | null,
   inPlay: CommandCard | null,
 ): PlayCardSlotView {
+  // A revealed card is in play for the round (§4.1.2) and outranks any selection.
   if (inPlay !== null) {
     const slot: PlayCardSlotView = {
       kind: 'card',
@@ -31,6 +33,8 @@ function slotFromOwned(
     };
     return slot;
   }
+
+  // The card is chosen but not yet revealed (§4.1.1); this seat may read it.
   if (awaitingPlay !== null) {
     const slot: PlayCardSlotView = {
       kind: 'card',
@@ -39,6 +43,8 @@ function slotFromOwned(
     };
     return slot;
   }
+
+  // Nothing chosen yet: the slot says so.
   const empty: PlayCardSlotView = { kind: 'empty', label: 'No card yet' };
   return empty;
 }
@@ -52,6 +58,7 @@ function slotFromHidden(
   awaitingPlay: 'hidden' | null,
   inPlay: CommandCard | null,
 ): PlayCardSlotView {
+  // Once revealed (§4.1.2) the card is public, so it is shown even here.
   if (inPlay !== null) {
     const slot: PlayCardSlotView = {
       kind: 'card',
@@ -60,6 +67,9 @@ function slotFromHidden(
     };
     return slot;
   }
+
+  // A card chosen face down stays secret until both are revealed (§4.1.1), so
+  // the seat sees that a choice was made and not which card.
   if (awaitingPlay === 'hidden') {
     const slot: PlayCardSlotView = {
       kind: 'facedown',
@@ -67,6 +77,8 @@ function slotFromHidden(
     };
     return slot;
   }
+
+  // Nothing chosen yet: the slot says so.
   const empty: PlayCardSlotView = { kind: 'empty', label: 'No card yet' };
   return empty;
 }
@@ -85,18 +97,23 @@ type PlayCardSlotsView = Record<PlayerSide, PlayCardSlotView>;
  * rather than a silent fallthrough into the wrong one.
  * The `CommandCard` objects are not copied. A hidden selection simply has none.
  * Which belt is drawn nearer the viewer is not decided here.
+ * Never throws; no game gives two empty slots. Read by `cardTableMemo` and
+ * `useBotVsBotTable`.
  */
 function playCardSlotsFromState(
   state: GameState | undefined,
 ): PlayCardSlotsView {
   const emptySlot: PlayCardSlotView = { kind: 'empty', label: 'No card yet' };
   const empty: PlayCardSlotsView = { white: emptySlot, black: emptySlot };
+
+  // No game has arrived: both slots are empty tables.
   if (state === undefined) {
     return empty;
   }
 
   const { cardState } = state;
 
+  // Everything is known (local play or after a reveal), so both slots are read.
   if (cardState.visibility === 'authoritative') {
     const slots: PlayCardSlotsView = {
       white: slotFromOwned(
@@ -111,6 +128,7 @@ function playCardSlotsFromState(
     return slots;
   }
 
+  // The white seat reads its own selection and must not read black's (§4.1.1).
   if (cardState.visibility === 'whiteSeen') {
     const slots: PlayCardSlotsView = {
       white: slotFromOwned(
@@ -125,6 +143,7 @@ function playCardSlotsFromState(
     return slots;
   }
 
+  // The black seat reads its own selection and must not read white's (§4.1.1).
   if (cardState.visibility === 'blackSeen') {
     const slots: PlayCardSlotsView = {
       white: slotFromHidden(
@@ -139,6 +158,7 @@ function playCardSlotsFromState(
     return slots;
   }
 
+  // A watcher reads neither selection; only revealed cards show (§4.1.2).
   if (cardState.visibility === 'spectator') {
     const slots: PlayCardSlotsView = {
       white: slotFromHidden(
@@ -153,6 +173,7 @@ function playCardSlotsFromState(
     return slots;
   }
 
+  // Every regime is handled above, so a new one is a type error here.
   const _exhaustive: never = cardState;
   return _exhaustive;
 }
