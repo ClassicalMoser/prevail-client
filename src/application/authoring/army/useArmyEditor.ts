@@ -22,6 +22,7 @@ import {
   commandCardForCard,
   unitTypeForCard,
   armyBudgetIsMet,
+  armyDraftLoadStep,
   isGameModeName,
   projectArmyBudget,
   validateArmyShape,
@@ -147,8 +148,19 @@ function useArmyEditor(
   createEffect(() => {
     const id = armyId();
 
+    // What to do with the draft is decided from plain values, so it can be
+    // tested without Solid; this effect only writes the answer.
+    const step = armyDraftLoadStep({
+      routeId: id,
+      hydratedId: hydratedId(),
+      hasDraft: draft() !== undefined,
+      pending: owned.isLoading || owned.isFetching,
+      failed: owned.isError,
+      army: owned.data,
+    });
+
     // No army in the route: the editor is idle and holds nothing.
-    if (id === undefined) {
+    if (step.kind === 'idle') {
       setDraft(undefined);
       setLoadErrorMessage(undefined);
       setShapeErrors([]);
@@ -156,19 +168,21 @@ function useArmyEditor(
       return;
     }
 
-    // The army is on its way. A background refetch of the army already open
-    // leaves the player's draft alone; only a different army clears it.
-    if (owned.isLoading || owned.isFetching) {
-      if (hydratedId() !== id) {
-        setDraft(undefined);
-        setLoadErrorMessage(undefined);
-        setShapeErrors([]);
-      }
+    // Another army is on its way, so the last one's draft and messages go.
+    if (step.kind === 'wait') {
+      setDraft(undefined);
+      setLoadErrorMessage(undefined);
+      setShapeErrors([]);
+      return;
+    }
+
+    // The author's working copy stands.
+    if (step.kind === 'keep') {
       return;
     }
 
     // TODO(wrong): this branch does not check `hydratedId`, so a background refetch that fails (the client refetches on focus by default) drops the draft the player is editing and shows "could not be loaded". Settle by keeping the draft when `hydratedId() === id`, and showing the failure beside it.
-    if (owned.isError) {
+    if (step.kind === 'failed') {
       setDraft(undefined);
       setLoadErrorMessage(
         'This army could not be loaded. Try again in a moment.',
@@ -179,8 +193,7 @@ function useArmyEditor(
     }
 
     // The server has no such army: it is archived or the link is wrong.
-    const entry = owned.data;
-    if (entry === undefined) {
+    if (step.kind === 'missing') {
       setDraft(undefined);
       setLoadErrorMessage(
         'This army was not found. It may have been archived.',
@@ -190,14 +203,9 @@ function useArmyEditor(
       return;
     }
 
-    // Keep local edits after hydrate; only re-seed when id changes.
-    if (hydratedId() === id && draft() !== undefined) {
-      return;
-    }
-
     // A stored army may hold cards the current rules refuse; the player is
     // told what, rather than shown an army that cannot be saved.
-    const shape = validateArmyShape(entry);
+    const shape = validateArmyShape(step.army);
     if (!shape.success) {
       setDraft(undefined);
       setLoadErrorMessage(
