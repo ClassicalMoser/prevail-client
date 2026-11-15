@@ -117,7 +117,6 @@ export const boundaries: BoundaryConfig[] = [
       '@hints',
       '@labels',
       '@ports',
-      '@testing',
     ],
   },
   {
@@ -132,7 +131,7 @@ export const boundaries: BoundaryConfig[] = [
     dir: 'interface',
     alias: '@interface',
     // A presentation adapter: it talks to application, and reads the port types it renders.
-    allowImportsFrom: ['@application', '@assets', '@testing'],
+    allowImportsFrom: ['@application', '@assets'],
     allowTypeImportsFrom: ['@ports'],
   },
   {

@@ -37,6 +37,13 @@ const restrict = (patterns: object[]): OxlintConfig['rules'] => ({
   'no-restricted-imports': ['error', { patterns }],
 });
 
+/** The spec files of a layer: `.test.ts` and `.test.tsx` both count. */
+const specOverrides = (layer: string, patterns: object[]) =>
+  ['ts', 'tsx'].map((extension) => ({
+    files: [`${layer}/*.test.${extension}`],
+    rules: restrict(patterns),
+  }));
+
 const config: OxlintConfig = {
   ...base,
   overrides: [
@@ -47,10 +54,22 @@ const config: OxlintConfig = {
       files: ['src/interface/**'],
       rules: restrict([testDoubles, rulesValues]),
     },
-    // A spec may use the doubles; the doubles are built from the ports.
+    // A spec may use the doubles; the doubles are built from the ports. Every other restriction of its layer stands.
+    ...specOverrides('src/**', []),
+    ...specOverrides('src/domain/**', [reactive]),
+    ...specOverrides('src/interface/**', [rulesValues]),
+    // The doubles stand in for adapters, so they may import what a spec may.
+    { files: ['src/testing/**'], rules: { 'no-restricted-imports': 'off' } },
+    // The shared config lifts layer edges for `.test.ts` only; a `.test.tsx` spec is a spec too.
     {
-      files: ['src/**/*.test.ts', 'src/testing/**'],
-      rules: { 'no-restricted-imports': 'off' },
+      files: ['src/**/*.test.tsx'],
+      jsPlugins: ['eslint-plugin-import-boundaries'],
+      rules: {
+        'import-boundaries/enforce': [
+          'error',
+          { rootDir: 'src', boundaries, enforceBoundaries: false },
+        ],
+      },
     },
   ],
 };
