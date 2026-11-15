@@ -115,6 +115,16 @@ describe('createBotVsBotSession function', () => {
     expect([reports.snapshots, reports.settled]).toStrictEqual([[state], 1]);
   }, 1000);
 
+  it('ends the step in flight when the socket closes', async () => {
+    expect.hasAssertions();
+    const fake = createFakeGameBotVsBot();
+    const { reports, connection } = await watching(fake);
+    // The server goes away with a step asked for; no answer can come.
+    connection.setStatus('closed');
+
+    expect(reports.settled).toBe(1);
+  }, 1000);
+
   it('closes its connection and ignores the server once disposed', async () => {
     expect.hasAssertions();
     const fake = createFakeGameBotVsBot();

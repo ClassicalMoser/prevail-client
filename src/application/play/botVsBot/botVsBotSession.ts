@@ -204,11 +204,18 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
       // Step may be pressed now.
       deps.onSendReady(() => connected.step());
 
-      // TODO(wrong): a socket that goes `closed` or `error` is only reported to the header. A step in flight is never settled, so Step stays off for good and nothing reconnects. Settle by calling `onStepSettled` here (and in the connect failure below), and by deciding whether a dropped watch reconnects.
+      // TODO(composition): a watch whose socket closes or fails stays closed; nothing reconnects. Settle whether a dropped watch reconnects and asks for a snapshot, or the viewer reloads.
       unsubStatus = connected.subscribeStatus((status) => {
-        if (!disposed) {
-          deps.onStatus(status);
+        if (disposed) {
+          return;
         }
+
+        // A socket that has closed or failed cannot carry the answer to a
+        // step in flight, so the step ends; the header shows why.
+        if (status === 'closed' || status === 'error') {
+          deps.onStepSettled();
+        }
+        deps.onStatus(status);
       });
       // Messages are folded as they arrive.
       unsubMessages = connected.subscribe(handleMessage);
@@ -220,8 +227,10 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
       // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.
       console.error(error);
 
-      // TODO(wrong): same as the status subscription above: a step in flight is not settled when the connect fails.
+      // No socket opened, so no step can be answered; Step is not left
+      // waiting, and the header says the table is not available.
       if (!disposed) {
+        deps.onStepSettled();
         deps.onStatus('error');
       }
     }
