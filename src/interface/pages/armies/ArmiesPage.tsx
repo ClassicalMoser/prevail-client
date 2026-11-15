@@ -5,6 +5,7 @@ import {
   armyLensModes,
   gameModeLabel,
   armyRowActionNames,
+  armyUnitCounts,
   useArchiveOwnedArmyMutation,
   useOwnedArmiesQuery,
 } from '@application';
@@ -67,6 +68,11 @@ export function ArmiesPage(): JSX.Element {
       <div class="flex flex-col gap-2 @split:flex-row @split:items-start @split:justify-between">
         <div>
           <p class="font-display tracking-wide">{armyDisplayName(army)}</p>
+          <Show when={armyUnitCounts(army)}>
+            {(counts) => (
+              <p class="text-muted-foreground text-sm">{counts()}</p>
+            )}
+          </Show>
         </div>
         <div class="flex flex-wrap gap-2">
           <Link
@@ -99,10 +105,7 @@ export function ArmiesPage(): JSX.Element {
 
   return (
     <Page>
-      <PageHeader
-        title="Armies"
-        lede="Owned armies for the authenticated player. The editor can check a draft against any mode. That check is not stored on the army."
-      />
+      <PageHeader title="Armies" />
 
       {/* Your armies on the table, a tab per mode an army is played in, and None for those that meet no mode, as a rules update can leave them. */}
       <TableTop>

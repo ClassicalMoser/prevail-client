@@ -1,6 +1,7 @@
 /** What other layers read from this one. */
 export { armyDisplayName, armyLobbyOptionLabel } from './armyLobbyOptionLabel';
 export { armyRowActionNames } from './armyRowActionNames';
+export { armyUnitCounts } from './armyUnitCounts';
 export type { ArmyRowActionNames } from './armyRowActionNames';
 export { formatPressureChip } from './formatPressureChip';
 export { cardStackAriaLabel, sideHandLabel } from './playPileLabels';
