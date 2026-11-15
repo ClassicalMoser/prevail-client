@@ -6,6 +6,8 @@ export type {
   GameStateChange,
   GameStateSubscriber,
   GameStorage,
+  LocalGameArmies,
+  LocalGameSupplies,
   PortResponse,
   RoundSnapshotStorage,
 } from './engine';

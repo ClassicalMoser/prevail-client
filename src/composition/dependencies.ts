@@ -1,11 +1,17 @@
-import type { AuthPort, EngineStorage, ServerPorts } from '@ports';
+import type {
+  AuthPort,
+  EngineStorage,
+  LocalGameSupplies,
+  ServerPorts,
+} from '@ports';
 import {
   createAuth0Port,
   createEngineStorage,
   createServerPorts,
 } from '@infrastructure';
+import { createLocalGameSupplies } from './localGameSupplies';
 
-/** The three singletons the root builds once and the shell hands down. */
+/** The four singletons the root builds once and the shell hands down. */
 interface AppDependencies {
   /** The session, signed in or not. */
   authPort: AuthPort;
@@ -13,6 +19,8 @@ interface AppDependencies {
   serverPorts: ServerPorts;
   /** Storage for the local rules engine, behind its port. */
   engineStorage: EngineStorage;
+  /** The local game's random source and starter armies. */
+  localGame: LocalGameSupplies;
 }
 
 // TODO(composition): the dependencies live in a module global that `src/index.tsx` ignores the return value of and `AppShell` reads back through `appDependencies`; the value could be passed to the shell as a prop. Settle by passing it, which also removes the throw below.
@@ -38,12 +46,16 @@ async function initializeAppDependencies(): Promise<AppDependencies> {
   // The local game's storage is in memory and needs no session.
   const engineStorage = createEngineStorage();
 
-  const dependencies = { authPort, serverPorts, engineStorage };
+  // Which random source and which armies the local game uses is chosen here,
+  // not in application.
+  const localGame = createLocalGameSupplies();
+
+  const dependencies = { authPort, serverPorts, engineStorage, localGame };
 
   // Held so `AppShell` can read them back when it mounts.
   dependencyHolder.value = dependencies;
 
-  // The caller gets the three singletons, the same ones `appDependencies`
+  // The caller gets the four singletons, the same ones `appDependencies`
   // answers afterward.
   return dependencies;
 }

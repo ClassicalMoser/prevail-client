@@ -1,5 +1,10 @@
 import type {
+  GameModeName,
+  RandomSource,
+} from '@classicalmoser/prevail-rules/domain';
+import type {
   EnginePorts,
+  GameRunner,
   EventStreamStorage,
   GameStateChange,
   GameStateSubscriber,
@@ -24,9 +29,29 @@ interface EngineStorage {
   roundSnapshotStorage: RoundSnapshotStorage;
 }
 
+/** The two armies of a local game, as the rules engine's `startNewGame` takes them. */
+type LocalGameArmies = Pick<
+  Parameters<GameRunner['startNewGame']>[1],
+  'whiteArmy' | 'blackArmy'
+>;
+
+/**
+ * What a local game draws on that is a choice, not a rule: where its chance
+ * comes from, and which armies fight in a mode. Composition decides both and
+ * hands them to application, as it does the storage.
+ */
+interface LocalGameSupplies {
+  /** The random source the engine draws from; a played game draws for real. */
+  random: RandomSource;
+  /** The two armies the local game for a mode starts with. */
+  armiesFor: (gameMode: GameModeName) => LocalGameArmies;
+}
+
 export type {
   EnginePorts,
   EngineStorage,
+  LocalGameArmies,
+  LocalGameSupplies,
   EventStreamStorage,
   GameStateChange,
   GameStateSubscriber,

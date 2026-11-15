@@ -15,7 +15,7 @@ import { queryClient } from './queryClient';
 export function AppShell(): JSX.Element {
   // The singletons the root built before rendering; read once, since they are
   // the same for the whole session.
-  const { authPort, serverPorts, engineStorage } = appDependencies();
+  const { authPort, serverPorts, engineStorage, localGame } = appDependencies();
 
   // Auth is outermost, since the server ports' token getter and the nav read
   // the session. The cache sits outside the ports so every query hook can
@@ -24,7 +24,7 @@ export function AppShell(): JSX.Element {
     <AuthContext.Provider value={authPort}>
       <QueryClientProvider client={queryClient}>
         <ServerPortsContext.Provider value={serverPorts}>
-          <CoreProvider engineStorage={engineStorage}>
+          <CoreProvider engineStorage={engineStorage} localGame={localGame}>
             <RouterProvider router={router} />
           </CoreProvider>
           {/* The cache inspector starts shut so it does not cover the page. */}

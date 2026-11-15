@@ -1,4 +1,4 @@
-import { createFakeEngineStorage } from '@testing';
+import { createFakeEngineStorage, createFakeLocalGameSupplies } from '@testing';
 import { createCore } from './bootstrap';
 
 /**
@@ -11,7 +11,10 @@ describe('createCore function', () => {
     expect.hasAssertions();
 
     // A core on fresh storage, as the app mounts it.
-    const core = createCore(createFakeEngineStorage());
+    const core = createCore(
+      createFakeEngineStorage(),
+      createFakeLocalGameSupplies(),
+    );
 
     // Before a game starts the page has nothing to draw.
     expect(core.game.hasGameState()).toBe(false);

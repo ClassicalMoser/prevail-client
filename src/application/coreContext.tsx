@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'solid-js';
-import type { EngineStorage } from '@ports';
+import type { EngineStorage, LocalGameSupplies } from '@ports';
 import type { JSX, ParentProps } from 'solid-js';
 import { createCore } from './bootstrap';
 import type { Core } from './bootstrap';
@@ -8,16 +8,19 @@ import type { Core } from './bootstrap';
 const CoreContext = createContext<Core>();
 
 /**
- * Mount the local game core once, on the engine storage composition built.
- * The storage is session-stable, so it is read once at mount.
+ * Mount the local game core once, on the engine storage and the local game's supplies
+ * composition built. Both are session-stable, so they are read once at mount.
  */
 const CoreProvider = (
-  props: ParentProps<{ engineStorage: EngineStorage }>,
+  props: ParentProps<{
+    engineStorage: EngineStorage;
+    localGame: LocalGameSupplies;
+  }>,
 ): JSX.Element => {
   // The core is built once and never replaced: swapping the engine mid-game
-  // would orphan the game on screen, so the storage prop is read only here.
+  // would orphan the game on screen, so the storage and supplies props are read only here.
   // eslint-disable-next-line solid/reactivity -- a constant singleton, read once at mount
-  const value = createCore(props.engineStorage);
+  const value = createCore(props.engineStorage, props.localGame);
 
   // Everything under the provider shares this one game.
   return (

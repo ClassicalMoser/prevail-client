@@ -12,4 +12,6 @@ Test doubles for every port, so application can be tested without infrastructure
 | `AuthPort`                                     | `createFakeAuthPort`                                           | Signed in with a fixed token by default. `setState`, `setToken`; count `logins()`, `logouts()`.                                                                                 |
 | `EngineStorage`                                | `createFakeEngineStorage`                                      | The in-memory adapter itself; there is nothing to fake.                                                                                                                         |
 
+| `LocalGameSupplies` | `createFakeLocalGameSupplies` | The real random source and the mini starter armies for every mode. |
+
 An unstubbed method throws rather than answering `undefined`: a test that reaches the outside world unexpectedly fails at the call, with the port and method in the message.

@@ -3,6 +3,7 @@
 import { createFakeAuthPort } from './auth/createFakeAuthPort';
 import type { FakeAuthPort } from './auth/createFakeAuthPort';
 import { createFakeEngineStorage } from './engine/createFakeEngineStorage';
+import { createFakeLocalGameSupplies } from './engine/createFakeLocalGameSupplies';
 import { stubArmies } from './server/stubArmies';
 import { stubCommandCards } from './server/stubCommandCards';
 import { stubGames } from './server/stubGames';
@@ -25,6 +26,7 @@ export {
   createFakeEngineStorage,
   createFakeGameBotVsBot,
   createFakeGameSeat,
+  createFakeLocalGameSupplies,
   stubArmies,
   stubCommandCards,
   stubGames,
