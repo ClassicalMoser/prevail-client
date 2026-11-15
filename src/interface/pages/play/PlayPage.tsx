@@ -39,8 +39,7 @@ import { PlayTableFrame } from './table/PlayTableFrame';
 // opponent's far, the board between, the choice rail below. Mounted by the
 // route `/admin/play/$gameId/$side`. It reads `core.game` (the shared snapshot
 // projections) and the seat session, and hands accessors down.
-// TODO(wrong): `useSeatPlaySession(..., () => side() ?? 'white')` connects a white seat for an unreadable side, while the page shows a dead end; the session behind it still runs as White. The session should not be opened until `side()` is known.
-// TODO(composition): `() => gameId()` and the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
+// TODO(composition): the `() => ...` wrappers around the session's accessors (`() => session.cardEconomy()[farSide()]` and the like) are thunks around values the page could pass as accessors (DESIGN: pass the accessor).
 // TODO(wrong): the board is disabled only when the game is finished (`gameFinished()`), never while a choice is pending, so a second click on a one-click choice is sent twice; this is the other half of the double-submit in `seatPlayActions`.
 // TODO(wrong): play has no live region, so the phase and turn, the opponent's move, a rejection, a stream fault and the outcome are not announced (UI.md ARIA: one polite live region owned by the page; WCAG 4.1.3 status messages).
 // TODO(wrong): the page has no `<h1>` and sets no title for the route (UI.md Elements: headings go in order).
@@ -54,24 +53,6 @@ export function PlayPage(): JSX.Element {
   const side = createMemo(() => parseSide(params().side));
   const gameId = createMemo(() => params().gameId);
 
-  const session = useSeatPlaySession(
-    () => gameId(),
-    () => side() ?? 'white',
-  );
-
-  // Cards fly between piles, hands and slots as events land, so the player
-  // sees where a played card went. It is a side effect on the DOM, not a view.
-  useCardFlights(session.cardFlights);
-
-  // A finished game keeps the table but takes no more input (§11).
-  const gameFinished = createMemo(
-    () => core.game.outcome().status !== 'ongoing',
-  );
-  // Whether the hand is live is a fact about the open choice, read once here.
-  const handControl = createMemo(() =>
-    handStripControl(session.choicePresentation()),
-  );
-
   return (
     <main class="flex h-full min-h-0 flex-col overflow-hidden">
       {/* An unreadable side is not coerced into a seat; the player is told. */}
@@ -84,6 +65,27 @@ export function PlayPage(): JSX.Element {
         }
       >
         {(humanSide) => {
+          // The seat's session opens only once the route names a real side,
+          // so an unreadable side connects no socket at all. It closes when
+          // this branch does.
+          const session = useSeatPlaySession(gameId, humanSide);
+
+          // Cards fly between piles, hands and slots as events land, so the
+          // player sees where a played card went. It is a side effect on the
+          // DOM, not a view.
+          useCardFlights(session.cardFlights);
+
+          // A finished game keeps the table but takes no more input (§11).
+          const gameFinished = createMemo(
+            () => core.game.outcome().status !== 'ongoing',
+          );
+
+          // Whether the hand is live is a fact about the open choice, read
+          // once here.
+          const handControl = createMemo(() =>
+            handStripControl(session.choicePresentation()),
+          );
+
           // The opponent is the other side, so the far piles and hand are
           // theirs.
           const farSide = (): PlayerSide =>
