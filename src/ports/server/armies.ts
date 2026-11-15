@@ -5,6 +5,9 @@ import type { Army } from '@classicalmoser/prevail-rules/domain';
  * Outbound port for owned army operations.
  * Commands return ids / void; queries return the Army read model.
  */
+// Implemented by `createArmiesAdapter` in `@infrastructure/server/adapters`;
+// called by the army queries and mutations in application. A rejected call
+// throws a `RouteResponseError`.
 export interface Armies {
   /** Owned armies for the signed-in player. */
   list: () => Promise<Army[]>;

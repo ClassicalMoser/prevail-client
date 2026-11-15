@@ -5,6 +5,9 @@ import type {
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 
 /** Outbound port for unit card operations. */
+// Implemented by `createUnitCardsAdapter` in `@infrastructure/server/adapters`;
+// called by the card queries and the unit card editor. A rejected call throws a
+// `RouteResponseError`.
 export interface UnitCards {
   /** Catalog rows, including drafts the caller may open. */
   getAll: () => Promise<CardListItem[]>;

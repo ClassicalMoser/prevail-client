@@ -3,6 +3,10 @@
  * A plain `Error` with `statusCode`. Identify it with {@link isRouteResponseError}.
  */
 interface RouteResponseError extends Error {
+  /**
+   * The HTTP status of the rejected call.
+   */
+  // TODO(composition): read only inside `@infrastructure` (the HTTP unwrap and retry), so the contract carries a member no application or interface code uses. Settle by keeping it infrastructure-internal, or by a reader outside that asks for a status (a 404 page, a 401 sign-in).
   readonly statusCode: number;
 }
 

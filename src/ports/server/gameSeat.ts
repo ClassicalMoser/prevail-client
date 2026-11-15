@@ -34,11 +34,16 @@ interface GameSeatStreamFault {
 /** Everything a seat subscriber can receive: wire messages plus stream faults. */
 type GameSeatOutbound = GameSeatWireMessage | GameSeatStreamFault;
 
+/**
+ * One open seat socket. Implemented by the adapter in
+ * `@infrastructure/server/adapters/gameSeat`; driven by `seatStreamSession`.
+ */
 interface GameSeatConnection {
   /** Returns false when the socket cannot send (caller should unlock pending). */
   sendChoice: (choice: PlayerChoiceEvent) => boolean;
   /** Ask the server for a fresh seat-visible gameSnapshot (reconcile). */
   requestGameSnapshot: () => boolean;
+  /** End the seat's socket; the session calls it when the page leaves. */
   close: () => void;
   /** Subscribe to parsed outbound envelopes; returns unsubscribe. */
   subscribe: (listener: (message: GameSeatOutbound) => void) => () => void;
@@ -48,10 +53,17 @@ interface GameSeatConnection {
   ) => () => void;
 }
 
+/**
+ * The socket's state: opening, ready, shut, or failed. A `'closed'` or
+ * `'error'` socket does not come back; no reconnect is made.
+ */
 type GameSeatConnectionStatus = 'connecting' | 'open' | 'closed' | 'error';
 
+/** What the adapter needs to open a seat socket. */
 interface GameSeatConnectArgs {
+  /** The game the seat sits in. */
   gameId: string;
+  /** The side this seat plays. */
   side: PlayerSide;
   /** Fresh access token for the upgrade (query param). */
   getAccessToken: () => Promise<string | undefined>;

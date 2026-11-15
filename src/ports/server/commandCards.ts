@@ -5,6 +5,9 @@ import type {
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 
 /** Outbound port for command card operations. */
+// Implemented by `createCommandCardsAdapter` in
+// `@infrastructure/server/adapters`; called by the card queries, the card
+// editor and the play session. A rejected call throws a `RouteResponseError`.
 export interface CommandCards {
   /** Catalog rows, including drafts the caller may open. */
   getAll: () => Promise<CardListItem[]>;

@@ -16,8 +16,11 @@ import type {
  * listens for new state, and the random source.
  */
 interface EngineStorage {
+  /** The game record the local engine reads and writes. */
   gameStorage: GameStorage;
+  /** Each round's event log; replaying it rebuilds a round's state. */
   eventStreamStorage: EventStreamStorage;
+  /** The state a round began from, so its log can be replayed. */
   roundSnapshotStorage: RoundSnapshotStorage;
 }
 
