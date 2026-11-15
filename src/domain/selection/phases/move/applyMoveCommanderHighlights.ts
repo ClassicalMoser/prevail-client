@@ -17,6 +17,7 @@ export function applyMoveCommanderHighlights(
   }
   // A commander may go up to four spaces, or stay (§4.2.2, §4.2.6); the rules
   // list where, and each is a click.
+  // TODO(wrong): staying is a listed destination, so the commander's own space is overwritten from 'selected' to 'legal' and loses the mark of the piece that moves.
   for (const coordinate of options.destinations) {
     cells[coordinate] = 'legal';
   }
