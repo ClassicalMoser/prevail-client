@@ -124,7 +124,7 @@ const Select = <T extends string>(props: SelectProps<T>): JSX.Element => {
       >
         <SelectPrimitive.Value<
           SelectChoice<T>
-        > class="truncate data-placeholder-shown:text-muted-foreground">
+        > class="trim-caps-clipped truncate data-placeholder-shown:text-muted-foreground">
           {(state) => state.selectedOption().label}
         </SelectPrimitive.Value>
         {/* A disabled select's stud dulls as a disabled plate does: the plate's own rule matches only the plate. */}

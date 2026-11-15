@@ -252,12 +252,35 @@
 }
 
 /*
+ * Trimmed lettering: the text box shrinks from the line box to the capital
+ * height above and the baseline below, so a label set in a fixed-height piece
+ * centres by its letters. Without it Pagella's capitals sit about 0.13em
+ * above the line box's centre and Ysabeau's lowercase about 0.17em low.
+ * Where the browser has no `text-box` the line box stays as it was.
+ */
+@utility trim-caps {
+  text-box: trim-both cap alphabetic;
+}
+
+/*
+ * Trimmed lettering in a box that clips (`truncate`): the clip edge is the
+ * trimmed box, which would cut the descenders and the tall ascenders. Padding
+ * gives the clip its room back and the equal negative margin keeps the
+ * layout the trimmed height.
+ */
+@utility trim-caps-clipped {
+  @apply trim-caps;
+  padding-block: 0.25em;
+  margin-block: -0.25em;
+}
+
+/*
  * The name of a field, above or beside its control, and of a group of
  * fields. In Pagella: the form's own words, set apart from the values in
  * Ysabeau that the author writes or chooses.
  */
 @utility field-label {
-  @apply font-body text-sm leading-none select-none;
+  @apply font-body trim-caps text-sm leading-none select-none;
 }
 
 /* A field's hint, under its control, in Pagella like its label. */
