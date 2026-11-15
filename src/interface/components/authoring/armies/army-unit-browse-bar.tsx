@@ -36,7 +36,7 @@ const ArmyUnitBrowseBar = (props: {
     {/* A group of inputs is a fieldset with a legend (UI.md, Elements); the */}
     {/* sort stays on the bar, and only filters fold into the menu. */}
     <fieldset class="flex flex-col gap-3">
-      <legend class="text-sm font-medium">Filter</legend>
+      <legend class="text-sm">Filter</legend>
       <Select
         label="Show"
         id="army-unit-roster"

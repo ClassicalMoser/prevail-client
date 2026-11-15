@@ -88,7 +88,7 @@ const CardTitle = (props: CardTitleProps): JSX.Element => {
   return (
     <h2
       data-slot="card-title"
-      class={cx('heading text-base leading-normal font-medium', local.class)}
+      class={cx('heading text-base leading-normal', local.class)}
       {...others}
     >
       {local.children}

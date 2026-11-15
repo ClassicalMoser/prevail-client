@@ -51,7 +51,7 @@ export const FaceDownCardThumb = (props: {
         {(label) => (
           <p
             class={cx(
-              'truncate font-body font-medium leading-tight',
+              'truncate font-body leading-tight',
               // Hidden from the eye but kept for assistive tech: the name is
               // still how this card is told from another.
               props.hideCaption === true && 'sr-only',

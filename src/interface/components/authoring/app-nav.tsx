@@ -6,7 +6,7 @@ import type { JSX } from 'solid-js';
 
 /* A nav link's target is at least 24px tall (UI.md Input). */
 const navLinkClass =
-  'inline-flex min-h-6 items-center font-body text-sm font-medium text-side-white';
+  'inline-flex min-h-6 items-center font-body text-sm text-side-white';
 
 /** A madder cloth banner across the top, its edge a thin arris. Type on it is white. */
 // Mounted by `RootLayout` on every page except a seat or a watch. It shows the
@@ -21,11 +21,7 @@ export const AppNav = (): JSX.Element => {
     // ground sets its letters in white (tincture: metal on colour).
     <header class="ground-dark edge-square texture-fabric-30 bg-madder text-side-white">
       <nav class="page-column flex items-center gap-6 px-4 py-3">
-        {/* TODO(wrong): the wordmark is Cinzel `font-semibold`, but only the 400 cut is loaded, so the browser synthesises a bold. MATERIALS: Cinzel has no heavier cut. Settle by dropping `font-semibold`. */}
-        <Link
-          to="/"
-          class="font-display text-lg font-semibold tracking-wide text-side-white"
-        >
+        <Link to="/" class="font-display text-lg tracking-wide text-side-white">
           Prevail
         </Link>
         {/* Cards are public; Play and Armies need a session, so they appear */}

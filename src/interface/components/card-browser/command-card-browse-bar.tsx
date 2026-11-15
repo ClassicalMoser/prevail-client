@@ -61,7 +61,7 @@ const CommandCardBrowseBar = (props: {
   >
     {/* A group with a legend, since the selects are one set of filters. */}
     <fieldset class="flex flex-col gap-3">
-      <legend class="text-sm font-medium">Filter</legend>
+      <legend class="text-sm">Filter</legend>
       <Select
         label="Initiative"
         id={`${props.idPrefix}-initiative`}

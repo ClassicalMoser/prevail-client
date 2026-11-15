@@ -257,7 +257,7 @@
  * Ysabeau that the author writes or chooses.
  */
 @utility field-label {
-  @apply font-body text-sm leading-none font-medium select-none;
+  @apply font-body text-sm leading-none select-none;
 }
 
 /* A field's hint, under its control, in Pagella like its label. */
@@ -752,8 +752,14 @@
 }
 
 @layer base {
+  /*
+   * A face is shown only in the weights and styles that are loaded (Cinzel
+   * 400, Pagella 400 and 700, Ysabeau 400 to 700), never a browser-made
+   * bold or slant, which smears the letterforms.
+   */
   body {
     @apply bg-background text-foreground;
+    font-synthesis: none;
   }
 
   /*

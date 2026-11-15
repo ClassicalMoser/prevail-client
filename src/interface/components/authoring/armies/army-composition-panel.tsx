@@ -57,7 +57,7 @@ const CompositionNotes = (props: {
       )}
     </For>
     <Show when={!props.isModeValid()}>
-      <li class="font-body font-medium text-foreground">Not legal yet</li>
+      <li class="font-body text-foreground">Not legal yet</li>
     </Show>
   </ul>
 );
@@ -201,7 +201,7 @@ export const ArmyCompositionPanel = (props: {
               id="army-units-heading"
               data-list-heading
               tabindex="-1"
-              class="text-sm font-medium outline-none"
+              class="text-sm outline-none"
             >
               Units
             </h3>
@@ -232,7 +232,7 @@ export const ArmyCompositionPanel = (props: {
               id="army-commands-heading"
               data-list-heading
               tabindex="-1"
-              class="text-sm font-medium outline-none"
+              class="text-sm outline-none"
             >
               Command cards
             </h3>
