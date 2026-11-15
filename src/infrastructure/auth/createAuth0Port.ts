@@ -129,8 +129,6 @@ export async function createAuth0Port(): Promise<AuthPort> {
       // The caller gets a bearer token for the server.
       return token;
     } catch (error) {
-      // TODO(wrong): the fault is logged and then becomes `undefined`, which `AccessTokenGetter` documents as "no session". A non-terminal fault (the network) resolves the same way, so the HTTP layer reports a 401 for a network failure. What would settle it: throw the non-terminal fault, or widen the port's answer.
-      console.error(error);
       // A cached read can fail while the session is still alive. Force one renewal.
       if (cacheMode !== 'off') {
         const refreshed = await requestToken('off');
@@ -139,16 +137,21 @@ export async function createAuth0Port(): Promise<AuthPort> {
         return refreshed;
       }
 
-      // A dead session (not a network fault) turns the app to signed out.
-      if (isTerminalAuthError(error)) {
-        setState({
-          isAuthenticated: false,
-          isLoading: false,
-          authUser: undefined,
-        });
+      // Any other fault (the network, a timeout, a misconfigured tenant) is not
+      // a verdict on the session. It goes to the caller as it came, so the
+      // request fails with its real reason and the player stays signed in.
+      if (!isTerminalAuthError(error)) {
+        throw error;
       }
 
-      // The caller gets "no token"; see the TODO(wrong) above.
+      // A dead session turns the app to signed out.
+      setState({
+        isAuthenticated: false,
+        isLoading: false,
+        authUser: undefined,
+      });
+
+      // The caller gets "no token": there is no session to mint one from.
       return undefined;
     }
   }
@@ -194,8 +197,8 @@ export async function createAuth0Port(): Promise<AuthPort> {
         cachedTokenRequest = shareCachedToken();
       }
 
-      // The caller gets the shared renewal's token, or `undefined` for no
-      // session.
+      // The caller gets the shared renewal's token, `undefined` for no
+      // session, or the renewal's fault as a rejection.
       return cachedTokenRequest;
     },
 

@@ -13,9 +13,9 @@ Implements `AuthPort` (`@ports`). `createAuth0Port` builds the one port the app 
 ## Where faults become values
 
 - A missing domain or client id throws when the port is built.
-- A token request that fails is retried once with the cache off. If it fails again the answer is `undefined`. If the error is terminal, the state turns to signed out.
+- A token request that fails is retried once with the cache off. If it fails again with a terminal error (the session is dead), the state turns to signed out and the answer is `undefined`. Any other error rejects, so the request fails with its real reason.
 - Parallel `getAccessToken` calls share one request. A call with `refresh: true` does not join it.
-- The HTTP layer turns an `undefined` token into a 401 `RouteResponseError`, so a call never goes out without a bearer.
+- The HTTP layer turns an `undefined` token into a 401 `RouteResponseError`, so a call never goes out without a bearer. A rejection passes through as the call's error.
 
 ## What stays out
 
@@ -24,4 +24,4 @@ Implements `AuthPort` (`@ports`). `createAuth0Port` builds the one port the app 
 
 ## As it is now
 
-- A failed state refresh and a failed token request are logged with `console.error`. The caller of `getAccessToken` sees only `undefined`, whatever the cause.
+- A failed state refresh is still logged with `console.error`.

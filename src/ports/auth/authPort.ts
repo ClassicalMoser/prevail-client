@@ -30,6 +30,10 @@ interface AuthState {
  * Ask the auth adapter for an access token. The server decides what the token
  * may do; the client asks for no scopes.
  * `refresh` bypasses the cached access token and asks Auth0 again.
+ * Resolves `undefined` only when there is no session: the player is not signed
+ * in, or Auth0 says the session cannot be renewed. Any other failure (the
+ * network, a timeout, a misconfigured tenant) rejects with the original error,
+ * so a caller fails with the real reason and not as if signed out.
  */
 type AccessTokenGetter = (request?: {
   refresh: boolean;
@@ -47,7 +51,8 @@ interface AuthPort {
   subscribe: (onStoreChange: () => void) => () => void;
   /**
    * A token for the server call or socket upgrade in hand. Resolves `undefined`
-   * when no session can produce one, which callers treat as signed out.
+   * when there is no session, which callers treat as signed out; rejects when
+   * the token could not be got for any other reason. See {@link AccessTokenGetter}.
    */
   getAccessToken: AccessTokenGetter;
   /** Start the interactive login. */

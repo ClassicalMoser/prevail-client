@@ -204,7 +204,8 @@ function createRouteFetch(getAccessToken: AccessTokenGetter): RouteFetch {
     const headers = new Headers(init.headers);
 
     // A route that needs a session asks the auth port for a token; the server
-    // checks what it may do.
+    // checks what it may do. If the port rejects (the network, a timeout) the
+    // rejection propagates as the request's own error, as `fetch`'s does.
     if (auth.authRequired) {
       const accessToken = await getAccessToken({ refresh });
       // A missing token must not reach the server. That response is "Unauthorized"
