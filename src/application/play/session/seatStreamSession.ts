@@ -84,11 +84,6 @@ interface SeatStreamSession {
    * Stops listening and closes the socket; the session cannot be started again.
    */
   dispose: () => void;
-  /**
-   * Sends a choice; false when there is no open connection.
-   */
-  // TODO(composition): production never calls this: `useSeatPlaySession` sends through the function `onSendReady` pushes into a signal. Two ways to send exist for one socket. Settle by keeping one, and dropping the other with its tests.
-  sendChoice: (choice: PlayerChoiceEvent) => boolean;
 }
 
 // TODO(misleading): the header below describes `createSeatStreamSession`, but it sits on `unsubscribeNothing`. Settle by moving it to `createSeatStreamSession`.
@@ -309,14 +304,6 @@ function createSeatStreamSession(
   return {
     start,
     dispose,
-    sendChoice: (choice) => {
-      // No connection, so nothing is sent and the caller keeps the draft.
-      if (connection === undefined) {
-        return false;
-      }
-      logSeatStreamOutbound(choice);
-      return connection.sendChoice(choice);
-    },
   };
 }
 

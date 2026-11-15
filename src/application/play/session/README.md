@@ -11,6 +11,7 @@ Signals and the socket for one seat. `useSeatPlaySession` is the only Solid entr
 | `foldStreamEvent`      | Fold one event the server applied onto the table's state, with its replay and card flights; shared with a bot-vs-bot watch |
 | `createSeatSubmission` | Owns the choice in flight: pending, rejection, the last attempt; changed only through named transitions                    |
 | `gameStateIngest`      | Write a snapshot or a folded state into the core store                                                                     |
+| `createSeatSend`       | Owns the socket's send function: `ready` when it opens, `lost` when it goes                                                |
 | `createSeatDraft`      | Owns the staged draft: stage, undo, restart, realign; changed only through those transitions                               |
 | `realignSelection`     | Pure: the draft that fits the choice owed, or keep                                                                         |
 | `seatSelectionSync`    | One effect: restart the draft when the choice changes, realign it otherwise                                                |

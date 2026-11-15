@@ -1,12 +1,11 @@
 import type {
   GameModeName,
   GameState,
-  PlayerChoiceEvent,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
 import type { AccessTokenGetter, GameSeat } from '@ports';
 import { createEffect, onCleanup, untrack } from 'solid-js';
-import type { Accessor, Setter } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import {
   ingestFoldedGameState,
   ingestSeatSnapshot,
@@ -14,6 +13,7 @@ import {
 } from './gameStateIngest';
 import type { GameStateIngestPorts } from './gameStateIngest';
 import { createSeatStreamSession } from './seatStreamSession';
+import type { SeatSend } from './createSeatSend';
 import type { SeatSubmission } from './createSeatSubmission';
 import type { TableStream } from './createTableStream';
 
@@ -22,7 +22,7 @@ import type { TableStream } from './createTableStream';
  * Reads `gameId` and `side` so a navigation reconnects. Token and mode are
  * untracked: a token refresh must not tear the socket down.
  * A new connection clears the in-flight choice. A snapshot clears a rejection.
- * `onSendReady` stores the send function the submit path calls.
+ * `onSendReady` reports the send function the submit path calls to `seatSend`.
  */
 function watchSeatStream(args: {
   /** The game on the route; a change reconnects. */
@@ -52,11 +52,8 @@ function watchSeatStream(args: {
     SeatSubmission,
     'reset' | 'rejected' | 'release' | 'clearRejection'
   >;
-  /**
-   * Stores the send function the submit path calls.
-   */
-  // TODO(composition): the raw setter of a signal `useSeatPlaySession` owns, handed in so the socket session can publish its send function. DESIGN asks for a named writer (`onSendReady`). Settle with the TODO(composition) on `SeatStreamSession.sendChoice`: one way to send removes this.
-  setSendChoice: Setter<((choice: PlayerChoiceEvent) => boolean) | undefined>;
+  /** The send function's transitions: a socket opens, or is lost. */
+  seatSend: Pick<SeatSend, 'ready' | 'lost'>;
 }): void {
   // An effect, not a memo: it opens a socket and must close it again, which a
   // memo cannot do. It re-runs only when the route's game or side changes, and
@@ -75,7 +72,7 @@ function watchSeatStream(args: {
     // Drop anything the previous game left in flight before the socket opens.
     args.stream.connecting();
     args.submission.reset();
-    args.setSendChoice(undefined);
+    args.seatSend.lost();
 
     // The board follows this game from now on, so the first snapshot lands on
     // the right table.
@@ -108,10 +105,15 @@ function watchSeatStream(args: {
       onRejected: args.submission.rejected,
       onStreamFault: args.stream.faulted,
       onUnlockPending: args.submission.release,
-      // The submit path sends through this function. It is wrapped in a
-      // function so the signal stores it and does not call it.
+      // The submit path sends through the function the socket reports.
       onSendReady: (send) => {
-        args.setSendChoice(() => send);
+        // A socket reports a send function when it opens, and none when it
+        // closes or has not opened yet.
+        if (send === undefined) {
+          args.seatSend.lost();
+          return;
+        }
+        args.seatSend.ready(send);
       },
     });
 
@@ -122,7 +124,7 @@ function watchSeatStream(args: {
     // seat could send a choice for the wrong game.
     onCleanup(() => {
       session.dispose();
-      args.setSendChoice(undefined);
+      args.seatSend.lost();
 
       // A choice in flight to the old game will never be answered.
       args.submission.release();

@@ -31,6 +31,7 @@ import { watchSeatStream } from './watchSeatStream';
 import type { SeatSelection } from '@selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
 import { createSeatDraft } from './createSeatDraft';
+import { createSeatSend } from './createSeatSend';
 import { createSeatSubmission } from './createSeatSubmission';
 import { createTableStream } from './createTableStream';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
@@ -129,17 +130,16 @@ function useSeatPlaySession(
   const stream = createTableStream();
   // The choice in flight. Its three parts change together, through named transitions.
   const submission = createSeatSubmission();
+  // The socket's send function; the socket session reports it through two
+  // named transitions.
+  const seatSend = createSeatSend();
   // The staged draft. Its transitions are the only way it changes.
   const draft = createSeatDraft();
   // Signals this hook owns, each living as long as the seat's page. The
-  // preview cell is written by the page's hover; the send function by the
-  // socket session.
+  // preview cell is written by the page's hover.
   // Nothing else may write them. The game state is the core store's, not ours.
   const [movePreviewCoordinate, setMovePreviewCoordinate] = createSignal<
     string | undefined
-  >();
-  const [sendChoice, setSendChoice] = createSignal<
-    ((choice: PlayerChoiceEvent) => boolean) | undefined
   >();
   // A seat snapshot carries no mode; 'mini' stands until the route supplies one.
   // TODO(misleading): the mode is only half of the key GameStateStore files the seat's state under, and nothing reads it back, so 'mini' is wrong for a standard game without anyone noticing. Settle whether a server seat belongs in the store built for the local engine at all, or the route supplies the mode.
@@ -170,13 +170,13 @@ function useSeatPlaySession(
     ingestPorts,
     stream,
     submission,
-    setSendChoice,
+    seatSend,
   });
 
   // The one way a choice leaves the seat; it reads the send function at the
   // moment of sending.
   const submit = (choice: PlayerChoiceEvent): void => {
-    submitPlayerChoice({ submission, sendChoice }, choice);
+    submitPlayerChoice({ submission, sendChoice: seatSend.send }, choice);
   };
 
   // Intents turn a click into the next SeatSelection, or into a player-choice event.

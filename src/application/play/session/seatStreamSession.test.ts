@@ -15,6 +15,8 @@ interface Reports {
   rejections: string[];
   faults: string[];
   unlocks: number;
+  /** The send function last reported; `undefined` when the socket cannot send. */
+  send: ((choice: PlayerChoiceEvent) => boolean) | undefined;
 }
 
 /** A seat session over a fake seat, with every report recorded. */
@@ -28,6 +30,7 @@ function seatSession(seat: FakeGameSeat): {
     rejections: [],
     faults: [],
     unlocks: 0,
+    send: undefined,
   };
   const session = createSeatStreamSession({
     gameId: 'game-1',
@@ -61,8 +64,8 @@ function seatSession(seat: FakeGameSeat): {
     onUnlockPending: () => {
       reports.unlocks += 1;
     },
-    onSendReady: () => {
-      /* The send path is read through session.sendChoice here. */
+    onSendReady: (send) => {
+      reports.send = send;
     },
   });
   return { session, reports };
@@ -146,11 +149,11 @@ describe('createSeatStreamSession function', () => {
   it('says a choice did not go out when the socket refuses it', async () => {
     expect.hasAssertions();
     const seat = createFakeGameSeat();
-    const { session } = seatSession(seat);
+    const { session, reports } = seatSession(seat);
     await session.start();
     opened(seat).setOpen(false);
 
-    expect([session.sendChoice(choice), opened(seat).sent]).toStrictEqual([
+    expect([reports.send?.(choice), opened(seat).sent]).toStrictEqual([
       false,
       [],
     ]);
