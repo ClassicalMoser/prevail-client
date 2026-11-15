@@ -22,10 +22,13 @@ function createChoicePresentationMemo(args: {
   choiceItems: Accessor<ChoiceListItem[]>;
   combatContext: Accessor<CombatContextView | undefined>;
 }): Accessor<PlayChoicePresentation | undefined> {
+  // The offered commands, worded; empty unless the choice is issue-command.
   const issueCommands = createMemo(() => {
     const commands = issueCommandLabels(args.seat.legalOptions());
     return commands;
   });
+  // The rail is rebuilt from the choice, the draft and the gates, so a change
+  // to any of them shows at once.
   const choicePresentation = createMemo(() => {
     const presentation = presentPlayChoice({
       legalOptions: args.seat.legalOptions(),
@@ -51,6 +54,7 @@ function createChoicePresentationMemo(args: {
       ),
       hasSetupUnits: args.setup.setupUnits().length > 0,
     });
+    // The rail the page draws; `undefined` when no choice is owed.
     return presentation;
   });
   return choicePresentation;

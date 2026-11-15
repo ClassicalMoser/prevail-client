@@ -11,15 +11,27 @@ import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
  * memo is built after {@link createCardTableMemo}.
  */
 interface SeatStatusMemo {
+  /** What the seat is waiting for; `undefined` when it is not waiting. */
   waitHint: Accessor<string | undefined>;
+  /**
+   * Units routed and commanders lost, as one chip; `undefined` when nothing is
+   * lost.
+   */
   pressure: Accessor<string | undefined>;
+  /** The server's reason for refusing the last choice. */
   choiceRejectedMessage: Accessor<string | undefined>;
 }
 
+/**
+ * Builds the status lines; takes the table readouts it needs, and nothing else
+ * from them.
+ */
 function createSeatStatusMemo(
   args: SeatPlayViewMemoArgs,
   table: Pick<CardTableMemo, 'remainingBySide' | 'playCardSlots'>,
 ): SeatStatusMemo {
+  // When no choice is owed to this seat, the hint says what it waits for and
+  // whose move it is.
   const waitHintText = createMemo(() => {
     const hint = waitHint({
       options: args.legalOptions(),
@@ -31,6 +43,8 @@ function createSeatStatusMemo(
     });
     return hint;
   });
+  // The chip tells the player what the battle has cost: routed units (§9.3) and
+  // lost commanders (§4.2.8).
   const pressure = createMemo(() => {
     const chip = formatPressureChip({
       routedCount: args.routedCount(),
@@ -40,13 +54,18 @@ function createSeatStatusMemo(
   });
   const choiceRejectedMessage = createMemo(() => {
     const rejection = args.choiceRejected();
+
+    // The server accepted the last choice, or none has been sent: no notice.
     if (rejection === undefined) {
       return;
     }
     const message = rejection.errorReason;
+
+    // The server's own words, so the player knows what to fix.
     return message;
   });
 
+  // The page shows these lines beside the table.
   const memo: SeatStatusMemo = {
     waitHint: waitHintText,
     pressure,

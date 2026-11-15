@@ -13,8 +13,14 @@ import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 function createChoiceItemsMemo(
   args: SeatPlayViewMemoArgs,
 ): Accessor<ChoiceListItem[]> {
+  // The list buttons follow the choice owed. The rail's buttons are looked up
+  // by id when clicked, so the event stays here.
   const choiceItemsInternal = createMemo(() => {
     const options = args.legalOptions();
+
+    // TODO(composition): `choiceListItems` builds items for a card choice and the commits, and this memo then blanks them, while `commitActions` calls `choiceListItems` directly for the same two. Two answers to "which choices have buttons" exist. Settle by one, in `@selection`.
+    // A card, rout or commitment is answered from the hand (or the decline
+    // control), so the rail has no list for it.
     if (
       options !== undefined &&
       (options.choiceType === 'chooseCard' ||
@@ -25,6 +31,9 @@ function createChoiceItemsMemo(
       return none;
     }
     const items = choiceListItems(options, args.gameState());
+
+    // The buttons for a melee, rally or retreat, each carrying the rules'
+    // event.
     return items;
   });
   return choiceItemsInternal;

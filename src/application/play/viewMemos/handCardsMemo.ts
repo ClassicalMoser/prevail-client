@@ -14,7 +14,11 @@ function createHandCardsMemo(
   highlights: Accessor<PlayHighlights>,
 ): Accessor<PlayHandCardView[]> {
   const handCards = createMemo((): PlayHandCardView[] => {
+    // The seat sees its own hand only (§10.1).
     const cards = handCardsFromState(args.gameState(), args.side());
+
+    // Which cards the choice owed may pick is decided with the board's
+    // highlights, so the hand never has its own rule.
     const cardIds = highlights().cardIds;
     const views = cards.map((card) => {
       const marked = cardIds[card.id];
@@ -25,6 +29,8 @@ function createHandCardsMemo(
       };
       return view;
     });
+
+    // The hand strip's cards, lit or not.
     return views;
   });
   return handCards;

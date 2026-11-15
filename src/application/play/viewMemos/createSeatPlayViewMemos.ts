@@ -20,13 +20,18 @@ import { createSetupStripMemo } from './setupStripMemo';
 function createSeatPlayViewMemos(
   args: SeatPlayViewMemoArgs,
 ): SeatPlayViewMemos {
+  // The board comes first: the hand shares its highlights.
   const board = createBoardCellsMemo(args);
   const choiceItemsInternal = createChoiceItemsMemo(args);
+  // The table readouts do not depend on the draft; the wait hint reads them.
   const table = createCardTableMemo(args);
   const status = createSeatStatusMemo(args, table);
+  // Which rail buttons are enabled, decided once so the rail only copies them.
   const gates = createChoiceGatesMemo(args);
   const setup = createSetupStripMemo(args);
   const handCards = createHandCardsMemo(args, board.highlights);
+  // The rail comes last: it reads the gates, the setup roster, the list items
+  // and the melee.
   const choicePresentation = createChoicePresentationMemo({
     seat: args,
     gates,
@@ -35,6 +40,7 @@ function createSeatPlayViewMemos(
     combatContext: table.combatContext,
   });
 
+  // The page reads these accessors; the memos hold no signal and write nothing.
   const memos: SeatPlayViewMemos = {
     boardCells: board.boardCells,
     choicePresentation,
