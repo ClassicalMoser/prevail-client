@@ -37,7 +37,7 @@ const BrowseFilterMenu = (props: {
         {/* is dark. */}
         <Popover.Content
           aria-label="Filters"
-          class="lifted ground-light texture-leather-30 z-50 w-64 rounded-sm bg-leather p-4"
+          class="record-lifted z-50 w-64 rounded-sm p-4"
         >
           <div class="flex flex-col gap-4">
             {props.children}

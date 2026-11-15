@@ -89,10 +89,9 @@ const ArmyCardFace = (props: {
         dismiss();
       }}
     >
-      {/* TODO(composition): the lifted `record` surface written out by hand (`lifted ground-light texture-leather-30 bg-leather`); `browse-filter-menu` does the same. Settle by a `record` variant for a floating layer. */}
       <Dialog.Content
         id={ARMY_PINNED_CARD_ID}
-        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 lifted ground-light texture-leather-30 bg-leather p-4"
+        class="absolute inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-3 record-lifted p-4"
         // A click on a list row must not close the drawer: the row's own pin
         // button decides (it swaps the card or closes it).
         onInteractOutside={(event) => {

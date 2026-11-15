@@ -13,7 +13,7 @@ import { cx } from '@interface/lib';
  */
 const CARD_SURFACES = {
   notice: 'ground-light texture-stone-60 bg-plaster',
-  leather: 'ground-light texture-leather-30 bg-leather',
+  leather: 'record',
   table: 'texture-wood-15 bg-wood',
   folio: 'ground-dark texture-leather-15 bg-madder',
 } as const;

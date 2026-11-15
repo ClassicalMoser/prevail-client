@@ -76,8 +76,7 @@ export function ArmiesPage(): JSX.Element {
   // One army: its name and unit counts to be read, and what the author may do
   // with it.
   const armyRow = (army: Army): JSX.Element => (
-    // TODO(composition): the `record` surface written out by hand (`raised ground-light texture-leather-30 bg-leather`), repeated in other files. Settle by using the `record` utility or a `Card` surface.
-    <li class="raised ground-light texture-leather-30 @container rounded-md bg-leather p-3">
+    <li class="record @container rounded-md p-3">
       <div class="flex flex-col gap-2 @split:flex-row @split:items-start @split:justify-between">
         <div>
           <p class="font-display tracking-wide">{armyDisplayName(army)}</p>

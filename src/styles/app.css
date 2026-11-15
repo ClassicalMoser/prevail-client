@@ -232,6 +232,15 @@
 }
 
 /*
+ * A record lifted over the surface: a panel or drawer of pale hide opened
+ * from a control, its text still read on a light ground.
+ */
+@utility record-lifted {
+  @apply lifted ground-light texture-leather-30;
+  background-color: var(--color-leather);
+}
+
+/*
  * A stud: a small bronze fitting that works a control, such as the select's
  * chevron or a number field's step. A fitting, not a plate, though it dulls
  * like one when disabled. Size it where it is used.
