@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * Lights the hand cards that may be committed (§8.4): the rules list one event

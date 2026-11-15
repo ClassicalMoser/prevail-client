@@ -3,7 +3,7 @@ import type {
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import { retreatDestination } from './retreatDestination';
-import type { ChoiceListItem } from '@selection/core/types/choiceListItem';
+import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
  * The buttons for a retreat (§9.1.3): one per legal retreat, worded by where it

@@ -11,7 +11,7 @@ import type {
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
 
-import { emptyHighlightDraft } from '@selection/core/highlightDraft';
+import { emptyHighlightDraft } from '../../core/highlightDraft';
 import { applyChooseMovingUnitHighlights } from './applyChooseMovingUnitHighlights';
 import { applyMoveUnitHighlights } from './applyMoveUnitHighlights';
 import { commanderWithMovingUnit } from './commanderWithMovingUnit';

@@ -4,8 +4,8 @@ import type {
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import { cloneDraft } from '@utils';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Clicking an ordered unit names it as the next to move (§4.3.10 step 1).

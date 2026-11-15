@@ -5,8 +5,8 @@ import type {
   MoveResult,
   UnitFacing,
 } from '@classicalmoser/prevail-rules/domain';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /** The cheapest of the moves that end on the placement, by turns then steps. */
 function cheapestMoveTo(

@@ -3,7 +3,7 @@ import type {
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import { retreatDestination } from './retreatDestination';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * Lights every engaged space the first player may resolve next (§4.4.2); each

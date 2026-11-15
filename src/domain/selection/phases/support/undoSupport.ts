@@ -1,4 +1,4 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Takes back the unit most recently placed: the last unit of the last category

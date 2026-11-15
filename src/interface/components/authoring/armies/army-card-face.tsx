@@ -4,7 +4,7 @@ import { cardSvgUrl } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { buttonVariants } from '@interface/components/button';
+import { buttonVariants } from '../../button';
 
 /** The drawer's id, so a row's pin button can say it opens it. */
 const ARMY_PINNED_CARD_ID = 'army-pinned-card';

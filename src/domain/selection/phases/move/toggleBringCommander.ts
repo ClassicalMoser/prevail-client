@@ -1,4 +1,4 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /** Flip whether the commander rides with the moving unit. */
 export function toggleBringCommander(selection: SeatSelection): SeatSelection {

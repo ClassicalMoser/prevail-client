@@ -1,5 +1,5 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { SeatSelection } from '../../core/types/seatSelection';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * Lights the shot being aimed: the cells the next click may pick, then the

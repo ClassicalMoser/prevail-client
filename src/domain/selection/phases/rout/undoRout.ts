@@ -1,4 +1,4 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Takes back every card picked for the rout discard, not one at a time.

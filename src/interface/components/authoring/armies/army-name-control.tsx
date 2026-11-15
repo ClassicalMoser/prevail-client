@@ -2,7 +2,7 @@ import { armyDisplayName } from '@application';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { Button } from '@interface/components/button';
+import { Button } from '../../button';
 import { Input } from '@interface/input';
 
 /** The Edit button, which takes focus back when the editor closes. */

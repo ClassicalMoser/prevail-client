@@ -2,7 +2,7 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { selectIssueCommand } from './selectIssueCommand';
 
 type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;

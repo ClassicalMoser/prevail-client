@@ -1,4 +1,4 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Whether Confirm may send the shot: a shooter and a target are staged

@@ -1,6 +1,6 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
-import { selectionForOptions } from '@selection/dispatch/selectionForOptions';
+import type { SeatSelection } from '../../core/types/seatSelection';
+import { selectionForOptions } from '../../dispatch/selectionForOptions';
 import { initialRangedSelection } from './initialSelection';
 
 /** Undo clears the staged target and supporters; the shooter stays named. */

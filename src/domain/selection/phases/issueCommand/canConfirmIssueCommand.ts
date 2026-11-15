@@ -1,4 +1,4 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Confirm when the draft spends 1..`command.number` units (number is a cap),

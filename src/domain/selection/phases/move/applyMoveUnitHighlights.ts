@@ -1,6 +1,6 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import { facingsForCoordinate } from '@selection/core/placementHelpers';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import { facingsForCoordinate } from '../../core/placementHelpers';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * The unit was already named; its legal endings carry facing arrows (the

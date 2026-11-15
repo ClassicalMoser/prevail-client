@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * The shooter and its card were settled by earlier choices (§4.3.11 steps 1–2);

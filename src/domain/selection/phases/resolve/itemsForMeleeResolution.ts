@@ -2,7 +2,7 @@ import type {
   Board,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { ChoiceListItem } from '@selection/core/types/choiceListItem';
+import type { ChoiceListItem } from '../../core/types/choiceListItem';
 import { engagementLabelAtCoordinate } from '@stateViews';
 
 /**

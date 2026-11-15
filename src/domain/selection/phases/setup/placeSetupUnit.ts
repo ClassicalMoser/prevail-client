@@ -5,8 +5,8 @@ import type {
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Sets the selected unit on a cell with a facing, and moves on to the next

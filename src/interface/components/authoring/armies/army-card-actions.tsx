@@ -5,7 +5,7 @@ import type {
 } from '@application';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { Button } from '@interface/components/button';
+import { Button } from '../../button';
 
 /**
  * The action view as a unit's, or `undefined` for a command card or no view.

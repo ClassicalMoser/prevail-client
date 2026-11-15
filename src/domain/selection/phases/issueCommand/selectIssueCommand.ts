@@ -7,8 +7,8 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import { emptySelection } from '@selection/core/emptySelection';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import { emptySelection } from '../../core/emptySelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { lineEndCoordinates } from './lineEnds';
 
 /**

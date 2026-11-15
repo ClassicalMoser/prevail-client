@@ -5,10 +5,7 @@ import type {
   UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import {
-  CardListRow,
-  CardRows,
-} from '@interface/components/card-browser/card-list-row';
+import { CardListRow, CardRows } from '../../card-browser/card-list-row';
 import type { PublishedCardKind } from '@interface/lib';
 import { createMemo, For, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';

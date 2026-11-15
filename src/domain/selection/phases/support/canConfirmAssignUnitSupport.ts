@@ -1,6 +1,6 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { supportKind } from './supportKind';
 
 /**

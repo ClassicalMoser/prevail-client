@@ -2,8 +2,8 @@ import type {
   Coordinate,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * A click on an engaged space chooses that fight to resolve next (§4.4.2).

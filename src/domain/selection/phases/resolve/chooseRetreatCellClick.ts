@@ -4,8 +4,8 @@ import type {
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import { retreatDestination } from './retreatDestination';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * A click on the cell a retreat ends on chooses that retreat (§9.1.3). Called

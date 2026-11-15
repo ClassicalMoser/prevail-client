@@ -1,6 +1,6 @@
 import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Select a setup unit to place. If it was already staged, lift it off the

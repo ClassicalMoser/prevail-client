@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { ChoiceListItem } from '@selection/core/types/choiceListItem';
+import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
  * The buttons for playing a command card (§4.1.1): one per card in hand the

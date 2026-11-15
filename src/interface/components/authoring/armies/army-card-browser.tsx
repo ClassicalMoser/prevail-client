@@ -25,9 +25,9 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { CommandCardBrowseBar } from '@interface/components/card-browser';
-import { CARD_KIND_DYES, FolioTabs } from '@interface/components/folio-tabs';
-import type { FolioTab } from '@interface/components/folio-tabs';
+import { CommandCardBrowseBar } from '../../card-browser';
+import { CARD_KIND_DYES, FolioTabs } from '../../folio-tabs';
+import type { FolioTab } from '../../folio-tabs';
 import type { PublishedCardKind } from '@interface/lib';
 import { ArmyCardActionButtons } from './army-card-actions';
 import type { ArmyRowActions } from './army-card-actions';

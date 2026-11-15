@@ -2,9 +2,9 @@ import type {
   Coordinate,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import { defaultFacingForSide } from '@selection/core/defaultFacingForSide';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import { defaultFacingForSide } from '../../core/defaultFacingForSide';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { buildSetupSubmit } from './buildSetupSubmit';
 import { placeSetupUnit } from './placeSetupUnit';
 import { selectSetupUnit } from './selectSetupUnit';

@@ -3,8 +3,8 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { pickRangedTarget } from './pickRangedTarget';
 import { switchRangedTargetOrToggleSupporter } from './toggleRangedSupporter';
 

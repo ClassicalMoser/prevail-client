@@ -1,6 +1,6 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { HighlightDraft } from '../../core/highlightDraft';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Lights the hand cards that may pay a rout's Morale (§9.3.2): every card the

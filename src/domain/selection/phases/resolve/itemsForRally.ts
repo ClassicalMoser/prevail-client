@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { ChoiceListItem } from '@selection/core/types/choiceListItem';
+import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
  * The buttons for the cleanup rally (§10.3.1): rally, or decline. Called by

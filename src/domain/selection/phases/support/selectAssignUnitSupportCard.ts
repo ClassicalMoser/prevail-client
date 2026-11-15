@@ -2,7 +2,7 @@ import type {
   LegalPlayerChoiceOptions,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { supportKind } from './supportKind';
 
 export function selectAssignUnitSupportCard(

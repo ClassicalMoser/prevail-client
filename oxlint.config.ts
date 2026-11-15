@@ -2,10 +2,39 @@ import type { OxlintConfig } from 'oxlint';
 import { createOxlintConfig } from 'classicalmoser-oxlint-config';
 import { boundaries } from './boundaries.ts';
 
-const base = createOxlintConfig({
+const shared = createOxlintConfig({
   jsx: 'solid',
   boundaries,
 });
+
+/**
+ * Within a layer a module imports by relative path, however far up. The plugin
+ * defaults to turning a path that climbs past one `../` into the layer's alias.
+ * It still requires the alias for a file at its layer's root or a folder
+ * directly under it, which no option turns off.
+ */
+const anyRelativeDepth = 100;
+
+const base: OxlintConfig = {
+  ...shared,
+  overrides: shared.overrides?.map((override) => {
+    const enforce = override.rules?.['import-boundaries/enforce'];
+    if (!Array.isArray(enforce)) {
+      return override;
+    }
+    const [severity, options] = enforce;
+    return {
+      ...override,
+      rules: {
+        ...override.rules,
+        'import-boundaries/enforce': [
+          severity,
+          { ...options, maxRelativeDepth: anyRelativeDepth },
+        ],
+      },
+    };
+  }),
+};
 
 /** Test doubles stand in for adapters in a spec; production code uses the real ones. */
 const testDoubles = {
@@ -67,7 +96,12 @@ const config: OxlintConfig = {
       rules: {
         'import-boundaries/enforce': [
           'error',
-          { rootDir: 'src', boundaries, enforceBoundaries: false },
+          {
+            rootDir: 'src',
+            boundaries,
+            enforceBoundaries: false,
+            maxRelativeDepth: anyRelativeDepth,
+          },
         ],
       },
     },

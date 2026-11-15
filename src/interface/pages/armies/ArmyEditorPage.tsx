@@ -17,7 +17,7 @@ import {
   TableTop,
 } from '@interface/components';
 // TODO(composition): a type imported by a deep path into `components/authoring/armies`, past the component barrel. Settle by exporting `ArmyRowActions` from `@interface/components`.
-import type { ArmyRowActions } from '@interface/components/authoring/armies/army-card-actions';
+import type { ArmyRowActions } from '../../components/authoring/armies/army-card-actions';
 import type { PublishedCardKind } from '@interface/lib';
 import { useParams } from '@tanstack/solid-router';
 import { createSignal, Show } from 'solid-js';

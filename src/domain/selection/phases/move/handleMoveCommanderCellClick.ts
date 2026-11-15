@@ -4,9 +4,9 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import { concretePlayer } from '@selection/core/concretePlayer';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import { concretePlayer } from '../../core/concretePlayer';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * A click on a cell for the commander's move (§4.2): a cell the rules listed

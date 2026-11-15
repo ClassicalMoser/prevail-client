@@ -4,8 +4,8 @@ import type {
   GameState,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { pickLineEnd } from './pickLineEnd';
 import { pickLineStart } from './pickLineStart';
 

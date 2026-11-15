@@ -5,7 +5,7 @@ import {
 } from '@application';
 import type { ArmyUnitBrowseQuery } from '@application';
 import type { JSX } from 'solid-js';
-import { BrowseFilterMenu } from '@interface/components/card-browser/browse-filter-menu';
+import { BrowseFilterMenu } from '../../card-browser/browse-filter-menu';
 import { Select } from '@interface/select';
 
 /** Sort and filter controls for the army builder's unit catalog: the sort on the bar, the filters in its panel. */

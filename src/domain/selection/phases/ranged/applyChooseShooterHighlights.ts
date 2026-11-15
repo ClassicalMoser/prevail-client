@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /** The ordered units with a shot left are the choice. */
 export function applyChooseShooterHighlights(

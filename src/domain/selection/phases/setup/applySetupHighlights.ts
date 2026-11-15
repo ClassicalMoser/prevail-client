@@ -1,7 +1,7 @@
 import { unitFacings } from '@classicalmoser/prevail-rules/domain';
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { SeatSelection } from '../../core/types/seatSelection';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * Lights the deployment cells. While units remain to place, every cell in the

@@ -1,4 +1,4 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /** The unit and path are each one submitted choice; undo only drops the ride. */
 export function undoMoveUnit(

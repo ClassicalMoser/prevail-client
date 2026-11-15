@@ -2,8 +2,8 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
-import { selectionForOptions } from '@selection/dispatch/selectionForOptions';
+import type { SeatSelection } from '../../core/types/seatSelection';
+import { selectionForOptions } from '../../dispatch/selectionForOptions';
 import { initialIssueCommandSelection } from './initialSelection';
 import { selectIssueCommand } from './selectIssueCommand';
 

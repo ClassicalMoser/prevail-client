@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { ChoiceListItem } from '@selection/core/types/choiceListItem';
+import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
  * The buttons for a commitment (§8): one per card the rules offered, and a

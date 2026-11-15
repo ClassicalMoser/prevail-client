@@ -5,8 +5,8 @@ import type {
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
-import type { CellClickResult } from '@selection/core/types/cellClickResult';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { CellClickResult } from '../../core/types/cellClickResult';
+import type { SeatSelection } from '../../core/types/seatSelection';
 import { switchRangedTarget } from './switchRangedTarget';
 
 type RangedSelection = Extract<SeatSelection, { kind: 'performRangedAttack' }>;

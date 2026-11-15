@@ -7,7 +7,7 @@ import type {
   LegalPlayerChoiceOptions,
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '@selection/core/types/seatSelection';
+import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Toggle a hand card in the rout discard. Once the number to discard is chosen

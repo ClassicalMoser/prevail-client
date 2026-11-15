@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /** The ordered units that have not yet moved are the choice. */
 export function applyChooseMovingUnitHighlights(

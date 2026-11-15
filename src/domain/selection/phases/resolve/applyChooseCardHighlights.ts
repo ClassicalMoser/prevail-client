@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * Lights the command cards the player may play this round (§4.1.1): one per

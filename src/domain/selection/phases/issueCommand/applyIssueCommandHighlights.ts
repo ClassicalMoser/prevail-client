@@ -1,5 +1,5 @@
-import type { SeatSelection } from '@selection/core/types/seatSelection';
-import type { HighlightDraft } from '@selection/core/highlightDraft';
+import type { SeatSelection } from '../../core/types/seatSelection';
+import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
  * Lights the board for the command being issued: the units (or line ends) the
