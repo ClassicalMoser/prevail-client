@@ -1,22 +1,14 @@
 import { createGameRunner } from '@classicalmoser/prevail-rules/application';
 import type { GameRunner } from '@classicalmoser/prevail-rules/application';
 import { defaultRandom } from '@classicalmoser/prevail-rules/domain';
-import type {
-  GameModeName,
-  PlayerChoiceEvent,
-} from '@classicalmoser/prevail-rules/domain';
+import type { GameModeName } from '@classicalmoser/prevail-rules/domain';
 import {
   blackMiniStarterArmy,
   blackStandardStarterArmy,
   whiteMiniStarterArmy,
   whiteStandardStarterArmy,
 } from '@classicalmoser/prevail-rules/sampleValues';
-import type {
-  EnginePorts,
-  EngineStorage,
-  GameStateChange,
-  PortResponse,
-} from '@ports';
+import type { EnginePorts, EngineStorage, GameStateChange } from '@ports';
 import { createGameStateProjections, createGameStateStore } from './gameState';
 import type { GameStateProjections } from './gameState';
 
@@ -59,13 +51,6 @@ function localGameFor(
 interface Core {
   /** Start the local game for a mode, on the small or the standard armies. */
   startNewGame: (gameMode: GameModeName) => Promise<void>;
-  // TODO(composition): no caller in src/ uses `handlePlayerChoiceSubmission`; the local page starts a game and reads it but never submits a choice through the core. Settle by removing it, or by giving the local game a way to play.
-  /** Hand the engine a player's choice; answers the engine's verdict. */
-  handlePlayerChoiceSubmission: (
-    gameId: string,
-    gameMode: GameModeName,
-    playerChoice: PlayerChoiceEvent,
-  ) => Promise<PortResponse<void>>;
   /** Say which game the store should accept snapshots for. */
   setSubscribedGame: (gameId: string, gameMode: GameModeName) => void;
   /** Sole client write path for authoritative snapshots (engine today; future WS later). */
@@ -105,11 +90,10 @@ const createCore = (storage: EngineStorage): Core => {
     await engine.startNewGame(gameMode, localGameFor(gameMode));
   };
 
-  // The caller gets the engine's start and submit calls, the store's two
+  // The caller gets the engine's start call, the store's two
   // writers, and the read-only projections of the game.
   return {
     startNewGame,
-    handlePlayerChoiceSubmission: engine.handlePlayerChoiceSubmission,
     setSubscribedGame: gameStateStore.setSubscribedGame,
     ingestGameState: gameStateStore.ingest,
     game,

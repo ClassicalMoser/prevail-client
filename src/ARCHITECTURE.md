@@ -56,7 +56,6 @@ Contexts are defined (with their consumer hooks) in `src/application`; `AppShell
 - Application picks the local engine's random source and imports the rules package's starter armies itself (`bootstrap.ts`).
 - `infrastructure/engineStorage` re-implements the in-memory storage the rules package already publishes.
 - The seat's staged draft is written through a raw setter handed to every `seatPlayActions` module.
-- `Core.handlePlayerChoiceSubmission` has no caller: a seat sends its choices over its socket.
 
 **Still evolving:** `BoardComponent` draws the chips it is given. Coordinate order lives in `boardGridLayout`; the component still turns that into grid CSS variables. Further features should extend the `Core` API or dedicated application modules rather than re-calling engine services from the UI.
 
