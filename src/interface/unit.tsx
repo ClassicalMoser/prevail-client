@@ -3,6 +3,12 @@ import type { UnitMarkTemplate } from '@application';
 import { createUniqueId, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
+/**
+ * The token's turn for each facing when it stands alone in its cell.
+ * A diagonal is turned a further step along its own axis so the rotated
+ * footprint stays inside the cell.
+ */
+// TODO(composition): the 25% nudge on the diagonals has no stated geometry, unlike `engagedTransform`'s. What would settle it: say what it is a fraction of, or derive it from the footprint.
 const facingTransform: Record<UnitFacing, string> = {
   north: '[transform:rotate(0deg)]',
   northEast: '[transform:rotate(45deg)_translate(0,25%)]',
@@ -56,13 +62,16 @@ const bannerImage = {
   height: bannerBounds.height * bannerImageScale,
 };
 
+/** The seat's ink for a token's outline and name bars: white or black. */
 const sideInk: Record<UnitMarkTemplate['ink'], string> = {
   white: 'var(--color-seat-white)',
   black: 'var(--color-seat-black)',
 };
 
+/** The colour a token's lines are drawn in, from the side that owns it. */
 function inkColor(template: UnitMarkTemplate): string {
   const color = sideInk[template.ink];
+  // The caller gets the owning side's colour, so a token reads as its side.
   return color;
 }
 
@@ -70,23 +79,47 @@ function inkColor(template: UnitMarkTemplate): string {
  * Rim behind a commanded token. Gold on both sides.
  * A white rim turns a black token into a white one. The token ink stays the side.
  */
+// TODO(misleading): the header says gold, but this is `--color-selected`, a raw yellow outside the colour system, while `--color-gold` exists. What would settle it: use the gold token, or say why the rim is the selection colour.
 const commandRim = 'var(--color-selected)';
 
+/**
+ * A unit's token on the board: the footprint turned to its facing, in its
+ * side's ink, with its banner. The player reads where it stands and which way
+ * it faces. Mounted by `BoardCellBody` for each unit in a cell, and by
+ * `BoardMoveToken` for the token that travels during a replayed move.
+ * Draws only what it is given; the cell's name, not this token, is what a
+ * screen reader uses to find the unit.
+ */
 export const UnitComponent = (props: {
+  /** The way the token points. */
   facing: UnitFacing;
+  /** The unit type's marking: the side's ink and how its name is barred. */
   template: UnitMarkTemplate;
+  /** The banner artwork; null leaves the banner plain. */
   imageUrl: string | null;
   /** One half of an engaged pair, joined into a centred octagon. */
   engaged?: boolean;
+  /** The unit's name for assistive technology, as application worded it. */
   label: string;
+  /** A setup placement staged and not yet sent. */
   pending?: boolean;
   /** Issued a command this round. The cell name says which command. */
   commanded?: boolean;
+  /** Called with the token when the pointer enters it. */
+  // TODO(wrong): nothing passes `onHoverStart` or `onHoverEnd` (searched src/interface), and the wrapper is `pointer-events-none`, so a mouse never enters it. UI.md lists unit previews as hover-only; these props cannot fire. What would settle it: remove them, or build the preview on the cell.
   onHoverStart?: (el: HTMLElement) => void;
+  /** Called when the pointer leaves the token. */
   onHoverEnd?: () => void;
 }): JSX.Element => {
+  // Each token clips its artwork to the banner with its own clip path, so two
+  // tokens on a board never share (and cross-wire) one id.
   const bannerClipId = createUniqueId();
 
+  // The wrapper takes no pointer events: the cell under it is the click
+  // target, so a token never steals a click meant to select the cell. A
+  // pending token is dimmed and glows so it reads as not yet placed, and a
+  // white token gets a dark halo so it shows on a pale cell.
+  // TODO(wrong): pending is shown by a fade and a yellow glow alone, and the screen-reader label does not say it is pending. What would settle it: application words "staged" into `label`, and the sighted cue is not opacity.
   return (
     <div
       class={`pointer-events-none absolute top-1/4 left-0 z-100 h-auto w-full max-h-full ${props.engaged === true ? engagedTransform[props.facing] : facingTransform[props.facing]}${props.pending === true ? ' opacity-70 drop-shadow-[0_0_0.2rem_color-mix(in_oklab,var(--color-selected)_85%,transparent)]' : ''}${props.template.ink === 'white' ? ' drop-shadow-[0_0_0.08rem_color-mix(in_oklab,var(--color-shade)_90%,transparent)]' : ''}`}
@@ -97,6 +130,7 @@ export const UnitComponent = (props: {
         props.onHoverEnd?.();
       }}
     >
+      {/* The name is read from here; the drawing is decoration. */}
       <span class="sr-only">{props.label}</span>
       <svg viewBox="0 0 16 8" class="block h-auto w-full" aria-hidden="true">
         <defs>
@@ -104,6 +138,7 @@ export const UnitComponent = (props: {
             <path d={bannerPath} />
           </clipPath>
         </defs>
+        {/* The rim is drawn first so the ink outline lies over it. */}
         <Show when={props.commanded === true}>
           <path
             d={bodyPath}
@@ -142,6 +177,8 @@ export const UnitComponent = (props: {
           height="0.60550779"
           fill={inkColor(props.template)}
         />
+        {/* A plain banner under the artwork, so a missing image still shows */}
+        {/* one. */}
         <path d={bannerPath} fill="var(--color-banner)" />
         <Show when={props.imageUrl}>
           {(src) => (

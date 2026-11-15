@@ -3,7 +3,7 @@ import { placeCardPreview } from './placeCardPreview';
 const card = { width: 192, height: 270 };
 const viewport = { width: 1280, height: 800 };
 
-describe('place card preview', () => {
+describe('placeCardPreview function', () => {
   it('keeps a left-edge card inside the viewport', () => {
     expect.hasAssertions();
     const placement = placeCardPreview(
