@@ -58,7 +58,7 @@ function owedOptions(state: AuthoritativeGameState): {
 // The unit standing on a coordinate of the scenario's board.
 function unitAt(
   state: GameState,
-  coordinate: 'E-5' | 'E-7',
+  coordinate: 'E-5' | 'E-7' | 'F-5',
 ): UnitWithPlacement {
   return getSingleUnitWithPlacementAtCoordinate(state.boardState, coordinate);
 }
@@ -260,6 +260,59 @@ function commitToMovementScenario(): Scenario<'commitToMovement'> {
   return { state: owed.state, options: owed.options };
 }
 
+/**
+ * Black has stepped into the back of white's Morale-2 unit on E-5, which routs
+ * at once; white, holding five cards, owes two of them to pay it (§9.3.2).
+ */
+function routDiscardScenario(): Scenario<'chooseRoutDiscard'> {
+  const game = createPlayableGame(
+    [
+      { coord: 'F-5', facing: 'north', player: 'black' },
+      { coord: 'E-5', facing: 'north', morale: 2, player: 'white' },
+      // White keeps a second unit far off, so it still has an army after the
+      // rout.
+      { coord: 'A-1', facing: 'south', player: 'white' },
+    ],
+    { hands: { white: 5 }, initiative: 'black' },
+  );
+  const attacker = unitAt(game, 'F-5');
+  const ready = readyToWriteMove(
+    resolvingMoveOrder(game, [attacker.unit]),
+    attacker,
+    null,
+  );
+  // One step north lands on the back of white's unit (§6.3.3).
+  const moved = applyEvent(
+    {
+      eventType: 'playerChoice',
+      choiceType: 'moveUnit',
+      player: 'black',
+      path: ['step'],
+      moveCommander: false,
+    },
+    ready,
+  );
+  const owed = owedOptions(moved);
+  if (owed.options.choiceType !== 'chooseRoutDiscard') {
+    throw new Error('Expected chooseRoutDiscard');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/** The first two cards white may discard for the rout, as the rules listed them. */
+function routDiscardCardIds(
+  options: Extract<
+    LegalPlayerChoiceOptions,
+    { choiceType: 'chooseRoutDiscard' }
+  >,
+): { first: string; second: string } {
+  const [first, second] = options.routDiscard.cardIds;
+  if (first === undefined || second === undefined) {
+    throw new Error('The rout lists fewer than two cards');
+  }
+  return { first, second };
+}
+
 /** Black's unit on E-5 named for the move, no card committed; the path is owed. */
 function moveUnitScenario(): Scenario<'moveUnit'> {
   const order = blackMoveOrderGame();
@@ -316,6 +369,8 @@ export {
   moveCommanderScenario,
   moveUnitScenario,
   performRangedAttackScenario,
+  routDiscardCardIds,
+  routDiscardScenario,
   setupScenario,
   type Scenario,
 };
