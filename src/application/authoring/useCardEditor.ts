@@ -1,5 +1,5 @@
 import type { CardListItem } from '@classicalmoser/prevail-contracts';
-import { createEffect, createSignal } from 'solid-js';
+import { createEffect, createSignal, on } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/solid-query';
 import { cloneDraft } from '@utils';
@@ -179,6 +179,24 @@ function useCardEditor<T extends { id: string; name: string }>(
     return message;
   };
 
+  // The preview, its error, the validation errors and the notices are about
+  // one card. When the author opens another, they go with the last card, so
+  // nothing said about card A is shown on card B. This runs only when the
+  // card changes, not on a refetch, and it is created before the effect below
+  // so a card's own stored messages land after the reset.
+  createEffect(
+    on(
+      cardId,
+      () => {
+        setPreviewSvg(undefined);
+        setPreviewError(undefined);
+        setValidationErrors([]);
+        setNotices([]);
+      },
+      { defer: true },
+    ),
+  );
+
   // This effect keeps the author's working copy in step with the card they
   // opened and with what the server holds for it. A memo would not do: the
   // draft is not derived from the server's card, it is a copy the author
@@ -196,7 +214,6 @@ function useCardEditor<T extends { id: string; name: string }>(
     // A draft parked in memory wins over the server. Leaving the page must not wipe edits.
     const session = sessions.get(resolvedId);
     if (session !== undefined) {
-      // TODO(wrong): only `draft` and `isNewVersion` are set here, so a previous card's preview, preview error, validation errors and notices stay on screen after switching to a card with a parked draft; the other two branches clear all four. Settle by clearing them here too, or by keying the editor's state to the card id.
       setIsNewVersion(session.isNewVersion);
       setDraft(() => cloneDraft(session.draft));
       return;
@@ -284,10 +301,15 @@ function useCardEditor<T extends { id: string; name: string }>(
 
     setValidationErrors([]);
     publish.mutate(validation.data, {
-      // TODO(wrong): this writes into whatever card is open when the save lands, so a late save of card A overwrites card B's draft, and B's later edits park under A's id. DESIGN: an answer belongs to the question. Settle by writing only if `cardId()` still names the saved card (and clearing A's session either way).
       onSuccess: (saved) => {
         // The saved card is the server's copy now; the parked draft is stale.
         sessions.clear(saved.id);
+
+        // The answer belongs to the card it was asked about. If the author has
+        // opened another card since, that card's draft is left alone.
+        if (cardId() !== saved.id) {
+          return;
+        }
         setDraft(() => cloneDraft(saved));
         setIsNewVersion(false);
       },
@@ -312,12 +334,23 @@ function useCardEditor<T extends { id: string; name: string }>(
 
     setValidationErrors([]);
     setPreviewError(undefined);
+
+    // The face is shown only on the card it was rendered for; a slow reply
+    // after the author opened another card is dropped.
+    const askedId = current.id;
     previewMutation.mutate(validation.data, {
-      // TODO(wrong): the face and the error land in whatever card is open when the reply arrives, so a slow preview of card A shows on card B. Settle with the same check as `save`: write only if the open card is still the one asked about.
       onSuccess: (svg) => {
+        // Another card is open now; this face is not its own.
+        if (cardId() !== askedId) {
+          return;
+        }
         setPreviewSvg(svg);
       },
       onError: (error) => {
+        // Another card is open now; this failure is not about it.
+        if (cardId() !== askedId) {
+          return;
+        }
         setPreviewSvg(undefined);
         setPreviewError(error.message);
       },
