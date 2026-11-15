@@ -24,6 +24,14 @@ interface AuthState {
   isLoading: boolean;
   /** Who is signed in; `undefined` when nobody is. */
   authUser: AuthUser | undefined;
+  /**
+   * What went wrong when the session could not be read at startup (the network,
+   * say), or when a sign-in or sign-out could not start. Absent when the last
+   * check or call went well. The player is signed out in the first case, but
+   * for a reason that is not a sign-out.
+   */
+  // TODO(composition): nothing shows `fault` yet; the accessibility phase decides where a player is told. Until then the fault is carried and not seen.
+  fault?: string;
 }
 
 /**

@@ -6,7 +6,7 @@ import type {
   User,
 } from '@auth0/auth0-spa-js';
 import { auth0Config } from './auth0Config';
-import { isTerminalAuthError } from './authSessionError';
+import { authFaultMessage, isTerminalAuthError } from './authSessionError';
 
 // The part of an Auth0 user the app shows: the email.
 function readAuthUser(user: User | undefined): AuthUser | undefined {
@@ -103,12 +103,13 @@ export async function createAuth0Port(): Promise<AuthPort> {
         authUser: readAuthUser(user),
       });
     } catch (error) {
-      // TODO(wrong): an `isAuthenticated` or `getUser` fault (a network failure, say) becomes "signed out" and a `console.error`, which DESIGN says is a log, not a handling. The player is shown a login prompt for a fault that was not a sign-out. What would settle it: carry the fault in `AuthState` so the page can say what happened, or rethrow.
-      console.error(error);
+      // The app stays usable as signed out, and the state says why, so the
+      // signed-out view is not mistaken for a sign-out.
       setState({
         isAuthenticated: false,
         isLoading: false,
         authUser: undefined,
+        fault: authFaultMessage(error),
       });
     }
   }

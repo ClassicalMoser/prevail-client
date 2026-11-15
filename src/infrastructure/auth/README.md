@@ -24,4 +24,4 @@ Implements `AuthPort` (`@ports`). `createAuth0Port` builds the one port the app 
 
 ## As it is now
 
-- A failed state refresh is still logged with `console.error`.
+- A failed state refresh leaves the app signed out with the error's message in `AuthState.fault`. Nothing shows it yet.
