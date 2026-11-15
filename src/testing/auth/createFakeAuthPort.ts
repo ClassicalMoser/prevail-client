@@ -14,11 +14,11 @@ interface FakeAuthPort {
   logouts: () => number;
 }
 
-/** A signed-in session with no roles. Most tests only need someone there. */
+/** A signed-in session. Most tests only need someone there. */
 const SIGNED_IN: AuthState = {
   isAuthenticated: true,
   isLoading: false,
-  authUser: { email: 'player@example.test', roles: [] },
+  authUser: { email: 'player@example.test' },
 };
 
 /** Build an auth port, signed in with a fixed token, until the test says otherwise. */

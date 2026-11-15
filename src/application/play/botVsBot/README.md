@@ -2,7 +2,7 @@
 
 A table where both seats are bots. The player watches, and presses Step to ask the server to play one bot choice. There is no choice rail and nothing is selected.
 
-State owned here: the `GameState` signal in `useBotVsBotTable`, not the core store, plus the step status, the refusal text, and whether a step is in flight. Socket status, stream fault, and motion come from `createTableStream`, the same as a seat. Ports reached: `GameBotVsBot` through `useGameBotVsBot`, and the token through `useAuth` with the `game:play` permission.
+State owned here: the `GameState` signal in `useBotVsBotTable`, not the core store, plus the step status, the refusal text, and whether a step is in flight. Socket status, stream fault, and motion come from `createTableStream`, the same as a seat. Ports reached: `GameBotVsBot` through `useGameBotVsBot`, and the token through `useAuth`.
 
 ## Where to look
 

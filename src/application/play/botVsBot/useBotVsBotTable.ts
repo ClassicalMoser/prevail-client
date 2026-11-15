@@ -156,7 +156,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     const session = createBotVsBotSession({
       gameId: id,
       connect: (args) => botVsBot.connect(args),
-      getAccessToken: () => auth.getAccessToken(['game:play']),
+      getAccessToken: () => auth.getAccessToken(),
       gameState: state,
       onStatus: stream.statusChanged,
       // The authoritative state replaces the board.

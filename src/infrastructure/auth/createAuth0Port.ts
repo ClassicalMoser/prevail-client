@@ -1,4 +1,3 @@
-import type { Permission } from '@classicalmoser/prevail-contracts';
 import type { AuthPort, AuthState, AuthUser } from '@ports';
 import { createAuth0Client } from '@auth0/auth0-spa-js';
 import type {
@@ -10,7 +9,6 @@ import { auth0Config } from './auth0Config';
 import { isTerminalAuthError } from './authSessionError';
 
 // The part of an Auth0 user the app shows: the email.
-// TODO(wrong): `roles` is always `[]`, though `AuthUser.roles` is part of the port. Nothing here reads a role claim, so a role-based screen would see none. What would settle it: read the roles claim from the ID token, or drop `roles` from `AuthUser` if no one uses it.
 function readAuthUser(user: User | undefined): AuthUser | undefined {
   // A user with no email is shown as no user at all.
   if (!user?.email) {
@@ -20,7 +18,6 @@ function readAuthUser(user: User | undefined): AuthUser | undefined {
   // The caller gets the plain user the port is willing to show.
   return {
     email: user.email,
-    roles: [],
   };
 }
 
@@ -182,11 +179,9 @@ export async function createAuth0Port(): Promise<AuthPort> {
       return () => listeners.delete(onStoreChange);
     },
 
-    // TODO(wrong): `_permissions` is ignored, so a token is not asked for with the scopes the caller names. What would settle it: pass them to Auth0 as the scope of the request, or drop the parameter from the port.
-    async getAccessToken(
-      _permissions: readonly Permission[],
-      request?: { refresh: boolean },
-    ): Promise<string | undefined> {
+    async getAccessToken(request?: {
+      refresh: boolean;
+    }): Promise<string | undefined> {
       // A 401 retry must not join the cached read that just failed the server.
       if (request?.refresh === true) {
         const refreshed = await requestToken('off');

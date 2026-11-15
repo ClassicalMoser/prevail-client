@@ -203,12 +203,10 @@ function createRouteFetch(getAccessToken: AccessTokenGetter): RouteFetch {
     const requestInit: RequestInit = { ...init };
     const headers = new Headers(init.headers);
 
-    // A route that needs a session asks the auth port for a token carrying the
-    // permissions the contract names.
+    // A route that needs a session asks the auth port for a token; the server
+    // checks what it may do.
     if (auth.authRequired) {
-      const accessToken = await getAccessToken(auth.permissionsRequired, {
-        refresh,
-      });
+      const accessToken = await getAccessToken({ refresh });
       // A missing token must not reach the server. That response is "Unauthorized"
       // while the nav still shows the cached login.
       if (accessToken === undefined || accessToken === '') {

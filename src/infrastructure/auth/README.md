@@ -24,6 +24,4 @@ Implements `AuthPort` (`@ports`). `createAuth0Port` builds the one port the app 
 
 ## As it is now
 
-- `getAccessToken` ignores the permissions it is given.
-- `authUser.roles` is always `[]`.
 - A failed state refresh and a failed token request are logged with `console.error`. The caller of `getAccessToken` sees only `undefined`, whatever the cause.

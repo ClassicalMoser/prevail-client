@@ -65,7 +65,7 @@ function watchSeatStream(args: {
     const id = args.gameId();
     const humanSide = args.side();
 
-    // TODO(misleading): `args.getAccessToken` is a plain function, not an accessor, so reading it tracks nothing and `untrack` here does nothing. The token is fetched later by `getAccessToken(['game:play'])` inside the session. Settle by removing the `untrack`, and the comment above that says a token refresh must not reconnect, which is true for a different reason.
+    // TODO(misleading): `args.getAccessToken` is a plain function, not an accessor, so reading it tracks nothing and `untrack` here does nothing. The token is fetched later by `getAccessToken()` inside the session. Settle by removing the `untrack`, and the comment above that says a token refresh must not reconnect, which is true for a different reason.
     const getAccessToken = untrack(() => args.getAccessToken);
 
     // A change of mode alone must not drop the player's socket, so it is read
@@ -85,7 +85,7 @@ function watchSeatStream(args: {
       gameId: id,
       side: humanSide,
       connect: (connectArgs) => args.connect(connectArgs),
-      getAccessToken: () => getAccessToken(['game:play']),
+      getAccessToken: () => getAccessToken(),
       gameState: args.gameState,
       gameMode: routeGameMode,
       onStatus: args.stream.statusChanged,
