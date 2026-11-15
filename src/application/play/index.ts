@@ -1,3 +1,4 @@
+// TODO(composition): this index re-exports pure functions from `@selection`, `@board`, `@stateViews`, `@hints` and `@labels` as if they were application's own (the README's "As it is now"), so a page can import them from one place but the layers are hidden. Settle by letting the interface import the domain packages it uses, and keeping here only what application builds (the session, the actions, the presenters, the bot-vs-bot table).
 import {
   buildAssignUnitSupportSubmit,
   buildDoneIssuingSubmit,
