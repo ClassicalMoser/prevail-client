@@ -20,11 +20,15 @@ interface UnitMarkTemplate {
  * Name lines stay at one until we can tell a long name from a short one.
  */
 function unitMarkTemplate(side: PlayerSide): UnitMarkTemplate {
+  // A token is inked in its side's colour, so the player tells friend from
+  // foe at a glance.
   const ink = side === 'white' ? 'white' : 'black';
   const template: UnitMarkTemplate = {
     ink,
     nameLines: 'one',
   };
+
+  // The caller (`boardUnitView`) gets the printed template for one token.
   return template;
 }
 
