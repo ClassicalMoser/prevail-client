@@ -11,12 +11,11 @@ import type { Accessor, JSX } from 'solid-js';
 // The player sees a round silver coin on the board's rail, nearer their own
 // edge or the opponent's: the side that holds initiative goes first in every
 // phase (§4.1). Mounted by `PlayPage` and `BotVsBotPage`.
-// TODO(wrong): `aria-label` on a plain `<p>` is dropped by assistive technology, so the full sentence ("White has initiative") is never read.
 // TODO(wrong): `heading font-semibold` resolves to Pagella Bold, which MATERIALS.md forbids (Pagella is regular only).
 export function PlayInitiativeMark(props: {
   /** Which belt the coin rests nearest, or nothing before a round has a side. */
   edge: Accessor<InitiativeEdge | undefined>;
-  /** Full sentence for the accessible name. The face just says Initiative. */
+  /** Full sentence, read by a screen reader. The face just says Initiative. */
   label: Accessor<string>;
 }): JSX.Element {
   return (
@@ -33,9 +32,11 @@ export function PlayInitiativeMark(props: {
             style={{
               top: edge() === 'near' ? 'calc(100% - 5.85rem)' : '0.35rem',
             }}
-            aria-label={props.label()}
           >
-            Initiative
+            {/* The face says Initiative; the sentence is text a screen reader
+                reads, since a name on a plain `<p>` would be dropped. */}
+            <span aria-hidden="true">Initiative</span>
+            <span class="sr-only">{props.label()}</span>
           </p>
         </div>
       )}

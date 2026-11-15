@@ -102,7 +102,6 @@ function SlotView(props: {
  */
 // The player sees the card each seat has put in play, the opponent's above and
 // their own below. Mounted by `PlayPage` and `BotVsBotPage` in the rail.
-// TODO(wrong): `aria-label` on a plain `<div>` is dropped by assistive technology (UI.md ARIA); its seats' states are read through each slab's sr-only text.
 export function PlayInPlayRow(props: {
   /** What each seat has in play. */
   slots: Accessor<Record<PlayerSide, PlayCardSlotView>>;
@@ -121,12 +120,17 @@ export function PlayInPlayRow(props: {
   };
 
   return (
-    <div class="flex min-h-0 flex-1 flex-col gap-2" aria-label="Cards in play">
+    <section
+      class="flex min-h-0 flex-1 flex-col gap-2"
+      // A named section, so its name is read; each slab says its own seat's
+      // state.
+      aria-label="Cards in play"
+    >
       <SlotView slot={() => props.slots()[farSide()]} side={farSide} />
       <SlotView
         slot={() => props.slots()[props.nearSide()]}
         side={props.nearSide}
       />
-    </div>
+    </section>
   );
 }
