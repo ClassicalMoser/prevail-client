@@ -2,7 +2,6 @@ import {
   armiesForMode,
   gameModeLabel,
   hostedGameModeChoices,
-  lobbyArmyWarnings,
   playerSideChoices,
   useCreateBotVsBotGameMutation,
   useCreateVsBotGameMutation,
@@ -84,19 +83,6 @@ export function PlayLobbyPage(): JSX.Element {
       setBlackArmyId('');
     }
   };
-  const whiteArmy = createMemo(() =>
-    armies().find((army) => army.id === whiteArmyId()),
-  );
-  const blackArmy = createMemo(() =>
-    armies().find((army) => army.id === blackArmyId()),
-  );
-  // Missing ids still produce "Select an army." The button ignores that text.
-  const whiteWarnings = createMemo(() =>
-    lobbyArmyWarnings(whiteArmy(), gameMode()),
-  );
-  const blackWarnings = createMemo(() =>
-    lobbyArmyWarnings(blackArmy(), gameMode()),
-  );
 
   const canSubmit = createMemo(
     () =>
@@ -177,14 +163,12 @@ export function PlayLobbyPage(): JSX.Element {
           label="White army"
           armies={modeArmies}
           armyId={whiteArmyId}
-          warnings={whiteWarnings}
           onArmyId={setWhiteArmyId}
         />
         <PlayLobbyArmyField
           label="Black army"
           armies={modeArmies}
           armyId={blackArmyId}
-          warnings={blackWarnings}
           onArmyId={setBlackArmyId}
         />
       </Show>
