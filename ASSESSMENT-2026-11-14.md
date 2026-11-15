@@ -109,6 +109,8 @@ The standards and the commentary come first, so every later change is made again
 4. **READMEs.** Every boundary and every sub-area of a dozen modules or more has one, in the rules package's form: what it answers, where to look, what stays out.
 5. **Commentary pass.** A scout pass over every scope in dependency order: headers, in-body commentary, marks. Commentary and marks only, one commit per scope.
 
+   Done 2026-11-14. Every scope is scouted (`src/AUDIT.md`); none is read. In-body commentary is 21% of 22,992 source body lines (from 3%), every boundary between 17% and 44%; specs stay at 2%, since the pass only retitled and annotated them. The pass left 164 `TODO(wrong)`, 19 `TODO(misleading)` and 222 `TODO(composition)` marks; `grep -rn "TODO(" src` lists them. They are where the findings above stand in the code, and the phases below close them.
+
 ### 1. Bugs
 
 refresh, lock, stuck, cardSwitch, refetch, side, rejection, cacheKey, iconCase. Each with a failing spec where one can be written, each in its own commit.
@@ -139,7 +141,7 @@ specs for `@selection` first; dead code with an unused-export check in `validate
 - [x] 0.2 Measure
 - [x] 0.3 Stale docs
 - [x] 0.4 READMEs
-- [ ] 0.5 Commentary pass
+- [x] 0.5 Commentary pass
 - [ ] 1 Bugs
 - [ ] 2 Layers and composition
 - [ ] 3 State

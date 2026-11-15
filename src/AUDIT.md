@@ -43,40 +43,40 @@ Dependency order: a module is read after what it imports.
 
 ## Ports
 
-- [ ] `ports/` (`@ports`) — scouted [ ] read [ ]
+- [ ] `ports/` (`@ports`) — scouted [x] 2026-11-14 read [ ]
   - [ ] `auth/`, `engine/`, `server/`, `play/`
 
 ## Application
 
-- [ ] `gameState/` — scouted [ ] read [ ]
-- [ ] `cards/` — scouted [ ] read [ ]
-- [ ] `play/presentChoice/` — scouted [ ] read [ ]
-- [ ] `play/labels/`, `play/stateViews/` — scouted [ ] read [ ]
-- [ ] `play/session/` — scouted [ ] read [ ]
-- [ ] `play/seatPlayActions/` — scouted [ ] read [ ]
-- [ ] `play/viewMemos/` — scouted [ ] read [ ]
-- [ ] `play/botVsBot/` — scouted [ ] read [ ]
-- [ ] `authoring/` — scouted [ ] read [ ]
-- [ ] `queries/` — scouted [ ] read [ ]
-- [ ] Root: `bootstrap.ts`, `coreContext.tsx`, `authContext.tsx`, `serverPortsContext.tsx` — scouted [ ] read [ ]
+- [ ] `gameState/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `cards/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `play/presentChoice/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `play/labels/`, `play/stateViews/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `play/session/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `play/seatPlayActions/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `play/viewMemos/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `play/botVsBot/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `authoring/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `queries/` — scouted [x] 2026-11-14 read [ ]
+- [ ] Root: `bootstrap.ts`, `coreContext.tsx`, `authContext.tsx`, `serverPortsContext.tsx` — scouted [x] 2026-11-14 read [ ]
 
 ## Infrastructure
 
-- [ ] `auth/` — scouted [ ] read [ ]
-- [ ] `server/` — scouted [ ] read [ ]
-- [ ] `engineStorage/` — scouted [ ] read [ ]
+- [ ] `auth/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `server/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `engineStorage/` — scouted [x] 2026-11-14 read [ ]
 
 ## Interface
 
-- [ ] Root primitives (`unit.tsx`, `statIcon.ts`, `facing-arrow-pad.tsx`, the re-export shims) — scouted [ ] read [ ]
-- [ ] `lib/` — scouted [ ] read [ ]
-- [ ] `components/` — scouted [ ] read [ ]
-- [ ] `board/` — scouted [ ] read [ ]
-- [ ] `pages/` — `home`, `cards`, `unit-cards`, `command-cards`, `armies` — scouted [ ] read [ ]
-- [ ] `pages/play/` — scouted [ ] read [ ]
-- [ ] `routes/` — scouted [ ] read [ ]
+- [ ] Root primitives (`unit.tsx`, `statIcon.ts`, `facing-arrow-pad.tsx`, the re-export shims) — scouted [x] 2026-11-14 read [ ]
+- [ ] `lib/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `components/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `board/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `pages/` — `home`, `cards`, `unit-cards`, `command-cards`, `armies` — scouted [x] 2026-11-14 read [ ]
+- [ ] `pages/play/` — scouted [x] 2026-11-14 read [ ]
+- [ ] `routes/` — scouted [x] 2026-11-14 read [ ]
 
 ## Composition and testing
 
-- [ ] `composition/` and `src/index.tsx` — scouted [ ] read [ ]
-- [ ] `testing/` (`@testing`) — scouted [ ] read [ ]
+- [ ] `composition/` and `src/index.tsx` — scouted [x] 2026-11-14 read [ ]
+- [ ] `testing/` (`@testing`) — scouted [x] 2026-11-14 read [ ]
