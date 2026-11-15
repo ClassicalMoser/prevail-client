@@ -39,7 +39,7 @@ function nextRound(gameState: AuthoritativeGameState): AuthoritativeGameState {
   return next;
 }
 
-describe('in-memory game storage', () => {
+describe('createGameStorage function', () => {
   it('rejects a read for a missing id', async () => {
     expect.hasAssertions();
     const storage = createGameStorage();

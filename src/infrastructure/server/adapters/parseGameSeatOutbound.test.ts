@@ -2,7 +2,7 @@ import type { GameSeatOutbound } from '@ports';
 
 import { parseGameSeatOutbound } from './parseGameSeatOutbound';
 
-describe('parse game seat outbound', () => {
+describe('parseGameSeatOutbound function', () => {
   it('raises a stream fault for a frame that is not JSON', () => {
     expect.hasAssertions();
     const message = parseGameSeatOutbound('white', 'not-json');

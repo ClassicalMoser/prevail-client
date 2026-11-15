@@ -2,7 +2,7 @@ import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
 
 import { createRoundSnapshotStorage } from './roundSnapshotStorage';
 
-describe('in-memory round snapshot storage', () => {
+describe('createRoundSnapshotStorage function', () => {
   it('reports no data when the round has no snapshot', async () => {
     expect.hasAssertions();
     const storage = createRoundSnapshotStorage();

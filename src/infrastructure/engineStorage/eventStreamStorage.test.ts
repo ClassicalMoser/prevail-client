@@ -16,7 +16,7 @@ function gameOver(winner: PlayerSide): Event {
   return event;
 }
 
-describe('in-memory event stream storage', () => {
+describe('createEventStreamStorage function', () => {
   it('reports no data when the round has no stream', async () => {
     expect.hasAssertions();
     const storage = createEventStreamStorage();

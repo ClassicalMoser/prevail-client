@@ -1,6 +1,6 @@
 import { isTerminalAuthError } from './authSessionError';
 
-describe('auth session errors', () => {
+describe('isTerminalAuthError function', () => {
   it('treats login_required as a dead session', () => {
     expect.hasAssertions();
     const error = { error: 'login_required' };
