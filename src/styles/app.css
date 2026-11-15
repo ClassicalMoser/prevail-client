@@ -457,11 +457,14 @@
  * Shared plate. Gold, silver, bronze, and iron only set the colour and the ink.
  * Small Cinzel is `--metal-ink`: white on bronze and iron, as on worked metal.
  * Gold and silver keep black: white on them is metal on metal, against the tincture.
- * The full map: the grain is the metal's specularity. One tier for every
- * metal face, so a view decodes it once.
+ * The grain is the metal's specularity. The full map for gold and silver; a
+ * plate lettered white sets `--plate-grain` to the 60 tier, because the full
+ * map's light peaks on bronze or iron take white letters below 4.5:1.
  */
 @utility metal-plate {
-  @apply texture-metal-100;
+  @apply surface;
+  --texture: var(--plate-grain, url('../assets/textures/metal-100.webp'));
+  --texture-size: 8rem;
   --plate-lit:
     var(--color-halo) 0,
     color-mix(in oklab, var(--color-halo) 40%, transparent) 0.04rem,
@@ -504,6 +507,8 @@
 @utility metal-iron {
   --plate: var(--color-iron);
   --metal-ink: var(--color-side-white);
+  /* The 60 tier keeps white letters at 4.5:1 or better over the grain. */
+  --plate-grain: url('../assets/textures/metal-60.webp');
   --metal-lip: 0 -1px 0 color-mix(in oklab, var(--color-shade) 55%, transparent);
 
   &:hover {
@@ -514,6 +519,8 @@
 @utility metal-bronze {
   --plate: var(--color-bronze);
   --metal-ink: var(--color-side-white);
+  /* The 60 tier keeps white letters at 4.5:1 or better over the grain. */
+  --plate-grain: url('../assets/textures/metal-60.webp');
   --metal-lip: 0 -1px 0 color-mix(in oklab, var(--color-shade) 55%, transparent);
 
   &:hover {
