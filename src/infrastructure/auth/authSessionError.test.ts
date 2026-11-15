@@ -24,4 +24,22 @@ describe('isTerminalAuthError function', () => {
 
     expect(terminal).toBe(false);
   }, 1000);
+
+  it('treats a missing refresh token as a dead session', () => {
+    expect.hasAssertions();
+    const error = { error: 'missing_refresh_token' };
+    const terminal = isTerminalAuthError(error);
+
+    expect(terminal).toBe(true);
+  }, 1000);
+
+  it('keeps an Auth0 timeout from looking logged out', () => {
+    expect.hasAssertions();
+    // Auth0 names a timed-out renewal with a code of its own; the session is
+    // not known to be dead, so the request must fail with the timeout.
+    const error = { error: 'timeout' };
+    const terminal = isTerminalAuthError(error);
+
+    expect(terminal).toBe(false);
+  }, 1000);
 });
