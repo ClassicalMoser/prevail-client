@@ -5,7 +5,7 @@ import type {
 
 import { boardCellAccessibleName } from './boardCellAccessibleName';
 
-describe('board cell accessible names', () => {
+describe('boardCellAccessibleName function', () => {
   it('names an empty cell by its board coordinate without the hyphen', () => {
     expect.hasAssertions();
     const name = boardCellAccessibleName({
@@ -30,6 +30,7 @@ describe('board cell accessible names', () => {
 
   it('names a compound facing without the camelCase key', () => {
     expect.hasAssertions();
+    // A compound facing is the case where the key and the spoken word differ.
     const facing: UnitFacing = 'northEast';
     const name = boardCellAccessibleName({
       coordinate: 'A-1',
@@ -41,6 +42,7 @@ describe('board cell accessible names', () => {
 
   it('names an engaged pair and selected state', () => {
     expect.hasAssertions();
+    // Two units of opposite sides in one cell stand for an engaged pair (§2.2.1).
     const name = boardCellAccessibleName({
       coordinate: 'D-3',
       units: [

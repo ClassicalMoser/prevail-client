@@ -1,6 +1,6 @@
 import { cardStackAriaLabel, sideHandLabel } from './playPileLabels';
 
-describe('play pile labels', () => {
+describe('sideHandLabel and cardStackAriaLabel functions', () => {
   it('pluralizes a side hand', () => {
     expect.hasAssertions();
     const label = sideHandLabel('black', 3);

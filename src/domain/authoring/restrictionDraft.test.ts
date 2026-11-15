@@ -13,7 +13,7 @@ const rangedTraits = (): Restrictions => ({
   traitRestrictions: ['missile'],
 });
 
-describe('restriction drafts', () => {
+describe('restrictionsWithFilter and the restriction draft functions', () => {
   it('keeps the trait filter when the inspiration range changes', () => {
     expect.hasAssertions();
     const next = restrictionsWithInspirationRange(rangedTraits(), -1);

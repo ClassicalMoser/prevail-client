@@ -20,7 +20,7 @@ function withLegacyRestrictions(
   return stored;
 }
 
-describe('recover command card draft', () => {
+describe('recoverCommandCardDraft function', () => {
   it('keeps a card that already matches the schema', () => {
     expect.hasAssertions();
     const stored = {

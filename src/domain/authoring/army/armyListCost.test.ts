@@ -6,7 +6,7 @@ import {
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { armyListCost } from './armyListCost';
 
-describe('army list cost', () => {
+describe('armyListCost function', () => {
   it('adds each unit copy cost to each command card cost', () => {
     expect.hasAssertions();
     const unit = { ...tempUnits[0], cost: 7 };

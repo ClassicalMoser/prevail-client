@@ -3,7 +3,7 @@ import {
   defaultUnitCardDraft,
 } from './cardDraftDefaults';
 
-describe('card draft defaults', () => {
+describe('defaultCommandCardDraft and defaultUnitCardDraft functions', () => {
   it('starts a command card at cost 7', () => {
     expect.hasAssertions();
     const card = defaultCommandCardDraft('card-1');

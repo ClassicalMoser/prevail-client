@@ -7,12 +7,14 @@ import {
   gameOutcomeHeadline,
 } from './gameOutcome';
 
+// A spread of an empty state with a winner set is enough: `gameOutcomeFromState`
+// reads only `winner` and the hands.
 function finishedByWhite(state: GameState): GameState {
   const finished: GameState = { ...state, winner: 'white' };
   return finished;
 }
 
-describe('game outcome labels', () => {
+describe('gameOutcomeFromState function', () => {
   it('reads a missing snapshot as ongoing', () => {
     expect.hasAssertions();
     const outcome = gameOutcomeFromState();
@@ -24,6 +26,8 @@ describe('game outcome labels', () => {
 
   it('reads two empty hands as the initiative holder winning, still resolving', () => {
     expect.hasAssertions();
+    // An empty game has no cards in either hand, which is §11.3's case: both
+    // hands empty at once, so the initiative holder wins.
     const state = createEmptyGameState('standard');
     const outcome = gameOutcomeFromState(state);
 

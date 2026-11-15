@@ -1,6 +1,6 @@
 import { armyLensModes, isArmyLensMode } from './armyLensModes';
 
-describe('army lens modes', () => {
+describe('armyLensModes list', () => {
   it('lists mini, standard, and epic', () => {
     expect.hasAssertions();
 

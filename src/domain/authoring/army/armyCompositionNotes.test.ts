@@ -2,6 +2,9 @@ import { armyCompositionByMode } from '@classicalmoser/prevail-rules/domain';
 import type { ArmyBudgetProjection } from './projectArmyBudget';
 import { armyCompositionNotes } from './armyCompositionNotes';
 
+// A projection written by hand rather than from `projectArmyBudget`, so the
+// cases test how notes are made from figures. Cost is over the ceiling and the
+// morale floor is unset, so a met, an unmet and an absent rule are all present.
 const budget: ArmyBudgetProjection = {
   rules: {
     ...armyCompositionByMode.mini,
@@ -25,7 +28,7 @@ const budget: ArmyBudgetProjection = {
   },
 };
 
-describe('army composition notes', () => {
+describe('armyCompositionNotes function', () => {
   it('shows figures to the eye and says the state in words', () => {
     expect.hasAssertions();
     const [cost] = armyCompositionNotes(budget);

@@ -1,6 +1,6 @@
 import { draftValidationMessages } from './draftValidationMessages';
 
-describe('draft validation messages', () => {
+describe('draftValidationMessages function', () => {
   it('keeps the Zod message and drops the schema path', () => {
     expect.hasAssertions();
     const messages = draftValidationMessages([

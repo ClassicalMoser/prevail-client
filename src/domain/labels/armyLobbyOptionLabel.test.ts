@@ -2,7 +2,7 @@ import { whiteMiniStarterArmy } from '@classicalmoser/prevail-rules/sampleValues
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { armyLobbyOptionLabel } from './armyLobbyOptionLabel';
 
-describe('army lobby option labels', () => {
+describe('armyLobbyOptionLabel function', () => {
   it('names the army from its name, not the id', () => {
     expect.hasAssertions();
     const label = armyLobbyOptionLabel(whiteMiniStarterArmy);
@@ -13,6 +13,8 @@ describe('army lobby option labels', () => {
 
   it('uses Untitled army when the name is blank', () => {
     expect.hasAssertions();
+    // Spaces only is the blank name the author could save; the id is a marker
+    // that must not leak into the label.
     const empty: Army = {
       ...whiteMiniStarterArmy,
       name: '   ',

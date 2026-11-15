@@ -17,11 +17,13 @@ function firstCoordinate(board: Board): Coordinate {
   return key as Coordinate;
 }
 
-describe('board cell labels', () => {
+describe('projectBoardCells function', () => {
   it('names a unit by its side and type', () => {
     expect.hasAssertions();
     const empty = createEmptyStandardBoard();
     const coordinate = firstCoordinate(empty);
+    // Any sample unit type and instance number will do: the case asserts that
+    // the name is built from the unit's own side and type.
     const unit = createUnitInstance('white', tempUnits[0], 4);
     const board = addUnitToBoard(empty, {
       unit,
@@ -44,6 +46,7 @@ describe('board cell labels', () => {
     expect.hasAssertions();
     const empty = createEmptyStandardBoard();
     const coordinate = firstCoordinate(empty);
+    // Two enemy units placed in one coordinate is an engaged space (§2.2.1).
     const white = createUnitInstance('white', tempUnits[0], 1);
     const black = createUnitInstance('black', tempUnits[1], 1);
     const withWhite = addUnitToBoard(empty, {

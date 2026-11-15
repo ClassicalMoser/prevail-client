@@ -2,7 +2,7 @@ import { whiteMiniStarterArmy } from '@classicalmoser/prevail-rules/sampleValues
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { armyUnitCounts } from './armyUnitCounts';
 
-describe('army unit counts', () => {
+describe('armyUnitCounts function', () => {
   it('lists each unit with its count, in roster order', () => {
     expect.hasAssertions();
     const [first, second] = whiteMiniStarterArmy.units;

@@ -3,7 +3,7 @@ import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { playerSideLabel } from './playerSideLabel';
 import { commandersClusterLabel } from './commandersClusterLabel';
 
-describe('player side labels', () => {
+describe('playerSideLabel function', () => {
   it('names white without the raw enum alone', () => {
     expect.hasAssertions();
     const side: PlayerSide = 'white';
@@ -13,7 +13,7 @@ describe('player side labels', () => {
   }, 1000);
 });
 
-describe('commanders cluster labels', () => {
+describe('commandersClusterLabel function', () => {
   it('names one commander by side word', () => {
     expect.hasAssertions();
     const label = commandersClusterLabel(['white']);

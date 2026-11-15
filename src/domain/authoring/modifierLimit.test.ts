@@ -7,13 +7,15 @@ import type { Modifier } from '@classicalmoser/prevail-rules/domain';
 import { defaultCommandCardDraft } from './cardDraftDefaults';
 import { maxCardModifiers } from './modifierLimit';
 
+// A stand-in modifier list of any length: `attack +1` is a valid modifier, so
+// the schema's refusal in the cases below can only be about the count.
 const modifiers = (count: number): Modifier[] =>
   Array.from({ length: count }, () => ({ type: 'attack', value: 1 }));
 
 const draft = defaultCommandCardDraft('00000000-0000-4000-8000-000000000001');
 
 /** The editor's limit is the rules' limit, for every part of a card that has modifiers. */
-describe('modifier limit', () => {
+describe('maxCardModifiers value', () => {
   it('lets a command hold the limit and no more', () => {
     expect.hasAssertions();
     const at = { ...draft.command, modifiers: modifiers(maxCardModifiers) };

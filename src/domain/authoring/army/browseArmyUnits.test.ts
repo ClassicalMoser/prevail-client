@@ -16,7 +16,7 @@ const unitNamed = (name: string, cost: number): UnitType => {
   return unit;
 };
 
-describe('browse army units', () => {
+describe('browseArmyUnits function', () => {
   it('sorts by name', () => {
     expect.hasAssertions();
     const units = [unitNamed('Velites', 8), unitNamed('Hastati', 11)];
@@ -70,7 +70,7 @@ describe('browse army units', () => {
   }, 1000);
 });
 
-describe('army unit browse labels', () => {
+describe('armyUnitBrowseActiveLabels function', () => {
   it('names no filter when the roster is open, and never the sort', () => {
     expect.hasAssertions();
     const labels = armyUnitBrowseActiveLabels(openArmyUnitBrowse);

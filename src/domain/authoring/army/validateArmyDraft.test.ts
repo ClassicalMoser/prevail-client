@@ -15,7 +15,7 @@ const elephants = tempUnits.find(
   (unitType) => unitType.name === 'African Elephants',
 );
 
-describe('validate army shape', () => {
+describe('validateArmyShape function', () => {
   it('rejects a loaded army over a unit limit before any mode is chosen', () => {
     expect.hasAssertions();
     // A third elephant is one past the limit, whatever mode is played later.
@@ -35,9 +35,10 @@ describe('validate army shape', () => {
   }, 1000);
 });
 
-describe('armies for a mode', () => {
+describe('armiesForMode and armiesInNoMode functions', () => {
   it('keeps the armies that meet the mode and drops the rest', () => {
     expect.hasAssertions();
+    // An army with no units fails every mode's cost and morale rules (§3.1.3, §3.1.6), so it is the one dropped.
     const empty: Army = {
       commandCards: [],
       id: '44444444-4444-4444-8444-444444444444',
@@ -52,6 +53,7 @@ describe('armies for a mode', () => {
 
   it('finds the armies that meet no mode at all', () => {
     expect.hasAssertions();
+    // An empty army fails the mini and standard rules alike, so it is in no mode.
     const empty: Army = {
       commandCards: [],
       id: '55555555-5555-4555-8555-555555555555',

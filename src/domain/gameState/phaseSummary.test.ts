@@ -1,7 +1,7 @@
 import { phaseLabel } from './phaseSummary';
 import type { PhaseSummary } from './phaseSummary';
 
-describe('phase labels', () => {
+describe('phaseLabel function', () => {
   it('uses a dash when there is no summary', () => {
     expect.hasAssertions();
     const label = phaseLabel();
@@ -19,6 +19,8 @@ describe('phase labels', () => {
 
   it('names a known phase and step in words', () => {
     expect.hasAssertions();
+    // TODO(wrong): `chooseCard` is not a step of the rules package (it is
+    // `chooseCards`), so this case checks a table entry that no state reaches.
     const summary: PhaseSummary = {
       kind: 'phase',
       phase: 'playCards',

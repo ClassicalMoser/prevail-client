@@ -1,6 +1,6 @@
 import { initiativeLabel } from './initiativeLabel';
 
-describe('initiative label', () => {
+describe('initiativeLabel function', () => {
   it('names white when white holds the round', () => {
     expect.hasAssertions();
     const label = initiativeLabel('white');

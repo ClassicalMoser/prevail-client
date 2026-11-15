@@ -2,7 +2,7 @@ import { whiteMiniStarterArmy } from '@classicalmoser/prevail-rules/sampleValues
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 import { armyRowActionNames } from './armyRowActionNames';
 
-describe('army row action names', () => {
+describe('armyRowActionNames function', () => {
   it('names Edit and Archive after the army', () => {
     expect.hasAssertions();
     const army: Army = { ...whiteMiniStarterArmy, name: 'Iron Legion' };

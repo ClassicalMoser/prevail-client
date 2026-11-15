@@ -1,7 +1,7 @@
 import { unitMarkTemplate } from './unitMarkTemplate';
 
 /** Ink follows the side. Name lines stay one until names can be told apart. */
-describe('unit mark template', () => {
+describe('unitMarkTemplate function', () => {
   it('prints a white one-line token for white', () => {
     expect.hasAssertions();
     const template = unitMarkTemplate('white');

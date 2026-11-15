@@ -1,6 +1,6 @@
 import { gameModeLabel } from './gameModeLabel';
 
-describe('game mode labels', () => {
+describe('gameModeLabel function', () => {
   it('names a known mode without the raw key alone', () => {
     expect.hasAssertions();
     const label = gameModeLabel('mini');

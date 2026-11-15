@@ -2,7 +2,7 @@ import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import { recoverUnitCardDraft } from './recoverUnitCardDraft';
 
 /** A stored unit the current schema rejects still opens as a draft. */
-describe('recover unit card draft', () => {
+describe('recoverUnitCardDraft function', () => {
   it('keeps a card that already matches the schema', () => {
     expect.hasAssertions();
     const stored = tempUnits[0];

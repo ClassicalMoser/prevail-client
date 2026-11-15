@@ -2,7 +2,7 @@ import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 
 import { unitFacingLabel } from './unitFacingLabel';
 
-describe('unit facing labels', () => {
+describe('unitFacingLabel function', () => {
   it('names a compound facing without the camelCase key', () => {
     expect.hasAssertions();
     const facing: UnitFacing = 'northEast';

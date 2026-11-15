@@ -27,7 +27,7 @@ const unitNamed = (name: string, cost: number, limit: number): UnitType => {
   return unit;
 };
 
-describe('army card action', () => {
+describe('armyCardAction function', () => {
   it('starts a missing unit at zero and allows the first copy while a slot is open', () => {
     expect.hasAssertions();
     const unit = unitNamed('Hastati', 8, 2);

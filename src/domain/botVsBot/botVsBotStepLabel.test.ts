@@ -1,7 +1,7 @@
 import { botVsBotStepLabel } from './botVsBotStepLabel';
 
 /** The step control's sentence. The board itself comes from the folded events. */
-describe('bot-vs-bot step label', () => {
+describe('botVsBotStepLabel function', () => {
   it('names the opening position and each step status', () => {
     expect.hasAssertions();
 

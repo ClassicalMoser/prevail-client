@@ -12,7 +12,7 @@ import {
   maxCopiesForUnit,
 } from './armyEditLimits';
 
-describe('army edit limits', () => {
+describe('armyEditLimits functions', () => {
   it('reports the max copies from the unit type limit', () => {
     expect.hasAssertions();
     const unit = tempUnits[0];

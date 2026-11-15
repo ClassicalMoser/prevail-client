@@ -2,7 +2,7 @@ import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 
 import { formatPressureChip } from './formatPressureChip';
 
-describe('pressure chip', () => {
+describe('formatPressureChip function', () => {
   it('names lost commanders by side word, not the raw key alone', () => {
     expect.hasAssertions();
     const sides: PlayerSide[] = ['white'];

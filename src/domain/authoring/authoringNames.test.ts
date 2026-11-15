@@ -5,7 +5,7 @@ import {
 } from './authoringNames';
 
 /** An author reads unit cards and modifiers by name, never by id or key. */
-describe('authoring names', () => {
+describe('unitTypeChoices, removeChoiceName and modifierName functions', () => {
   it('offers unit cards by name in alphabetical order, keeping the id as the value', () => {
     expect.hasAssertions();
     const choices = unitTypeChoices([

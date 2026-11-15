@@ -1,10 +1,12 @@
 import { canStepBotVsBot } from './canStepBotVsBot';
 
 /** The step button's gate. Copy for each status lives in `botVsBotStepLabel`. */
-describe('whether a bot-vs-bot watch can step', () => {
+describe('canStepBotVsBot function', () => {
   it('allows the opening position and a played step, and refuses the rest', () => {
     expect.hasAssertions();
 
+    // Each case below turns off exactly one of the gate's four conditions
+    // (or none, for the two that must pass) and leaves the rest allowing.
     const open = canStepBotVsBot({
       hasGame: true,
       pending: false,
