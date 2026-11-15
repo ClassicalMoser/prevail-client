@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { boundaries } from './boundaries.ts';
 import oxfmt from './oxfmt.config.ts';
 import oxlint from './oxlint.config.ts';
 import tailwindcss from '@tailwindcss/vite';
@@ -7,6 +8,14 @@ import solid from 'vite-plugin-solid';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const linkedPrevailRules = path.join(repoRoot, 'prevail-rules');
+
+/** Each boundary's alias names its directory, so the layer table is the one list of them. */
+const srcAliases = Object.fromEntries(
+  boundaries.map(({ alias, dir }) => [
+    alias,
+    path.resolve(import.meta.dirname, 'src', dir),
+  ]),
+);
 
 export default defineConfig({
   plugins: [solid(), tailwindcss()],
@@ -31,34 +40,6 @@ export default defineConfig({
     extends: [oxlint],
   },
   resolve: {
-    alias: {
-      '@assets': path.resolve(import.meta.dirname, 'src/assets/'),
-      '@application': path.resolve(import.meta.dirname, 'src/application/'),
-      '@ports': path.resolve(import.meta.dirname, 'src/ports/'),
-      '@utils': path.resolve(import.meta.dirname, 'src/domain/utils/'),
-      '@gameState': path.resolve(import.meta.dirname, 'src/domain/gameState/'),
-      '@authoring': path.resolve(import.meta.dirname, 'src/domain/authoring/'),
-      '@cards': path.resolve(import.meta.dirname, 'src/domain/cards/'),
-      '@botVsBot': path.resolve(import.meta.dirname, 'src/domain/botVsBot/'),
-      '@stateViews': path.resolve(
-        import.meta.dirname,
-        'src/domain/stateViews/',
-      ),
-      '@selection': path.resolve(import.meta.dirname, 'src/domain/selection/'),
-      '@board': path.resolve(import.meta.dirname, 'src/domain/board/'),
-      '@hints': path.resolve(import.meta.dirname, 'src/domain/hints/'),
-      '@labels': path.resolve(import.meta.dirname, 'src/domain/labels/'),
-      '@interface': path.resolve(import.meta.dirname, 'src/interface/'),
-      '@testing': path.resolve(import.meta.dirname, 'src/testing/'),
-      '@composition': path.resolve(import.meta.dirname, 'src/composition/'),
-      '@infrastructure': path.resolve(
-        import.meta.dirname,
-        'src/infrastructure/',
-      ),
-      '@infrastructure/*': path.resolve(
-        import.meta.dirname,
-        'src/infrastructure/*',
-      ),
-    },
+    alias: srcAliases,
   },
 });
