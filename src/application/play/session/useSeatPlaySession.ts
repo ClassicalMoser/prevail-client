@@ -38,26 +38,54 @@ import { createSeatSubmission } from './createSeatSubmission';
 import { createTableStream } from './createTableStream';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
 
+/**
+ * What the play page reads and calls for one seat: the accessors that draw the
+ * table, plus the intents the page fires. Built only by `useSeatPlaySession`.
+ */
 type UseSeatPlaySessionResult = {
+  /** The socket's state, for the header. */
   connectionStatus: Accessor<GameSeatConnectionStatus>;
+  /**
+   * Why the server refused the player's last choice; `undefined` when there is
+   * no notice.
+   */
   choiceRejectedMessage: Accessor<string | undefined>;
   /** A server fault: the stream sent something this client cannot read. */
   streamFaultMessage: Accessor<string | undefined>;
+  /** A choice is in flight. */
   choicePending: Accessor<boolean>;
+  /** The last choice may be sent again. */
   canRetry: Accessor<boolean>;
+  /** The draft holds a pick Undo can take back. */
   canUndo: Accessor<boolean>;
+  /** The rail for the choice owed; `undefined` when none is. */
   choicePresentation: Accessor<PlayChoicePresentation | undefined>;
+  /** Every board cell as drawn, with this seat's highlights. */
   boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
+  /** The setup strip's unit-type groups. */
   setupUnitGroups: Accessor<PlaySetupUnitGroup[]>;
+  /** Whether deployment is on, so the strip is shown. */
   showSetupStrip: Accessor<boolean>;
+  /** This seat's hand, lit for what the choice owed may pick. */
   handCards: Accessor<PlayHandCardView[]>;
+  /** The commands each side may still issue (§4.3.3). */
   remainingCommandsView: Accessor<PlayRemainingCommandsView>;
+  /** What the seat is waiting for; `undefined` when it is not waiting. */
   waitHint: Accessor<string | undefined>;
+  /**
+   * The chip for what the battle has cost so far: units routed (§9.3) and
+   * commanders defeated (§4.2.8); `undefined` when nothing is lost.
+   */
   pressure: Accessor<string | undefined>;
+  /** The two cards in play this round (§4.1.2). */
   playCardSlots: Accessor<PlayCardSlotsView>;
+  /** The commands issued this round and where they stand (§4.3). */
   issuedCommands: Accessor<IssuedCommandView[]>;
+  /** How many cards sit in each place (§10.1), for each side. */
   cardEconomy: Accessor<CardEconomyView>;
+  /** The melee being resolved, for its rail; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
+  /** The staged draft. */
   selection: Accessor<SeatSelection>;
   /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
   cardFlights: Accessor<CardFlight[]>;
@@ -67,6 +95,7 @@ type UseSeatPlaySessionResult = {
   onMovePlaybackDone: () => void;
   /** Inspect a unit's move range without selecting it. */
   onMovePreview: (coordinate: string) => void;
+  /** The pointer left the unit; its range is no longer shown. */
   onMovePreviewEnd: () => void;
 } & PlayViewIntents;
 
@@ -80,10 +109,13 @@ function useSeatPlaySession(
   gameId: Accessor<string>,
   side: Accessor<PlayerSide>,
 ): UseSeatPlaySessionResult {
+  // Ports come from context once, here, and are closed over below.
   const core = useCore();
   const gameSeat = useGameSeat();
   const auth = useAuth();
 
+  // The two core-store writers a snapshot or fold may use; the seat holds no
+  // other way into the game state.
   const ingestPorts = {
     setSubscribedGame: core.setSubscribedGame,
     ingest: core.ingestGameState,
@@ -93,6 +125,10 @@ function useSeatPlaySession(
   const stream = createTableStream();
   // The choice in flight. Its three parts change together, through named transitions.
   const submission = createSeatSubmission();
+  // Signals this hook owns, each living as long as the seat's page. The staged
+  // draft is written by the click handlers and by `bindSeatSelection`; the
+  // preview cell by the page's hover; the send function by the socket session.
+  // Nothing else may write them. The game state is the core store's, not ours.
   const [selection, setSelection] = createSignal<SeatSelection>(
     resetStagedSelection(),
   );
@@ -107,6 +143,7 @@ function useSeatPlaySession(
   const [gameMode] = createSignal<GameModeName>('mini');
 
   // Legal options come from the rules snapshot for this side. The hook does not compute them.
+  // TODO(composition): `core.game.state()` is the store's proxy and goes to the rules as it is, though DESIGN asks for one unwrap where a value leaves the store. See the TODO(composition) on `legalDestinationsForUnit`.
   const legalOptions = createMemo(() =>
     legalOptionsForSeat(core.game.state(), side()),
   );
@@ -134,6 +171,8 @@ function useSeatPlaySession(
     setSendChoice,
   });
 
+  // The one way a choice leaves the seat; it reads the send function at the
+  // moment of sending.
   const submit = (choice: PlayerChoiceEvent): void => {
     submitPlayerChoice({ submission, sendChoice }, choice);
   };
@@ -169,13 +208,21 @@ function useSeatPlaySession(
   // List buttons carry an id. The event they submit stays on the internal item.
   const onChoiceItem = (id: string): void => {
     const item = view.choiceItemsInternal().find((entry) => entry.id === id);
+
+    // A fair absence: a button's id can outlive its list for one render when
+    // the choice changes, and the click is then simply stale.
     if (item !== undefined) {
       actions.onChoiceItem(item);
     }
   };
 
   const onSelectSetupUnitType = (typeId: string): void => {
+    // The strip names a unit type; the next unplaced unit of that type is the
+    // one picked.
     const pick = view.setupUnitPicks().get(typeId);
+
+    // A fair absence: a type with no unit left to place is a click on a spent
+    // group.
     if (pick !== undefined) {
       actions.onSelectSetupUnit(pick);
     }
@@ -184,12 +231,16 @@ function useSeatPlaySession(
   // A rail category button names its kind by id; the options hold the support.
   const onSelectSupportCategory = (id: string): void => {
     const options = legalOptions();
+
+    // Category buttons exist only under an assignment choice, so a click under
+    // any other is stale.
     if (options?.choiceType !== 'assignUnitSupport') {
       return;
     }
     const category = options.assignUnitSupport.categories.find(
       (entry) => supportKind(entry.unitSupport) === id,
     );
+    // The category must be one the rules listed.
     if (category !== undefined) {
       actions.onSelectAssignUnitSupportCard({
         unitSupport: category.unitSupport,
@@ -197,6 +248,8 @@ function useSeatPlaySession(
     }
   };
 
+  // A hand click means a different thing under each choice, so it is routed by
+  // the choice owed.
   const onHandCardActivate = (cardId: string): void => {
     activateHandCard({
       cardId,
@@ -209,6 +262,7 @@ function useSeatPlaySession(
     });
   };
 
+  // The page reads accessors and calls intents; no setter leaves this hook.
   return {
     connectionStatus: stream.status,
     choiceRejectedMessage: view.choiceRejectedMessage,

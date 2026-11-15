@@ -38,6 +38,9 @@ interface TableStream {
 
 /** Build a table's stream view, connecting, with nothing to show yet. */
 function createTableStream(): TableStream {
+  // Four signals for what the table shows about its socket. They are created
+  // once per table and live as long as its page; only the named transitions
+  // below write them, and the socket session is their sole caller.
   const [status, setStatus] =
     createSignal<GameSeatConnectionStatus>('connecting');
   const [fault, setFault] = createSignal<string | undefined>();
@@ -52,29 +55,41 @@ function createTableStream(): TableStream {
     movePlayback,
     cardFlights,
     connecting: () => {
+      // A new game: the old game's fault and replay must not show on the new
+      // board.
       setStatus('connecting');
       setFault(undefined);
       setMovePlayback(undefined);
     },
     statusChanged: (next) => {
+      // The header's connection word follows the socket.
       setStatus(next);
     },
     faulted: (reason) => {
+      // The player is told the server sent something unreadable; it is not a
+      // rejection of their choice.
       setFault(reason);
     },
     recovered: () => {
+      // A readable snapshot arrived, so the notice goes.
       setFault(undefined);
     },
     replay: (playback) => {
+      // The board slides the unit along its path instead of jumping it;
+      // `undefined` cuts a replay short.
       setMovePlayback(playback);
     },
     fly: (flights) => {
+      // Each event sets a fresh list, so the page animates only the cards that
+      // event moved.
       setCardFlights(flights);
     },
     playbackDone: () => {
+      // The board finished the replay, so the unit's resting cell shows again.
       setMovePlayback(undefined);
     },
   };
+  // The socket session reports through these; the page reads the accessors.
   return stream;
 }
 

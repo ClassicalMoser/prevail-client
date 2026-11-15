@@ -41,6 +41,10 @@ interface SeatSubmission {
 
 /** Build the seat's submission state, empty: nothing sent, nothing rejected. */
 function createSeatSubmission(): SeatSubmission {
+  // Three signals, one owner. They are created once per `useSeatPlaySession`
+  // and live as long as the seat's page; `reset` (a new game, or a choice that
+  // has passed) is the only thing that empties them. No setter leaves this
+  // function.
   const [pending, setPending] = createSignal(false);
   const [rejection, setRejection] = createSignal<
     FailValidationResult | undefined
@@ -49,39 +53,55 @@ function createSeatSubmission(): SeatSubmission {
     PlayerChoiceEvent | undefined
   >();
 
+  // The accessors read; the transitions below are the only writers.
   const submission: SeatSubmission = {
     pending,
     rejection,
     lastAttempt,
     sent: (choice) => {
+      // The seat now waits on the server, and an old rejection no longer
+      // applies to what is on the wire.
       setLastAttempt(choice);
       setRejection(undefined);
       setPending(true);
     },
     refused: (choice, errorReason) => {
+      // Nothing is on the wire, so the seat does not wait; the player is told
+      // why and may retry.
       setLastAttempt(choice);
       setPending(false);
       setRejection({ result: false, errorReason });
     },
     rejected: (next) => {
+      // The draft stays untouched so the player can fix it; only the notice is
+      // set.
       setRejection(next);
     },
     release: () => {
+      // The seat may act again, but the rejection and last attempt stay for
+      // Retry.
       setPending(false);
     },
     clearRejection: () => {
+      // A readable snapshot arrived, so a notice shown before it is out of
+      // date.
       setRejection(undefined);
     },
     dismiss: () => {
+      // The player is done with the notice; the last attempt stays for Retry.
       setPending(false);
       setRejection(undefined);
     },
     reset: () => {
+      // The attempt belongs to a game or choice that has passed, so it cannot
+      // be retried.
       setPending(false);
       setRejection(undefined);
       setLastAttempt(undefined);
     },
   };
+  // The seat reads the accessors and calls the transitions; it never holds a
+  // setter.
   return submission;
 }
 

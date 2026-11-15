@@ -20,8 +20,14 @@ type StreamEvent =
  * it moved a unit or a commander, and the cards it sends flying.
  */
 interface FoldedStreamEvent {
+  /** The state after the event. */
   next: GameState;
+  /**
+   * The move to slide on the board, when the event was a unit or commander
+   * move.
+   */
   playback: MovePlayback | undefined;
+  /** The cards the event sends flying; empty when it moves none. */
   flights: CardFlight[];
 }
 
@@ -39,6 +45,7 @@ function foldStreamEvent(
   event: StreamEvent,
 ): FoldedStreamEvent {
   // Rules must see a plain tree — store proxies break apply/fold.
+  // TODO(composition): `plainGameState` unwraps here, but `current` is passed on as it is to `movePlaybackFromChoice` below, so the store's proxy still reaches code that reads the rules. See the TODO(composition) on `legalDestinationsForUnit`. Settle by one unwrap where the state leaves the store.
   const next = applyEvent(event, plainGameState(current));
   // The replay is read from the state before the move and started once the
   // move is folded in, so the board can hide the unit's resting cell the
@@ -50,6 +57,9 @@ function foldStreamEvent(
   // Flights read where cards sit now, so they go out before the fold lands.
   const flights = cardFlightsFromEvent(event);
   const folded: FoldedStreamEvent = { next, playback, flights };
+
+  // The new state to show, with the motion that tells the player how the game
+  // got there.
   return folded;
 }
 

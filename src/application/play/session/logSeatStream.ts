@@ -10,17 +10,21 @@ import type { GameSeatOutbound } from '@ports';
  */
 const STREAM_LOG_ON = import.meta.env.DEV && import.meta.env.MODE !== 'test';
 
+/** The phase and step a state is in, in a short string for a log line. */
 function phaseStepLabel(state: GameState | undefined): string {
+  // No state yet, so the log says so rather than naming a phase.
   if (state === undefined) {
     return '(no state)';
   }
   const phaseState = state.currentRoundState.currentPhaseState;
+  // The round has not entered a phase (§4.1 not yet begun).
   if (phaseState === 'none') {
     return 'pre-phase';
   }
   return `${phaseState.phase}/${phaseState.step}`;
 }
 
+/** A short name for an event or a choice, for a log line. */
 function eventHead(payload: unknown): string {
   if (payload === null || typeof payload !== 'object') {
     return typeof payload;
@@ -34,6 +38,7 @@ function eventHead(payload: unknown): string {
     typeof choiceType === 'string' ? choiceType : undefined,
     typeof effectType === 'string' ? effectType : undefined,
   ].filter((part): part is string => part !== undefined);
+  // The name from the fields it had, or a bare 'event'.
   return parts.length > 0 ? parts.join(' ') : 'event';
 }
 
@@ -85,6 +90,7 @@ function logSeatStreamInbound(
   }
 }
 
+/** Dev aid: print a choice the seat sends. */
 function logSeatStreamOutbound(choice: unknown): void {
   if (!STREAM_LOG_ON) {
     return;
@@ -92,6 +98,7 @@ function logSeatStreamOutbound(choice: unknown): void {
   console.log('[seat stream] → playerChoice', eventHead(choice), choice);
 }
 
+/** Dev aid: print that the seat asked for a fresh snapshot. */
 function logSeatStreamSnapshotRequest(): void {
   if (!STREAM_LOG_ON) {
     return;
