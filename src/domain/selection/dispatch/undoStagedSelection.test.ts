@@ -1,10 +1,13 @@
 import { handleCellClick } from './handleCellClick';
 import { selectionForOptions } from './selectionForOptions';
 import { undoStagedSelection } from './undoStagedSelection';
+import { supportFilledScenario } from '../testing/supportDrafts';
 import {
   issueCommandScenario,
   moveUnitScenario,
   performRangedAttackScenario,
+  routDiscardCardIds,
+  routDiscardScenario,
   setupScenario,
 } from '../testing/seatScenarios';
 import { allUnitsPlacedScenario } from '../testing/setupDrafts';
@@ -97,5 +100,39 @@ describe('undoStagedSelection function', () => {
     );
 
     expect(result).toStrictEqual({ kind: 'moveUnit', bringCommander: false });
+  }, 1000);
+
+  it('takes back the unit most recently given a place of support', () => {
+    expect.hasAssertions();
+    const { state, options, selection } = supportFilledScenario();
+
+    const result = undoStagedSelection(selection, options, state);
+
+    // The unit on E-6 was given its place last, so it loses it; E-5 keeps its.
+    expect(result).toMatchObject({
+      kind: 'assignUnitSupport',
+      assignments: [
+        {
+          unitSupport: { supportType: 'generic', count: 2 },
+          units: [{ instanceNumber: 1 }],
+        },
+      ],
+    });
+  }, 1000);
+
+  it('takes back every card picked for a rout at once', () => {
+    expect.hasAssertions();
+    const { state, options } = routDiscardScenario();
+
+    const result = undoStagedSelection(
+      {
+        kind: 'routDiscard',
+        selectedCardIds: [routDiscardCardIds(options).first],
+      },
+      options,
+      state,
+    );
+
+    expect(result).toStrictEqual({ kind: 'routDiscard', selectedCardIds: [] });
   }, 1000);
 });

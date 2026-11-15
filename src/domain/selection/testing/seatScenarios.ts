@@ -4,6 +4,7 @@ import {
   getLegalPlayerChoiceOptions,
   getSingleUnitWithPlacementAtCoordinate,
   updateBoardState,
+  updatePhaseState,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   AuthoritativeGameState,
@@ -14,7 +15,9 @@ import type {
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import {
   applyEffectsUntilChoice,
+  createCleanupPhaseState,
   createPlayableGame,
+  createRallyResolutionState,
   createTestCard,
   createTestUnit,
   readyToAimShot,
@@ -386,6 +389,51 @@ function chooseRetreatOptionScenario(): Scenario<'chooseRetreatOption'> {
   return { state: owed.state, options: owed.options };
 }
 
+/**
+ * White has rallied and owes the unit support its hand pays for (§10.4): two
+ * cards of one generic support each, for three white units on E-5, E-6 and
+ * E-7, so one unit must go without.
+ */
+function assignUnitSupportScenario(): Scenario<'assignUnitSupport'> {
+  const game = createPlayableGame(
+    [
+      { coord: 'E-5', facing: 'south', player: 'white' },
+      { coord: 'E-6', facing: 'south', player: 'white' },
+      { coord: 'E-7', facing: 'south', player: 'white' },
+      { coord: 'A-1', facing: 'north', player: 'black' },
+    ],
+    {
+      initiative: 'white',
+      hands: {
+        white: [
+          createTestCard({ unitSupport: { supportType: 'generic', count: 1 } }),
+          createTestCard({ unitSupport: { supportType: 'generic', count: 1 } }),
+        ],
+      },
+    },
+  );
+  // Cleanup, the first player's rally resolved and its support still pending.
+  const rallied = updatePhaseState(
+    game,
+    createCleanupPhaseState({
+      firstPlayerRallyResolutionState: createRallyResolutionState({
+        completed: false,
+        playerRallied: true,
+        rallyResolved: true,
+        unitsLostSupport: 'pending',
+      }),
+      step: 'firstPlayerResolveRally',
+    }),
+  );
+  const owed = owedOptions(rallied);
+  if (owed.options.choiceType !== 'assignUnitSupport') {
+    throw new Error(
+      `Expected assignUnitSupport, got ${owed.options.choiceType}`,
+    );
+  }
+  return { state: owed.state, options: owed.options };
+}
+
 /** The first two cards white may discard for the rout, as the rules listed them. */
 function routDiscardCardIds(
   options: Extract<
@@ -448,6 +496,7 @@ function performRangedAttackScenario(): Scenario<'performRangedAttack'> {
 }
 
 export {
+  assignUnitSupportScenario,
   chooseCardScenario,
   chooseMovingUnitScenario,
   chooseRetreatOptionScenario,
