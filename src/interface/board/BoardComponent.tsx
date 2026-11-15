@@ -165,6 +165,7 @@ function BoardComponent(props: {
               class={boardGridClass}
               style={{ 'background-image': `url(${singleTile})` }}
               role="grid"
+              aria-readonly={props.onCellClick === undefined}
               aria-labelledby="board-heading"
               ref={(element) => {
                 gridElement = element;

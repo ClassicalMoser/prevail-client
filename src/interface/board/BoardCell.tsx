@@ -1,5 +1,5 @@
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { BoardCellBody } from './BoardCellBody';
 import { boardCellClass } from './boardCellClass';
@@ -7,8 +7,11 @@ import type { BoardCellViewProps, BoardUnitViewProps } from './types';
 
 /**
  * One grid cell, a `gridcell` of the board's grid. A facing picker is a div,
- * because the arrows are buttons and a button cannot contain buttons. Every
- * other cell is a button inside its gridcell. Either way the focusable element
+ * because the arrows are buttons and a button cannot contain buttons. A cell on
+ * a board that is only watched (no `onCellClick`) is a div too, because it has
+ * nothing to do: it is a named, focusable gridcell that arrow keys reach, as
+ * a read-only grid is in the WAI-ARIA pattern, and not a button that does
+ * nothing. Every other cell is a button inside its gridcell. Either way the focusable element
  * carries `data-cell`, and only the cell the board names as its tab stop is
  * tabbable (a roving tabindex); the board's arrow keys move between cells.
  * The accessible name is the string the projection already built.
@@ -16,7 +19,6 @@ import type { BoardCellViewProps, BoardUnitViewProps } from './types';
 // The player sees one square of the board and clicks it to choose a cell, a
 // destination or a unit. Mounted by `BoardComponent`, once per coordinate; it
 // reads its own cell from `cells()` so a change repaints one cell.
-// TODO(wrong): a `<button>` is rendered even when `onCellClick` is absent (the tutorial, a bot-vs-bot watch, a finished game), so watch-only boards offer controls that do nothing.
 function BoardCell(props: {
   /** The cell's address as the board keys it, such as `C-4`. */
   coordinate: string;
@@ -45,8 +47,17 @@ function BoardCell(props: {
     // The cell's painted view, or nothing before the first projection.
     return view;
   };
+  // A cell is a plain, named gridcell when it holds the facing arrows or when
+  // the board is only watched; otherwise it is a button.
+  const plain = createMemo((): boolean => {
+    const isPlain =
+      cellView()?.facingPicker === true || props.onCellClick === undefined;
+
+    // True when the cell is a div, false when it is a button.
+    return isPlain;
+  });
   const cellClass = (): string => {
-    const cell = boardCellClass(cellView());
+    const cell = boardCellClass(cellView(), !plain());
 
     // The classes for the tile, the wash and the frame.
     return cell;
@@ -84,7 +95,7 @@ function BoardCell(props: {
 
   return (
     <Show
-      when={cellView()?.facingPicker === true}
+      when={plain()}
       fallback={
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `td` would not take `display: contents` inside a div grid
         <div role="gridcell" class="contents">
@@ -114,7 +125,8 @@ function BoardCell(props: {
         </div>
       }
     >
-      {/* Nested facing buttons cannot live inside a <button>. */}
+      {/* Facing buttons cannot live inside a <button>, and a watched cell */}
+      {/* has no action to give one. */}
       <div
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `td` would not take `display: contents` inside a div grid
         role="gridcell"
@@ -126,6 +138,8 @@ function BoardCell(props: {
           enterCell(event.currentTarget);
         }}
         onMouseLeave={leaveCell}
+        onFocus={() => props.onMovePreview?.(props.coordinate)}
+        onBlur={() => props.onMovePreviewEnd?.()}
       >
         <BoardCellBody
           cell={props.coordinate}

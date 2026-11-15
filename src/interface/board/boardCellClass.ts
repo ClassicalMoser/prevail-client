@@ -54,9 +54,13 @@ function cellHighlightClass(
 /**
  * Cell chrome: the tile image fills the button, and the wash sits on top.
  * A facing picker overflows so the arrows are visible, and a legal wash
- * drops its shadow so it does not fight the arrows.
+ * drops its shadow so it does not fight the arrows. Only a cell the player can
+ * act on gets the pointing hand.
  */
-function boardCellClass(view: BoardCellViewProps | undefined): string {
+function boardCellClass(
+  view: BoardCellViewProps | undefined,
+  actionable: boolean,
+): string {
   // While a facing is chosen the arrows overflow the cell, so it must not clip.
   const facing = view?.facingPicker === true;
   const wash = cellHighlightClass(view?.highlight);
@@ -65,7 +69,8 @@ function boardCellClass(view: BoardCellViewProps | undefined): string {
   // The legal stroke would fight the arrows, so it is dropped under them.
   const soften =
     facing && view?.highlight === 'legal' ? 'after:shadow-none' : '';
-  const cellClass = `relative m-0 box-border min-w-0 cursor-pointer border-0 bg-transparent p-0 [&_img:first-child]:block [&_img:first-child]:h-full [&_img:first-child]:w-full [&_img:first-child]:object-cover ${frame} ${wash} ${soften}`;
+  const pointer = actionable ? 'cursor-pointer' : '';
+  const cellClass = `relative m-0 box-border min-w-0 ${pointer} border-0 bg-transparent p-0 [&_img:first-child]:block [&_img:first-child]:h-full [&_img:first-child]:w-full [&_img:first-child]:object-cover ${frame} ${wash} ${soften}`;
 
   // The caller gets the whole class string for the cell.
   return cellClass;
