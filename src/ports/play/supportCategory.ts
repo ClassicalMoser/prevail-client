@@ -7,6 +7,8 @@ interface PlaySupportCategory {
   id: string;
   /** What the category covers, with its budget: "Formation ×4". */
   label: string;
+  /** The finished button text, label and fill: "Formation ×4 · 1 of 2". */
+  text: string;
   /** Places already given to a unit. */
   filled: number;
   /** Places the hand adds up to for this kind. */

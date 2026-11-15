@@ -2,6 +2,7 @@ import {
   connectionStatusLabel,
   gameOutcomeHeadline,
   playerSideLabel,
+  roundPhaseLabel,
 } from '@application';
 import type { GameOutcome, UseSeatPlaySessionResult } from '@application';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
@@ -22,7 +23,6 @@ import type { Accessor, JSX } from 'solid-js';
 // The player reads which round and phase it is, which side they hold, whether
 // the socket is up, what the battle has cost them, and whether the game is
 // over; they can leave. Mounted by `PlayPage`.
-// TODO(composition): `R{round} · {phase}` is assembled here from two accessors, where UI.md says the interface renders the string it is given; application should supply the line.
 // TODO(composition): the Leave game link is repeated in `BotVsBotHeader`, and is a bare icon, neither a plate nor a stud (MATERIALS.md Controls: every button is a metal plate).
 // TODO(wrong): `focus-visible:outline-foreground` on the Leave link is dead: the global focus ring wins and a control does not choose its own focus colour (MATERIALS.md Light and edges).
 export function PlayHeader(props: {
@@ -42,6 +42,9 @@ export function PlayHeader(props: {
   // The winner's headline appears only once the game has an outcome.
   const outcomeLabel = (): string | undefined =>
     gameOutcomeHeadline(props.outcome());
+  // The round and phase as one pronounceable line, "Round 3, Issue commands".
+  const roundPhase = (): string | undefined =>
+    roundPhaseLabel(props.roundNumber(), props.phaseLabel());
   return (
     <header class="bar flex shrink-0 flex-col text-sm">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
@@ -53,7 +56,7 @@ export function PlayHeader(props: {
             // phase for a pointer.
             title={props.phaseLabel()}
           >
-            R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
+            {roundPhase()}
           </span>
         </Show>
         <span class="shrink-0 text-[0.65rem] whitespace-nowrap text-muted-foreground">

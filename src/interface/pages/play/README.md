@@ -13,6 +13,7 @@ Start a game
 
 Sit at a table
 
+- `focusIfLost` — returns focus to a named place when an action took the focused control away
 - `PlayPage` — header, the board, hands, piles, and the action bar for one seat
 - `PlayHeader` — connection status, round, phase, outcome
 - `PlayActionBar` — the choice controls, the stream fault, and the rejection with Retry

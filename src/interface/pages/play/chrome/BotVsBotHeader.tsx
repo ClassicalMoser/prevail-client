@@ -1,4 +1,8 @@
-import { gameOutcomeDetail, gameOutcomeHeadline } from '@application';
+import {
+  gameOutcomeDetail,
+  gameOutcomeHeadline,
+  roundPhaseLabel,
+} from '@application';
 import type { GameOutcome } from '@application';
 import { Button } from '@interface/components';
 import { Link } from '@tanstack/solid-router';
@@ -17,7 +21,6 @@ import type { Accessor, JSX } from 'solid-js';
  */
 // The watcher reads the round, phase and last step's result, may press Step,
 // and may leave. Mounted by `BotVsBotPage`.
-// TODO(composition): `R{round} · {phase}` is assembled here, as in `PlayHeader`, where UI.md says the interface renders the string it is given.
 // TODO(composition): the Leave game link is the same as in `PlayHeader` and is a bare icon, neither a plate nor a stud (MATERIALS.md Controls).
 // TODO(wrong): `focus-visible:outline-foreground` on the Leave link is dead: the global focus ring wins (MATERIALS.md Light and edges).
 export function BotVsBotHeader(props: {
@@ -46,6 +49,10 @@ export function BotVsBotHeader(props: {
   const outcomeDetail = (): string | undefined =>
     gameOutcomeDetail(props.outcome());
 
+  // The round and phase as one pronounceable line, "Round 3, Issue commands".
+  const roundPhase = (): string | undefined =>
+    roundPhaseLabel(props.roundNumber(), props.phaseLabel());
+
   return (
     <header class="bar flex shrink-0 flex-col text-sm">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
@@ -55,8 +62,8 @@ export function BotVsBotHeader(props: {
         <p class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           <Show when={props.hasGame()}>
             <span class="heading tracking-wide text-foreground">
-              R{props.roundNumber() ?? '—'} · {props.phaseLabel()}
-              {' · '}
+              {roundPhase()}
+              {'. '}
             </span>
           </Show>
           {props.stepLabel()}

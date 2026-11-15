@@ -16,6 +16,7 @@ This layer imports `@utils`, `@gameState`, `@stateViews`, and `@selection`. It w
 - Rout — `routDiscardHint`
 - Support — `assignUnitSupportHint`
 - Standing instruction — `choiceInstruction`
+- The live region — `tableAnnouncement` (with `seatTurnLine`, `rejectionNotice`, `roundPhaseLabel`, `endSentence`)
 
 ## Conventions
 

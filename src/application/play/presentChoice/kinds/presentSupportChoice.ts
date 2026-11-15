@@ -1,6 +1,6 @@
 import type { PlayChoicePresentation, PlaySupportCategory } from '@ports';
 import { assignUnitSupportHint } from '@hints';
-import { supportCategoryLabel } from '@labels';
+import { supportCategoryLabel, supportCategoryText } from '@labels';
 import { supportKind } from '@selection';
 import { textOrEmpty } from '../fill/textOrEmpty';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
@@ -37,11 +37,15 @@ function presentSupportChoice(
             staged?.assignments.find(
               (assignment) => supportKind(assignment.unitSupport) === id,
             )?.units.length ?? 0;
+          const label = supportCategoryLabel(category);
+          const places = category.unitSupport.count;
           const entry: PlaySupportCategory = {
             id,
-            label: supportCategoryLabel(category),
+            label,
+            // The rail renders this string; it does not build one.
+            text: supportCategoryText(label, filled, places),
             filled,
-            places: category.unitSupport.count,
+            places,
             active: id === activeKind,
           };
           return entry;

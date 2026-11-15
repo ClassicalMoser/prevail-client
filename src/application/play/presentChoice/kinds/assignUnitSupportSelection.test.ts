@@ -304,6 +304,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
         id: 'generic',
         label: 'Any unit ×2',
         places: 2,
+        text: 'Any unit ×2 · 1 of 2',
       },
       {
         active: true,
@@ -311,6 +312,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
         id: `unitType:${velites.id}`,
         label: `${velites.name} ×1`,
         places: 1,
+        text: `${velites.name} ×1 · 0 of 1`,
       },
     ]);
   }, 1000);

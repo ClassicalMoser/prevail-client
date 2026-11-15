@@ -112,8 +112,8 @@ interface SeatPlayViewMemos {
   /** The melee in resolution; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
   /**
-   * The server's reason for refusing the last choice; `undefined` when none is
-   * shown.
+   * The finished notice that the server refused the last choice, with its
+   * reason; `undefined` when none is shown.
    */
   choiceRejectedMessage: Accessor<string | undefined>;
 }

@@ -17,7 +17,6 @@ import type { Accessor, JSX } from 'solid-js';
 // The player sees what is being asked of them, controls for it, Undo and Cancel
 // while a draft is staged, and a refusal with Retry. Mounted by `PlayPage`. The
 // rejection and the stream fault appear as plain text.
-// TODO(composition): the "Rejected: " prefix is built here, where UI.md says the interface renders the string it is given.
 export function PlayActionBar(props: {
   /** The seat session: the choice, the staged draft's undo, the refusals. */
   session: UseSeatPlaySessionResult;
@@ -108,7 +107,7 @@ export function PlayActionBar(props: {
         <Show when={props.session.choiceRejectedMessage()}>
           {(message) => (
             <>
-              <p class="text-destructive text-xs">Rejected: {message()}</p>
+              <p class="text-destructive text-xs">{message()}</p>
               <Button
                 type="button"
                 variant="silver"

@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { formatPressureChip } from '@labels';
-import { waitHint } from '@hints';
+import { rejectionNotice, waitHint } from '@hints';
 import type { CardTableMemo } from './cardTableMemo';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
@@ -18,7 +18,7 @@ interface SeatStatusMemo {
    * lost.
    */
   pressure: Accessor<string | undefined>;
-  /** The server's reason for refusing the last choice. */
+  /** The notice that the server refused the last choice, with its reason. */
   choiceRejectedMessage: Accessor<string | undefined>;
 }
 
@@ -59,10 +59,11 @@ function createSeatStatusMemo(
     if (rejection === undefined) {
       return;
     }
-    const message = rejection.errorReason;
+    const notice = rejectionNotice(rejection.errorReason);
 
-    // The server's own words, so the player knows what to fix.
-    return message;
+    // The finished notice, with the server's own reason, so the player knows
+    // what to fix.
+    return notice;
   });
 
   // The page shows these lines beside the table.

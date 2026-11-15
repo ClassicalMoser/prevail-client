@@ -48,8 +48,8 @@ type UseSeatPlaySessionResult = {
   /** The socket's state, for the header. */
   connectionStatus: Accessor<GameSeatConnectionStatus>;
   /**
-   * Why the server refused the player's last choice; `undefined` when there is
-   * no notice.
+   * The finished notice that the server refused the player's last choice, with
+   * its reason; `undefined` when there is no notice.
    */
   choiceRejectedMessage: Accessor<string | undefined>;
   /**
