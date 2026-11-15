@@ -1,5 +1,4 @@
 import { createFakeEngineStorage } from '@testing';
-import { describe, expect, it } from 'vitest';
 import { createCore } from './bootstrap';
 
 /**
@@ -9,6 +8,8 @@ import { createCore } from './bootstrap';
  */
 describe('createCore function', () => {
   it('starts a tutorial game and holds its state for the page', async () => {
+    expect.hasAssertions();
+
     // A core on fresh storage, as the app mounts it.
     const core = createCore(createFakeEngineStorage());
 
@@ -22,5 +23,5 @@ describe('createCore function', () => {
     // and the board it holds has cells to draw.
     expect(core.game.hasGameState()).toBe(true);
     expect(Object.keys(core.game.boardCells()).length).toBeGreaterThan(0);
-  });
+  }, 1000);
 });
