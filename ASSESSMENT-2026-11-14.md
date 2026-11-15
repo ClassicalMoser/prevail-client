@@ -86,7 +86,7 @@ Carried from 2026-11-11: typography's third face, the home hero's lettering on b
 
 - **specs** — `domain/selection` has 4 specs for 95 modules; `handleCellClick`, `computeHighlights` and the setup, support, resolve, rout and commit phases have none. Interface has 1 for 145. Overall about 29% of modules, against 58% in rules.
 - **commentary** — 45% of top-level functions have no header (rules: 3%). In-body commentary is a few percent. There is no `check:commentary`.
-- **dead** — about nine unused components, eight re-export shims at the interface root, every `*QueryOptions`, three unused test doubles, the old eslint and prettier devDependencies.
+- **dead** — about nine unused components, two unused re-export shims at the interface root (`button.ts`, `card.ts`), every `*QueryOptions`, three unused test doubles, the old eslint and prettier devDependencies.
 - **strictness** — `noUncheckedIndexedAccess` gives 9 errors outside tests, some real (`combatContextFromState`, `BoardMoveToken`).
 - **silentGuards** — beside the `seatPlayActions` guards carried from 2026-11-11, domain has its own: `selectIssueCommand`, `issueCommandLabels`, `commitRefuseEvent`, `undoIssueCommand`, `undoRanged`, `undoSetup`.
 - **staleDocs** — `src/AUDIT.md` cites directories that are gone; TESTING says AUDIT records specs; CONTRIBUTING omits DESIGN's fault and ownership sections; DESIGN's Events section; ARCHITECTURE's status; `ports/README.md` on composition.
