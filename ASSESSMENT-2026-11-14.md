@@ -115,6 +115,14 @@ The standards and the commentary come first, so every later change is made again
 
 refresh, lock, stuck, cardSwitch, refetch, side, rejection, cacheKey, iconCase. Each with a failing spec where one can be written, each in its own commit.
 
+Done 2026-11-14: refresh, rejection (seat), iconCase, cacheKey, refetch (with `armyDraftLoadStep` pulled out and specced), cardSwitch, side.
+
+Open, each needing a decision because it changes what the player can do:
+
+- **lock** — `unlockDraft` releases the seat's lock on every board click, on purpose ("a fresh click is the player's answer"), and that is what lets a double click send twice. Either the board is disabled while a choice is pending (the hand and setup strips already are), or a click releases the lock only when it changes the draft.
+- **stuck** — a closed or failed socket leaves `pending` set and nothing reconnects. Either the session releases `pending` and shows the closed status, or it reconnects and asks for a snapshot.
+- **rejection (bot-vs-bot)** — the same made-up refusal for an unreadable `stepRejected`. Turning it into a stream fault would hide it mid-game, because a watch shows faults only before its first snapshot (twoContainers, phase 3), so it waits for that.
+
 ### 2. Layers and composition
 
 engineCopy, bootstrapAdapters, globalDeps, authFaults, unwrap, logNotHandle, boundaryGaps, coreDead, pureInApplication; then passThrough and byKind together.
