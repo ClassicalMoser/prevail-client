@@ -30,10 +30,10 @@ async function initializeAppDependencies(): Promise<AppDependencies> {
 
   // Server calls take their token from the session when they are made, so a
   // player who signs in later is served with no rebuild.
-  // TODO(wrong): the thunk passes only `permissions`, dropping the `{ refresh }` argument the port takes, so a 401 retry asks for the cached token again instead of a fresh one. Settle by passing `authPort.getAccessToken` through as the getter, which keeps both arguments.
-  const serverPorts = createServerPorts((permissions) =>
-    authPort.getAccessToken(permissions),
-  );
+  // The getter is passed whole, not wrapped, so a 401 retry's `{ refresh }`
+  // reaches the session and asks for a fresh token rather than the one the
+  // server just refused.
+  const serverPorts = createServerPorts(authPort.getAccessToken);
 
   // The local game's storage is in memory and needs no session.
   const engineStorage = createEngineStorage();
