@@ -60,7 +60,6 @@ const clothListClass =
 /** The scrolling list inside a cloth list. */
 const clothListboxClass = 'max-h-72 overflow-y-auto py-1 outline-none';
 
-// TODO(wrong): the highlighted option is shown only by `data-highlighted:bg-weld raised`, and Kobalte moves a virtual focus, so in forced colours (where backgrounds and shadows are replaced) the keyboard highlight is invisible. What would settle it: a system-colour outline on `data-highlighted`.
 /** One option row in a cloth list; the highlighted one is raised weld cloth. */
 const listOptionClass =
   'relative flex items-center gap-2 py-1.5 pr-8 pl-2.5 text-sm outline-none select-none data-disabled:text-muted-foreground data-highlighted:raised data-highlighted:ground-light data-highlighted:texture-fabric-15 data-highlighted:bg-weld';

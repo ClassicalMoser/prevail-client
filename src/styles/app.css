@@ -829,13 +829,54 @@
     .sunk,
     .metal-plate,
     .metal-round,
+    .stud,
+    .bar,
     [role='tab'] {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
 
-    .metal-plate {
+    .metal-plate,
+    .stud {
       outline-color: ButtonText;
+    }
+
+    /*
+     * What shows a state by dye or brightness shows it by a heavier outline
+     * in the selection colour: the chosen folio tab, and a toggle that is on.
+     * Kobalte sets aria-selected on the tab, and the pages set aria-pressed.
+     */
+    [role='tab'][aria-selected='true'],
+    [aria-pressed='true'] {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    /*
+     * The option the keyboard is on in a cloth list (Kobalte moves a virtual
+     * focus, marking it `data-highlighted`): the system's selection pair,
+     * since the weld band is a background that forced colours replace.
+     */
+    [data-highlighted] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    /*
+     * Grooves are gradients on the background, which forced colours drop. A
+     * rule of the system's text colour on the groove's own side stands in,
+     * and may add its two pixels to the piece's size.
+     */
+    .groove-top {
+      border-top: 2px solid CanvasText;
+    }
+
+    .groove-bottom {
+      border-bottom: 2px solid CanvasText;
+    }
+
+    .groove-left {
+      border-left: 2px solid CanvasText;
     }
   }
 }
