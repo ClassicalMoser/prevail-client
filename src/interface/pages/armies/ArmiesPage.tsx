@@ -1,9 +1,15 @@
 import {
+  armiesForMode,
+  armiesInNoMode,
   armyDisplayName,
+  armyLensModes,
+  gameModeLabel,
   armyRowActionNames,
   useArchiveOwnedArmyMutation,
   useOwnedArmiesQuery,
 } from '@application';
+import type { ArmyLensMode } from '@application';
+import type { Army } from '@classicalmoser/prevail-rules/domain';
 import {
   Button,
   Card,
@@ -12,16 +18,93 @@ import {
   CardHeader,
   CardTitle,
   buttonVariants,
+  FolioTabs,
   Page,
   PageHeader,
+  TableTop,
 } from '@interface/components';
+import type { FolioTab } from '@interface/components';
 import { Link } from '@tanstack/solid-router';
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
+
+type ArmyTab = ArmyLensMode | 'none';
+
+/** A tab per mode an army is played in, then None. Every tab is the armies' madder. */
+const armyTabs: readonly FolioTab<ArmyTab>[] = [
+  ...armyLensModes.map(
+    (mode): FolioTab<ArmyTab> => ({
+      value: mode,
+      label: gameModeLabel(mode),
+      dye: 'madder',
+    }),
+  ),
+  { value: 'none', label: 'None', dye: 'madder' },
+];
 
 export function ArmiesPage(): JSX.Element {
   const armies = useOwnedArmiesQuery();
   const archive = useArchiveOwnedArmyMutation();
+  const [tab, setTab] = createSignal<ArmyTab>('standard');
+
+  // The chosen tab's armies: those that meet its mode, or for None those
+  // that meet no mode. An army that meets several modes is under each.
+  const shown = (): Army[] => {
+    const all = armies.data ?? [];
+    const chosen = tab();
+    return chosen === 'none'
+      ? armiesInNoMode(all, armyLensModes)
+      : armiesForMode(all, chosen);
+  };
+
+  const emptyText = (): string => {
+    const chosen = tab();
+    if ((armies.data?.length ?? 0) === 0) {
+      return 'No armies yet.';
+    }
+    return chosen === 'none'
+      ? 'Every army meets at least one mode.'
+      : `No army meets ${gameModeLabel(chosen)}.`;
+  };
+
+  const armyRow = (army: Army): JSX.Element => (
+    <li class="raised ground-light texture-leather-30 @container rounded-md bg-leather p-3">
+      <div class="flex flex-col gap-2 @split:flex-row @split:items-start @split:justify-between">
+        <div>
+          <p class="font-display tracking-wide">{armyDisplayName(army)}</p>
+          <p class="text-muted-foreground text-xs">
+            {army.units.length} unit type(s) · {army.commandCards.length}{' '}
+            command card(s)
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <Link
+            to="/armies/$armyId"
+            params={{ armyId: army.id }}
+            aria-label={armyRowActionNames(army).edit}
+            class={buttonVariants({
+              variant: 'bronze',
+              size: 'sm',
+            })}
+          >
+            Edit
+          </Link>
+          <Button
+            type="button"
+            variant="iron"
+            size="sm"
+            aria-label={armyRowActionNames(army).archive}
+            disabled={archive.isPending}
+            onClick={() => {
+              archive.mutate(army.id);
+            }}
+          >
+            Archive
+          </Button>
+        </div>
+      </div>
+    </li>
+  );
 
   return (
     <Page>
@@ -44,14 +127,14 @@ export function ArmiesPage(): JSX.Element {
         </CardContent>
       </Card>
 
-      <Card surface="folio">
-        <CardHeader>
-          <CardTitle>Your armies</CardTitle>
-          <CardDescription>
-            Each army keeps its name, units, and command cards.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      {/* Your armies on the table, a tab per mode an army is played in, and None for those that meet no mode, as a rules update can leave them. */}
+      <TableTop>
+        <FolioTabs
+          label="Armies by mode"
+          tabs={armyTabs}
+          value={tab()}
+          onChange={setTab}
+        >
           <Show
             when={!armies.isLoading}
             fallback={
@@ -69,60 +152,19 @@ export function ArmiesPage(): JSX.Element {
               }
             >
               <Show
-                when={(armies.data?.length ?? 0) > 0}
+                when={shown().length > 0}
                 fallback={
-                  <p class="text-muted-foreground text-sm">No armies yet.</p>
+                  <p class="text-muted-foreground text-sm">{emptyText()}</p>
                 }
               >
                 <ul class="flex flex-col gap-3">
-                  <For each={armies.data ?? []}>
-                    {(army) => (
-                      <li class="raised ground-light texture-leather-30 @container rounded-md bg-leather p-3">
-                        <div class="flex flex-col gap-2 @split:flex-row @split:items-start @split:justify-between">
-                          <div>
-                            <p class="font-display tracking-wide">
-                              {armyDisplayName(army)}
-                            </p>
-                            <p class="text-muted-foreground text-xs">
-                              {army.units.length} unit type(s) ·{' '}
-                              {army.commandCards.length} command card(s)
-                            </p>
-                          </div>
-                          <div class="flex flex-wrap gap-2">
-                            <Link
-                              to="/armies/$armyId"
-                              params={{ armyId: army.id }}
-                              aria-label={armyRowActionNames(army).edit}
-                              class={buttonVariants({
-                                variant: 'bronze',
-                                size: 'sm',
-                              })}
-                            >
-                              Edit
-                            </Link>
-                            <Button
-                              type="button"
-                              variant="iron"
-                              size="sm"
-                              aria-label={armyRowActionNames(army).archive}
-                              disabled={archive.isPending}
-                              onClick={() => {
-                                archive.mutate(army.id);
-                              }}
-                            >
-                              Archive
-                            </Button>
-                          </div>
-                        </div>
-                      </li>
-                    )}
-                  </For>
+                  <For each={shown()}>{(army) => armyRow(army)}</For>
                 </ul>
               </Show>
             </Show>
           </Show>
-        </CardContent>
-      </Card>
+        </FolioTabs>
+      </TableTop>
     </Page>
   );
 }

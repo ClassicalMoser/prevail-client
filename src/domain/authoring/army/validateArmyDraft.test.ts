@@ -4,7 +4,11 @@ import {
 } from '@classicalmoser/prevail-rules/sampleValues';
 import type { Army } from '@classicalmoser/prevail-rules/domain';
 
-import { armiesForMode, validateArmyShape } from './validateArmyDraft';
+import {
+  armiesForMode,
+  armiesInNoMode,
+  validateArmyShape,
+} from './validateArmyDraft';
 
 /** African Elephants may be fielded at most twice in any army. */
 const elephants = tempUnits.find(
@@ -44,5 +48,19 @@ describe('armies for a mode', () => {
     expect(
       armiesForMode([whiteStandardStarterArmy, empty], 'standard'),
     ).toStrictEqual([whiteStandardStarterArmy]);
+  }, 1000);
+
+  it('finds the armies that meet no mode at all', () => {
+    expect.hasAssertions();
+    const empty: Army = {
+      commandCards: [],
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Empty',
+      units: [],
+    };
+
+    expect(
+      armiesInNoMode([whiteStandardStarterArmy, empty], ['mini', 'standard']),
+    ).toStrictEqual([empty]);
   }, 1000);
 });

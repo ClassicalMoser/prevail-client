@@ -43,8 +43,23 @@ function armiesForMode(armies: readonly Army[], mode: GameModeName): Army[] {
   return valid;
 }
 
+/**
+ * The armies that meet none of the modes an army is played in: those an
+ * update to the rules, or an edit, has left with no game to start.
+ */
+function armiesInNoMode(
+  armies: readonly Army[],
+  modes: readonly GameModeName[],
+): Army[] {
+  const unplayable = armies.filter(
+    (army) => !modes.some((mode) => validateArmyForMode(army, mode).success),
+  );
+  return unplayable;
+}
+
 export {
   armiesForMode,
+  armiesInNoMode,
   type ArmyDraftValidationResult,
   validateArmyShape,
   validateArmyForMode,

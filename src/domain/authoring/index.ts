@@ -51,6 +51,7 @@ export type { ArmyBudgetProjection } from './army/projectArmyBudget';
 export {
   validateArmyForMode,
   armiesForMode,
+  armiesInNoMode,
   validateArmyShape,
 } from './army/validateArmyDraft';
 export type { ArmyDraftValidationResult } from './army/validateArmyDraft';
