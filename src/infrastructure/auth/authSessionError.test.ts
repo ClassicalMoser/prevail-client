@@ -1,4 +1,4 @@
-import { isTerminalAuthError } from './authSessionError';
+import { authFaultMessage, isTerminalAuthError } from './authSessionError';
 
 describe('isTerminalAuthError function', () => {
   it('treats login_required as a dead session', () => {
@@ -41,5 +41,29 @@ describe('isTerminalAuthError function', () => {
     const terminal = isTerminalAuthError(error);
 
     expect(terminal).toBe(false);
+  }, 1000);
+});
+
+describe('authFaultMessage function', () => {
+  it('says what a network failure said', () => {
+    expect.hasAssertions();
+    const message = authFaultMessage(new TypeError('Failed to fetch'));
+
+    expect(message).toBe('Failed to fetch');
+  }, 1000);
+
+  it('says what Auth0 said when it names its fault in a description', () => {
+    expect.hasAssertions();
+    const error = { error: 'timeout', error_description: 'Timeout' };
+    const message = authFaultMessage(error);
+
+    expect(message).toBe('Timeout');
+  }, 1000);
+
+  it('says the fault was unknown when nothing in it can be read', () => {
+    expect.hasAssertions();
+    const message = authFaultMessage(undefined);
+
+    expect(message).toBe('The sign-in check failed for an unknown reason.');
   }, 1000);
 });

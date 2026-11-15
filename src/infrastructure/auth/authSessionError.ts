@@ -47,4 +47,35 @@ function isTerminalAuthError(error: unknown): boolean {
   return terminal;
 }
 
-export { isTerminalAuthError };
+/**
+ * What a session-check fault says, for the state to carry. An `Error` gives its
+ * message; an Auth0 error gives its description, or its code when it has none.
+ */
+// Caller: `createAuth0Port`, when reading the session at startup fails.
+function authFaultMessage(error: unknown): string {
+  // A plain `Error` (a network failure, say) already says what happened.
+  if (error instanceof Error && error.message !== '') {
+    return error.message;
+  }
+
+  // An Auth0 error carries a description, and always a code; the description
+  // reads better when it is there.
+  if (typeof error === 'object' && error !== null) {
+    if (
+      'error_description' in error &&
+      typeof error.error_description === 'string' &&
+      error.error_description !== ''
+    ) {
+      return error.error_description;
+    }
+    const code = authErrorCode(error);
+    if (code !== undefined) {
+      return code;
+    }
+  }
+
+  // The caller gets a message even for a fault that says nothing.
+  return 'The sign-in check failed for an unknown reason.';
+}
+
+export { authFaultMessage, isTerminalAuthError };
