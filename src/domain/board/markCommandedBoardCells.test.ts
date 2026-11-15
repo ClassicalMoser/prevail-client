@@ -38,6 +38,8 @@ function command(
   return value;
 }
 
+// The mini board is enough: only which unit stands on which cell matters, not the
+// ground, so spaces are taken by position in the board's own key order.
 function nthCoordinate(board: Board, index: number): Coordinate {
   const key = Object.keys(board.board)[index];
   if (key === undefined) {
@@ -77,7 +79,7 @@ function place(
 }
 
 /** The mark follows the unit, not the whole cell. */
-describe('command marks on board cells', () => {
+describe('markCommandedBoardCells function', () => {
   it('marks each side on its own cell and leaves an unordered unit unmarked', () => {
     expect.hasAssertions();
 

@@ -4,12 +4,14 @@ import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
 
 import { setupUnitsByType } from './setupUnitsByType';
 
+// Two unit types, with the instance number varied, are enough to prove rows
+// group by type and that placement is told by instance.
 const equites = (n: number): UnitInstance =>
   createUnitInstance('black', tempUnits[0], n);
 const velites = (n: number): UnitInstance =>
   createUnitInstance('black', tempUnits[1], n);
 
-describe('setup roster grouped by unit type', () => {
+describe('setupUnitsByType function', () => {
   it('groups by unit type id in first-seen order', () => {
     expect.hasAssertions();
     const units = [equites(1), equites(2), velites(1), equites(3)];

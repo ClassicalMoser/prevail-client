@@ -23,6 +23,8 @@ const openQuery: CommandCardBrowseQuery = {
   command: 'any',
 };
 
+// A sample card with a chosen name and any field a test varies; the rest comes
+// from one real sample so the filters see a complete card.
 function cardNamed(
   name: string,
   patch: Partial<CommandCard> = {},
@@ -39,7 +41,7 @@ function cardNamed(
   return card;
 }
 
-describe('browse command cards', () => {
+describe('browseCommandCards function', () => {
   it('sorts initiative high to low and breaks ties by name', () => {
     expect.hasAssertions();
     const cards = [
@@ -162,7 +164,7 @@ describe('browse command cards', () => {
   }, 1000);
 });
 
-describe('command card browse labels', () => {
+describe('commandCardBrowseActiveLabels function', () => {
   it('shows the sort and hides filters that are still open', () => {
     expect.hasAssertions();
     const labels = commandCardBrowseActiveLabels(openCommandCardBrowse);
@@ -231,7 +233,7 @@ describe('command card browse labels', () => {
   }, 1000);
 });
 
-describe('army trait and unit filter choices', () => {
+describe('commandCardTraitChoicesForUnits and commandCardUnitChoicesForUnits functions', () => {
   const velites = {
     id: 'velites',
     name: 'Velites',
@@ -367,7 +369,7 @@ describe('army trait and unit filter choices', () => {
   }, 1000);
 });
 
-describe('command card browse controls', () => {
+describe('commandCardBrowseFiltersCleared function', () => {
   it('clears every filter and keeps the sort', () => {
     expect.hasAssertions();
     const cleared = commandCardBrowseFiltersCleared({

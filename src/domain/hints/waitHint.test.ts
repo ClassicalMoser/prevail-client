@@ -2,6 +2,8 @@ import type { Command } from '@classicalmoser/prevail-rules/domain';
 
 import { waitHint } from './waitHint';
 
+// -1 is the rules' "no inspiration range" (§4.2.7); the hint words only the
+// command's type, number and size, so no restriction is needed.
 function command(
   type: Command['type'],
   size: Command['size'],
@@ -20,7 +22,7 @@ function command(
   return value;
 }
 
-describe('wait hints', () => {
+describe('waitHint function', () => {
   it('names remaining commands in words while waiting to issue', () => {
     expect.hasAssertions();
     const hint = waitHint({
@@ -34,6 +36,8 @@ describe('wait hints', () => {
       remaining: {
         white: [command('movement', 'units', 2)],
       },
+      // Empty slots are enough: in Phase 3 the hint is decided before the card
+      // slots are read.
       playCardSlots: {
         white: { kind: 'empty', label: 'No card yet' },
         black: { kind: 'empty', label: 'No card yet' },

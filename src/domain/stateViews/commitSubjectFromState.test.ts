@@ -4,6 +4,8 @@ import {
 } from './commitSubjectFromState';
 import type { CommitUnit } from './commitSubjectFromState';
 
+// Plain value objects are enough: the sentence reads only a unit's name, side
+// and space, never a rules `UnitInstance`.
 const mine: CommitUnit = {
   name: 'Legion',
   playerSide: 'white',
@@ -15,7 +17,7 @@ const theirs: CommitUnit = {
   coordinate: 'C-2',
 };
 
-describe('commit subject text', () => {
+describe('commitSubjectText function', () => {
   it('names a move from the mover', () => {
     expect.hasAssertions();
 
@@ -35,7 +37,7 @@ describe('commit subject text', () => {
     expect(text).toBe('Enemy Velites at C-2 is shooting your Legion at B-3');
   }, 1000);
 
-  it('flips owners when read from the other seat', () => {
+  it('names an enemy shooter alone, before any target is chosen', () => {
     expect.hasAssertions();
 
     const text = commitSubjectText(

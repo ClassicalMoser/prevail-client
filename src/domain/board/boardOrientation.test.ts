@@ -5,7 +5,7 @@ import {
   initiativeScreenEdge,
 } from './boardOrientation';
 
-describe('board orientation for a seat', () => {
+describe('boardOrientationForSeat function', () => {
   it('turns the white seat 180° so its northern belt sits at the bottom', () => {
     expect.hasAssertions();
     const side: PlayerSide = 'white';
@@ -23,7 +23,7 @@ describe('board orientation for a seat', () => {
   }, 1000);
 });
 
-describe('initiative screen edge', () => {
+describe('initiativeScreenEdge function', () => {
   it('puts black at the bottom on the canonical frame', () => {
     expect.hasAssertions();
     const black = initiativeScreenEdge('black', 'canonical');

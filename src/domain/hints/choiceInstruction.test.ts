@@ -2,7 +2,7 @@ import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/dom
 
 import { choiceInstruction } from './choiceInstruction';
 
-describe('choice instructions', () => {
+describe('choiceInstruction function', () => {
   it('gives choose-card no how-to line', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.

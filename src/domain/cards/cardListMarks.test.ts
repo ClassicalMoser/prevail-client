@@ -9,6 +9,7 @@ import {
   unitCardListMarks,
 } from './cardListMarks';
 
+// What the player reads in a mark: its text, or for an icon-only mark its label.
 function shownMark(mark: { text: string; label: string }): string {
   if (mark.text === '') {
     return mark.label;
@@ -16,9 +17,11 @@ function shownMark(mark: { text: string; label: string }): string {
   return mark.text;
 }
 
-describe('card list marks', () => {
+describe('commandCardListMarks and unitCardListMarks functions', () => {
   it('names initiative, commit stats, command, support, and cost', () => {
     expect.hasAssertions();
+    // A sample card with every field the row reads set, so each mark comes from
+    // a known value; -1 is the rules' "no inspiration range" (§4.2.7).
     const card: CommandCard = {
       ...tempCommandCards[0],
       initiative: 3,

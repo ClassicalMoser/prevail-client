@@ -6,10 +6,11 @@ import type { UnitPlacement } from '@classicalmoser/prevail-rules/domain';
 
 import { commanderPlaybackFromEvent, framesForPath } from './movePlayback';
 
+// An empty mini board is enough: path geometry never reads what stands on it.
 const board = createEmptyGameState('mini').boardState;
 const start: UnitPlacement = { coordinate: 'E-5', facing: 'south' };
 
-describe('move playback frames', () => {
+describe('framesForPath and commanderPlaybackFromEvent functions', () => {
   it('has nothing to play for an empty path', () => {
     expect.hasAssertions();
 

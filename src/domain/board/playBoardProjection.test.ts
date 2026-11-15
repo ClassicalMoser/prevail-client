@@ -18,6 +18,9 @@ function firstCoordinate(board: Board): Coordinate {
   return key as Coordinate;
 }
 
+// Only the fields a test varies are taken: one legal cell and one open facing
+// picker. The facing list stays empty and no card is lit, since the projection
+// reads them only when a picker is open on that cell.
 function highlightsFor(args: {
   legal?: string;
   facingPicker?: string;
@@ -43,7 +46,7 @@ function spokenCoordinate(coordinate: string): string {
   return spoken;
 }
 
-describe('play board cells', () => {
+describe('projectPlayBoardCells function', () => {
   it('paints a committed unit as a chip and does not return the space', () => {
     expect.hasAssertions();
     const empty = createEmptyStandardBoard();

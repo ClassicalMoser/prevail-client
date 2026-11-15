@@ -1,6 +1,6 @@
 import { movePreviewCoordinates } from './movePreviewCoordinates';
 
-describe('move preview coordinates', () => {
+describe('movePreviewCoordinates function', () => {
   it('washes the hovered unit destinations when nothing is selected', () => {
     expect.hasAssertions();
     const coordinates = movePreviewCoordinates({

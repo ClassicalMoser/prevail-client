@@ -8,7 +8,7 @@ import {
   unitRosterFaceDetail,
 } from './cardFaceDetail';
 
-describe('card face detail', () => {
+describe('commandCardFaceDetail, unitCardFaceDetail and unitRosterFaceDetail functions', () => {
   it('names a command card initiative and cost', () => {
     expect.hasAssertions();
     const card = { ...tempCommandCards[0], initiative: 3, cost: 4 };

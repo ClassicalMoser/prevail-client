@@ -1,6 +1,6 @@
 import { cardFlightsFromEvent } from './cardFlight';
 
-describe('card flights from events', () => {
+describe('cardFlightsFromEvent function', () => {
   it('flies a hidden card from the hand as a whole', () => {
     expect.hasAssertions();
 

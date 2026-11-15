@@ -72,7 +72,7 @@ function withEvents(
 }
 
 /** Issued commands name the units. The map is what the board mark reads. */
-describe('commanded units from state', () => {
+describe('commandedUnitsFromState function', () => {
   it('maps each side to its first command and ignores a later order for the same unit', () => {
     expect.hasAssertions();
 

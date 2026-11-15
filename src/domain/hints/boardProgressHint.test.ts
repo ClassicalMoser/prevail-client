@@ -13,6 +13,8 @@ function command(restrictions: Command['restrictions']): Command {
   return value;
 }
 
+// A draft with no eligible unit is the case the restriction text explains, so
+// `legalUnitCoordinates` is empty and nothing is selected.
 function blockedIssue(restrictions: Command['restrictions']): SeatSelection {
   const selection: SeatSelection = {
     kind: 'issueCommand',
@@ -24,7 +26,7 @@ function blockedIssue(restrictions: Command['restrictions']): SeatSelection {
   return selection;
 }
 
-describe('board progress hints', () => {
+describe('boardProgressHint function', () => {
   it('names required traits when no unit can take the command', () => {
     expect.hasAssertions();
     const hint = boardProgressHint(

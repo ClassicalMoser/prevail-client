@@ -20,7 +20,7 @@ function command(
   return value;
 }
 
-describe('command labels', () => {
+describe('formatCommandLabel function', () => {
   it('names a move of several units in words', () => {
     expect.hasAssertions();
     const label = formatCommandLabel(command('movement', 'units', 2));

@@ -21,6 +21,8 @@ import {
   formatCommitmentStatus,
 } from './combatContextFromState';
 
+// Both commitments are made visible (one card, one decline) so the test can
+// check each status kind without playing out the melee.
 function withRevealedCommitments(state: GameState): GameState {
   const phase = state.currentRoundState.currentPhaseState;
   if (phase === 'none' || phase.phase !== 'resolveMelee') {
@@ -60,6 +62,8 @@ const firstCoord = (board: Board): Coordinate => {
   return key as Coordinate;
 };
 
+// A melee needs an engaged pair in one space (§6.1.1); the first board space
+// is enough because the view reads only the location, not the terrain.
 const placeEngagedPair = (board: Board, coordinate: Coordinate): Board => {
   const whiteUnit: UnitInstance = createUnitInstance('white', tempUnits[1], 1);
   const blackUnit: UnitInstance = createUnitInstance('black', tempUnits[0], 1);
@@ -84,6 +88,8 @@ const placeEngagedPair = (board: Board, coordinate: Coordinate): Board => {
   };
 };
 
+// White holds initiative, so the first-player slot is white's: the mapping to
+// colour is what the context view must undo.
 const meleeState = (): GameState => {
   const base = createEmptyGameState('mini');
   const location = firstCoord(base.boardState);
@@ -110,7 +116,7 @@ const meleeState = (): GameState => {
   );
 };
 
-describe('melee context derived from game state', () => {
+describe('combatContextFromState function', () => {
   it('returns undefined outside resolveMelee', () => {
     expect.hasAssertions();
     expect(
@@ -159,7 +165,7 @@ describe('melee context derived from game state', () => {
   }, 1000);
 });
 
-describe('engagement labels', () => {
+describe('engagementLabelAtCoordinate function', () => {
   it('falls back to Resolve coord when empty', () => {
     expect.hasAssertions();
     const board = createEmptyGameState('mini').boardState;
@@ -178,7 +184,7 @@ describe('engagement labels', () => {
   }, 1000);
 });
 
-describe('combat formatters', () => {
+describe('formatCombatEngagementLine and formatCommitmentStatus functions', () => {
   it('formats engagement and commitment lines', () => {
     expect.hasAssertions();
     const context = requireCombatContext(meleeState());

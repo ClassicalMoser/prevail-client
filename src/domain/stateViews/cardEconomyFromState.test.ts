@@ -10,6 +10,9 @@ import {
   formatCardEconomyMeter,
 } from './cardEconomyFromState';
 
+// The piles get distinct sizes per place and per side, so a count read from
+// the wrong pile or the wrong side fails; sample cards are enough since only
+// lengths are counted.
 const withAuthoritativePiles = (): AuthoritativeGameState => {
   const base = createEmptyGameState('mini');
   const cardState = base.cardState;
@@ -40,7 +43,7 @@ const withAuthoritativePiles = (): AuthoritativeGameState => {
   };
 };
 
-describe('card economy counts', () => {
+describe('cardEconomyFromState function', () => {
   it('returns zeros when state is missing', () => {
     expect.hasAssertions();
     expect(cardEconomyFromState()).toStrictEqual({
@@ -71,7 +74,7 @@ describe('card economy counts', () => {
   }, 1000);
 });
 
-describe('card economy meter copy', () => {
+describe('formatCardEconomyMeter function', () => {
   it('formats compact meter copy', () => {
     expect.hasAssertions();
     expect(
