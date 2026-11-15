@@ -1,0 +1,28 @@
+# Bot vs bot
+
+A table where both seats are bots. The player watches, and presses Step to ask the server to play one bot choice. There is no choice rail and nothing is selected.
+
+State owned here: the `GameState` signal in `useBotVsBotTable`, not the core store, plus the step status, the refusal text, and whether a step is in flight. Socket status, stream fault, and motion come from `createTableStream`, the same as a seat. Ports reached: `GameBotVsBot` through `useGameBotVsBot`, and the token through `useAuth` with the `game:play` permission.
+
+## Where to look
+
+How the table is driven
+
+- `useBotVsBotTable` — the hook the page calls; its result is `UseBotVsBotTableResult`
+- `createBotVsBotSession` — the socket, without Solid: connect, fold each event onto the state, ask for a snapshot when a fold cannot be made
+
+What the page reads
+
+- `useBotVsBotTable` returns board cells (with the commanded units marked), phase and round, outcome, card economy, both hands, `stepLabel`, `canStep`, `stepError`, and the replay accessors
+- `botVsBotStepLabel` and `canStepBotVsBot` come from `@botVsBot`
+
+## What stays out
+
+- Rules. The fold is `foldStreamEvent` in `../session`, which applies the rules package's `applyEvent`.
+- Choosing. Hands are shown on the rules cards; `unmarkedHand` gives them no mark.
+
+## As it is now
+
+- A fold that throws is only logged with `console.error`, then the step settles and a snapshot is requested. The page shows no fault. A TODO in `botVsBotSession.ts` says so.
+- A failed connect keeps its reason only in the console; the page says the game is not available.
+- The state is its own signal here and does not go through `GameStateStore.ingest`.

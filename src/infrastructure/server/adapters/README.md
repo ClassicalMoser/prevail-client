@@ -1,0 +1,42 @@
+# Adapters
+
+One adapter per server port. Each takes what it needs and returns the port's own type, so application never sees an envelope or a socket.
+
+## Where to look
+
+HTTP ports (take a resource set, unwrap each response)
+
+- `createArmiesAdapter` — `Armies`
+- `createCommandCardsAdapter` — `CommandCards`
+- `createUnitCardsAdapter` — `UnitCards`
+- `createGamesAdapter` — `Games`; both creates return the game id
+
+Socket ports (take the WebSocket base URL)
+
+- `createGameSeatAdapter` — `GameSeat`: connect, `sendChoice`, `requestGameSnapshot`, `subscribe`, `subscribeStatus`
+- `createGameBotVsBotAdapter` — `GameBotVsBot`: the same, with `step` instead of a choice
+- `waitForWebSocketOpen` — resolves when open, rejects if the socket closes or errors first
+
+Reading a frame
+
+- `readFrame` — text to `{ type, payload }`, or the fault
+- `parseGameSeatOutbound`, `parseGameBotVsBotOutbound` — validate a payload against the contract and answer a typed message
+- `unreadableFrameFault`, `schemaIssuesDetail` — the `streamFault` text, naming what arrived and the first few fields that failed
+
+## Where faults become values
+
+- A frame that is not JSON, has no envelope, has an unknown type, or fails its schema becomes a `streamFault` message with a reason.
+- An unreadable `choiceRejected` or `stepRejected` becomes a synthetic rejection with a fixed message.
+- Messages that arrive before anyone subscribes are queued and delivered on subscribe.
+- A connect with no token throws. A socket that fails to open rejects `connect`.
+
+## What stays out
+
+- Folding events into state. Application does that with what it is handed.
+- Reconnecting. A closed socket reports `closed`.
+
+## As it is now
+
+- An unreadable frame is also written with `console.error`, as well as becoming a `streamFault`. An unreadable `stepRejected` is not logged.
+- Sending on a socket that is not open logs and answers `false`. The caller decides what that means.
+- An unreadable `choiceRejected` is turned into a rejection the player can retry. That is a server fault shown as a rejection.
