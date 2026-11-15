@@ -14,3 +14,4 @@ export { routeDocumentTitle } from './routeDocumentTitle';
 export { playerChoiceTitle } from './playerChoiceTitle';
 export { playerSideChoices } from './playerSideChoices';
 export { supportCategoryLabel } from './supportCategoryLabel';
+export { supportCategoryText } from './supportCategoryText';

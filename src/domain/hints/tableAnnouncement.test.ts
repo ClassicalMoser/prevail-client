@@ -35,7 +35,7 @@ describe('tableAnnouncement function', () => {
     expect.hasAssertions();
     const text = tableAnnouncement({
       ...calm,
-      rejection: 'That unit already moved',
+      rejection: 'Choice rejected. That unit already moved.',
     });
 
     expect(text).toBe('Choice rejected. That unit already moved.');
@@ -46,7 +46,7 @@ describe('tableAnnouncement function', () => {
     const text = tableAnnouncement({
       ...calm,
       fault: 'The server sent a game state this client cannot read.',
-      rejection: 'Not connected',
+      rejection: 'Choice rejected. Not connected.',
     });
 
     expect(text).toBe(

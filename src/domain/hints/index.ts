@@ -3,6 +3,7 @@ import { boardProgressHint } from './boardProgressHint';
 import { choiceInstruction } from './choiceInstruction';
 import { commitHint } from './commitHint';
 import { routDiscardHint } from './routDiscardHint';
+import { rejectionNotice } from './rejectionNotice';
 import { roundPhaseLabel } from './roundPhaseLabel';
 import { seatTurnLine } from './seatTurnLine';
 import { tableAnnouncement } from './tableAnnouncement';
@@ -13,6 +14,7 @@ export {
   boardProgressHint,
   choiceInstruction,
   commitHint,
+  rejectionNotice,
   roundPhaseLabel,
   routDiscardHint,
   seatTurnLine,

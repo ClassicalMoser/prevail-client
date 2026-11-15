@@ -1,16 +1,7 @@
 import { gameOutcomeDetail } from '@gameState';
 import type { GameOutcome } from '@gameState';
+import { endSentence } from './endSentence';
 import { roundPhaseLabel } from './roundPhaseLabel';
-
-/** A sentence ends in a stop, so joined sentences read as speech. */
-function endSentence(text: string): string {
-  // The server's and the rules' words may or may not carry a stop already.
-  const trimmed = text.trim();
-  const stopped = /[.!?…]$/u.test(trimmed) ? trimmed : `${trimmed}.`;
-
-  // The caller gets a sentence that ends in a stop.
-  return stopped;
-}
 
 /**
  * The one sentence a table's polite live region says.
@@ -34,7 +25,7 @@ function tableAnnouncement(args: {
   outcome: GameOutcome;
   /** The stream sent something this client cannot read. */
   fault: string | undefined;
-  /** Why the server refused the seat's last choice. */
+  /** The finished notice that the server refused the seat's last choice. */
   rejection: string | undefined;
   /** Whose move it is or what is awaited, already a sentence. */
   turn: string | undefined;
@@ -48,12 +39,11 @@ function tableAnnouncement(args: {
   }
 
   // The server refused the choice, so the player hears why before anything
-  // else; it is the result of what they just did.
+  // else; it is the result of what they just did. The notice is already a
+  // finished sentence.
   if (args.rejection !== undefined) {
-    const refused = `Choice rejected. ${endSentence(args.rejection)}`;
-
-    // The caller gets the refusal and its reason.
-    return refused;
+    // The caller gets the refusal and its reason, as the notice words them.
+    return args.rejection;
   }
 
   // Nothing is on the table yet, so there is nothing to announce.
