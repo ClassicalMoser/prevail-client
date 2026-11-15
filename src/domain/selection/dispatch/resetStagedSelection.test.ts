@@ -1,0 +1,92 @@
+import { handleCellClick } from './handleCellClick';
+import { resetStagedSelection } from './resetStagedSelection';
+import { selectionForOptions } from './selectionForOptions';
+import {
+  chooseCardScenario,
+  issueCommandScenario,
+  moveUnitScenario,
+  performRangedAttackScenario,
+  setupScenario,
+} from '../testing/seatScenarios';
+
+describe('resetStagedSelection function', () => {
+  it('rests at idle when no choice is owed to the seat', () => {
+    expect.hasAssertions();
+
+    expect(resetStagedSelection(undefined)).toStrictEqual({ kind: 'idle' });
+  }, 1000);
+
+  it('rests at idle for a choice made from a list of cards', () => {
+    expect.hasAssertions();
+    const { state, options } = chooseCardScenario();
+
+    expect(resetStagedSelection(options, state)).toStrictEqual({
+      kind: 'idle',
+    });
+  }, 1000);
+
+  it('starts deployment with nothing placed and the first reserve unit selected', () => {
+    expect.hasAssertions();
+    const { state, options } = setupScenario();
+
+    expect(resetStagedSelection(options, state)).toMatchObject({
+      kind: 'setup',
+      selectedUnit: options.setupUnits.units[0],
+      placements: [],
+      awaitingCommander: false,
+    });
+  }, 1000);
+
+  it('starts a move with the commander left behind', () => {
+    expect.hasAssertions();
+    const { state, options } = moveUnitScenario();
+
+    expect(resetStagedSelection(options, state)).toStrictEqual({
+      kind: 'moveUnit',
+      bringCommander: false,
+    });
+  }, 1000);
+
+  it('starts an aim with the named shooter, no target, and every target legal', () => {
+    expect.hasAssertions();
+    const { state, options } = performRangedAttackScenario();
+
+    expect(resetStagedSelection(options, state)).toMatchObject({
+      kind: 'performRangedAttack',
+      attacker: { placement: { coordinate: 'E-5' } },
+      target: undefined,
+      supporters: [],
+      legalUnitCoordinates: ['C-7'],
+    });
+  }, 1000);
+
+  it('stages the first command offered when an order is owed, with nothing picked', () => {
+    expect.hasAssertions();
+    const { state, options } = issueCommandScenario();
+
+    expect(resetStagedSelection(options, state)).toMatchObject({
+      kind: 'issueCommand',
+      command: { size: 'units', type: 'movement' },
+      selected: [],
+      legalUnitCoordinates: ['E-5'],
+    });
+  }, 1000);
+
+  it('drops the picks already made on an order', () => {
+    expect.hasAssertions();
+    const { state, options } = issueCommandScenario();
+    // The player picks the unit on E-5, then the options arrive again.
+    const picked = handleCellClick({
+      coordinate: 'E-5',
+      options,
+      selection: selectionForOptions(options),
+      state,
+    });
+
+    expect(picked.selection).toMatchObject({ selected: [expect.anything()] });
+    expect(resetStagedSelection(options, state)).toMatchObject({
+      kind: 'issueCommand',
+      selected: [],
+    });
+  }, 1000);
+});
