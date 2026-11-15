@@ -62,15 +62,16 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
 
   // The pad lies over the cell, so it takes no pointer events itself and only
   // its arrows do: a click beside an arrow still reaches the cell below.
-  // TODO(composition): a fieldset with no legend; UI.md names a group by its legend, here it is `aria-label`. What would settle it: a visually hidden legend, or a role=group.
   return (
     <fieldset
       class={cx(
         'pointer-events-none absolute inset-0 z-130 m-0 grid min-w-0 grid-cols-3 grid-rows-3 place-items-center border-0 p-0',
         props.class,
       )}
-      aria-label="Choose facing"
     >
+      {/* The group is named by its legend, hidden from the eye because the */}
+      {/* arrows say what they are for. */}
+      <legend class="sr-only">Choose facing</legend>
       {/* Illegal facings are omitted, not disabled: there is nothing to */}
       {/* explain. */}
       <For each={facings()}>

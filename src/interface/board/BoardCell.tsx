@@ -1,5 +1,5 @@
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
-import { createMemo, Show } from 'solid-js';
+import { createEffect, createMemo, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { BoardCellBody } from './BoardCellBody';
 import { boardCellClass } from './boardCellClass';
@@ -26,6 +26,8 @@ function BoardCell(props: {
   cells: Accessor<Readonly<Partial<Record<string, BoardCellViewProps>>>>;
   /** The one cell that is in the Tab order; the rest are reached by arrow keys. */
   tabStop: Accessor<string | undefined>;
+  /** Whether focus was last in this cell, so it can be given back to it. */
+  hadFocus: (coordinate: string) => boolean;
   /** The player chose this cell; absent where the board is only watched. */
   onCellClick?: (coordinate: string) => void;
   /** The player chose a facing in this cell's picker. */
@@ -77,6 +79,24 @@ function BoardCell(props: {
     // 0 puts the cell in the Tab order, -1 keeps it out.
     return index;
   };
+  // The focusable element, whichever the cell is now.
+  let cellElement: HTMLElement | undefined;
+  // When the facing picker opens or closes, the element that held focus (the
+  // cell's button, or the arrow the player chose) is removed and focus falls to
+  // `<body>`. If it was in this cell, the cell's new element takes it back.
+  createEffect(
+    on(
+      () => cellView()?.facingPicker === true,
+      () => {
+        const active = document.activeElement;
+        const lost = active === null || active === document.body;
+        if (lost && props.hadFocus(props.coordinate)) {
+          cellElement?.focus();
+        }
+      },
+      { defer: true },
+    ),
+  );
   // The token is rotated and must not be the click target.
   // A transformed child of the cell button drops the click.
   // Pointer enters: the unit's card is scheduled and the move is previewed.
@@ -101,6 +121,9 @@ function BoardCell(props: {
         <div role="gridcell" class="contents">
           <button
             type="button"
+            ref={(element) => {
+              cellElement = element;
+            }}
             data-cell={props.coordinate}
             tabIndex={tabIndex()}
             class={cellClass()}
@@ -130,6 +153,9 @@ function BoardCell(props: {
       <div
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `td` would not take `display: contents` inside a div grid
         role="gridcell"
+        ref={(element) => {
+          cellElement = element;
+        }}
         data-cell={props.coordinate}
         tabIndex={tabIndex()}
         class={cellClass()}

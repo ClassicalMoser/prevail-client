@@ -15,7 +15,8 @@ import type { BoardCellViewProps } from './types';
 // The player sees the tile and what stands on it: commander icons, unit tokens
 // and, while choosing a facing, eight arrows. Mounted by `BoardCell` inside the
 // cell's button or div; it reads the cell's view through an accessor.
-// TODO(wrong): the facing arrow a player chose unmounts with its cell when the picker closes, so focus falls to `<body>` (UI.md Input: after an action focus goes somewhere sensible).
+// When the picker closes the arrow the player chose unmounts; `BoardCell`
+// returns focus to the cell.
 function BoardCellBody(props: {
   /** The cell's address, handed back with a chosen facing. */
   cell: string;

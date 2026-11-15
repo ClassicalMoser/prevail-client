@@ -100,6 +100,17 @@ function BoardComponent(props: {
     // No focus yet: the first cell on screen.
     return start;
   });
+  // The cell that holds focus now, if any. It is cleared only when focus is
+  // handed out of the grid; an element removed under focus (the picker
+  // closing) hands it to nothing, so the cell is remembered and `BoardCell`
+  // takes focus back.
+  let focusedCell: string | undefined;
+  const hadFocus = (coordinate: string): boolean => {
+    const had = focusedCell === coordinate;
+
+    // True when focus was last in this cell and has not gone elsewhere.
+    return had;
+  };
   let gridElement: HTMLDivElement | undefined;
   // An arrow key, Home or End on a cell moves focus to the neighbour the player
   // sees. A key pressed in a facing picker's arrows is not the grid's.
@@ -178,7 +189,20 @@ function BoardComponent(props: {
                   event.target.closest<HTMLElement>('[data-cell]')?.dataset
                     .cell;
                 if (cell !== undefined) {
+                  focusedCell = cell;
                   setFocused(cell);
+                }
+              }}
+              onFocusOut={(event) => {
+                // Focus handed to another element means the player left the
+                // grid. No such element means the focused one was removed (or
+                // the player clicked bare ground), so the cell is kept.
+                const next = event.relatedTarget;
+                if (
+                  next instanceof Node &&
+                  !event.currentTarget.contains(next)
+                ) {
+                  focusedCell = undefined;
                 }
               }}
             >
@@ -193,6 +217,7 @@ function BoardComponent(props: {
                           coordinate={cell}
                           cells={props.cells}
                           tabStop={tabStop}
+                          hadFocus={hadFocus}
                           onCellClick={props.onCellClick}
                           onFacingClick={props.onFacingClick}
                           onMovePreview={props.onMovePreview}
