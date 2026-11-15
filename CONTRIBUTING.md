@@ -20,6 +20,8 @@ pnpm validate
 
 `pnpm validate` is lint, format (the check), and typecheck; `pnpm validate:fix` runs the rewriting variants. It does not run tests. Run `pnpm test` and `pnpm validate` often, and both before a commit.
 
+`pnpm check:commentary` reports in-body comment density per boundary. It renders no verdict and gates nothing, so `pnpm validate` does not run it.
+
 Lint config is [`oxlint.config.ts`](./oxlint.config.ts), built from `classicalmoser-oxlint-config` with `jsx: 'solid'` and import boundaries from [`boundaries.ts`](./boundaries.ts). Filename case is off. Format config is [`oxfmt.config.ts`](./oxfmt.config.ts): single quotes, trailing commas, print width 80.
 
 In an editor that type-checks as you type and applies fixes on save, a lot of this happens before you notice it. Agents and other setups do not share those defaults. Run `pnpm lint:fix`, `pnpm test`, and `pnpm validate` yourself.

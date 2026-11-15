@@ -14,8 +14,9 @@
     "lint:fix": "oxlint . --fix",
     "format": "oxfmt --check .",
     "format:fix": "oxfmt --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p scripts",
     "test": "vp test run",
+    "check:commentary": "tsx scripts/main.ts commentary",
     "validate": "pnpm run lint && pnpm run format && pnpm run typecheck",
     "validate:fix": "pnpm run lint:fix && pnpm run format:fix && pnpm run typecheck"
   },
@@ -53,6 +54,7 @@
     "oxfmt": "^0.52.0",
     "oxlint": "^1.86.0",
     "prettier": "^3.9.9",
+    "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.0.3",
     "vite-plugin-solid": "^2.11.14"
