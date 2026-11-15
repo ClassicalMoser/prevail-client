@@ -1,11 +1,5 @@
 import type { AuthPort, AuthState } from '@ports';
-import {
-  createContext,
-  createSignal,
-  onCleanup,
-  onMount,
-  useContext,
-} from 'solid-js';
+import { createContext, createSignal, onCleanup, useContext } from 'solid-js';
 
 /**
  * The auth port is a session-stable singleton built once at the composition root.
@@ -76,17 +70,14 @@ async function settleRedirect(start: Promise<void>): Promise<void> {
 const useAuth = (): AuthViewModel => {
   const port = useAuthPort();
 
-  // Read once, now, so the first paint shows the session as it already is.
+  // Read now, so the first paint shows the session as it already is, and
+  // subscribe in the same synchronous step, so no change falls between the two.
+  // The subscription keeps the signal in step with the port, which changes from
+  // outside Solid (a login redirect, a token expiry). A memo would not do:
+  // nothing reactive changes, so there is nothing for it to track. The
+  // subscription is dropped with the component that called the hook.
   const [state, setState] = createSignal(port.getState());
-
-  // The subscription keeps the signal in step with the port, which changes
-  // from outside Solid (a login redirect, a token expiry). A memo would not
-  // do: nothing reactive changes, so there is nothing for it to track.
-  // TODO(wrong): the state is read at setup but the subscription starts on mount, so a change between the two is missed until the next one. Settle by setting the signal from the port as the subscription starts.
-  onMount(() => {
-    const unsubscribe = port.subscribe(() => setState(port.getState()));
-    onCleanup(unsubscribe);
-  });
+  onCleanup(port.subscribe(() => setState(port.getState())));
 
   // The caller gets accessors over the signal, and the port's own sign-in,
   // sign-out and token calls bound so they keep their meaning when passed on.
