@@ -13,21 +13,40 @@ import type { Accessor, JSX } from 'solid-js';
  * that view are formatted by `formatCombatEngagementLine` before they reach JSX.
  * Nothing here decides legality; `choiceType` stays on the presentation.
  */
+// The player sees what is being asked of them, controls for it, Undo and Cancel
+// while a draft is staged, and a refusal with Retry. Mounted by `PlayPage`. The
+// rejection and the stream fault appear as plain text. TODO(wrong): the
+// rejection and the stream fault are not announced to a screen reader (no live
+// region; UI.md ARIA). TODO(composition): the "Rejected: " prefix is built
+// here, where UI.md says the interface renders the string it is given.
+// TODO(wrong): focus falls to `<body>` after Undo, Cancel, Retry or Dismiss,
+// because each button unmounts with its `<Show>` (UI.md Input: focus is never
+// lost to `<body>`).
 export function PlayActionBar(props: {
+  /** The seat session: the choice, the staged draft's undo, the refusals. */
   session: UseSeatPlaySessionResult;
+  /** Whether the game is over, for the closing line. */
   outcome: Accessor<GameOutcome>;
 }): JSX.Element {
+  // The closing sentence appears once the game has ended.
   const outcomeDetail = (): string | undefined =>
     gameOutcomeDetail(props.outcome());
+  // The rail names the engagement so the player knows which melee the card is
+  // for (§4.4).
   const engagement = (): string | undefined => {
     const combat = props.session.combatContext();
     if (combat === undefined) {
+      // No engagement is being resolved, so no line.
       return undefined;
     }
     const line = formatCombatEngagementLine(combat);
+
+    // The caller gets the one-line engagement sentence.
     return line;
   };
   return (
+    // A footer band under the table: the rail sits by the hand, so acting does
+    // not mean carrying the pointer across the board.
     <footer class="bar shrink-0 text-sm">
       <div class="flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto groove-top px-2">
         <Show when={engagement()}>
@@ -53,6 +72,7 @@ export function PlayActionBar(props: {
           onSelectSupportCategory={props.session.onSelectSupportCategory}
           onToggleBringCommander={props.session.onToggleBringCommander}
         />
+        {/* Undo and Cancel exist only while a draft is staged. */}
         <Show when={props.session.canUndo()}>
           <Button type="button" variant="bronze" onClick={props.session.onUndo}>
             Undo
@@ -65,9 +85,11 @@ export function PlayActionBar(props: {
             Cancel
           </Button>
         </Show>
+        {/* A server fault is shown in place; it is not a refusal. */}
         <Show when={props.session.streamFaultMessage()}>
           {(message) => <p class="text-destructive text-xs">{message()}</p>}
         </Show>
+        {/* The server refused the choice; Retry may be disabled. */}
         <Show when={props.session.choiceRejectedMessage()}>
           {(message) => (
             <>

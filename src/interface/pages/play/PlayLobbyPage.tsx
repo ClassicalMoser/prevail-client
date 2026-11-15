@@ -27,9 +27,12 @@ import type { JSX } from 'solid-js';
 import { PlayLobbyArmyField } from './PlayLobbyArmyField';
 
 /** A failed request's own message, or the fallback when it threw something else. */
+// Shown in place of a failed request, so the player reads the server's words
+// (a `RouteResponseError` message) and not a generic failure.
 const errorText = (error: unknown, fallback: string): string =>
   error instanceof Error ? error.message : fallback;
 
+/** The three kinds of game the lobby names; only the last two can start. */
 type LobbyTab = 'player-vs-player' | 'player-vs-bot' | 'bot-vs-bot';
 
 /** The kinds of game, as fore-edge tabs: each its own folio and form. */
@@ -51,11 +54,23 @@ const lobbyTabs: readonly FolioTab<LobbyTab>[] = [
  * Versus a bot, the browser goes to the human's seat. Bot versus bot goes to the
  * watch table. That game has no human seat.
  */
+// The player chooses a kind of game, a mode, their side and armies, and starts
+// it; the browser then goes to their seat or to the watch. Mounted by the route
+// `/play`. It owns the form's signals; the two create mutations and the army
+// query are application's. TODO(composition): `hostedGameModeChoices` in
+// application repeats the words of `gameModeLabel`, and the mode select and the
+// "None of your armies meets the ... composition" message take their wording
+// from two places. TODO(wrong): both `onError: console.error` handlers log and
+// nothing else; the mutation's error is already shown beneath the form, so the
+// log is a second copy that DESIGN calls not a handling.
 export function PlayLobbyPage(): JSX.Element {
+  // The armies are read once for all three tabs; the query is the single copy.
   const armiesQuery = useOwnedArmiesQuery();
   const createVsBot = useCreateVsBotGameMutation();
   const createBotVsBot = useCreateBotVsBotGameMutation();
   const navigate = useNavigate();
+  // Local view state: which folio is open. Versus a bot is the default, since
+  // it is the only one with a human seat.
   const [tab, setTab] = createSignal<LobbyTab>('player-vs-bot');
 
   // Standard is the game this page starts unless the select moves to mini.
@@ -64,6 +79,7 @@ export function PlayLobbyPage(): JSX.Element {
   // White is the opening side. The select may only move this to black.
   // Bot versus bot does not send a side.
   const [humanSide, setHumanSide] = createSignal<PlayerSide>('white');
+  // An empty id is "none chosen yet"; the selects show their placeholder.
   const [whiteArmyId, setWhiteArmyId] = createSignal('');
   const [blackArmyId, setBlackArmyId] = createSignal('');
 
@@ -84,6 +100,8 @@ export function PlayLobbyPage(): JSX.Element {
     }
   };
 
+  // Start is offered only with both armies chosen and no create in flight, so a
+  // double click cannot start two games.
   const canSubmit = createMemo(
     () =>
       whiteArmyId() !== '' &&
@@ -92,6 +110,7 @@ export function PlayLobbyPage(): JSX.Element {
       !createBotVsBot.isPending,
   );
 
+  // Starts a game against a bot and takes the player to their seat.
   const handleCreateVsBot = (): void => {
     const body: CreateVsBotGameBody = {
       humanSide: humanSide(),
@@ -100,6 +119,8 @@ export function PlayLobbyPage(): JSX.Element {
       blackArmyId: blackArmyId(),
     };
     createVsBot.mutate(body, {
+      // The server answers with the new game's id; the player is seated on the
+      // side they chose.
       onSuccess: (createdGameId) => {
         const params = { gameId: createdGameId, side: humanSide() };
         navigate({
@@ -113,6 +134,7 @@ export function PlayLobbyPage(): JSX.Element {
     });
   };
 
+  // Starts a bot-vs-bot game and takes the player to the watch table.
   const handleCreateBotVsBot = (): void => {
     const body: CreateBotVsBotGameBody = {
       gameMode: gameMode(),
@@ -120,6 +142,7 @@ export function PlayLobbyPage(): JSX.Element {
       blackArmyId: blackArmyId(),
     };
     createBotVsBot.mutate(body, {
+      // A watch has no seat, so the route needs only the game id.
       onSuccess: (createdGameId) => {
         const params = { gameId: createdGameId };
         navigate({
@@ -136,12 +159,14 @@ export function PlayLobbyPage(): JSX.Element {
   /** What every new game asks: the mode, then the armies. The side is asked before them, only vs a bot. */
   const gameFields = (withSide: boolean): JSX.Element => (
     <>
+      {/* The mode comes first: it decides which armies are offered. */}
       <Select
         label="Mode"
         choices={hostedGameModeChoices}
         value={gameMode()}
         onChange={chooseMode}
       />
+      {/* The side is asked only against a bot; a watch has none. */}
       <Show when={withSide}>
         <Select
           label="Your side"
@@ -150,6 +175,7 @@ export function PlayLobbyPage(): JSX.Element {
           onChange={setHumanSide}
         />
       </Show>
+      {/* With no army for the mode, the form says so, not empty selects. */}
       <Show
         when={modeArmies().length > 0}
         fallback={
@@ -180,6 +206,8 @@ export function PlayLobbyPage(): JSX.Element {
    * otherwise why not, in place of the form.
    */
   const withArmies = (form: () => JSX.Element): JSX.Element => (
+    // The gates run in order: loading, failed, then owning nothing, so each
+    // says why there is no form instead of leaving a blank panel.
     <Show
       when={!armiesQuery.isLoading}
       fallback={<p class="text-muted-foreground text-sm">Loading armies…</p>}
@@ -209,6 +237,7 @@ export function PlayLobbyPage(): JSX.Element {
 
   return (
     <Page width="narrow">
+      {/* The page title is the lobby's h1. */}
       <PageHeader title="Play" />
 
       {/* The play table: oak, and on it a folio per kind of game, each holding its form on a record. */}
@@ -232,6 +261,7 @@ export function PlayLobbyPage(): JSX.Element {
                       {errorText(createVsBot.error, 'Failed to create game.')}
                     </p>
                   </Show>
+                  {/* Start is the main action; disabled until ready. */}
                   <div class="flex justify-end">
                     <Button
                       type="button"

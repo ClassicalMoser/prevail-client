@@ -8,17 +8,30 @@ import type { Accessor, JSX } from 'solid-js';
  * The same face travels; it is not a second copy.
  * `metal-round` lights it with radial crescents, so it stays round at any size.
  */
+// The player sees a round silver coin on the board's rail, nearer their own
+// edge or the opponent's: the side that holds initiative goes first in every
+// phase (§4.1). Mounted by `PlayPage` and `BotVsBotPage`. TODO(wrong):
+// `aria-label` on a plain `<p>` is dropped by assistive technology, so the full
+// sentence ("White has initiative") is never read. TODO(wrong): `heading
+// font-semibold` resolves to Pagella Bold, which MATERIALS.md forbids (Pagella
+// is regular only).
 export function PlayInitiativeMark(props: {
+  /** Which belt the coin rests nearest, or nothing before a round has a side. */
   edge: Accessor<InitiativeEdge | undefined>;
   /** Full sentence for the accessible name. The face just says Initiative. */
   label: Accessor<string>;
 }): JSX.Element {
   return (
+    // No edge, no coin: before a round has initiative nothing is drawn.
     <Show when={props.edge()}>
       {(edge) => (
+        // The coin is a fitting, not a control, so it takes no pointer events
+        // and does not answer a hover (MATERIALS.md Controls).
         <div class="pointer-events-none relative w-24 shrink-0 self-stretch">
           <p
             class="metal-round heading absolute left-1/2 grid size-22 -translate-x-1/2 place-items-center rounded-full px-3 text-center text-[0.62rem] font-semibold tracking-wide transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            // The coin slides to the other belt when initiative changes hands;
+            // `motion-reduce` snaps it for a player who cut motion.
             style={{
               top: edge() === 'near' ? 'calc(100% - 5.85rem)' : '0.35rem',
             }}

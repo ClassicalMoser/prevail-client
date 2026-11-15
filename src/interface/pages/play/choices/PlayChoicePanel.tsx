@@ -27,8 +27,15 @@ type PlayChoiceBarIntents = Pick<
 >;
 
 /** The decision controls for the current legal options. */
+// The player sees the control for the choice they are being asked to make, and
+// nothing when none is open. Mounted by `PlayActionBar`; application's
+// `presentPlayChoice` built the presentation, so this only picks a component.
+// TODO(composition): the `doneIssuingCommands` branch below tests a choice type
+// that is not in prevail-rules' `playerChoices`, so it can never show; the same
+// stale key is in `playerChoiceTitle`.
 function PlayChoicePanel(
   props: {
+    /** The open choice, built by application, or nothing. */
     presentation: Accessor<PlayChoicePresentation | undefined>;
   } & PlayChoiceBarIntents,
 ): JSX.Element {
@@ -36,6 +43,7 @@ function PlayChoicePanel(
     props.presentation();
 
   return (
+    // No open choice, no panel: the rail is empty while the opponent acts.
     <Show when={presentation()}>
       {(choice) => {
         const view = (): PlayChoicePresentation => choice();
@@ -44,6 +52,11 @@ function PlayChoicePanel(
           return kind;
         };
         return (
+          // One row. Each `<Show>` below mounts for the choice types it serves,
+          // so exactly one control set is in the rail; the swap is where focus
+          // is lost (UI.md Input). TODO(wrong): the panel swaps its contents as
+          // the choice changes and focus falls to `<body>` after an action;
+          // focus should move to the new choice's first control.
           <div class="flex flex-nowrap items-center gap-x-2 gap-y-1">
             <Show when={choiceType() === 'setupUnits'}>
               <SetupChoice

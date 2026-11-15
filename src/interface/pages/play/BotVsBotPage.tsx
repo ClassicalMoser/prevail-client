@@ -16,13 +16,19 @@ import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlaySeatPiles } from './table/PlaySeatPiles';
 import { PlayTableFrame } from './table/PlayTableFrame';
 
+// The two fixed seats of a watch, as accessors because the table components
+// take accessors.
 const white = (): PlayerSide => {
   const side: PlayerSide = 'white';
+
+  // The first side.
   return side;
 };
 
 const black = (): PlayerSide => {
   const side: PlayerSide = 'black';
+
+  // The second side.
   return side;
 };
 
@@ -38,10 +44,22 @@ const ignoreCard = (): void => {
  * Both hands are the real cards, above and below the board. Nothing here is
  * clicked except Step, which plays one bot choice on the server.
  */
+// The watcher sees two bots at a table, both hands open, and steps the game one
+// choice at a time. Mounted by the route `/admin/play/bot-vs-bot/$gameId`. It
+// reads `useBotVsBotTable`, which holds its own snapshot and projections.
+// TODO(wrong): play has no live region, so a step's result, the phase and the
+// outcome are not announced (UI.md ARIA: one polite live region owned by the
+// page; WCAG 4.1.3). TODO(wrong): the page has no `<h1>` and sets no title for
+// the route (UI.md Elements: headings go in order). TODO(composition): the
+// table keeps its own `GameState`, board cells, phase label and outcome instead
+// of the shared `createGameStateProjections` (assessment, twoContainers); this
+// page and `PlayPage` repeat the same table frame.
 export function BotVsBotPage(): JSX.Element {
+  // One watch per game id; the hook opens the watch socket for it.
   const params = useParams({ from: '/admin/play/bot-vs-bot/$gameId' });
   const gameId = createMemo(() => params().gameId);
   const table = useBotVsBotTable(gameId);
+  // Cards fly between piles and hands as events land, as at a seat.
   useCardFlights(table.cardFlights);
 
   return (
@@ -57,10 +75,12 @@ export function BotVsBotPage(): JSX.Element {
         stepError={table.stepError}
         onStep={table.step}
       />
+      {/* Until the first snapshot the table shows why, not an empty board. */}
       <Show
         when={table.placeholder()}
         fallback={
           <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+            {/* Hands are always shown: a watch has no setup or end. */}
             <PlayTableFrame
               hands={() => true}
               farPiles={
@@ -80,10 +100,13 @@ export function BotVsBotPage(): JSX.Element {
               inPlay={
                 <PlayInPlayRow slots={table.playCardSlots} nearSide={black} />
               }
+              // White's hand is face down, as the opponent's is at a seat, so
+              // the two hands are told apart; both are real cards.
               farHand={
                 <PlayHandStrip
                   side={white}
                   handCards={table.whiteHand}
+                  // No card can be chosen: both seats are bots.
                   selectable={() => false}
                   choicePending={() => false}
                   canRefuseCommit={() => false}
@@ -103,6 +126,7 @@ export function BotVsBotPage(): JSX.Element {
                   onRefuseCommit={ignoreCard}
                 />
               }
+              // No click handlers are passed, so the board only shows the game.
               board={
                 <BoardComponent
                   board={table.board}
@@ -111,6 +135,7 @@ export function BotVsBotPage(): JSX.Element {
                   onMovePlaybackDone={table.onMovePlaybackDone}
                 />
               }
+              // The board stays canonical, so initiative is read on that frame.
               initiative={
                 <PlayInitiativeMark
                   edge={() =>
@@ -124,6 +149,8 @@ export function BotVsBotPage(): JSX.Element {
         }
       >
         {(message) => (
+          // A message laid on pale hide, since it is read (MATERIALS.md:
+          // anything read goes on a record).
           <p class="ground-light texture-leather-30 min-h-0 flex-1 bg-leather p-4 text-sm text-muted-foreground">
             {message()}
           </p>

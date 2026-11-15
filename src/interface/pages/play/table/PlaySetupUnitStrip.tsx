@@ -15,11 +15,19 @@ import {
 /**
  * Setup units — one face per type; dock enlarge follows peek hit targets.
  */
+// The player sees one card per unit type still to place and clicks one to take
+// the next unit of that type onto the board (§3.5). Mounted by `PlayPage` in
+// place of the hand during setup. TODO(composition): the
+// `handCard`/`handLift`/`handHit` trio is repeated from `PlayHandStrip`.
 export function PlaySetupUnitStrip(props: {
+  /** The unit types, each with how many remain and whether it is picked. */
   groups: Accessor<PlaySetupUnitGroup[]>;
+  /** A choice is with the server; a pick would race it. */
   choicePending: Accessor<boolean>;
+  /** The player picked this unit type to place next. */
   onSelectSetupUnitType: (typeId: string) => void;
 }): JSX.Element {
+  // The row sizes its overlap from the number of types.
   const typeCount = (): string => {
     const count = String(props.groups().length);
     return count;
@@ -37,6 +45,8 @@ export function PlaySetupUnitStrip(props: {
             {(group) => (
               <div
                 class={handCard}
+                // A type with none left is dimmed but kept, so the roster stays
+                // whole; this is an opacity, not a material tier (UI.md).
                 classList={{ 'opacity-[0.42]': group.remaining === 0 }}
                 data-lit={group.selected ? '' : undefined}
               >
@@ -51,6 +61,7 @@ export function PlaySetupUnitStrip(props: {
                     frame="bare"
                     disableHoverPreview
                   />
+                  {/* A count only for more than one copy (§3.1.4). */}
                   <Show when={group.total > 1}>
                     <span class={handCount}>{group.remaining}</span>
                   </Show>
@@ -59,6 +70,7 @@ export function PlaySetupUnitStrip(props: {
                   type="button"
                   class={handHit}
                   aria-label={group.selectLabel}
+                  // `aria-pressed` is right here: picking a type is on or off.
                   aria-pressed={group.selected}
                   disabled={props.choicePending()}
                   onClick={() => props.onSelectSetupUnitType(group.unitType.id)}

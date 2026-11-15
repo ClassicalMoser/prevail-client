@@ -4,7 +4,12 @@ import type { Accessor, JSX } from 'solid-js';
 import { PlayCardStack } from './PlayCardStack';
 
 /** Discard / burnt / played stacks for one seat — always visible on the table. */
+// The player sees where each seat's played, discarded and burnt cards lie.
+// Mounted by `PlayPage` and `BotVsBotPage`, two sets in the rail. TODO(wrong):
+// `aria-label="Card piles"` is on a plain `<div>` and is dropped by assistive
+// technology; it also names both seats' piles alike.
 export function PlaySeatPiles(props: {
+  /** How many cards this seat holds in each place (§10.1). */
   economy: Accessor<SideCardEconomy>;
   /** The seat these piles belong to. */
   side: PlayerSide;
@@ -14,6 +19,7 @@ export function PlaySeatPiles(props: {
   return (
     <div
       class="flex w-full min-w-0 flex-nowrap items-end justify-center gap-1"
+      // The far seat's piles can be pushed to the other end of the rail.
       classList={{ 'justify-end': props.align === 'end' }}
       aria-label="Card piles"
     >
@@ -22,6 +28,7 @@ export function PlaySeatPiles(props: {
         pile={`discard-${props.side}`}
         count={() => props.economy().discarded}
       />
+      {/* Burnt cards are the permanent loss from rallying (§10.3). */}
       <PlayCardStack
         label={() => 'Burnt'}
         count={() => props.economy().burnt}

@@ -15,17 +15,36 @@ import type { Accessor, JSX } from 'solid-js';
  * The status line truncates. Step and Leave stay on the trailing edge, so a
  * longer sentence does not slide the button.
  */
+// The watcher reads the round, phase and last step's result, may press Step,
+// and may leave. Mounted by `BotVsBotPage`. TODO(composition): `R{round} ·
+// {phase}` is assembled here, as in `PlayHeader`, where UI.md says the
+// interface renders the string it is given. TODO(composition): the Leave game
+// link is the same as in `PlayHeader` and is a bare icon, neither a plate nor a
+// stud (MATERIALS.md Controls). TODO(wrong): `focus-visible:outline-foreground`
+// on the Leave link is dead: the global focus ring wins (MATERIALS.md Light and
+// edges). TODO(wrong): the step sentence, the outcome and a step error are not
+// announced; no live region.
 export function BotVsBotHeader(props: {
+  /** A snapshot has arrived, so a round and phase exist to show. */
   hasGame: Accessor<boolean>;
+  /** The round number, absent before play starts. */
   roundNumber: Accessor<number | undefined>;
+  /** The phase and step in words, from application. */
   phaseLabel: Accessor<string>;
+  /** Whether the match is going, ending or over, for the headline. */
   outcome: Accessor<GameOutcome>;
+  /** What the last step did, as a sentence. */
   stepLabel: Accessor<string>;
+  /** Whether another step may be asked for. */
   canStep: Accessor<boolean>;
+  /** A step is in flight; the button says so. */
   stepPending: Accessor<boolean>;
+  /** Why the last step failed, if it did. */
   stepError: Accessor<string | undefined>;
+  /** The watcher pressed Step. */
   onStep: () => void;
 }): JSX.Element {
+  // The winner's headline and closing sentence appear once the match ends.
   const outcomeLabel = (): string | undefined =>
     gameOutcomeHeadline(props.outcome());
   const outcomeDetail = (): string | undefined =>
@@ -52,6 +71,7 @@ export function BotVsBotHeader(props: {
           </Show>
         </p>
         <div class="flex shrink-0 items-center gap-2">
+          {/* Step is silver, the main action; disabled, not hidden. */}
           <Button
             type="button"
             variant="silver"
@@ -71,6 +91,7 @@ export function BotVsBotHeader(props: {
           </Link>
         </div>
       </div>
+      {/* A second row appears only when there is something to say in it. */}
       <Show when={outcomeDetail() || props.stepError()}>
         <div class="groove-top flex min-h-11 shrink-0 items-center gap-x-3 px-2">
           <Show when={outcomeDetail()}>

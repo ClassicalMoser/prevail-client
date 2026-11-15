@@ -2,9 +2,19 @@ import { Button } from '@interface/components';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
+// The player picks a unit to make a ranged attack (§7.4) and confirms it.
+// Mounted by `PlayChoicePanel` for choosing the shooter and performing the
+// attack. TODO(composition): the hint `<p class="text-xs
+// text-muted-foreground">` is repeated in five choices (commit, rout, support,
+// issue command, move unit, ranged); one `ChoiceHint` would hold it.
+// TODO(wrong): Confirm is inside `<Show when={canConfirm()}>` rather than
+// disabled, so focus falls to `<body>` when it unmounts (UI.md Input).
 export function RangedChoice(props: {
+  /** What to click next, in words from application. */
   progress: Accessor<string | undefined>;
+  /** The staged shooter and supporters make an attack the rules accept. */
   canConfirm: Accessor<boolean>;
+  /** The player confirmed the ranged attack. */
   onConfirm: () => void;
 }): JSX.Element {
   return (

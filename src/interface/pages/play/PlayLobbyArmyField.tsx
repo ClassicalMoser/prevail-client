@@ -9,12 +9,19 @@ import { Select } from '@interface/select';
  * warning. An empty id means nothing is selected yet, and the placeholder
  * shows.
  */
+// Mounted by `PlayLobbyPage` once per side. The player picks which of their
+// armies fights for that side (§3.1).
 function PlayLobbyArmyField(props: {
+  /** The select's label, such as "White army". */
   label: string;
+  /** The armies that meet the chosen mode. */
   armies: Accessor<Army[]>;
+  /** The chosen army's id; empty when none is chosen. */
   armyId: Accessor<string>;
+  /** The player chose an army. */
   onArmyId: (armyId: string) => void;
 }): JSX.Element {
+  // Each option names the army and its size, so two similar armies differ.
   const choices = (): { value: string; label: string }[] =>
     props.armies().map((army) => ({
       value: army.id,
@@ -26,6 +33,7 @@ function PlayLobbyArmyField(props: {
       label={props.label}
       placeholder="Select army…"
       choices={choices()}
+      // An empty id is shown as the placeholder, not as a selected blank.
       value={props.armyId() === '' ? undefined : props.armyId()}
       onChange={props.onArmyId}
     />

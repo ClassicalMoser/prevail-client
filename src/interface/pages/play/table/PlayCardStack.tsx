@@ -7,8 +7,13 @@ import { CardBackPile } from './CardBackPile';
  * nothing more lasting than wood rests on it.
  * The card takes two thirds of its share of the rail, and stops at 6rem.
  */
+// The player sees a pile of card backs with its name and size: the discard, the
+// burnt cards (§10.3) or the played pile (§10.1). Mounted by `PlaySeatPiles`.
+// `pile` is also a hook for `useCardFlights`.
 export function PlayCardStack(props: {
+  /** The pile's name, as lettered on its tag. */
   label: Accessor<string>;
+  /** How many cards the pile holds. */
   count: Accessor<number>;
   /** Names the pile for the card flights that land on it. */
   pile?: string;
@@ -16,12 +21,14 @@ export function PlayCardStack(props: {
   return (
     <section
       class="flex min-w-0 flex-1 flex-col items-center gap-1"
+      // Flights find a pile by this data attribute, as no other hook names it.
       data-pile={props.pile}
       aria-label={cardStackAriaLabel(props.label(), props.count())}
     >
       <div class="w-2/3 max-w-24">
         <CardBackPile count={props.count()} />
       </div>
+      {/* The name is on a hide tag, since bare wood takes no lettering. */}
       <span class="record rounded-sm px-1.5 py-0.5 indent-[0.1em] heading text-[0.65rem] tracking-widest text-foreground">
         {props.label()}
       </span>

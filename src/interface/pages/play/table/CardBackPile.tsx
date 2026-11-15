@@ -7,11 +7,17 @@ import type { JSX } from 'solid-js';
  * across the box, so a label centred under the pile sits under the card.
  * The face is the leather map on the madder dye.
  */
+// TODO(composition): the empty pile is `bg-paper/80` with `border` strokes: paper is a printed card (MATERIALS.md Materials), a translucent texture is an opacity not a tier, and a `border` is a stroke where an edge is shade (UI.md Materials).
+// Mounted by `PlayCardStack` and `PlayOpponentHand`. The player sees a pile of
+// card backs, or a faint outline when it is empty.
 export function CardBackPile(props: {
+  /** How many cards the pile holds; zero shows the empty outline. */
   count: number;
   /** The hand prints its count beside the pile. */
   showCount?: boolean;
 }): JSX.Element {
+  // A pile with cards shows a second sheet and a dyed back; an empty one shows
+  // only an outline, so the table keeps its places.
   const filled = (): boolean => props.count > 0;
   const showCount = (): boolean => props.showCount !== false;
   const front = (): string =>
@@ -19,6 +25,8 @@ export function CardBackPile(props: {
       ? 'texture-leather-30 border-bronze/60 bg-card-back text-side-white'
       : 'border-bronze/40 bg-paper/80 text-side-black';
   return (
+    // The pile is decoration: its owner names it and counts it, so the pile
+    // itself is hidden from a screen reader.
     <div class="relative aspect-5/7 w-full" aria-hidden="true">
       <Show when={filled()}>
         <span class="texture-leather-30 absolute top-0 left-[6%] h-[88%] w-[88%] rounded-[0.15rem] border border-bronze/40 bg-card-back-edge" />

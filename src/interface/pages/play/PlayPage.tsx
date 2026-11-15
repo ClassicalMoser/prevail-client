@@ -35,7 +35,29 @@ import { PlayTableFrame } from './table/PlayTableFrame';
  * the board stops taking clicks.
  * An unknown side param is a dead end. It is not coerced into a seat.
  */
+// The player sits at one side of the table: their hand and piles near, the
+// opponent's far, the board between, the choice rail below. Mounted by the
+// route `/admin/play/$gameId/$side`. It reads `core.game` (the shared snapshot
+// projections) and the seat session, and hands accessors down. TODO(wrong):
+// `useSeatPlaySession(..., () => side() ?? 'white')` connects a white seat for
+// an unreadable side, while the page shows a dead end; the session behind it
+// still runs as White. The session should not be opened until `side()` is
+// known. TODO(composition): `() => gameId()` and the `() => ...` wrappers
+// around the session's accessors (`() => session.cardEconomy()[farSide()]` and
+// the like) are thunks around values the page could pass as accessors (DESIGN:
+// pass the accessor). TODO(wrong): the board is disabled only when the game is
+// finished (`gameFinished()`), never while a choice is pending, so a second
+// click on a one-click choice is sent twice; this is the other half of the
+// double-submit in `seatPlayActions`. TODO(wrong): play has no live region, so
+// the phase and turn, the opponent's move, a rejection, a stream fault and the
+// outcome are not announced (UI.md ARIA: one polite live region owned by the
+// page; WCAG 4.1.3 status messages). TODO(wrong): the page has no `<h1>` and
+// sets no title for the route (UI.md Elements: headings go in order).
+// TODO(wrong): Escape does nothing here; UI.md Input says Escape cancels a
+// staged selection.
 export function PlayPage(): JSX.Element {
+  // The route says which table and which seat; both are read as accessors so a
+  // route change reseats the page.
   const params = useParams({ from: '/admin/play/$gameId/$side' });
   const core = useCore();
 
@@ -47,17 +69,22 @@ export function PlayPage(): JSX.Element {
     () => side() ?? 'white',
   );
 
+  // Cards fly between piles, hands and slots as events land, so the player
+  // sees where a played card went. It is a side effect on the DOM, not a view.
   useCardFlights(session.cardFlights);
 
+  // A finished game keeps the table but takes no more input (§11).
   const gameFinished = createMemo(
     () => core.game.outcome().status !== 'ongoing',
   );
+  // Whether the hand is live is a fact about the open choice, read once here.
   const handControl = createMemo(() =>
     handStripControl(session.choicePresentation()),
   );
 
   return (
     <main class="flex h-full min-h-0 flex-col overflow-hidden">
+      {/* An unreadable side is not coerced into a seat; the player is told. */}
       <Show
         when={side()}
         fallback={
@@ -67,6 +94,8 @@ export function PlayPage(): JSX.Element {
         }
       >
         {(humanSide) => {
+          // The opponent is the other side, so the far piles and hand are
+          // theirs.
           const farSide = (): PlayerSide =>
             humanSide() === 'white' ? 'black' : 'white';
           return (
@@ -80,7 +109,9 @@ export function PlayPage(): JSX.Element {
                 outcome={core.game.outcome}
               />
 
+              {/* The table is oak (MATERIALS.md: wood is the play table). */}
               <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+                {/* A finished game drops the hands, keeps the rest. */}
                 <PlayTableFrame
                   hands={() => !gameFinished()}
                   farPiles={
@@ -110,6 +141,8 @@ export function PlayPage(): JSX.Element {
                     />
                   }
                   nearHand={
+                    // Setup shows the unit roster in place of the hand, since
+                    // no cards are played until the armies are placed (§3.3).
                     <Show
                       when={session.showSetupStrip()}
                       fallback={
@@ -142,6 +175,8 @@ export function PlayPage(): JSX.Element {
                       orientation={() => boardOrientationForSeat(humanSide())}
                       movePlayback={session.movePlayback}
                       onMovePlaybackDone={session.onMovePlaybackDone}
+                      // A finished board takes no clicks, facings or previews;
+                      // the handlers are withdrawn, not the board hidden.
                       onCellClick={
                         gameFinished() ? undefined : session.onCellClick
                       }
@@ -156,6 +191,8 @@ export function PlayPage(): JSX.Element {
                       }
                     />
                   }
+                  // The mark sits on the edge of the board that holds
+                  // initiative (§4.1), in this seat's frame.
                   initiative={
                     <PlayInitiativeMark
                       edge={() =>
@@ -170,6 +207,7 @@ export function PlayPage(): JSX.Element {
                 />
               </div>
 
+              {/* The rail is below, so acting need not cross the board. */}
               <PlayActionBar session={session} outcome={core.game.outcome} />
             </>
           );

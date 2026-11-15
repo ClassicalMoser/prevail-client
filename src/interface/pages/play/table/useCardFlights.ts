@@ -7,15 +7,23 @@ const FLY_MS = 480;
 /** How long a revealed card takes to turn over, in milliseconds. */
 const FLIP_MS = 420;
 
+// Read each time flights arrive, so a player who cuts motion mid-game is heard.
+// The same helper is written in `board/BoardMoveToken`; compare before sharing.
 function prefersReducedMotion(): boolean {
   const reduced = globalThis.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
+
+  // The caller gets whether to skip the animation.
   return reduced;
 }
 
+// Find, not get: the table's parts exist only on the pages that draw them, so
+// a missing one is an ordinary answer and the flight is skipped.
 function find(selector: string): HTMLElement | undefined {
   const found = document.querySelector<HTMLElement>(selector);
+
+  // The caller gets the element, or nothing when it is not on the page.
   return found ?? undefined;
 }
 
@@ -24,16 +32,22 @@ function handOrigin(
   side: string,
   cardId: string | undefined,
 ): HTMLElement | undefined {
+  // No hand on the page (the home tutorial), so no card to fly from.
   const hand = find(`[data-hand="${side}"]`);
   if (hand === undefined) {
     return undefined;
   }
+
+  // The played card leaves from its own place in the hand; a card the strip
+  // does not show (the opponent's) leaves from the hand's first.
   const cards = [...hand.querySelectorAll<HTMLElement>('[data-hand-card]')];
   const card =
     cards.find((item) => item.dataset.handCard === cardId) ?? cards[0];
   // A hand card is a short clipped strip; its first child is the whole face.
   // The opponent's hand has no strip, and its first child is the card back.
   const face = (card ?? hand).firstElementChild;
+
+  // The caller gets the element to copy the picture from.
   return face instanceof HTMLElement ? face : (card ?? hand);
 }
 
@@ -46,17 +60,22 @@ function ghostOf(source: HTMLElement): {
   ghost: HTMLElement;
   box: DOMRect;
 } {
+  // A face-up card travels as its picture; a card without one as a card back.
   const face = source.querySelector('img');
   if (face !== null) {
     const picture = document.createElement('img');
     picture.src = face.currentSrc === '' ? face.src : face.currentSrc;
     picture.alt = '';
     picture.style.objectFit = 'contain';
+
+    // The caller gets the copy and where it starts.
     return { ghost: picture, box: face.getBoundingClientRect() };
   }
   const back = document.createElement('div');
   back.className =
     'texture-leather-30 rounded-[0.15rem] border border-bronze/60 bg-card-back';
+
+  // The caller gets a card back and where the source sits.
   return { ghost: back, box: source.getBoundingClientRect() };
 }
 
@@ -72,9 +91,14 @@ function fly(
 ): void {
   const { ghost, box: from } = ghostOf(source);
   const to = target.getBoundingClientRect();
+
+  // A place with no size is not on screen (a hidden band), so nothing flies.
   if (from.width === 0 || to.width === 0) {
     return;
   }
+
+  // The copy floats above the table at the source's own place and size, and
+  // takes no pointer events, so it never steals a click.
   Object.assign(ghost.style, {
     position: 'fixed',
     left: `${from.left}px`,
@@ -86,8 +110,12 @@ function fly(
     zIndex: '200',
     transformOrigin: 'top left',
   });
+  // The copy is for the eye; the card's real place already names it.
   ghost.setAttribute('aria-hidden', 'true');
   document.body.append(ghost);
+
+  // The place the card is going to stays blank until it lands, so the card is
+  // never seen in two places.
   if (hold !== undefined) {
     hold.style.opacity = '0';
   }
@@ -96,6 +124,7 @@ function fly(
   const factor = Math.min(to.width / from.width, to.height / from.height);
   const dx = to.left + to.width / 2 - (from.width * factor) / 2 - from.left;
   const dy = to.top + to.height / 2 - (from.height * factor) / 2 - from.top;
+  // `forwards` holds the copy at the target until it is removed on landing.
   const flight = ghost.animate(
     [
       { transform: 'none' },
@@ -103,6 +132,8 @@ function fly(
     ],
     { duration: FLY_MS, easing: 'ease-in-out', fill: 'forwards' },
   );
+  // Landing removes the copy and shows the real card beneath it. A cancelled
+  // flight lands too, so no copy is left on the page.
   const land = (): void => {
     ghost.remove();
     if (hold !== undefined) {
@@ -124,11 +155,17 @@ function flip(slot: HTMLElement): void {
   );
 }
 
+// One flight: the three things a card does in a round (§4.1: it is played face
+// down, revealed, then goes to the played pile at cleanup, §4.5).
 function start(flight: CardFlight): void {
+  // The seat's in-play slot is every flight's anchor; without it, nothing
+  // flies.
   const slot = find(`[data-in-play-card="${flight.side}"]`);
   if (slot === undefined) {
     return;
   }
+
+  // A card is played from the hand onto the seat's slot.
   if (flight.kind === 'play') {
     const origin = handOrigin(flight.side, flight.cardId);
     if (origin !== undefined) {
@@ -136,6 +173,8 @@ function start(flight: CardFlight): void {
     }
     return;
   }
+
+  // At cleanup the card in play goes to the played pile.
   if (flight.kind === 'retire') {
     // The pile's first child is the card back; the section also holds a caption.
     const pile = find(`[data-pile="played-${flight.side}"] > div`);
@@ -144,6 +183,7 @@ function start(flight: CardFlight): void {
     }
     return;
   }
+  // Any other flight is the reveal: both cards turn over (§4.1).
   // The face is drawn when the event is folded in, just after this returns.
   queueMicrotask(() => {
     flip(slot);
@@ -159,10 +199,13 @@ function start(flight: CardFlight): void {
  */
 function useCardFlights(flights: Accessor<CardFlight[]>): void {
   // A computed runs inside the update that set the flights, before the table redraws.
+  // `defer` skips the first run, so a page that mounts with flights already
+  // set does not replay them.
   createComputed(
     on(
       flights,
       (next) => {
+        // With motion cut, the table simply shows the result.
         if (prefersReducedMotion()) {
           return;
         }
