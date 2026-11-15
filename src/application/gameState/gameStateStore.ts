@@ -113,17 +113,14 @@ const createGameStateStore = (): GameStateStore => {
 
   const ingest = (change: GameStateIngest): void => {
     // Adopt subscription identity from seat snapshots (do not silently drop).
-    // A snapshot for another game or mode than the one followed is adopted, not
-    // refused.
-    // TODO(wrong): this logs the mismatch with `console.error` and then follows it. A snapshot for a game the page did not ask for is a fault, and a log is not a handling (DESIGN). Settle by refusing a snapshot whose identity differs, with `setSubscribedGame` the one way to change it.
+    // The store follows one game at a time, set by `setSubscribedGame` before
+    // any snapshot of it arrives: a seat binds the route's game first, and the
+    // local engine subscribes before it starts one. A snapshot of any other
+    // game is a fault upstream, so it is refused by name rather than shown.
     if (change.gameId !== store.gameId || change.gameMode !== store.gameMode) {
-      console.error('[gameState] ingest adopting subscription', {
-        from: { gameId: store.gameId, gameMode: store.gameMode },
-        to: { gameId: change.gameId, gameMode: change.gameMode },
-      });
-      setStore({ gameId: change.gameId, gameMode: change.gameMode });
-      engineSubscriber.gameId = change.gameId;
-      engineSubscriber.gameMode = change.gameMode;
+      throw new Error(
+        `A snapshot of game ${change.gameId} (${change.gameMode}) reached the store, which follows game ${store.gameId} (${store.gameMode}).`,
+      );
     }
     // The new state replaces the old in place, so readers of unchanged parts
     // are not told.
