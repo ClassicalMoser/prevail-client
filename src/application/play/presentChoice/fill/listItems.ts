@@ -8,6 +8,8 @@ import type { ChoiceListItem } from '@selection';
  * pass an empty list and the presenter still writes `items`.
  */
 function listItems(items: readonly ChoiceListItem[]): PlayChoiceListItem[] {
+  // The selection layer's items carry the same three fields; the port's shape
+  // is copied so the interface does not depend on `@selection`.
   const listed = items.map((item) => {
     const listItem: PlayChoiceListItem = {
       event: item.event,
@@ -16,6 +18,7 @@ function listItems(items: readonly ChoiceListItem[]): PlayChoiceListItem[] {
     };
     return listItem;
   });
+  // The buttons the rail shows, each submitting its own event.
   return listed;
 }
 

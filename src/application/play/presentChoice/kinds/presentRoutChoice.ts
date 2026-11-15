@@ -11,11 +11,15 @@ function presentRoutChoice(
   base: PlayChoicePresentation,
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
+  // The hint says how many cards are owed and how many are picked (§9.3.2).
   const detail = textOrEmpty(routDiscardHint(base.options, args.selection));
   const rout: PlayChoicePresentation = {
     ...base,
     detail,
   };
+
+  // The rail only counts; the discard is sent when the last card is clicked in
+  // the hand.
   return rout;
 }
 

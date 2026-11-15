@@ -8,8 +8,12 @@ import type { PresentPlayChoiceArgs } from './presentPlayChoiceArgs';
  * from {@link idleChoice} and never call this.
  */
 function commandOptions(args: PresentPlayChoiceArgs): PlayCommandOption[] {
+  // The command the player chose from the offered orders, if any: the button
+  // that shows as pressed.
   const selectedCommand =
     args.selection.kind === 'issueCommand' ? args.selection.command : undefined;
+  // One button per offered command (§4.3.1), each told apart by its place in
+  // the offer.
   const commands = args.issueCommands.map((entry) => {
     const selected =
       selectedCommand !== undefined && entry.command === selectedCommand;
@@ -21,6 +25,7 @@ function commandOptions(args: PresentPlayChoiceArgs): PlayCommandOption[] {
     };
     return option;
   });
+  // The buttons the rail shows for this issue-command choice.
   return commands;
 }
 

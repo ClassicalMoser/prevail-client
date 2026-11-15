@@ -14,16 +14,21 @@ function presentSupportChoice(
   base: PlayChoicePresentation,
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
+  // The hint says how many places are filled and whether units still must be
+  // placed (§10.4.5).
   const detail = textOrEmpty(
     assignUnitSupportHint(base.options, args.selection),
   );
   const selection = args.selection;
   const staged = selection.kind === 'assignUnitSupport' ? selection : undefined;
+  // The category the next unit click fills shows as pressed.
   const activeKind =
     staged?.activeSupport === undefined
       ? undefined
       : supportKind(staged.activeSupport);
 
+  // One button per stack of places the hand adds up to (§10.4.3), with how many
+  // are used.
   const supportCategories: PlaySupportCategory[] =
     base.options.choiceType === 'assignUnitSupport'
       ? base.options.assignUnitSupport.categories.map((category) => {
@@ -50,6 +55,9 @@ function presentSupportChoice(
     canConfirm: args.canConfirmAssignUnitSupport,
     canUndo: args.canUndo,
   };
+
+  // The rail shows the categories, the hint, Confirm once the assignment is
+  // maximal, and Undo.
   return support;
 }
 

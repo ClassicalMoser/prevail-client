@@ -13,7 +13,10 @@ function presentIssueCommandChoice(
   base: PlayChoicePresentation,
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
+  // The player picks which offered command to fill in (§4.3.1).
   const commands = commandOptions(args);
+
+  // The hint says how many units are picked of how many allowed (§4.3.2).
   const detail = textOrEmpty(boardProgressHint(args.selection));
   const issueCommand: PlayChoicePresentation = {
     ...base,
@@ -23,6 +26,9 @@ function presentIssueCommandChoice(
     canDoneIssuing: args.canDoneIssuing,
     canUndo: args.canUndo,
   };
+
+  // The rail shows the commands, progress, and the Confirm, Done and Undo
+  // controls that are allowed.
   return issueCommand;
 }
 

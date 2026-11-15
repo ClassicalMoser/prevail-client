@@ -11,6 +11,7 @@ function presentRangedChoice(
   base: PlayChoicePresentation,
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
+  // The hint says whether the target or supporters are still to pick (§4.3.11).
   const detail = textOrEmpty(boardProgressHint(args.selection));
   const ranged: PlayChoicePresentation = {
     ...base,
@@ -18,6 +19,8 @@ function presentRangedChoice(
     canConfirm: args.canConfirmPerformRanged,
     canUndo: args.canUndo,
   };
+
+  // The rail shows progress, Confirm once a target is picked, and Undo.
   return ranged;
 }
 
