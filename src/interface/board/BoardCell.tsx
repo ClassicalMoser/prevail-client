@@ -6,21 +6,24 @@ import { boardCellClass } from './boardCellClass';
 import type { BoardCellViewProps, BoardUnitViewProps } from './types';
 
 /**
- * One grid cell. A facing picker is a div, because the arrows are buttons
- * and a button cannot contain buttons. Every other cell is a button.
+ * One grid cell, a `gridcell` of the board's grid. A facing picker is a div,
+ * because the arrows are buttons and a button cannot contain buttons. Every
+ * other cell is a button inside its gridcell. Either way the focusable element
+ * carries `data-cell`, and only the cell the board names as its tab stop is
+ * tabbable (a roving tabindex); the board's arrow keys move between cells.
  * The accessible name is the string the projection already built.
  */
 // The player sees one square of the board and clicks it to choose a cell, a
 // destination or a unit. Mounted by `BoardComponent`, once per coordinate; it
 // reads its own cell from `cells()` so a change repaints one cell.
-// TODO(wrong): every cell is its own tab stop, so a keyboard player tabs through the whole grid to reach a move (UI.md Input: Tab order follows reading order; a grid wants one stop and arrow keys, or a roving tabindex).
 // TODO(wrong): a `<button>` is rendered even when `onCellClick` is absent (the tutorial, a bot-vs-bot watch, a finished game), so watch-only boards offer controls that do nothing.
-// TODO(wrong): the facing-picker cell is a `<div>` with `aria-label`, which a screen reader drops (UI.md ARIA: `aria-label` goes on an interactive element or a landmark).
 function BoardCell(props: {
   /** The cell's address as the board keys it, such as `C-4`. */
   coordinate: string;
   /** All painted cells; this one reads its own entry. */
   cells: Accessor<Readonly<Partial<Record<string, BoardCellViewProps>>>>;
+  /** The one cell that is in the Tab order; the rest are reached by arrow keys. */
+  tabStop: Accessor<string | undefined>;
   /** The player chose this cell; absent where the board is only watched. */
   onCellClick?: (coordinate: string) => void;
   /** The player chose a facing in this cell's picker. */
@@ -55,6 +58,14 @@ function BoardCell(props: {
     // The string a screen reader speaks for the cell.
     return name;
   };
+  // Only the board's tab stop is tabbable; the others are focusable by script,
+  // so the board's arrow keys can land on them.
+  const tabIndex = (): number => {
+    const index = props.tabStop() === props.coordinate ? 0 : -1;
+
+    // 0 puts the cell in the Tab order, -1 keeps it out.
+    return index;
+  };
   // The token is rotated and must not be the click target.
   // A transformed child of the cell button drops the click.
   // Pointer enters: the unit's card is scheduled and the move is previewed.
@@ -75,31 +86,40 @@ function BoardCell(props: {
     <Show
       when={cellView()?.facingPicker === true}
       fallback={
-        <button
-          type="button"
-          class={cellClass()}
-          aria-label={cellName()}
-          onClick={() => props.onCellClick?.(props.coordinate)}
-          onMouseEnter={(event) => {
-            enterCell(event.currentTarget);
-          }}
-          onMouseLeave={leaveCell}
-          // Focus previews a move as hover does, so the keyboard sees what the
-          // pointer sees. The unit's card is not opened on focus.
-          // TODO(wrong): the unit preview is hover-only (UI.md Input: nothing reachable only by hover); focus shows the move preview but not the card.
-          onFocus={() => props.onMovePreview?.(props.coordinate)}
-          onBlur={() => props.onMovePreviewEnd?.()}
-        >
-          <BoardCellBody
-            cell={props.coordinate}
-            view={cellView}
-            onFacingClick={props.onFacingClick}
-          />
-        </button>
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `td` would not take `display: contents` inside a div grid
+        <div role="gridcell" class="contents">
+          <button
+            type="button"
+            data-cell={props.coordinate}
+            tabIndex={tabIndex()}
+            class={cellClass()}
+            aria-label={cellName()}
+            onClick={() => props.onCellClick?.(props.coordinate)}
+            onMouseEnter={(event) => {
+              enterCell(event.currentTarget);
+            }}
+            onMouseLeave={leaveCell}
+            // Focus previews a move as hover does, so the keyboard sees what the
+            // pointer sees. The unit's card is not opened on focus.
+            // TODO(wrong): the unit preview is hover-only (UI.md Input: nothing reachable only by hover); focus shows the move preview but not the card.
+            onFocus={() => props.onMovePreview?.(props.coordinate)}
+            onBlur={() => props.onMovePreviewEnd?.()}
+          >
+            <BoardCellBody
+              cell={props.coordinate}
+              view={cellView}
+              onFacingClick={props.onFacingClick}
+            />
+          </button>
+        </div>
       }
     >
       {/* Nested facing buttons cannot live inside a <button>. */}
       <div
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `td` would not take `display: contents` inside a div grid
+        role="gridcell"
+        data-cell={props.coordinate}
+        tabIndex={tabIndex()}
         class={cellClass()}
         aria-label={cellName()}
         onMouseEnter={(event) => {

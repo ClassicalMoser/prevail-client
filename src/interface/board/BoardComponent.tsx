@@ -1,6 +1,7 @@
+import { boardKeyMove } from '@application';
 import type { BoardOrientation, MovePlayback } from '@application';
 import type { Board, UnitFacing } from '@classicalmoser/prevail-rules/domain';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { AnchoredPublishedCardPreview } from '@interface/components';
 import singleTile from '../../assets/singleTile.png';
@@ -19,8 +20,12 @@ import { useUnitHover } from './useUnitHover';
 // The player sees the battlefield as a grid of squares, turned so their own
 // edge is at the bottom, and may rest on a token to read its card. Mounted by
 // `PlayPage`, `BotVsBotPage` and the home tutorial; it reads accessors only.
-// TODO(wrong): the grid is a role-less `<div>` with `aria-labelledby`, which a screen reader ignores, so the "Board" heading names nothing; a `role="grid"` or a labelled group would carry it.
-// TODO(wrong): the far seat's board is turned with CSS `rotate-180`, so its DOM and Tab order run opposite to what the player sees.
+// The grid is the WAI-ARIA grid pattern: one tab stop, arrow keys move between
+// cells as the player sees them (the far seat's board is turned, so the keys
+// are mapped through the orientation), Home and End go to the ends of a row.
+// A grid, not a group, because the cells are laid out in rows and columns and
+// the arrow keys are the way across them; the facing picker lives inside one
+// cell, and its arrows are reached by Tab from that cell.
 function BoardComponent(props: {
   /** The board the cells are drawn for; nothing is drawn until it exists. */
   board: Accessor<Board | undefined>;
@@ -60,11 +65,78 @@ function BoardComponent(props: {
     return next;
   });
 
+  // The cell that was last focused is the grid's one tab stop; before any
+  // focus it is the first cell on screen, which a turned seat finds at the
+  // canonical end.
+  const [focused, setFocused] = createSignal<string | undefined>();
+  const orientation = (): BoardOrientation => {
+    const frame = props.orientation?.() ?? 'canonical';
+
+    // The frame the seat draws the board in.
+    return frame;
+  };
+  const rowLengths = createMemo(() => {
+    const lengths = rows().map((row) => row.length);
+
+    // How many cells each canonical row holds.
+    return lengths;
+  });
+  const tabStop = createMemo((): string | undefined => {
+    const current = focused();
+    if (current !== undefined && rows().some((row) => row.includes(current))) {
+      // The player's last cell is still on the board.
+      return current;
+    }
+    const first = boardKeyMove(
+      'Home',
+      true,
+      { row: 0, col: 0 },
+      rowLengths(),
+      orientation(),
+    );
+    const start =
+      first === undefined ? undefined : rows()[first.row]?.[first.col];
+
+    // No focus yet: the first cell on screen.
+    return start;
+  });
+  let gridElement: HTMLDivElement | undefined;
+  // An arrow key, Home or End on a cell moves focus to the neighbour the player
+  // sees. A key pressed in a facing picker's arrows is not the grid's.
+  const moveFocus = (event: KeyboardEvent): void => {
+    const cell =
+      event.target instanceof HTMLElement
+        ? event.target.dataset.cell
+        : undefined;
+    if (cell === undefined || event.altKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    const row = rows().findIndex((cells) => cells.includes(cell));
+    const col = rows()[row]?.indexOf(cell) ?? -1;
+    if (row === -1 || col < 0) {
+      return;
+    }
+    const to = boardKeyMove(
+      event.key,
+      event.ctrlKey,
+      { row, col },
+      rowLengths(),
+      orientation(),
+    );
+    const target = to === undefined ? undefined : rows()[to.row]?.[to.col];
+    if (target === undefined) {
+      return;
+    }
+    // The browser would scroll the page on an arrow; here it moves focus.
+    event.preventDefault();
+    gridElement?.querySelector<HTMLElement>(`[data-cell="${target}"]`)?.focus();
+  };
+
   // The far seat sits across the table, so its board is turned half a turn and
   // the player's own units are nearest them. `half-turn` lets the tokens and
   // icons inside turn back (`in-[.half-turn]`), so art stays upright.
   const shellClass = (): string => {
-    const frame = props.orientation?.() ?? 'canonical';
+    const frame = orientation();
     const turned = frame === 'halfTurn' ? 'half-turn rotate-180' : '';
     const shell = `z-0 flex h-full min-h-0 w-full flex-col items-center justify-center self-center text-center ${turned}`;
 
@@ -87,20 +159,39 @@ function BoardComponent(props: {
             <h2 class="sr-only" id="board-heading">
               Board
             </h2>
+            {/* A CSS grid with `contents` rows is the layout, so a `table` cannot carry it; the focusable parts are the cells, not the grid. */}
+            {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus */}
             <div
               class={boardGridClass}
               style={{ 'background-image': `url(${singleTile})` }}
+              role="grid"
               aria-labelledby="board-heading"
+              ref={(element) => {
+                gridElement = element;
+              }}
+              onKeyDown={moveFocus}
+              // Focus anywhere in a cell, its picker arrows included, makes
+              // that cell the tab stop.
+              onFocusIn={(event) => {
+                const cell =
+                  event.target.closest<HTMLElement>('[data-cell]')?.dataset
+                    .cell;
+                if (cell !== undefined) {
+                  setFocused(cell);
+                }
+              }}
             >
               {/* Each row is `contents`, so cells stay direct grid items. */}
               <For each={rows()}>
                 {(row) => (
-                  <div class="contents">
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `tr` would not take `display: contents` inside a div grid
+                  <div role="row" class="contents">
                     <For each={row}>
                       {(cell) => (
                         <BoardCell
                           coordinate={cell}
                           cells={props.cells}
+                          tabStop={tabStop}
                           onCellClick={props.onCellClick}
                           onFacingClick={props.onFacingClick}
                           onMovePreview={props.onMovePreview}
