@@ -11,6 +11,8 @@ const ctaBrowse = buttonVariants({ variant: 'bronze', size: 'xl' });
  * First screen. The plaster is the page ground, so this section paints none.
  * Play is the reserved gold plate. Browsing the cards is bronze.
  */
+// Called by `HomePage`. It reads `useAuth` so the invitation is Play for a
+// signed-in visitor and a login for anyone else.
 export function HomeHero(): JSX.Element {
   const auth = useAuth();
 
@@ -26,11 +28,15 @@ export function HomeHero(): JSX.Element {
         <p class="m-0 max-w-[22ch] animate-rise font-display text-[clamp(1.35rem,3vw,1.85rem)] leading-snug font-normal tracking-wide text-side-black [animation-delay:120ms] motion-reduce:animate-none">
           Ancient Battles
         </p>
+        {/* TODO(wrong): running text lettered on bare plaster. MATERIALS: on bare plaster only inscriptions; anything read goes on a `record`. Settle by laying this lede on a record. */}
         <p class="m-0 max-w-[38ch] animate-rise text-[clamp(1.05rem,2vw,1.2rem)] leading-snug text-side-black [animation-delay:220ms] motion-reduce:animate-none">
           A square-grid wargame driven by command cards — author units and
           armies, then take a seat against the bot.
         </p>
         <div class="mt-1 flex animate-rise flex-wrap gap-3 [animation-delay:320ms] motion-reduce:animate-none">
+          {/* Gold is the one invitation on a page: Play for a signed-in */}
+          {/* visitor, or the login that leads to it. Browsing is bronze, an */}
+          {/* ordinary action. */}
           <Show
             when={!auth.isLoading() && auth.isAuthenticated()}
             fallback={

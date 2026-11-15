@@ -16,17 +16,26 @@ import {
   Select,
   TableTop,
 } from '@interface/components';
+// TODO(composition): a type imported by a deep path into `components/authoring/armies`, past the component barrel. Settle by exporting `ArmyRowActions` from `@interface/components`.
 import type { ArmyRowActions } from '@interface/components/authoring/armies/army-card-actions';
 import type { PublishedCardKind } from '@interface/lib';
 import { useParams } from '@tanstack/solid-router';
 import { createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
+// The army type choices are the modes an army is played in, worded by
+// application.
 const armyTypeChoices = armyLensModes.map((mode) => ({
   value: mode,
   label: gameModeLabel(mode),
 }));
 
+/**
+ * The army builder: the author names an army, chooses its type, picks unit and
+ * command cards from the catalog, watches the budget, and saves. Mounted by
+ * `routeTree` at `/armies/$armyId`. It calls `useArmyEditor` for the draft and
+ * both catalog queries, and hands the form accessors and the row actions.
+ */
 export function ArmyEditorPage(): JSX.Element {
   const params = useParams({ from: '/admin/armies/$armyId' });
   const unitCatalog = useCurrentUnitCardsQuery();
@@ -34,6 +43,8 @@ export function ArmyEditorPage(): JSX.Element {
 
   const editor = useArmyEditor(() => params().armyId);
 
+  // Which kind of card the catalog shows; local, since it only changes that
+  // panel.
   const [browserKind, setBrowserKind] = createSignal<PublishedCardKind>('unit');
 
   const cardAction = (
@@ -60,6 +71,8 @@ export function ArmyEditorPage(): JSX.Element {
     editor.removeCommandCardById(id);
   };
 
+  // The catalog's row buttons call these; the page binds them to the draft and
+  // the catalogs it holds.
   const rowActions: ArmyRowActions = {
     view: cardAction,
     setUnitCount,
@@ -73,7 +86,12 @@ export function ArmyEditorPage(): JSX.Element {
     editor.loadErrorMessage() ?? editor.saveErrorMessage() ?? '';
 
   return (
+    // TODO(wrong): the page has no `h1` until the draft loads, and then only the name field stands for it, so a loading or failed page has no heading. Settle by an `h1` for the page that does not wait on the draft.
     <main class="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
+      {/* A polite live region that is always mounted, so a message that */}
+      {/* arrives later is announced; it is hidden from sight because the */}
+      {/* notices below show the same words. */}
+      {/* TODO(wrong): only failures are announced; a successful save is silent. Settle by announcing "Saved" here. */}
       <output class="sr-only">{announcement()}</output>
       {/*
         The name stays on the left. Army type and save sit on the right. The
@@ -86,6 +104,8 @@ export function ArmyEditorPage(): JSX.Element {
           {(army) => <ArmyNameControl army={army} onSetName={editor.setName} />}
         </Show>
         <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {/* The type changes which rules the draft is checked against, so a */}
+          {/* choice equal to the current one is not written. */}
           <Select
             size="sm"
             class="w-36"
@@ -98,6 +118,10 @@ export function ArmyEditorPage(): JSX.Element {
               }
             }}
           />
+          {/* Save appears with the draft. `aria-disabled` rather than */}
+          {/* `disabled` while saving: the button keeps focus, so pressing it */}
+          {/* does not drop the author to the page body, and the guard below */}
+          {/* refuses a second save. */}
           <Show when={editor.draft() !== undefined}>
             <Button
               type="button"
@@ -117,6 +141,7 @@ export function ArmyEditorPage(): JSX.Element {
 
       <Show
         when={!editor.isLoading()}
+        // TODO(wrong): plain text with no live region (the `<output>` above is the only announcement). Settle with the live region decision in `RootLayout`.
         fallback={<Notice>Loading army…</Notice>}
       >
         <Show
@@ -138,6 +163,7 @@ export function ArmyEditorPage(): JSX.Element {
                 </Notice>
               </Show>
 
+              {/* TODO(wrong): the save error is plain text with no `role="alert"`; the `<output>` region announces it, but a sighted author who has scrolled sees no change in focus. Settle with the live region decision. */}
               <Show when={editor.saveErrorMessage()}>
                 {(message) => (
                   <Notice tone="destructive" class="shrink-0">
@@ -146,6 +172,9 @@ export function ArmyEditorPage(): JSX.Element {
                 )}
               </Show>
 
+              {/* The builder lies on a bounded oak table (MATERIALS, Wood); */}
+              {/* it takes the rest of the page's height, and the page itself */}
+              {/* does not scroll. */}
               <TableTop class="flex min-h-0 flex-1 flex-col">
                 <ArmyEditorForm
                   army={army}

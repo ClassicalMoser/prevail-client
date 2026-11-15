@@ -43,9 +43,18 @@ const cardKindTabs: readonly FolioTab<PublishedCardKind>[] = [
   { value: 'unit', label: 'Unit cards', dye: CARD_KIND_DYES.unit },
 ];
 
+// Unit cards are listed by name; command cards are sorted by the author's
+// browse query instead.
 const sortByName = <T extends { name: string }>(cards: readonly T[]): T[] =>
   [...cards].toSorted((left, right) => left.name.localeCompare(right.name));
 
+/**
+ * The card browser: anyone can look through the published command and unit
+ * cards by kind, and filter and sort the command cards; a signed-in author also
+ * gets edit links and the unpublished list. Mounted by `cards/route.tsx` at
+ * `/cards`. It calls `useAuth` and both current-card queries, keeps the chosen
+ * kind and the filter query, and hands rows to `CardList`.
+ */
 export function CardBrowserPage(): JSX.Element {
   const auth = useAuth();
   const [kind, setKind] = createSignal<PublishedCardKind>('command');
@@ -66,6 +75,8 @@ export function CardBrowserPage(): JSX.Element {
   const sortedUnitCards = createMemo(() =>
     unitCards.data === undefined ? undefined : sortByName(unitCards.data),
   );
+  // So the empty state can say whether the filters hid the cards or none are
+  // published.
   const filtersHideEveryCommandCard = createMemo(() => {
     const raw = commandCards.data;
     const shown = sortedCommandCards();
@@ -75,6 +86,8 @@ export function CardBrowserPage(): JSX.Element {
     return raw.length > 0 && shown.length === 0;
   });
 
+  // A command card's unit support names units by id; the list shows their
+  // names.
   const unitNames = createMemo(() => {
     const names = new Map<string, string>();
     for (const unit of unitCards.data ?? []) {
@@ -83,6 +96,8 @@ export function CardBrowserPage(): JSX.Element {
     return names;
   });
 
+  // Both kinds are shown through one list shape, so the list does not know
+  // which kind it holds.
   const galleryCards = createMemo((): CardListItem[] => {
     if (kind() === 'command') {
       const names = unitNames();
@@ -103,6 +118,8 @@ export function CardBrowserPage(): JSX.Element {
     }));
   });
 
+  // What the published set holds, so the unpublished list can show only what it
+  // lacks.
   const currentIds = createMemo(() => {
     const cards = kind() === 'command' ? commandCards.data : unitCards.data;
     const ids = new Set((cards ?? []).map((card) => card.id));
@@ -135,6 +152,8 @@ export function CardBrowserPage(): JSX.Element {
           onClear={() => {
             setBrowse(commandCardBrowseFiltersCleared(browse()));
           }}
+          // Each filter control hands back text; application reads it as a
+          // filter, and an unreadable value leaves the query as it was.
           onSort={(value) => {
             const sort = commandCardSortFromInput(value);
             if (sort === undefined) {
@@ -161,6 +180,8 @@ export function CardBrowserPage(): JSX.Element {
             if (support === undefined) {
               return;
             }
+            // Choosing another kind of support clears the trait and unit type
+            // filters, which belong to the kind that was dropped.
             const trait = support === 'trait' ? browse().trait : 'any';
             const unitTypeId =
               support === 'unitType' ? browse().unitTypeId : 'any';
@@ -185,6 +206,7 @@ export function CardBrowserPage(): JSX.Element {
 
       <Show
         when={!isLoading()}
+        // TODO(wrong): the load wait and the error below are plain text with no live region or `role="alert"`. Settle with the live region decision in `RootLayout`.
         fallback={<p class="text-muted-foreground">Loading cards…</p>}
       >
         <Show
@@ -205,6 +227,7 @@ export function CardBrowserPage(): JSX.Element {
               </p>
             }
           >
+            {/* TODO(wrong): every row's link is named "Edit"; see `CardBrowserAuthoring`. */}
             <CardList
               cards={galleryCards}
               kind={kind()}
@@ -251,6 +274,8 @@ export function CardBrowserPage(): JSX.Element {
     <Page class="min-h-full">
       <PageHeader title="Card Browser" />
 
+      {/* The browser lies on a bounded oak table; the kind is a tab on the */}
+      {/* folio, since it changes the whole panel. */}
       <TableTop>
         <FolioTabs
           label="Card kind"

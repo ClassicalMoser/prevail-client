@@ -22,9 +22,13 @@ import type { Accessor, JSX } from 'solid-js';
  * Edit opens the stored body. The editor recovers it when the schema has moved on.
  */
 function UnpublishedCardList(props: {
+  /** Which kind of card the browser shows. */
   kind: Accessor<PublishedCardKind>;
+  /** The ids in the current published set, so what is absent can be found. */
   currentIds: Accessor<ReadonlySet<string>>;
 }): JSX.Element {
+  // Called by `CardBrowserPage`. It reads `useAuth` and the author's full card
+  // lists, which a visitor cannot see.
   const auth = useAuth();
   const commandListed = useAllCommandCardsQuery({
     enabled: () => auth.isAuthenticated(),
@@ -41,6 +45,8 @@ function UnpublishedCardList(props: {
   };
 
   return (
+    // Shown only to a signed-in author with something unpublished; a visitor
+    // sees the published set and nothing more.
     <Show
       when={!auth.isLoading() && auth.isAuthenticated() && absent().length > 0}
     >
@@ -57,6 +63,7 @@ function UnpublishedCardList(props: {
             {(item) => (
               <li class="record flex items-center justify-between gap-3 rounded-sm px-3 py-2">
                 <span class="text-sm">{cardListLabel(item)}</span>
+                {/* TODO(wrong): every row's link is named "Edit", so a list of links reads as the same word. UI.md: a name says what the thing is. Settle by a name from application that includes the card's name. */}
                 <Show
                   when={props.kind() === 'command'}
                   fallback={
@@ -87,8 +94,12 @@ function UnpublishedCardList(props: {
 }
 
 function CardBrowserAuthoring(props: {
+  /** Which kind of card the author's tools act on. */
   kind: Accessor<PublishedCardKind>;
 }): JSX.Element {
+  // Called by `CardBrowserPage`. It reads `useAuth` and one set of mutations
+  // per kind (create, certify, clean up); the author sees the tools only when
+  // signed in.
   const auth = useAuth();
   const navigate = useNavigate();
   const commandListed = useAllCommandCardsQuery({
@@ -104,6 +115,7 @@ function CardBrowserAuthoring(props: {
   const cleanupCommand = useDeleteEmptyCommandCardsMutation();
   const cleanupUnit = useDeleteEmptyUnitCardsMutation();
 
+  // Cleanup is useful only when some draft was never given content.
   const hasEmpty = (): boolean => {
     const listed =
       props.kind() === 'command' ? commandListed.data : unitListed.data;
@@ -125,6 +137,8 @@ function CardBrowserAuthoring(props: {
       : cleanupUnit.isPending;
 
   const startDraft = (): void => {
+    // The new draft opens in its editor at once, so the author lands where they
+    // will work.
     if (props.kind() === 'command') {
       createCommand.mutate(undefined, {
         onSuccess: (cardId) => {
@@ -166,6 +180,11 @@ function CardBrowserAuthoring(props: {
     <Show when={!auth.isLoading() && auth.isAuthenticated()}>
       {/* Right-aligned, and a row that wraps goes above the last, so the main action (New draft, last) keeps the bottom right corner. */}
       <div class="flex flex-wrap-reverse justify-end gap-2">
+        {/* TODO(wrong): the create, certify and clean-up mutations' errors are never shown, so a failed action looks like a button that did nothing. Settle by showing the failure in an announced notice. */}
+        {/* Each action is disabled, not hidden, while it runs, so the row */}
+        {/* does not shift and the author sees the work in progress. Bronze */}
+        {/* is an ordinary action; iron destroys the empty drafts; silver is */}
+        {/* the main action. */}
         <Button
           type="button"
           variant="bronze"

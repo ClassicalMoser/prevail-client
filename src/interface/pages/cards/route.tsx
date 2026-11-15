@@ -8,6 +8,8 @@ const CardBrowserRoute = lazyRouteComponent(
   'CardBrowserPage',
 );
 
+// Shown while the browser's code loads; the page is split off so the front page
+// does not carry it.
 const CardBrowserRoutePending = (): JSX.Element => (
   <Page>
     <Notice>Loading cards…</Notice>
