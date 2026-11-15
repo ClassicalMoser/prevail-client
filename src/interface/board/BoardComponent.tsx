@@ -16,7 +16,16 @@ import { useUnitHover } from './useUnitHover';
  * This component sorts coordinates and turns the frame for the seat.
  * It does not read a `BoardSpace` or decide which cells are legal.
  */
+// The player sees the battlefield as a grid of squares, turned so their own
+// edge is at the bottom, and may rest on a token to read its card. Mounted by
+// `PlayPage`, `BotVsBotPage` and the home tutorial; it reads accessors only.
+// TODO(wrong): the grid is a role-less `<div>` with `aria-labelledby`, which a
+// screen reader ignores, so the "Board" heading names nothing; a `role="grid"`
+// or a labelled group would carry it. TODO(wrong): the far seat's board is
+// turned with CSS `rotate-180`, so its DOM and Tab order run opposite to what
+// the player sees.
 function BoardComponent(props: {
+  /** The board the cells are drawn for; nothing is drawn until it exists. */
   board: Accessor<Board | undefined>;
   /**
    * Painted cells. Home passes `BoardCellView`. Play passes `PlayBoardCellView`.
@@ -32,12 +41,19 @@ function BoardComponent(props: {
   movePlayback?: Accessor<MovePlayback | undefined>;
   /** The replay ran its course. */
   onMovePlaybackDone?: () => void;
+  /** The player chose a cell; omitted on a board that is only watched. */
   onCellClick?: (coordinate: string) => void;
+  /** The player chose a facing in a cell's picker. */
   onFacingClick?: (coordinate: string, facing: UnitFacing) => void;
+  /** A cell is hovered or focused, so a move may be previewed. */
   onMovePreview?: (coordinate: string) => void;
+  /** The hover or focus left, so the preview ends. */
   onMovePreviewEnd?: () => void;
 }): JSX.Element {
   const hover = useUnitHover();
+
+  // Rows and column count are derived once per board, so each cell is placed
+  // from the same sorted layout.
   const layout = createMemo(() => {
     const next = boardGridLayout(props.board());
     return next;
@@ -46,10 +62,16 @@ function BoardComponent(props: {
     const next = layout().rows;
     return next;
   });
+
+  // The far seat sits across the table, so its board is turned half a turn and
+  // the player's own units are nearest them. `half-turn` lets the tokens and
+  // icons inside turn back (`in-[.half-turn]`), so art stays upright.
   const shellClass = (): string => {
     const frame = props.orientation?.() ?? 'canonical';
     const turned = frame === 'halfTurn' ? 'half-turn rotate-180' : '';
     const shell = `z-0 flex h-full min-h-0 w-full flex-col items-center justify-center self-center text-center ${turned}`;
+
+    // The caller gets the shell's classes, turned or not.
     return shell;
   };
 
@@ -64,6 +86,7 @@ function BoardComponent(props: {
               '--board-rows': layout().rowCount,
             }}
           >
+            {/* The heading is sr-only: the board needs a name, not a title. */}
             <h2 class="sr-only" id="board-heading">
               Board
             </h2>
@@ -72,6 +95,7 @@ function BoardComponent(props: {
               style={{ 'background-image': `url(${singleTile})` }}
               aria-labelledby="board-heading"
             >
+              {/* Each row is `contents`, so cells stay direct grid items. */}
               <For each={rows()}>
                 {(row) => (
                   <div class="contents">
@@ -92,6 +116,7 @@ function BoardComponent(props: {
                   </div>
                 )}
               </For>
+              {/* A replayed move slides over the grid as a layer. */}
               <Show when={props.movePlayback}>
                 {(playback) => (
                   <BoardMoveToken
@@ -103,6 +128,7 @@ function BoardComponent(props: {
               </Show>
             </div>
           </div>
+          {/* The unit card floats beside the cell, outside the frame. */}
           <Show when={hover.hoverCard()}>
             {(card) => (
               <AnchoredPublishedCardPreview
