@@ -120,7 +120,11 @@ export function PlayPage(): JSX.Element {
             // `contents` adds no box: it only gives the key listener a node
             // that holds the whole game, so a key typed elsewhere on the page
             // never fires the shortcut.
-            <div class="contents" onKeyDown={cancelOnEscape}>
+            <div
+              class="contents"
+              role="presentation"
+              onKeyDown={cancelOnEscape}
+            >
               {/* One polite live region for the whole page, always mounted. */}
               <PlayLiveRegion text={session.announcement} />
               <PlayHeader

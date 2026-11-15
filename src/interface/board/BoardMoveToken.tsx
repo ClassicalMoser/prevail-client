@@ -49,7 +49,8 @@ function prefersReducedMotion(): boolean {
  * The frame index is the only thing that changes; the CSS transition does the
  * motion, and its duration follows the move the token is making.
  */
-// TODO(wrong): the token's `UnitComponent` carries its sr-only label during playback, so a screen reader hears the unit twice, once in the cell and once in the moving token; the moving copy should be `aria-hidden`.
+// The layer is `aria-hidden`: the moving token is a picture of a move the page
+// announces in its live region, and the cell already names the unit.
 function TravellingToken(props: {
   /** The move to replay: the token and its frames, step by step. */
   playback: MovePlayback;
@@ -61,8 +62,13 @@ function TravellingToken(props: {
   const [index, setIndex] = createSignal(0);
   // One playback per token: a new move remounts this component.
   const frames = untrack(() => props.playback.frames);
+  // A playback always begins with its start frame (`framesForPath` answers
+  // undefined, and the board plays nothing, for a path that does not exist),
+  // so an empty list is a fault in whoever built it, not a replay to skip.
+  if (frames.length === 0) {
+    throw new Error('A move playback needs at least its start frame');
+  }
 
-  // TODO(wrong): reads `frames[...]` with a clamped index and no check; an empty `frames` array gives `undefined`, and `frame().motion` then throws. The projection should guarantee at least one frame, or this should say so by throwing with a message.
   const frame = (): MovePlayback['frames'][number] => {
     const current = frames[Math.min(index(), frames.length - 1)];
 
@@ -123,6 +129,7 @@ function TravellingToken(props: {
   return (
     // The layer takes no pointer events, so the cells beneath stay clickable.
     <div
+      aria-hidden="true"
       class="pointer-events-none absolute top-0 left-0 z-130 transition-transform ease-in-out"
       style={{
         width: 'calc(100% / var(--board-cols))',
