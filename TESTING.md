@@ -18,7 +18,11 @@ Game state is built with the rules package.
 
 Do not give two of them the same job. If a factory or a transform can do it, there is no local fixture for it. Do not copy a rules-package helper into this repo to make a test easier.
 
-`tempUnits` and `tempCommandCards` are stand-ins from the rules package until a catalog is wired through. Use them. Do not invent a second catalog in a test file.
+The rules package publishes its own fixtures for packages built on it: `@classicalmoser/prevail-rules/testing` (`createGameState`, `createTestUnit`, `createTestCard`, the phase-state helpers) and `@classicalmoser/prevail-rules/sampleValues` (the catalogs). Reach for those before writing a fixture here. A fixture in this repo starts from one of them and overrides only what a spec varies.
+
+Catalog entries are fungible. A test must not depend on a particular one: build the unit or card the case needs, or reach a row by the trait or stat the case needs. `tempUnits` and `tempCommandCards` are the stand-in catalogs until a real one is wired through. Do not invent a second catalog in a test file.
+
+None of these supplies a value the rules compute, such as legal options. Run the function that computes it.
 
 ## Ports and test doubles
 
@@ -28,11 +32,15 @@ A double implements the port's interface, so a change to a port breaks its doubl
 
 ## Shape
 
-A test should be almost as easy to read as its name. The `it` title states the fact. The body shows that fact and little else. Do not start a title with "given" or "should".
+A test should be almost as easy to read as its name. The `it` title states the fact, in the game's or the player's terms. Build that fact with a few factories, transforms and fixtures. What remains in the body must be clear: the values this test chose, a comment on each step saying what it writes, and the assertion the title names. Setup that cannot be that clear belongs in one of those three. A stand-in value needs a comment saying why it is enough. Do not start a title with "given" or "should".
 
-Assert a value this test wrote. Do not assert a default some other helper filled in.
+The `describe` title is a string, the subject's name and what it is: `'handleCellClick function'`, `'useCardEditor hook'`, `'BoardCell component'`. Do not pass the function itself; Vitest would title the suite with `function.name`. The name in the title is what a search for the subject finds.
 
-A helper used by one suite may stay in that file. The same helper in a second suite, when no factory or transform covers it, belongs in a shared testing module imported only by tests. Production code does not import it.
+Assert a value this test wrote. Do not assert a default some other helper filled in. The expected value is a literal: one built from the setup's fixture agrees with the fixture instead of checking the code.
+
+A helper stays in a spec only when its meaning is limited to the module under test. That case is rare. Otherwise its job belongs to a factory, a transform, a rules-package fixture, or a shared testing module imported only by tests, even if one suite is its only caller today. Production code does not import it.
+
+A new spec is written from these rules. The spec in the next file is not the pattern, and copying it repeats whatever it gets wrong. Before the first case, name the fact in the game's or the player's terms, then write the case to match. A passing run does not finish the file: each case has to be sayable as a rule or as something the player gets.
 
 Type assertions follow [`STYLE.md`](./STYLE.md).
 
@@ -57,4 +65,4 @@ Commentary follows [`STYLE.md`](./STYLE.md). A block comment on the first `descr
 
 There is no coverage script in `package.json`. Do not treat a percentage in chat or in a report from another repo as this repo's number.
 
-The conventions audit ([`src/AUDIT.md`](./src/AUDIT.md)) records which modules have a colocated spec. Specs added during that walk sit next to the module they exercise.
+Which scopes have been read, and what is open in each, is [`src/AUDIT.md`](./src/AUDIT.md). Which modules lack a spec is found by looking, not recorded.

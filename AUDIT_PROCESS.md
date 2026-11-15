@@ -21,7 +21,12 @@ Those docs own the rules. This one owns the workflow.
 
 Dependency order: the domain layers in the order [`src/domain/README.md`](./src/domain/README.md) lists them, then `ports`, then `application` (`gameState`, `play/presentChoice`, `play/session`, `play/seatPlayActions`, `play/viewMemos`, `play/botVsBot`, `authoring`, `queries`), then `infrastructure`, `interface`, `composition`. A module is read after what it imports.
 
-Before opening a scope, check whether its module names describe the game or the player's view of it, or only a path through state. A scope of the second kind will yield a design finding rather than comprehension; mark it rather than grinding.
+Two things to check before opening a scope:
+
+- Do the module names describe the game or the player's view of it, or only a path through state? A scope of the second kind will yield a design finding rather than comprehension; mark it rather than grinding.
+- How many local helpers are defined in more than one of its specs? Specs that share no vocabulary give no second reading cheaper than the first.
+
+[`src/AUDIT.md`](./src/AUDIT.md) is the index of scopes and where each stands.
 
 ## The pass
 
@@ -42,7 +47,15 @@ A mark names what is wrong and what would settle it. Marks in the files are the 
 
 ### Commentary
 
-Existing commentary is authored. Do not remove, shorten, or rewrite it; where it looks wrong, mark it. Where a comment is missing, write one, following [`STYLE.md`](./STYLE.md). A comment must match the check the code makes.
+Commentary is the point of the pass.
+
+**Never overwrite.** Existing commentary is authored. Do not remove, shorten, or rewrite it; where it looks wrong, leave it and mark it.
+
+Where a comment is missing, write one, following [`STYLE.md`](./STYLE.md). It will be clarified later; absent is worse than approximate. Every function, component, hook and struct gets a header. What is thinnest is in-body commentary: add the line that says why the check is there.
+
+A comment traces the code to what it serves and makes that link obvious. Code that only reaches through state still serves something. `reads the phase, then its resolution, then the engagement` is accurate, but a reader needs to know which engagement this finds and what the rail does with it.
+
+A comment must match the check the code makes. Run `pnpm check:commentary` before and after a scope to see where it stands; the number informs the read and is never the aim.
 
 ### What it may change
 
@@ -61,6 +74,12 @@ A fix is allowed when all of these hold:
 A swallowing `catch` that the rules package's `find*` reader replaces is such a fix: the question was fair, and the reader answers it without hiding other faults. So is a silent guard behind a gate another layer owns, which becomes a throw.
 
 A fix that changes behaviour gets a spec first where one can be written, and its own commit.
+
+### Duplication
+
+An ad-hoc walk, label or decision that repeats a shared helper is a finding. Search the whole repository, and the rules package, for the helper; do not rely on the names in scope. Mark the duplicate in production code and do not replace it. Two definitions can look the same and differ on whether they throw or what they answer for an absence; say which ones you compared and how.
+
+Duplicated test helpers are the exception. Those are extracted, not marked.
 
 ### What it leaves alone
 
@@ -81,4 +100,12 @@ Run `pnpm test` and `pnpm validate` on the whole repo. A failure that was not th
 
 ## The human read
 
-Read by file: source, colocated spec, and the marks in those files. Write the line the machine could not: why the module exists, in terms a reader outside this code would follow. Decide each mark: it closes as a fix, a comment worth keeping, or a deletion.
+Read by file: source, colocated spec, and the marks in those files. Do not read by commit or by walking a findings list first.
+
+Write the line the machine could not: why the module exists, in terms a reader outside this code would follow. The finding is a module whose reason you cannot state simply, or whose only statable reason is a path through another type. Say that in place of the reason.
+
+Decide each mark in the file: it closes as a fix, a comment worth keeping, or a deletion. Change production code only where the implementation is wrong.
+
+Set a time limit for a file that will not open. When it runs out, write the specific question you cannot answer in the scope's stuck list in [`src/AUDIT.md`](./src/AUDIT.md), and move on. A stuck question closes as a comment, a fix, or a known hard spot. An empty stuck list after a slow scope is a symptom, not a clean bill.
+
+When a scope's read is done, record it in [`src/AUDIT.md`](./src/AUDIT.md) with the date. A scope that changes after its read is reopened there.

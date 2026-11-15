@@ -6,10 +6,10 @@ How the client is shaped. The layering target, the provider stack, and the curre
 
 Game rules live in `@classicalmoser/prevail-rules`. This repository does not contain a second rules engine.
 
-- Application builds a `GameRunner` from that package (`createCore`), on storage composition hands in through `@ports`
 - Legality, validation of play, expected events, procedures, and state transitions stay in the rules package
-- The client submits a player choice and ingests the snapshot the engine publishes
-- The client does not apply an event, enumerate legal moves, or decide the next phase on its own
+- The client asks the rules for what a player may do (legal options), submits a player choice, and shows the state that results
+- An event the server applied is folded onto the client's state with the rules package's own `applyEvent`, so a move can be replayed as it happened. The client never decides an event, enumerates legal moves itself, or decides the next phase
+- Application also builds a local `GameRunner` from that package (`createCore`), on storage composition hands in through `@ports`. Today it only runs the home page's tutorial board
 
 HTTP and auth payloads that are not game state come from `@classicalmoser/prevail-contracts`.
 
@@ -31,6 +31,18 @@ Authoritative game state is an immutable snapshot from the rules engine.
 - The client ingests that snapshot through `GameStateStore`
 - Do not mutate a `GameState` in place
 - Solid's store is the reactive projection of the snapshot, not a second rules engine
+
+## State in a single-page app
+
+The rules package holds no state at all. A page cannot work that way: a socket stays open, a draft is edited, a choice is in flight, a menu is open. The principle still stands. State is the exception, each piece of it has an owner and a lifetime, and everything else is a function of it.
+
+- **State is a short list.** The game snapshot (`GameStateStore`). Server data (the TanStack Query cache). A table's socket view (`createTableStream`) and the choice in flight (`createSeatSubmission`). The seat's staged draft. An editor's draft. Local view state in a component (open, hovered, focused). A new signal is a new entry on this list, and it needs the same reason the others have: nothing else can answer it.
+- **Derived is not stored.** What can be computed from the list is a memo or a pure function, never a second signal kept in step by an effect. An effect reaches outside: a socket, a timer, the DOM's focus, the document title. It cleans up what it started (`onCleanup`).
+- **Server data has one home.** A query result stays in the cache and is read from there. Copying it into a signal makes a second source of truth that drifts. The one deliberate copy is a draft: the editor's working copy of a card or an army. A draft says when it is seeded, what replaces it, and when it is dropped.
+- **A value held is replaced, never changed.** A signal is set to a new value. A store is written only by its owner, through `reconcile` or a named transition. A value read out of state is not mutated by its reader.
+- **State lives as long as what it is for.** A table's signals belong to the route that shows the table and end with it. An editor's draft belongs to the card or army it edits. State that outlives a page, such as a parked draft or the app-wide store, is on the list above with a reason.
+- **An answer belongs to the question.** An async result (a save, a preview, a socket reply) is written only if the state it was asked for is still the state on screen. A save of one card that lands after the player opened another does not touch the other.
+- **Decisions are pure.** What a click does, what a snapshot clears, what the rail offers: each is a function of plain values with a spec. The reactive layer only calls it. "Who reads and who writes" below says how.
 
 ## Faults and absence
 
@@ -60,11 +72,14 @@ Authoring validation in this repo follows the same idea. `validateArmyShape` and
 
 ## Events
 
-State changes go through the engine:
+State changes go through the engine. At a seat the engine is the server's:
 
-- A user action becomes a player-choice event
-- `Core.handlePlayerChoiceSubmission` sends it
-- The engine validates, applies or rejects, and publishes a snapshot
-- `GameStateStore.ingest` is the only client write path for that snapshot
+- A click stages a draft (`@selection`). A finished draft becomes a player-choice event
+- `submitPlayerChoice` sends it over the seat's socket and holds the seat until the server answers (`createSeatSubmission`)
+- The server validates it, applies or rejects it, and sends each event it applied, or a snapshot
+- The seat folds each event onto its state with the rules package's `applyEvent` (`foldStreamEvent`), or takes the snapshot whole
+- `GameStateStore.ingest` is the client's only write path for a seat's state
+
+A bot-vs-bot watch folds the same events with the same `foldStreamEvent`. The local engine (`createCore`) publishes its snapshots to the same store.
 
 Ports are [`src/ports/README.md`](./src/ports/README.md). The local engine's storage adapter is [`src/infrastructure/engineStorage/README.md`](./src/infrastructure/engineStorage/README.md).
