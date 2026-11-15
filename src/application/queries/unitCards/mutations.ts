@@ -5,6 +5,11 @@ import type { UseMutationResult } from '@tanstack/solid-query';
 import { useUnitCards } from '@application/serverPortsContext';
 import { unitCardKeys } from '../keys';
 
+/**
+ * Start a new unit card: the server makes an empty draft and answers its
+ * id. Invalidates `unitCardKeys.lists` so the catalog lists it. Called by the
+ * card browser's authoring list.
+ */
 function useCreateEmptyUnitCardMutation(): UseMutationResult<
   string,
   Error,
@@ -23,6 +28,11 @@ function useCreateEmptyUnitCardMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Save: publish the draft as a new version of the unit card and answer the
+ * saved card. Invalidates `unitCardKeys.lists` and that card's `detail(id)`, so
+ * the catalog and the stored copy are fetched again. Called by the card editor.
+ */
 function useCreateUnitCardVersionMutation(): UseMutationResult<
   UnitType,
   Error,
@@ -52,6 +62,11 @@ function useCreateUnitCardVersionMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Ask the server to certify the latest versions, and answer what it found.
+ * Invalidates `unitCardKeys.lists`. Called by the card browser's
+ * authoring list.
+ */
 function useCertifyLatestUnitCardVersionsMutation(): UseMutationResult<
   CertificationResults,
   Error,
@@ -74,6 +89,11 @@ function useCertifyLatestUnitCardVersionsMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Delete every unit card draft that was started and left empty. Invalidates
+ * `unitCardKeys.lists`. Called by the card browser's authoring
+ * list.
+ */
 function useDeleteEmptyUnitCardsMutation(): UseMutationResult<
   void,
   Error,
@@ -92,6 +112,10 @@ function useDeleteEmptyUnitCardsMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Render a draft unit card as an SVG face without saving it. Changes nothing
+ * the server keeps, so it invalidates nothing. Called by the card editor.
+ */
 function usePreviewUnitCardMutation(): UseMutationResult<
   string,
   Error,

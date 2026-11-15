@@ -4,6 +4,10 @@ import type { MutationOptions, UseMutationResult } from '@tanstack/solid-query';
 import { useArmies } from '@application/serverPortsContext';
 import { armyKeys } from '../keys';
 
+/**
+ * Start a new army: the server makes it and answers its id. Invalidates
+ * `armyKeys.lists` so the armies page lists it. Called by the new-army page.
+ */
 function useCreateOwnedArmyMutation(): UseMutationResult<string, Error, void> {
   const armies = useArmies();
   const queryClient = useQueryClient();
@@ -18,6 +22,11 @@ function useCreateOwnedArmyMutation(): UseMutationResult<string, Error, void> {
   );
 }
 
+/**
+ * Save an army's name, units and command cards. Invalidates `armyKeys.lists`
+ * and that army's `detail(id)`, whether or not the save succeeded, so the
+ * screen shows what the server holds. Called by `useArmyEditor`.
+ */
 function useUpdateOwnedArmyMutation(): UseMutationResult<void, Error, Army> {
   const armies = useArmies();
   const queryClient = useQueryClient();
@@ -38,6 +47,10 @@ function useUpdateOwnedArmyMutation(): UseMutationResult<void, Error, Army> {
   );
 }
 
+/**
+ * Archive an army so it leaves the picker. Invalidates `armyKeys.lists` and
+ * that army's `detail(id)`. Called by the armies page.
+ */
 function useArchiveOwnedArmyMutation(): UseMutationResult<void, Error, string> {
   const armies = useArmies();
   const queryClient = useQueryClient();

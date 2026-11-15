@@ -5,6 +5,12 @@ import { queryOptions } from '@tanstack/solid-query';
 import type { QueryOptions } from '@tanstack/solid-query';
 import { commandCardKeys } from '../keys';
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function allCommandCardsQueryOptions(
   commandCards: CommandCards,
 ): QueryOptions<
@@ -19,6 +25,12 @@ function allCommandCardsQueryOptions(
   });
 }
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function currentCommandCardsQueryOptions(
   commandCards: CommandCards,
 ): QueryOptions<
@@ -33,6 +45,12 @@ function currentCommandCardsQueryOptions(
   });
 }
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function commandCardByIdQueryOptions(
   commandCards: CommandCards,
   id: string,
@@ -48,6 +66,12 @@ function commandCardByIdQueryOptions(
   });
 }
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function commandCardsByIdsQueryOptions(
   commandCards: CommandCards,
   ids: readonly string[],

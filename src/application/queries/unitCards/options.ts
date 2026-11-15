@@ -5,6 +5,12 @@ import { queryOptions } from '@tanstack/solid-query';
 import type { QueryOptions } from '@tanstack/solid-query';
 import { unitCardKeys } from '../keys';
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function allUnitCardsQueryOptions(
   unitCards: UnitCards,
 ): QueryOptions<
@@ -19,6 +25,12 @@ function allUnitCardsQueryOptions(
   });
 }
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function currentUnitCardsQueryOptions(
   unitCards: UnitCards,
 ): QueryOptions<UnitType[], Error, UnitType[], typeof unitCardKeys.current> {
@@ -28,6 +40,12 @@ function currentUnitCardsQueryOptions(
   });
 }
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function unitCardByIdQueryOptions(
   unitCards: UnitCards,
   id: string,
@@ -43,6 +61,12 @@ function unitCardByIdQueryOptions(
   });
 }
 
+/**
+ * The key and fetch for one query, written as options a loader could share.
+ * No code outside this folder calls it; the matching hook repeats the same key
+ * and fetch inline.
+ */
+// TODO(composition): unused outside this folder, and the hook it mirrors repeats it. Settle by building the hook from it, or removing it.
 function unitCardsByIdsQueryOptions(
   unitCards: UnitCards,
   ids: readonly string[],

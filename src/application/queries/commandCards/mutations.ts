@@ -5,6 +5,11 @@ import type { UseMutationResult } from '@tanstack/solid-query';
 import { useCommandCards } from '@application/serverPortsContext';
 import { commandCardKeys } from '../keys';
 
+/**
+ * Start a new command card: the server makes an empty draft and answers its id.
+ * Invalidates `commandCardKeys.lists` so the catalog lists it. Called by the
+ * card browser's authoring list.
+ */
 function useCreateEmptyCommandCardMutation(): UseMutationResult<
   string,
   Error,
@@ -23,6 +28,12 @@ function useCreateEmptyCommandCardMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Save: publish the draft as a new version of the command card and answer the
+ * saved card. Invalidates `commandCardKeys.lists` and that card's `detail(id)`,
+ * so the catalog and the stored copy are fetched again. Called by the card
+ * editor.
+ */
 function useCreateCommandCardVersionMutation(): UseMutationResult<
   CommandCard,
   Error,
@@ -52,6 +63,11 @@ function useCreateCommandCardVersionMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Ask the server to certify the latest versions, and answer what it found.
+ * Invalidates `commandCardKeys.lists`. Called by the card browser's
+ * authoring list.
+ */
 function useCertifyLatestCommandCardVersionsMutation(): UseMutationResult<
   CertificationResults,
   Error,
@@ -74,6 +90,11 @@ function useCertifyLatestCommandCardVersionsMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Delete every command card draft that was started and left empty. Invalidates
+ * `commandCardKeys.lists`. Called by the card browser's authoring
+ * list.
+ */
 function useDeleteEmptyCommandCardsMutation(): UseMutationResult<
   void,
   Error,
@@ -92,6 +113,10 @@ function useDeleteEmptyCommandCardsMutation(): UseMutationResult<
   );
 }
 
+/**
+ * Render a draft command card as an SVG face without saving it. Changes nothing
+ * the server keeps, so it invalidates nothing. Called by the card editor.
+ */
 function usePreviewCommandCardMutation(): UseMutationResult<
   string,
   Error,
