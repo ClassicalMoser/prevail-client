@@ -12,7 +12,7 @@ One step of the issue-command choice. The phase index re-exports these. A click 
 | `applyIssueCommandHighlights`                        | Legal and selected cells for that draft                          |
 | `canConfirmIssueCommand`                             | Whether the staged command may be sent                           |
 | `buildIssueCommandSubmit` / `buildDoneIssuingSubmit` | The player-choice events                                         |
-| `undoIssueCommand`                                   | One step back in the draft                                       |
+| `undoIssueCommand`                                   | Clear every pick on the same command                             |
 | `issueCommandLabels`                                 | Words for the command buttons. The `Command` stays on the option |
 
 The rules decide which commands and units are legal. These files only stage the seat's picks.

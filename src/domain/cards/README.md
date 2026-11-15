@@ -6,7 +6,7 @@ What the card browser and the army card list show of a card: which command cards
 
 Callers: `CardBrowserPage` and `army-card-browser` filter and sort with `browseCommandCards`. `command-card-browse-bar` offers the filter choices. `army-card-list` and `card-list-row` draw the marks. `army-composition-panel` orders an army's cards.
 
-This layer imports `@utils`, `@gameState`, and `@authoring` (for `modifierName`, `signedModifierValue`). It reads cards but does not decide which may join an army. That is `@authoring`.
+This layer imports `@utils`, `@gameState`, and `@authoring` (for `modifierName`, `signedModifierValue`, and the labelled `statModifierChoices` and `traitChoices`). It reads cards but does not decide which may join an army. That is `@authoring`.
 
 ## Where to look
 
