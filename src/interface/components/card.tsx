@@ -1,4 +1,4 @@
-import { mergeProps, splitProps } from 'solid-js';
+import { splitProps } from 'solid-js';
 import type { ComponentProps, JSX } from 'solid-js';
 import { cx } from '@interface/lib';
 
@@ -26,21 +26,17 @@ const cardSurfaceClass = (surface: CardSurface): string =>
 
 /** A raised panel of one material. Its edge is shade, not a stroke. */
 type CardProps = ComponentProps<'div'> & {
-  // TODO(wrong): no caller passes `size` (searched src/), so every `data-[size=sm]` branch here and in the parts below is dead. What would settle it: remove the prop and the branches, or use it.
-  /** The card's padding scale; `sm` is tighter. */
-  size?: 'default' | 'sm';
   /** The card's material, by role. A card is never a flat panel, and there is no default. */
   surface: CardSurface;
 };
 
 /**
  * A raised panel of one material, chosen by role. Mounted by pages for each
- * section they lay out; it reads `surface`, `size` and `class` and passes the
+ * section they lay out; it reads `surface` and `class` and passes the
  * rest to its div.
  */
 const Card = (props: CardProps): JSX.Element => {
-  const mergedProps = mergeProps({ size: 'default' } as const, props);
-  const [local, others] = splitProps(mergedProps, ['class', 'size', 'surface']);
+  const [local, others] = splitProps(props, ['class', 'surface']);
 
   // The material comes from the role, not from a caller's colour, so every card
   // of one role looks the same. `rounded-xl` is a soft corner on a lit surface.
@@ -48,9 +44,8 @@ const Card = (props: CardProps): JSX.Element => {
   return (
     <div
       data-slot="card"
-      data-size={local.size}
       class={cx(
-        'raised group/card flex flex-col gap-6 overflow-hidden rounded-xl py-6 text-sm text-card-foreground data-[size=sm]:gap-4 data-[size=sm]:py-4',
+        'raised group/card flex flex-col gap-6 overflow-hidden rounded-xl py-6 text-sm text-card-foreground',
         cardSurfaceClass(local.surface),
         local.class,
       )}
@@ -72,7 +67,7 @@ const CardHeader = (props: CardHeaderProps): JSX.Element => {
     <div
       data-slot="card-header"
       class={cx(
-        'group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-6 group-data-[size=sm]/card:px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]',
+        'group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]',
         local.class,
       )}
       {...others}
@@ -93,10 +88,7 @@ const CardTitle = (props: CardTitleProps): JSX.Element => {
   return (
     <h2
       data-slot="card-title"
-      class={cx(
-        'heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm',
-        local.class,
-      )}
+      class={cx('heading text-base leading-normal font-medium', local.class)}
       {...others}
     >
       {local.children}
@@ -146,11 +138,7 @@ const CardContent = (props: CardContentProps): JSX.Element => {
   const [local, others] = splitProps(props, ['class']);
 
   return (
-    <div
-      data-slot="card-content"
-      class={cx('px-6 group-data-[size=sm]/card:px-4', local.class)}
-      {...others}
-    />
+    <div data-slot="card-content" class={cx('px-6', local.class)} {...others} />
   );
 };
 
@@ -163,10 +151,7 @@ const CardFooter = (props: CardFooterProps): JSX.Element => {
   return (
     <div
       data-slot="card-footer"
-      class={cx(
-        'flex items-center rounded-b-xl px-6 group-data-[size=sm]/card:px-4',
-        local.class,
-      )}
+      class={cx('flex items-center rounded-b-xl px-6', local.class)}
       {...others}
     />
   );

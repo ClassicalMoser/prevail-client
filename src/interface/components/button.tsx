@@ -50,18 +50,14 @@ const buttonVariants = cva({
       xs: "h-6 gap-1 px-2 text-xs font-display tracking-wide [&_svg:not([class*='size-'])]:size-3",
       /** A plate in a bar of controls, such as the card browser's. */
       sm: 'h-8 gap-1 px-2.5 font-display tracking-wide',
-      // TODO(composition): the sizes `lg`, `icon` and `icon-lg` are used nowhere (searched src/). What would settle it: remove them, or use them.
-      lg: 'h-10 gap-1.5 px-2.5 font-display tracking-wide',
       /** The home page's invitations. */
       xl: 'h-11 gap-2 px-5 font-display tracking-wide',
-      icon: 'size-9',
       /**
        * A square plate for one icon, such as Remove, at the smallest target.
        */
       'icon-xs': "size-6 [&_svg:not([class*='size-'])]:size-3",
       /** A square plate for one icon, at the bar's height. */
       'icon-sm': 'size-8',
-      'icon-lg': 'size-10',
     },
   },
   defaultVariants: {

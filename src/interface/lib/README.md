@@ -7,7 +7,6 @@ Small helpers the components share. No game, no state, no application.
 Class names and styles
 
 - `cva`, `cx` — class variants, with Tailwind conflicts merged
-- `combineStyle` — merge two style values, as strings or objects
 
 Card images
 
@@ -25,6 +24,5 @@ Placing a preview
 
 ## As it is now
 
-- `callHandler` is not exported from `index.ts` and nothing calls it.
-- `compose` (exported from `cva.ts`) and `stringStyleToObject` are used by no one outside their own files.
+- `compose` (exported from `cva.ts`) is used by no one outside its own file.
 - `cardSvgUrl` holds a hard-coded CDN address in the interface layer.

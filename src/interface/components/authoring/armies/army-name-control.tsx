@@ -61,9 +61,8 @@ const ArmyNameControl = (props: {
   // page keeps its h1 and its outline.
   return (
     <div class="flex min-w-0 items-center gap-2">
-      {/* TODO(misleading): `font-heading` here is Cinzel (the display face), but the `heading` utility is Pagella; the same word names two faces. Settle by renaming one. */}
       <h1
-        class={editing() ? 'sr-only' : 'font-heading min-w-0 truncate text-lg'}
+        class={editing() ? 'sr-only' : 'font-display min-w-0 truncate text-lg'}
       >
         {armyDisplayName(props.army())}
       </h1>

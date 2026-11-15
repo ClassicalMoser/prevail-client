@@ -19,7 +19,6 @@ Frames and feedback
 - `Card` and its parts — a surface
 - `Notice`, `NoticeList` — a message in a tone
 - `FolioTabs` and `CARD_KIND_DYES` — tabs and the dye for each card kind
-- `Separator`
 
 Card lists
 

@@ -26,8 +26,6 @@ import { BackLink, Page, PageHeader, TableTop } from './page';
 import type { InputProps } from './input';
 import { Select } from './select';
 import type { SelectChoice, SelectProps } from './select';
-import { Separator } from './separator';
-import type { SeparatorProps } from './separator';
 import {
   AnchoredPublishedCardPreview,
   AppNav,
@@ -74,8 +72,6 @@ export {
   Select,
   type SelectChoice,
   type SelectProps,
-  Separator,
-  type SeparatorProps,
   AnchoredPublishedCardPreview,
   AppNav,
   ArmyEditorForm,
