@@ -6,7 +6,7 @@ import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 
 /**
  * Issue-command rail: the legal commands, progress of the staged pick, confirm, done, undo.
- * `canDoneIssuing` is the rules flag copied onto the view. This function does not
+ * `canDoneIssuing` is the gate copied onto the view. This function does not
  * decide whether issuing may end.
  */
 function presentIssueCommandChoice(

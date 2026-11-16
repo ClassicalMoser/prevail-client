@@ -18,8 +18,8 @@ function commandedUnitsFromState(
 
   // Each order's command is shown on the units it commands (§4.3.8), so the
   // player can see which units have acted and by what order.
-  for (const { event, units } of issuedOrdersFromState(state)) {
-    const label = formatCommandLabel(event.command);
+  for (const { command, units } of issuedOrdersFromState(state)) {
+    const label = formatCommandLabel(command);
     for (const unit of units) {
       const key = unitKey(unit);
 

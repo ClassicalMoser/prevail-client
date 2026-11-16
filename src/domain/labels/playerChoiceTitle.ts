@@ -1,10 +1,9 @@
 // TODO(misleading): 'Choose unit to fire' names a ranged attack "fire", a
 // connotation the game lacks (STYLE, Names). The rules call it a ranged attack
 // (§7.4). A different title settles it; the wording is the author's call.
-// TODO(wrong): `doneIssuingCommands` is not a choice type in prevail-rules
-// (`playerChoices` has no such entry), so that title can never be shown.
-// What would settle it: key the table by `PlayerChoiceType` so a stale or
-// missing key fails to compile.
+// TODO(wrong): the table is keyed by any string, so a choice type the rules
+// drop or add does not fail to compile (a stale `doneIssuingCommands` title
+// stood here unnoticed). Settle by keying it by the rules' choice type.
 /**
  * Player-facing title for the choice the seat is being asked to make.
  * An unknown type is spaced from camelCase so a new rules choice still reads as words.
@@ -21,7 +20,6 @@ const CHOICE_TITLES: Record<string, string> = {
   chooseRoutDiscard: 'Rout discard',
   assignUnitSupport: 'Assign support',
   issueCommand: 'Issue command',
-  doneIssuingCommands: 'Done issuing',
   moveUnit: 'Move unit',
   moveCommander: 'Move commander',
   performRangedAttack: 'Ranged attack',

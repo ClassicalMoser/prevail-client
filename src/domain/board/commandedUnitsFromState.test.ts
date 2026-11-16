@@ -8,6 +8,7 @@ import type {
   Event,
   GameState,
   IssueCommandEvent,
+  OrderSelection,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
@@ -34,38 +35,30 @@ function command(
 function issue(
   player: IssueCommandEvent['player'],
   commandValue: Command,
-  selection: IssueCommandEvent['selection'],
+  selection: OrderSelection,
 ): IssueCommandEvent {
   const event: IssueCommandEvent = {
     eventType: 'playerChoice',
     choiceType: 'issueCommand',
     player,
-    command: commandValue,
-    selection,
+    order: { command: commandValue, selection },
   };
   return event;
 }
 
 /** An order given to these units. */
-function unitsOf(...units: UnitInstance[]): IssueCommandEvent['selection'] {
+function unitsOf(...units: UnitInstance[]): OrderSelection {
   return { selectionType: 'units', units };
 }
 
-/**
- * A round that logged these events. `commandedUnits` is the rules' own record
- * of who was commanded, which is how a line order's middle units are known.
- */
-function withEvents(
-  events: Event[],
-  commandedUnits: UnitInstance[] = [],
-): GameState {
+/** A round that logged these events. */
+function withEvents(events: Event[]): GameState {
   const state = createEmptyGameState('mini');
   const next: GameState = {
     ...state,
     currentRoundState: {
       ...state.currentRoundState,
       events,
-      commandedUnits,
     },
   };
   return next;
@@ -91,28 +84,39 @@ describe('commandedUnitsFromState function', () => {
     ]);
   }, 1000);
 
-  it("marks the units between a line order's ends, read from the commanded record", () => {
+  it('marks every unit a line order lists', () => {
     expect.hasAssertions();
 
     const first = createUnitInstance('white', tempUnits[0], 1);
     const middle = createUnitInstance('white', tempUnits[0], 2);
     const last = createUnitInstance('white', tempUnits[0], 3);
-    const state = withEvents(
-      [
-        issue('white', command('movement', 'lines', 1), {
-          selectionType: 'line',
-          ends: [last, first],
-        }),
-      ],
-      [first, middle, last],
-    );
+    const state = withEvents([
+      issue('white', command('movement', 'lines', 1), {
+        selectionType: 'line',
+        units: [last, middle, first],
+      }),
+    ]);
     const marks = commandedUnitsFromState(state);
 
     expect([...marks.keys()]).toStrictEqual([
-      unitKey(first),
-      unitKey(middle),
       unitKey(last),
+      unitKey(middle),
+      unitKey(first),
     ]);
+  }, 1000);
+
+  it('marks nobody for a player who stops issuing', () => {
+    expect.hasAssertions();
+
+    const stop: IssueCommandEvent = {
+      eventType: 'playerChoice',
+      choiceType: 'issueCommand',
+      player: 'white',
+      order: null,
+    };
+    const marks = commandedUnitsFromState(withEvents([stop]));
+
+    expect([...marks.entries()]).toStrictEqual([]);
   }, 1000);
 
   it('is empty when the round has issued nothing', () => {

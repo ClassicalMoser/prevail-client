@@ -34,8 +34,9 @@ describe('cardFlightsFromEvent function', () => {
     expect(
       cardFlightsFromEvent({
         eventType: 'playerChoice',
-        choiceType: 'doneIssuingCommands',
+        choiceType: 'issueCommand',
         player: 'white',
+        order: null,
       }),
     ).toStrictEqual([]);
   }, 1000);

@@ -36,19 +36,21 @@ function issuedCommandsFromState(
 ): IssuedCommandView[] {
   // The log lists orders as given, one row each, so the player can follow
   // what each side commanded this round (§4.3.9).
-  const issued = issuedOrdersFromState(state).map(({ event, units }, index) => {
-    const view: IssuedCommandView = {
-      id: `issue-${index}`,
-      player: event.player,
-      playerLabel: playerSideLabel(event.player),
-      commandLabel: formatCommandLabel(event.command),
-      unitLabels: units.map((unit) => {
-        const label = unitInstanceLabel(unit);
-        return label;
-      }),
-    };
-    return view;
-  });
+  const issued = issuedOrdersFromState(state).map(
+    ({ player, command, units }, index) => {
+      const view: IssuedCommandView = {
+        id: `issue-${index}`,
+        player,
+        playerLabel: playerSideLabel(player),
+        commandLabel: formatCommandLabel(command),
+        unitLabels: units.map((unit) => {
+          const label = unitInstanceLabel(unit);
+          return label;
+        }),
+      };
+      return view;
+    },
+  );
   // The caller gets the round's orders, oldest first, ready to list.
   return issued;
 }

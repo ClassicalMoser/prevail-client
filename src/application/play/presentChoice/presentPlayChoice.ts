@@ -4,7 +4,6 @@ import { playerChoiceTitle } from '@labels';
 import { idleChoice } from './fill/idleChoice';
 import type { PresentPlayChoiceArgs } from './fill/presentPlayChoiceArgs';
 import { presentCommitChoice } from './kinds/presentCommitChoice';
-import { presentDoneIssuingChoice } from './kinds/presentDoneIssuingChoice';
 import { presentIssueCommandChoice } from './kinds/presentIssueCommandChoice';
 import { presentListChoice } from './kinds/presentListChoice';
 import { presentMoveChoice } from './kinds/presentMoveChoice';
@@ -77,11 +76,6 @@ function presentPlayChoice(
       // Confirm.
       const issueCommand = presentIssueCommandChoice(base, args);
       return issueCommand;
-    }
-    case 'doneIssuingCommands': {
-      // No order can be given to anyone, so the player may only stop (§4.3.3).
-      const doneIssuing = presentDoneIssuingChoice(base, args);
-      return doneIssuing;
     }
     case 'moveUnit':
     case 'moveCommander': {

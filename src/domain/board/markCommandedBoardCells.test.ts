@@ -99,8 +99,10 @@ describe('markCommandedBoardCells function', () => {
         eventType: 'playerChoice',
         choiceType: 'issueCommand',
         player: 'white',
-        command: command('movement', 'units', 2),
-        selection: { selectionType: 'units', units: [white] },
+        order: {
+          command: command('movement', 'units', 2),
+          selection: { selectionType: 'units', units: [white] },
+        },
       },
     ]);
     const cells = markCommandedBoardCells(
@@ -142,8 +144,10 @@ describe('markCommandedBoardCells function', () => {
         eventType: 'playerChoice',
         choiceType: 'issueCommand',
         player: 'black',
-        command: command('rangedAttack', 'units', 1),
-        selection: { selectionType: 'units', units: [black] },
+        order: {
+          command: command('rangedAttack', 'units', 1),
+          selection: { selectionType: 'units', units: [black] },
+        },
       },
     ]);
     const cells = markCommandedBoardCells(

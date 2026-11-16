@@ -1,4 +1,4 @@
-import { defaultRandom } from '@classicalmoser/prevail-rules/domain';
+import { mathRandom } from '@classicalmoser/prevail-rules/application';
 import type { GameModeName } from '@classicalmoser/prevail-rules/domain';
 import {
   blackMiniStarterArmy,
@@ -32,7 +32,7 @@ function armiesFor(gameMode: GameModeName): LocalGameArmies {
  */
 function createLocalGameSupplies(): LocalGameSupplies {
   // A played game draws for real; only a recorded flow fixes the source.
-  const supplies: LocalGameSupplies = { random: defaultRandom, armiesFor };
+  const supplies: LocalGameSupplies = { random: mathRandom, armiesFor };
 
   // The caller (`initializeAppDependencies`) hands these to `CoreProvider`.
   return supplies;

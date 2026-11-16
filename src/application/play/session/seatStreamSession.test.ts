@@ -83,8 +83,9 @@ function opened(seat: FakeGameSeat): FakeSeatConnection {
 /** A choice the seat could send. Its contents do not matter to the session. */
 const choice: PlayerChoiceEvent = {
   eventType: 'playerChoice',
-  choiceType: 'doneIssuingCommands',
+  choiceType: 'issueCommand',
   player: 'white',
+  order: null,
 };
 
 /** How a seat's socket session talks to the server, played by a fake seat. */

@@ -1,7 +1,6 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import { isCommitChoiceType, isListChoiceType } from '@application';
 import type { PlayChoicePresentation, PlayViewIntents } from '@ports';
-import { Button } from '@interface/components';
 import { createEffect, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { focusIfLost } from '../focusIfLost';
@@ -31,7 +30,6 @@ type PlayChoiceBarIntents = Pick<
 // The player sees the control for the choice they are being asked to make, and
 // nothing when none is open. Mounted by `PlayActionBar`; application's
 // `presentPlayChoice` built the presentation, so this only picks a component.
-// TODO(composition): the `doneIssuingCommands` branch below tests a choice type that is not in prevail-rules' `playerChoices`, so it can never show; the same stale key is in `playerChoiceTitle`.
 function PlayChoicePanel(
   props: {
     /** The open choice, built by application, or nothing. */
@@ -117,17 +115,6 @@ function PlayChoicePanel(
                 onConfirm={props.onConfirmIssueCommand}
                 onDoneIssuing={props.onDoneIssuingCommands}
               />
-            </Show>
-
-            <Show when={choiceType() === 'doneIssuingCommands'}>
-              <Button
-                type="button"
-                variant="silver"
-                disabled={!view().canDoneIssuing}
-                onClick={props.onDoneIssuingCommands}
-              >
-                Done issuing
-              </Button>
             </Show>
 
             <Show

@@ -43,25 +43,13 @@ function createChoiceGatesMemo(args: SeatPlayViewMemoArgs): ChoiceGatesMemo {
       !args.choicePending(),
   );
 
-  // Done-issuing is its own choice, or a flag on the issue-command options.
-  const canDoneIssuing = createMemo(() => {
-    const options = args.legalOptions();
-    // No choice owed, or one in flight: the player cannot stop issuing now.
-    if (options === undefined || args.choicePending()) {
-      return false;
-    }
-
-    // The rules forced the stop, since no order can be given (§4.3.3).
-    if (options.choiceType === 'doneIssuingCommands') {
-      return true;
-    }
-    const issuing =
-      options.choiceType === 'issueCommand' && options.canDoneIssuing;
-
-    // The player may stop while orders remain, if the rules allow (§4.3.2,
-    // §4.3.3).
-    return issuing;
-  });
+  // Stopping is always open while orders are left (§4.3.3): the rules ask for
+  // an issueCommand only then, and a stop is that choice with no order.
+  const canDoneIssuing = createMemo(
+    () =>
+      args.legalOptions()?.choiceType === 'issueCommand' &&
+      !args.choicePending(),
+  );
 
   // The Confirm gates are off while a choice is in flight, so a second press
   // cannot send a second order.

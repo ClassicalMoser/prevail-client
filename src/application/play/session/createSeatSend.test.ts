@@ -5,8 +5,9 @@ import { createSeatSend } from './createSeatSend';
 /** A choice the seat could send. Its contents do not matter here. */
 const choice: PlayerChoiceEvent = {
   eventType: 'playerChoice',
-  choiceType: 'doneIssuingCommands',
+  choiceType: 'issueCommand',
   player: 'white',
+  order: null,
 };
 
 /** The seat can send only between a socket opening and its loss. */

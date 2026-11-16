@@ -55,8 +55,8 @@ export function createIssueCommandActions(deps: SeatPlayActionsDeps): {
       }
     },
     onDoneIssuingCommands: () => {
-      // Stopping is optional while orders remain (§4.3.2, §4.3.3) and forced
-      // when none can be given.
+      // Stopping is open while orders remain (§4.3.2, §4.3.3), and the only
+      // choice when none can be given.
       const event = buildDoneIssuingSubmit(deps.legalOptions());
 
       // TODO(wrong): a soft second guard behind the gate `canDoneIssuing` (`choiceGatesMemo`). Settle by throwing.

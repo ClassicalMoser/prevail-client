@@ -1,4 +1,4 @@
-import { defaultRandom } from '@classicalmoser/prevail-rules/domain';
+import { mathRandom } from '@classicalmoser/prevail-rules/application';
 import {
   blackMiniStarterArmy,
   whiteMiniStarterArmy,
@@ -14,7 +14,7 @@ function createFakeLocalGameSupplies(): LocalGameSupplies {
   // The mini armies fit the small board a spec starts on; a mode that wants
   // the standard armies is not what these specs vary.
   const supplies: LocalGameSupplies = {
-    random: defaultRandom,
+    random: mathRandom,
     armiesFor: () => ({
       whiteArmy: whiteMiniStarterArmy,
       blackArmy: blackMiniStarterArmy,

@@ -71,7 +71,6 @@ const knownChoiceTypes = {
   commitToMovement: true,
   commitToRangedAttack: true,
   commitToRangedDefense: true,
-  doneIssuingCommands: true,
   issueCommand: true,
   moveCommander: true,
   moveUnit: true,
