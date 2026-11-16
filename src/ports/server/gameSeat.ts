@@ -54,10 +54,17 @@ interface GameSeatConnection {
 }
 
 /**
- * The socket's state: opening, ready, shut, or failed. A `'closed'` or
- * `'error'` socket does not come back; no reconnect is made.
+ * The socket's state: opening, ready, shut, refused, or failed. A socket that
+ * leaves `'open'` does not come back; the seat's session opens a new one after
+ * a drop (`'closed'`, `'error'`), and not after `'refused'`, which the server
+ * sends on purpose (not this player's seat) and would send again.
  */
-type GameSeatConnectionStatus = 'connecting' | 'open' | 'closed' | 'error';
+type GameSeatConnectionStatus =
+  | 'connecting'
+  | 'open'
+  | 'closed'
+  | 'refused'
+  | 'error';
 
 /** What the adapter needs to open a seat socket. */
 interface GameSeatConnectArgs {

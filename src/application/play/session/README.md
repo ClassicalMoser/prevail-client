@@ -6,7 +6,7 @@ Signals and the socket for one seat. `useSeatPlaySession` is the only Solid entr
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `useSeatPlaySession`   | Signals, then the pieces below                                                                                             |
 | `watchSeatStream`      | Open and close the socket when the game or side changes                                                                    |
-| `seatStreamSession`    | The socket itself, without Solid                                                                                           |
+| `seatStreamSession`    | The socket itself, without Solid; reconnects a dropped seat while the player is signed in                                  |
 | `createTableStream`    | Owns what a table shows about its socket: status, fault, the motion still playing; shared with a bot-vs-bot watch          |
 | `foldStreamEvent`      | Fold one event the server applied onto the table's state, with its replay and card flights; shared with a bot-vs-bot watch |
 | `createSeatSubmission` | Owns the choice in flight: pending, rejection, the last attempt; changed only through named transitions                    |

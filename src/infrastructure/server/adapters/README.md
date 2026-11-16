@@ -33,7 +33,7 @@ Reading a frame
 ## What stays out
 
 - Folding events into state. Application does that with what it is handed.
-- Reconnecting. A closed socket reports `closed`.
+- Reconnecting. A closed seat socket reports `closed`, or `refused` when the server closed it with 1008 (a refusal it would repeat); the seat's session decides whether to open another.
 
 ## As it is now
 

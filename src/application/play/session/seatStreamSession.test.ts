@@ -20,7 +20,11 @@ interface Reports {
 }
 
 /** A seat session over a fake seat, with every report recorded. */
-function seatSession(seat: FakeGameSeat): {
+function seatSession(
+  seat: FakeGameSeat,
+  getAccessToken: () => Promise<string | undefined> = () =>
+    Promise.resolve('token'),
+): {
   session: SeatStreamSession;
   reports: Reports;
 } {
@@ -36,7 +40,7 @@ function seatSession(seat: FakeGameSeat): {
     gameId: 'game-1',
     side: 'white',
     connect: seat.gameSeat.connect,
-    getAccessToken: () => Promise.resolve('token'),
+    getAccessToken,
     // No state yet: these specs never fold an event.
     gameState: (): GameState | undefined => undefined,
     gameMode: 'mini',
@@ -178,6 +182,9 @@ describe('createSeatStreamSession function', () => {
     // The server goes away with a choice on the wire; no answer can come.
     opened(seat).setStatus('closed');
 
+    // The drop set a reconnect going; the spec has what it came for.
+    session.dispose();
+
     expect([reports.statuses, reports.unlocks]).toStrictEqual([
       ['connecting', 'closed'],
       1,
@@ -207,5 +214,151 @@ describe('createSeatStreamSession function', () => {
     });
 
     expect([connection.closed(), reports.snapshots]).toStrictEqual([true, []]);
+  }, 1000);
+});
+
+/**
+ * How a seat that was open comes back after its socket drops. The waits are
+ * real timers, played forward by the spec.
+ */
+describe('createSeatStreamSession function, after a drop', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('opens a new socket after a wait and asks it for a snapshot', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session } = seatSession(seat);
+    await session.start();
+    opened(seat).setStatus('closed');
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect([
+      seat.connections.length,
+      opened(seat).snapshotRequests(),
+    ]).toStrictEqual([2, 1]);
+  }, 1000);
+
+  it('says Disconnected while it waits, then Connecting, then what the new socket says', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    opened(seat).setStatus('closed');
+    await vi.advanceTimersByTimeAsync(1000);
+    opened(seat).setStatus('open');
+
+    expect(reports.statuses).toStrictEqual([
+      'connecting',
+      'closed',
+      'connecting',
+      'open',
+    ]);
+  }, 1000);
+
+  it('can send again once the new socket opens', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    opened(seat).setStatus('closed');
+    const whileDown = reports.send;
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect([
+      whileDown,
+      reports.send?.(choice),
+      opened(seat).sent,
+    ]).toStrictEqual([undefined, true, [choice]]);
+  }, 1000);
+
+  it('stays down when the player has signed out', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    // The fake seat opens without asking for a token, so the session asks
+    // only when it would reconnect, and by then the player has signed out.
+    const { session, reports } = seatSession(seat, () =>
+      Promise.resolve(undefined),
+    );
+    await session.start();
+    opened(seat).setStatus('closed');
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect([seat.connections.length, reports.statuses.at(-1)]).toStrictEqual([
+      1,
+      'closed',
+    ]);
+  }, 1000);
+
+  it('does not come back to a seat the server refused', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    opened(seat).setStatus('refused');
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect([seat.connections.length, reports.statuses.at(-1)]).toStrictEqual([
+      1,
+      'refused',
+    ]);
+  }, 1000);
+
+  it('waits longer after each failed try, and gives up after about a minute', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    seat.failConnects(new Error('down'));
+    opened(seat).setStatus('closed');
+    // The waits are one, two, four, eight, sixteen and thirty seconds.
+    await vi.advanceTimersByTimeAsync(61_000);
+    const tries = seat.connectArgs.length;
+    await vi.advanceTimersByTimeAsync(600_000);
+
+    expect([
+      tries,
+      seat.connectArgs.length,
+      reports.statuses.at(-1),
+    ]).toStrictEqual([7, 7, 'error']);
+  }, 1000);
+
+  it('starts its waits from the shortest again once the server sends a snapshot', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session } = seatSession(seat);
+    await session.start();
+    // A first drop, two failed tries, and a socket that opens on the third.
+    seat.failConnects(new Error('down'));
+    opened(seat).setStatus('closed');
+    await vi.advanceTimersByTimeAsync(1000 + 2000);
+    seat.acceptConnects();
+    await vi.advanceTimersByTimeAsync(4000);
+    opened(seat).emit({
+      type: 'gameSnapshot',
+      payload: createEmptyGameState('mini'),
+    });
+    // The second drop is tried again after the shortest wait.
+    opened(seat).setStatus('closed');
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(seat.connections).toHaveLength(3);
+  }, 1000);
+
+  it('makes no try once the page has left', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session } = seatSession(seat);
+    await session.start();
+    opened(seat).setStatus('closed');
+    session.dispose();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(seat.connectArgs).toHaveLength(1);
   }, 1000);
 });

@@ -77,7 +77,7 @@ interface SeatStreamSessionDeps extends SeatStreamSessionCallbacks {
 interface SeatStreamSession {
   /**
    * Opens the socket and starts folding. Never rejects: a failed connect is
-   * reported as status `error`.
+   * reported as status `error`, and is not retried.
    */
   start: () => Promise<void>;
   /**
@@ -86,15 +86,29 @@ interface SeatStreamSession {
   dispose: () => void;
 }
 
-// TODO(misleading): the header below describes `createSeatStreamSession`, but it sits on `unsubscribeNothing`. Settle by moving it to `createSeatStreamSession`.
 /**
- * Non-Solid seat WebSocket session: connect, fold events, request snapshots.
- * One connection per instance; call {@link SeatStreamSession.dispose} to tear down.
+ * How long a dropped seat waits before each try to reconnect, in order: about
+ * a minute in all. A server that has not come back by then is not coming back
+ * for this page, and the seat stays down with a connection error.
  */
+const RECONNECT_DELAYS_MS: readonly number[] = [
+  1000, 2000, 4000, 8000, 16_000, 30_000,
+];
+
+/** Stands in for a subscription not yet made, or already ended. */
 function unsubscribeNothing(): void {
   /* No subscription is attached yet. */
 }
 
+/**
+ * Non-Solid seat WebSocket session: connect, fold events, request snapshots.
+ * One socket at a time; call {@link SeatStreamSession.dispose} to tear down.
+ *
+ * A seat that was open and drops reconnects while the player is still signed
+ * in: it waits, checks for a token, opens a new socket and asks for a
+ * snapshot, as on the first open. It does not reconnect a seat the server
+ * refused, a player who signed out, or a table that never opened.
+ */
 function createSeatStreamSession(
   deps: SeatStreamSessionDeps,
 ): SeatStreamSession {
@@ -106,6 +120,10 @@ function createSeatStreamSession(
   let connection: GameSeatConnection | undefined = undefined;
   let unsubStatus = unsubscribeNothing;
   let unsubMessages = unsubscribeNothing;
+  // Tries made since the seat last heard a snapshot, and the wait before the
+  // next one, if one is set.
+  let reconnectAttempts = 0;
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined = undefined;
 
   // Ask the server for the seat-visible state, which is what the player may
   // trust when a fold failed or the table is empty.
@@ -126,6 +144,9 @@ function createSeatStreamSession(
     switch (message.type) {
       case 'gameSnapshot': {
         logSeatStreamInbound(message);
+        // The server took the seat back, so a later drop starts its waits
+        // from the shortest again.
+        reconnectAttempts = 0;
         // A snapshot is the truth now: drop any replay and show it.
         deps.onMovePlayback(undefined);
         deps.onSnapshot(message.payload);
@@ -231,22 +252,23 @@ function createSeatStreamSession(
     }
   };
 
-  // The page left the game: stop every callback first, so nothing the socket
-  // says afterwards reaches signals the next game owns.
-  const dispose = (): void => {
-    disposed = true;
+  // The socket is gone, by a drop or by the page: stop hearing it. Nothing
+  // can be sent on it, and no answer to a choice in flight will come over it.
+  const letGo = (): void => {
     unsubStatus();
     unsubMessages();
     unsubStatus = unsubscribeNothing;
     unsubMessages = unsubscribeNothing;
     connection?.close();
     connection = undefined;
-
-    // No send function remains for a closed socket.
     deps.onSendReady();
+    deps.onUnlockPending();
   };
 
-  const start = async (): Promise<void> => {
+  // Open a socket, hear it, and ask for a snapshot. Answers whether it opened;
+  // a socket that cannot open is logged, and the caller decides what follows.
+  // `onDrop` is what the seat does if this socket later drops.
+  const open = async (onDrop: () => void): Promise<boolean> => {
     // The header says Connecting and the seat cannot send until the socket
     // opens.
     deps.onStatus('connecting');
@@ -261,7 +283,7 @@ function createSeatStreamSession(
       // it.
       if (disposed) {
         connected.close();
-        return;
+        return true;
       }
       connection = connected;
 
@@ -270,24 +292,40 @@ function createSeatStreamSession(
         logSeatStreamOutbound(choice);
         return connected.sendChoice(choice);
       });
-      // TODO(composition): a seat whose socket closes or fails stays closed; nothing reconnects. Settle whether a dropped seat reconnects and asks for a snapshot, or the player reloads.
-      unsubStatus = connected.subscribeStatus((status) => {
-        if (disposed) {
+      // Messages are folded as they arrive.
+      unsubMessages = connected.subscribe(handleMessage);
+      // What the socket says of itself. A status from a socket already let
+      // go is stale and ignored.
+      const stopStatus = connected.subscribeStatus((status) => {
+        if (disposed || connection !== connected) {
+          return;
+        }
+        deps.onStatus(status);
+        if (status === 'connecting' || status === 'open') {
           return;
         }
 
-        // A socket that has closed or failed cannot carry the server's answer
-        // to a choice in flight, so the seat stops waiting for one; the
-        // header shows why nothing more arrives.
-        if (status === 'closed' || status === 'error') {
-          deps.onUnlockPending();
+        // Closed, failed or refused: the socket cannot carry the server's
+        // answer to a choice in flight, so the seat stops waiting for one.
+        letGo();
+
+        // The server refused the seat on purpose, and would again.
+        if (status === 'refused') {
+          return;
         }
-        deps.onStatus(status);
+        // A drop: the header says Disconnected, and the seat tries again.
+        onDrop();
       });
-      // Messages are folded as they arrive.
-      unsubMessages = connected.subscribe(handleMessage);
+      // The socket dropped while its status was being subscribed to (a new
+      // subscriber hears the current status at once); it is already let go.
+      if (connection !== connected) {
+        stopStatus();
+        return true;
+      }
+      unsubStatus = stopStatus;
       // Reconcile after subscribe — do not rely on the open-time push alone.
       requestSnapshot();
+      return true;
     } catch (error) {
       // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.
       console.error(error);
@@ -298,7 +336,80 @@ function createSeatStreamSession(
         deps.onUnlockPending();
         deps.onStatus('error');
       }
+      return false;
     }
+  };
+
+  // One try, made only while the player is signed in. Answers whether the
+  // seat should wait and try again.
+  const tryReconnect = async (onDrop: () => void): Promise<boolean> => {
+    if (disposed) {
+      return false;
+    }
+    // The token fetch is a boundary: a fault there (the network, the auth
+    // service) is one failed try, logged with its reason.
+    let token: string | undefined = undefined;
+    try {
+      token = await deps.getAccessToken();
+    } catch (error) {
+      console.error('Seat reconnect: no token', error);
+      return !disposed;
+    }
+    if (disposed) {
+      return false;
+    }
+    // Signed out: the server would refuse the seat, so it stays down.
+    if (token === undefined) {
+      deps.onStatus('closed');
+      return false;
+    }
+    const opened = await open(onDrop);
+    // A socket that would not open is one failed try.
+    return !opened && !disposed;
+  };
+
+  // Wait, then try again, longer each time, until the waits run out.
+  const reconnectAfterWait = (): void => {
+    const delay = RECONNECT_DELAYS_MS[reconnectAttempts];
+    // Every wait is spent: the seat stays down and says so.
+    if (delay === undefined) {
+      deps.onStatus('error');
+      return;
+    }
+    reconnectAttempts += 1;
+    reconnectTimer = setTimeout(async () => {
+      reconnectTimer = undefined;
+      // `tryReconnect` catches at its boundaries and never rejects.
+      const again = await tryReconnect(reconnectAfterWait);
+      if (again) {
+        reconnectAfterWait();
+      }
+    }, delay);
+  };
+
+  // The page left the game: stop every callback first, so nothing the socket
+  // says afterwards reaches signals the next game owns.
+  const dispose = (): void => {
+    disposed = true;
+    if (reconnectTimer !== undefined) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = undefined;
+    }
+    unsubStatus();
+    unsubMessages();
+    unsubStatus = unsubscribeNothing;
+    unsubMessages = unsubscribeNothing;
+    connection?.close();
+    connection = undefined;
+
+    // No send function remains for a closed socket.
+    deps.onSendReady();
+  };
+
+  // The first open. A table that never opened is not retried: the player is
+  // told it is not available.
+  const start = async (): Promise<void> => {
+    await open(reconnectAfterWait);
   };
 
   return {

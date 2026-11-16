@@ -16,6 +16,13 @@ import {
 
 // The socket path for a seat in a game. The contract names a path for each
 // side (`contractForSide`), so the same function serves white and black.
+/**
+ * The close code the game server sends when it refuses a seat on purpose: not
+ * this player's seat, a bad game id, an unauthorised upgrade. It is the
+ * WebSocket "policy violation" code, and the server sends it only for these.
+ */
+const REFUSED_CLOSE_CODE = 1008;
+
 const seatPath = (side: PlayerSide, gameId: string): string => {
   const contract = contractForSide(side);
   // The game id is escaped so it cannot add a path segment.
@@ -35,7 +42,8 @@ const seatPath = (side: PlayerSide, gameId: string): string => {
 // `parseGameSeatOutbound`. Faults: no token throws on connect; a socket that
 // fails to open rejects connect; an unreadable frame arrives as a `streamFault`
 // message; a send while the socket is not open is logged and answers `false`.
-// No reconnect: a closed socket reports `closed` and the player starts again.
+// The adapter does not reconnect: a closed socket reports `closed`, or
+// `refused` when the server closed it on purpose, and the session decides.
 // TODO(composition): about seventy lines of this and `createGameBotVsBotAdapter` are the same: the two listener sets, the pending buffer, the status, the dispatch, the `message`, `close` and `error` listeners. Compared: they differ in the path, the message parser and the send functions. The bot adapter also borrows `GameSeatConnectionStatus` from the seat's port. One shared socket connection would settle both.
 export function createGameSeatAdapter(wsBaseUrl: string): GameSeat {
   const base = wsBaseUrl.replace(/\/$/u, '');
@@ -160,9 +168,10 @@ export function createGameSeatAdapter(wsBaseUrl: string): GameSeat {
       await waitForWebSocketOpen(socket, setStatus);
 
       // After opening, a close or an error is shown to the seat as its status.
-      // Nothing reconnects.
-      socket.addEventListener('close', () => {
-        setStatus('closed');
+      // The server refuses a seat after the socket opens, so a refusal arrives
+      // as a close with its code.
+      socket.addEventListener('close', (event) => {
+        setStatus(event.code === REFUSED_CLOSE_CODE ? 'refused' : 'closed');
       });
       socket.addEventListener('error', () => {
         if (status === 'open') {

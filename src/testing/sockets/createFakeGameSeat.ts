@@ -25,6 +25,8 @@ interface FakeGameSeat {
   connectArgs: GameSeatConnectArgs[];
   /** Make the next connects fail with this error, as a socket that cannot open. */
   failConnects: (error: Error) => void;
+  /** Let connects open again, as a server that has come back. */
+  acceptConnects: () => void;
 }
 
 /** Build a seat port that opens fake connections until the test says otherwise. */
@@ -70,6 +72,9 @@ function createFakeGameSeat(): FakeGameSeat {
     connectArgs,
     failConnects: (error) => {
       failure.error = error;
+    },
+    acceptConnects: () => {
+      failure.error = undefined;
     },
   };
   // The caller gets the port and the controls to play the server.

@@ -8,6 +8,7 @@ const STATUS_LABELS: Record<GameSeatConnectionStatus, string> = {
   connecting: 'Connecting',
   open: 'Connected',
   closed: 'Disconnected',
+  refused: 'Refused by the server',
   error: 'Connection error',
 };
 
