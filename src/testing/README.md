@@ -10,7 +10,7 @@ Test doubles for every port, so application can be tested without infrastructure
 | `ServerPorts`                                  | `stubServerPorts`                                              | Every port unstubbed unless passed in.                                                                                                                                          |
 | `GameSeat`, `GameBotVsBot`                     | `createFakeGameSeat`, `createFakeGameBotVsBot`                 | Play the server: `emit` a message, `setStatus`, `setOpen(false)` to refuse sends, `failConnects`. Read back `sent`, `steps()`, `snapshotRequests()`, `closed()`, `connectArgs`. |
 | `AuthPort`                                     | `createFakeAuthPort`                                           | Signed in with a fixed token by default. `setState`, `setToken`; count `logins()`, `logouts()`.                                                                                 |
-| `EngineStorage`                                | `createFakeEngineStorage`                                      | The in-memory adapter itself; there is nothing to fake.                                                                                                                         |
+| `EngineStorage`                                | `createFakeEngineStorage`                                      | The rules package's in-memory storage itself; there is nothing to fake.                                                                                                         |
 
 | `LocalGameSupplies` | `createFakeLocalGameSupplies` | The real random source and the mini starter armies for every mode. |
 

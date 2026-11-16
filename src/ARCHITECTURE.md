@@ -22,7 +22,7 @@ Schemas, types, and **pure** functions—no `solid-js`, no browser assumptions. 
 
 All **signal composition and derivation** that reflects game/application state is coordinated under `src/application` (bootstrap, contexts, sessions, subscribers). Application calls out only through `@ports`; it never imports an adapter, and composition hands each adapter in. The domain is invoked with plain values; the application layer turns engine and storage behavior into reactive values the UI can read.
 
-The local engine's storage is an adapter (`infrastructure/engineStorage`). Composition builds it once and passes it to `CoreProvider`; `createCore` builds the runner and the game-state store on it, once, so there is one source of truth.
+The local engine's storage is the rules package's in-memory storage (`createInMemoryGameStorage` and its two siblings). Composition builds it once and passes it to `CoreProvider`; `createCore` builds the runner and the game-state store on it, once, so there is one source of truth.
 
 ### 4. Composition stays readable
 
@@ -52,7 +52,6 @@ Contexts are defined (with their consumer hooks) in `src/application`; `AppShell
 
 - A seat's server state lives in the store built for the local engine, filed under a stand-in game mode (`useSeatPlaySession`), and nothing clears it when the player leaves the table.
 - A bot-vs-bot watch keeps its own game-state signal and derives its own board cells, phase and outcome, beside the store.
-- `infrastructure/engineStorage` re-implements the in-memory storage the rules package already publishes.
 - The seat's staged draft is written through a raw setter handed to every `seatPlayActions` module.
 
 **Still evolving:** `BoardComponent` draws the chips it is given. Coordinate order lives in `boardGridLayout`; the component still turns that into grid CSS variables. Further features should extend the `Core` API or dedicated application modules rather than re-calling engine services from the UI.

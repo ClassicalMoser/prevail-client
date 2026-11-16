@@ -82,4 +82,4 @@ State changes go through the engine. At a seat the engine is the server's:
 
 A bot-vs-bot watch folds the same events with the same `foldStreamEvent`. The local engine (`createCore`) publishes its snapshots to the same store.
 
-Ports are [`src/ports/README.md`](./src/ports/README.md). The local engine's storage adapter is [`src/infrastructure/engineStorage/README.md`](./src/infrastructure/engineStorage/README.md).
+Ports are [`src/ports/README.md`](./src/ports/README.md). The local engine's storage is the rules package's in-memory storage, built in composition.

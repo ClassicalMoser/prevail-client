@@ -1,15 +1,16 @@
 import { QueryClient } from '@tanstack/solid-query';
+import {
+  createInMemoryEventStreamStorage,
+  createInMemoryGameStorage,
+  createInMemoryRoundSnapshotStorage,
+} from '@classicalmoser/prevail-rules/application';
 import type {
   AuthPort,
   EngineStorage,
   LocalGameSupplies,
   ServerPorts,
 } from '@ports';
-import {
-  createAuth0Port,
-  createEngineStorage,
-  createServerPorts,
-} from '@infrastructure';
+import { createAuth0Port, createServerPorts } from '@infrastructure';
 import { createLocalGameSupplies } from './localGameSupplies';
 
 /** The five singletons the root builds once and the shell hands down. */
@@ -43,8 +44,14 @@ async function initializeAppDependencies(): Promise<AppDependencies> {
   // server just refused.
   const serverPorts = createServerPorts(authPort.getAccessToken);
 
-  // The local game's storage is in memory and needs no session.
-  const engineStorage = createEngineStorage();
+  // The local game's storage is the rules package's own in-memory storage:
+  // it holds a game only while the page lives, which is all the tutorial
+  // needs, and it needs no session.
+  const engineStorage: EngineStorage = {
+    gameStorage: createInMemoryGameStorage(),
+    eventStreamStorage: createInMemoryEventStreamStorage(),
+    roundSnapshotStorage: createInMemoryRoundSnapshotStorage(),
+  };
 
   // Which random source and which armies the local game uses is chosen here,
   // not in application.
