@@ -118,18 +118,19 @@ Done: refresh, rejection (seat), iconCase, cacheKey, refetch (with `armyDraftLoa
 Two came with a choice the author was away for; the defaults taken:
 
 - **lock** — the board takes no clicks while a choice is pending, as the hand and the rail already did, and `unlockDraft` is gone. The lock is released only by the server's answer, Retry, Undo or Reset.
-- **stuck** — a closed or failed socket releases the lock (a watch ends its step) and the header shows the status. Nothing reconnects; that is a `TODO(composition)` in both sessions.
+- **stuck** — a closed or failed socket releases the lock (a watch ends its step) and the header shows the status.
+
+The author has since settled the reconnect (2026-11-15): a dropped seat reconnects while the player is signed in, waiting 1 to 30 seconds between tries for about a minute, and asks the new socket for a snapshot. A seat the server refused (close code 1008, now the `refused` status), a signed-out player and a table that never opened are not retried. A bot-vs-bot watch still does not reconnect; its `TODO(composition)` stands.
 
 Open: **rejection (bot-vs-bot)** — an unreadable `stepRejected` is still a made-up refusal. Turning it into a stream fault would hide it mid-game until the watch shows its faults (twoContainers).
 
 ### 2. Layers and composition
 
-Done: coreDead, bootstrapAdapters (composition supplies the random source and starter armies through `LocalGameSupplies`), globalDeps (AppShell receives its dependencies; no module global or singleton QueryClient), authFaults (a token fault rejects with its own error; a failed session read is carried as `AuthState.fault`; login and logout return their promises; the unread `permissions` and `roles` are gone), boundaryGaps (specs may import `@testing` and nothing else their layer forbids; `.test.tsx` lints and runs as a spec; Vite aliases come from `boundaries.ts`; selection imports its own layer by relative path), logNotHandle (the `ingest` half).
+Done: engineCopy (2026-11-15, after the author rebuilt prevail-rules: composition builds `EngineStorage` from the rules package's `createInMemory*` factories, and the client's copy is gone), coreDead, bootstrapAdapters (composition supplies the random source and starter armies through `LocalGameSupplies`), globalDeps (AppShell receives its dependencies; no module global or singleton QueryClient), authFaults (a token fault rejects with its own error; a failed session read is carried as `AuthState.fault`; login and logout return their promises; the unread `permissions` and `roles` are gone), boundaryGaps (specs may import `@testing` and nothing else their layer forbids; `.test.tsx` lints and runs as a spec; Vite aliases come from `boundaries.ts`; selection imports its own layer by relative path), logNotHandle (the `ingest` half).
 
 Open:
 
-- **engineCopy** — blocked. `prevail-rules/dist` was built before the in-memory storage factories were exported, so the client cannot import them. Rebuild prevail-rules (`pnpm build` there; it has uncommitted source edits, so it was not done here), then apply the prepared swap. The behaviour that changes is in the marks in `infrastructure/engineStorage`.
-- **unwrap** — proposed, not done, because it changes how reactivity reaches the rules and could not be seen in a browser. Proposal: `GameStateStore` exposes one plain snapshot, a memo over `plainGameState(store.gameState)` that reads the whole tree and so recomputes on any change; every rules call (legal options, folds, clicks) reads that, and the per-call `cloneDraft`s in `@selection` and the editor go. Measure the cost of one clone per change against today's several per click.
+- **unwrap** — deferred to the Solid 2 migration, which waits on Kobalte. Solid 2 reworks stores (`unwrap` gives way to `snapshot`, and setters take drafts), so the one place a value leaves the store is better built once, there. Until then the per-call clones stand. The proposal, for that migration: `GameStateStore` exposes one plain snapshot, a memo over `plainGameState(store.gameState)` that reads the whole tree and so recomputes on any change; every rules call (legal options, folds, clicks) reads that, and the per-call `cloneDraft`s in `@selection` and the editor go. Measure the cost of one clone per change against today's several per click.
 - **logNotHandle** — the engine subscriber's `onError` still only logs; nothing on the home page could show it.
 - **pureInApplication**, **passThrough**, **byKind** — not started.
 - Some own-layer imports must stay aliased: the boundary plugin demands an alias for a target at a layer's root or one folder below, and no option turns that off.
@@ -175,3 +176,4 @@ Open: specs for melee resolution and rally; dead code with an unused-export chec
 - [ ] 4 Accessibility (the blocking half)
 - [ ] 5 Look and feel (the clear half)
 - [ ] 6 Rigor (selection specs)
+- [x] Rules update, 2026-11-15: the client follows the rules package's issuing rework (stopping is an `issueCommand` with no order; a line order lists every unit). `prevail-contracts` was rebuilt against it. The game servers still use `doneIssuingCommands` and `defaultRandom`, so live play needs them brought up too.
