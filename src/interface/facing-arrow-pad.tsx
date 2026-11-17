@@ -4,17 +4,35 @@ import { cx } from './lib';
 import { createMemo, For, mergeProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-/** The arrow drawn for each facing. Decoration: the button's name says it. */
-const FACING_GLYPH: Record<UnitFacing, string> = {
-  north: '↑',
-  northEast: '↗',
-  east: '→',
-  southEast: '↘',
-  south: '↓',
-  southWest: '↙',
-  west: '←',
-  northWest: '↖',
+/** How far the chevron turns from north for each facing. */
+const FACING_TURN: Record<UnitFacing, string> = {
+  north: 'rotate-0',
+  northEast: 'rotate-45',
+  east: 'rotate-90',
+  southEast: 'rotate-135',
+  south: 'rotate-180',
+  southWest: '-rotate-135',
+  west: '-rotate-90',
+  northWest: '-rotate-45',
 };
+
+/**
+ * A small chevron pointing north, turned to its facing. Drawn as a filled
+ * shape in the current colour, haloed so it reads on any ground. Decoration:
+ * the button's name says it.
+ */
+const FacingChevron = (props: { facing: UnitFacing }): JSX.Element => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    class={cx(
+      'size-3.5 fill-current drop-shadow-[0_0_1.5px_color-mix(in_oklab,var(--color-halo)_80%,transparent)]',
+      FACING_TURN[props.facing],
+    )}
+  >
+    <path d="M12 6 20 15.5 17 18 12 12 7 18 4 15.5Z" />
+  </svg>
+);
 
 /** CSS grid cell (1-based) for each facing in a 3×3 pad (center empty). */
 const FACING_GRID_AREA: Record<UnitFacing, string> = {
@@ -30,14 +48,14 @@ const FACING_GRID_AREA: Record<UnitFacing, string> = {
 
 interface FacingArrowPadProps {
   /**
-   * Facings that can be chosen. Only these arrows are rendered.
+   * Facings that can be chosen. Only these chevrons are rendered.
    * Omit or pass all eight when every facing is legal (e.g. setup).
    * Pass `[]` to render nothing.
    */
   enabledFacings?: readonly UnitFacing[];
   /** Optional highlight for the currently chosen facing. */
   selectedFacing?: UnitFacing;
-  /** Stops every arrow from taking a click, while the choice is in flight. */
+  /** Stops every chevron from taking a click, while the choice is in flight. */
   disabled?: boolean;
   /** Extra classes for the pad, such as its stacking. */
   class?: string;
@@ -47,7 +65,7 @@ interface FacingArrowPadProps {
 
 /**
  * Facing control laid out as a 3×3 pad (center empty).
- * Renders only the enabled facing arrows — illegal directions are omitted.
+ * Renders only the enabled facing chevrons — illegal directions are omitted.
  * The player picks which way a unit will face on its cell. Mounted by
  * `BoardCellBody` over the cell while a facing is owed; it calls back with
  * the choice and owns no state.
@@ -61,7 +79,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
   const facings = createMemo((): UnitFacing[] => [...props.enabledFacings]);
 
   // The pad lies over the cell, so it takes no pointer events itself and only
-  // its arrows do: a click beside an arrow still reaches the cell below.
+  // its chevrons do: a click beside a chevron still reaches the cell below.
   return (
     <fieldset
       class={cx(
@@ -70,7 +88,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
       )}
     >
       {/* The group is named by its legend, hidden from the eye because the */}
-      {/* arrows say what they are for. */}
+      {/* chevrons say what they are for. */}
       <legend class="sr-only">Choose facing</legend>
       {/* Illegal facings are omitted, not disabled: there is nothing to */}
       {/* explain. */}
@@ -80,13 +98,13 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
           return (
             <button
               type="button"
-              // The target is at least 24px (UI.md Input), and the arrow scales
+              // The target is at least 24px (UI.md Input), and the chevron scales
               // up on hover and when chosen, so the choice shows by size and
               // by colour, not by colour alone.
               // TODO(wrong): `focus-visible:outline-bronze` loses to the global `:focus-visible !important` rule, so it is dead; MATERIALS says a control does not choose its own focus colour. What would settle it: drop it.
-              // TODO(wrong): the glyph colour `text-ink/60` may fall under 3:1 on some cells (UI.md Tokens), and hover and selected scaling does not respect reduced motion. What would settle it: measure on the board's grounds, use a solid ink, add motion-reduce.
+              // TODO(wrong): the chevron colour `text-ink/60` may fall under 3:1 on some cells (UI.md Tokens), and hover and selected scaling does not respect reduced motion. What would settle it: measure on the board's grounds, use a solid ink, add motion-reduce.
               class={cx(
-                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-[0.9rem] leading-none font-semibold text-ink/60 transition duration-150 [text-shadow:0_0_2px_color-mix(in_oklab,var(--color-halo)_75%,transparent),0_1px_0_color-mix(in_oklab,var(--color-halo)_45%,transparent)] hover:scale-120 hover:text-ink focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
+                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-ink/60 transition duration-150 hover:scale-120 hover:text-ink focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
                 isSelected() && 'scale-125 text-bronze-ink',
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
@@ -107,9 +125,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
                 props.onSelectFacing(facing);
               }}
             >
-              {/* The arrow is decoration; the button already carries the */}
-              {/* name. */}
-              <span aria-hidden="true">{FACING_GLYPH[facing]}</span>
+              <FacingChevron facing={facing} />
             </button>
           );
         }}
