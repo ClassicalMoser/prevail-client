@@ -30,5 +30,3 @@ Games
 - Transport. Hooks call a port, never `fetch`.
 - Mapping a wire envelope. The adapter already returned a plain value.
 - Deciding what to show. Pages and editors read `data`, `isError`, and `error`.
-
-## As it is now
