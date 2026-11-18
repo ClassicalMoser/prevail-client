@@ -4,15 +4,17 @@ import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /**
- * A vertical slider made as a gauge: a bronze plate with a channel cut down
- * its right side and a silver knob riding in it; on the plate left of the
- * channel, graduations engraved, and numbers engraved beside the marks that
- * matter most. The plate is a fitting, so plain bronze; the knob is the control, the
- * main one where it is used, so silver (MATERIALS.md Controls). Kobalte gives
- * it its behaviour and its voice: a slider for assistive technology, moved by
- * dragging, a click on the plate, or the arrow keys, Page Up and Down, Home
- * and End. The least value is at the top, so it reads in the order of a list
- * beside it.
+ * A vertical slider cut into a metal plate, such as a gauge's: a channel down
+ * the plate's right side with a silver knob riding in it, and, left of the
+ * channel, graduations engraved and numbers engraved beside the marks that
+ * matter most. The plate is the host's (`metal-plate` and a face), so the
+ * slider can sit in an instrument that also holds other fittings. Its marks
+ * are kept a knob's breadth from the plate's ends, so nothing runs off them.
+ * The knob is the control, the main one where it is used, so silver
+ * (MATERIALS.md Controls). Kobalte gives it its behaviour and its voice: a
+ * slider for assistive technology, moved by dragging, a click on the plate,
+ * or the arrow keys, Page Up and Down, Home and End. The least value is at
+ * the top, so it reads in the order of a list beside it.
  */
 const VerticalSlider = (props: {
   /** What the slider moves through, for assistive technology. */
@@ -52,14 +54,16 @@ const VerticalSlider = (props: {
         }
       }}
       aria-label={props.label}
-      class={cx('relative flex h-full w-12 justify-end py-3', props.class)}
+      class={cx('flex min-h-0 w-full flex-1 flex-col py-3', props.class)}
     >
-      {/* The plate is the track: a click anywhere on it moves the knob. */}
-      <SliderPrimitive.Track class="metal-plate metal-bronze-face relative mr-2 h-full w-10 rounded-sm">
-        {/* The channel, cut down the plate's right side. */}
+      {/* The track is the plate's face, inset from its ends by more than */}
+      {/* the knob's radius; a click anywhere on it moves the knob. */}
+      <SliderPrimitive.Track class="relative min-h-0 w-full flex-1">
+        {/* The channel, cut down the plate's right side, running a little */}
+        {/* past the track's ends as a cut does. */}
         <span
           aria-hidden="true"
-          class="metal-slot metal-bronze-face pointer-events-none absolute inset-y-0 right-1 w-2 rounded-full"
+          class="metal-slot metal-bronze-face pointer-events-none absolute -inset-y-2 right-1.5 w-2 rounded-full"
         />
         {/* A graduation is a line engraved on the plate, left of the */}
         {/* channel: a cut in shade with a lit lip below it, longer where a */}
@@ -69,7 +73,7 @@ const VerticalSlider = (props: {
             <span
               aria-hidden="true"
               class={cx(
-                'pointer-events-none absolute right-[0.875rem] h-px bg-[color-mix(in_oklab,var(--color-shade)_75%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,var(--color-halo)_55%,transparent)]',
+                'pointer-events-none absolute right-4 h-px bg-[color-mix(in_oklab,var(--color-shade)_75%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,var(--color-halo)_55%,transparent)]',
                 tagged(tick) ? 'w-2.5' : 'w-1.5',
               )}
               style={{ top: along(tick) }}
@@ -83,7 +87,7 @@ const VerticalSlider = (props: {
           {(tag) => (
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute left-1 -translate-y-1/2 font-body text-[0.6rem] leading-none font-medium tabular-nums"
+              class="pointer-events-none absolute left-1.5 -translate-y-1/2 font-body text-[0.6rem] leading-none font-medium tabular-nums"
               style={{ top: along(tag.at) }}
             >
               {tag.label}
@@ -93,7 +97,7 @@ const VerticalSlider = (props: {
         {/* The knob, a round silver stud riding in the channel. Kobalte says */}
         {/* its number; the value's words are said instead. */}
         <SliderPrimitive.Thumb
-          class="metal-round block size-5 rounded-full left-[calc(100%-1.125rem)]"
+          class="metal-round block size-5 rounded-full left-[calc(100%-1.25rem)]"
           aria-valuetext={props.valueText(props.value)}
         >
           <SliderPrimitive.Input />
