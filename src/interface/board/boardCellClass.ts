@@ -3,11 +3,12 @@ import type { BoardCellViewProps } from './types';
 
 /** Shared wash used by legal, selected, and preview. Idle cells add nothing. */
 // A wash is a soft pool of light, feathered at its edge by a blur, never a
-// hard rim. The wash alone tells the states apart: legal is a pale glow,
-// selected a deeper gold. In forced colours, where washes vanish, each state
+// hard rim. It lies on the tile and under any token (z-100), so a placed
+// unit stands in the light rather than behind it. The wash alone tells the
+// states apart: legal is a pale glow, selected a deeper gold. In forced colours, where washes vanish, each state
 // is a system-colour outline instead, dotted, solid or dashed, and unblurred.
 const cellWash =
-  "after:pointer-events-none after:absolute after:inset-[12%] after:z-120 after:rounded-sm after:blur-sm after:content-[''] forced-colors:after:blur-none";
+  "after:pointer-events-none after:absolute after:inset-[12%] after:z-90 after:rounded-sm after:blur-sm after:content-[''] forced-colors:after:blur-none";
 
 /**
  * The grid fills the square frame. Column and row counts are CSS variables
