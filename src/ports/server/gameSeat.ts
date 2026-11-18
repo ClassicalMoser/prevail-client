@@ -4,8 +4,8 @@ import type {
   GameState,
   PlayerChoiceEvent,
   PlayerSide,
-  ProjectedEvent,
   ProjectedPlayerChoiceEvent,
+  ProjectedGame,
 } from '@classicalmoser/prevail-rules/domain';
 import type { InGameSeatOutboundMessage } from '@classicalmoser/prevail-contracts';
 import type { TableConnection, TableStreamFault } from './tableConnection';
@@ -13,14 +13,14 @@ import type { TableConnection, TableStreamFault } from './tableConnection';
 /**
  * Outbound seat WebSocket message (presentation stream).
  * A `gameSnapshot` payload is the seat-visible {@link GameState} and nothing
- * else: the game id and mode are already known from the route. An `eventLog`
- * follows it: every event so far, projected for this seat.
+ * else: the game id and mode are already known from the route. A
+ * `gameRecord` is the whole game in this seat's view.
  */
 type GameSeatWireMessage = InGameSeatOutboundMessage<
   ProjectedPlayerChoiceEvent,
   GameEffectEvent,
   GameState,
-  readonly ProjectedEvent[],
+  ProjectedGame,
   FailValidationResult
 >;
 

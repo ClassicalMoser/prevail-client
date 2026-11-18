@@ -111,12 +111,12 @@ function logSeatStreamOutbound(choice: unknown): void {
   console.log('[seat stream] → playerChoice', eventHead(choice), choice);
 }
 
-/** Dev aid: print that a table asked for a fresh snapshot. */
-function logTableStreamSnapshotRequest(table: StreamTable): void {
+/** Dev aid: print that a table asked for the whole game. */
+function logTableStreamRecordRequest(table: StreamTable): void {
   if (!STREAM_LOG_ON) {
     return;
   }
-  console.log(`[${table} stream] → requestGameSnapshot`);
+  console.log(`[${table} stream] → requestGameRecord`);
 }
 
 /** Dev aid: whether a move event produced a replay, and how long it is. */
@@ -139,5 +139,5 @@ export {
   logSeatStreamOutbound,
   logTableStreamInbound,
   logTableStreamOwnFrame,
-  logTableStreamSnapshotRequest,
+  logTableStreamRecordRequest,
 };

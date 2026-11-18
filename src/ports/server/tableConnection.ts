@@ -1,7 +1,7 @@
 import type {
   GameEffectEvent,
   GameState,
-  ProjectedEvent,
+  ProjectedGame,
   ProjectedPlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
 
@@ -26,23 +26,24 @@ type TableStreamEventFrame =
   | { type: 'gameEffect'; payload: GameEffectEvent };
 
 /**
- * Every event of the game so far, oldest first, as this table may see them.
- * The server sends it straight after each snapshot, so a table opened or
- * reloaded mid-game still has the whole game's record.
+ * The whole game as this table may see it: the state it opened on, every
+ * event since, and the state now. The server sends it on connect and when
+ * asked, so a table opened or reloaded mid-game has the whole game. It
+ * replaces what the table held; it is never merged.
  */
-interface TableStreamEventLog {
-  type: 'eventLog';
-  payload: readonly ProjectedEvent[];
+interface TableStreamGameRecord {
+  type: 'gameRecord';
+  payload: ProjectedGame;
 }
 
 /**
  * The frames every table's socket sends, whoever sits at it: the state, the
- * game's record so far, each event the server applied, and a fault. Each
+ * whole game, each event the server applied, and a fault. Each
  * socket adds its own refusal frame.
  */
 type TableStreamFrame =
   | { type: 'gameSnapshot'; payload: GameState }
-  | TableStreamEventLog
+  | TableStreamGameRecord
   | TableStreamEventFrame
   | TableStreamFault;
 
@@ -64,8 +65,11 @@ type TableConnectionStatus =
  * adds the one thing only it sends: a seat's choice, a watch's step.
  */
 interface TableConnection<TOutbound> {
-  /** Ask the server for a fresh snapshot (reconcile). False when the socket cannot send. */
-  requestGameSnapshot: () => boolean;
+  /**
+   * Ask the server for the whole game, which replaces the table's (reconcile).
+   * False when the socket cannot send.
+   */
+  requestGameRecord: () => boolean;
   /** End the socket; the session calls it when the page leaves. */
   close: () => void;
   /** Subscribe to parsed outbound frames; returns unsubscribe. */
@@ -80,7 +84,7 @@ export type {
   TableConnection,
   TableConnectionStatus,
   TableStreamEventFrame,
-  TableStreamEventLog,
   TableStreamFault,
   TableStreamFrame,
+  TableStreamGameRecord,
 };

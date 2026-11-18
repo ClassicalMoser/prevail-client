@@ -141,11 +141,11 @@ function parseGameSeatOutbound(
       // The caller gets the server's own reason for the refusal.
       return message;
     }
-    // The game's every event so far, sent straight after a snapshot.
-    case 'eventLog': {
-      const parsed = outbound.eventLog.safeParse(payload);
+    // The whole game in this socket's view, sent on connect and on request.
+    case 'gameRecord': {
+      const parsed = outbound.gameRecord.safeParse(payload);
       if (!parsed.success) {
-        console.error('Seat WS: invalid eventLog', parsed.error);
+        console.error('Seat WS: invalid gameRecord', parsed.error);
         const fault = unreadableFrameFault(
           "the game's record",
           schemaIssuesDetail(parsed.error.issues),
@@ -155,11 +155,11 @@ function parseGameSeatOutbound(
         return fault;
       }
       const message: GameSeatOutbound = {
-        type: 'eventLog',
+        type: 'gameRecord',
         payload: parsed.data,
       };
 
-      // The caller gets the record to rebuild the table's log from.
+      // The caller gets the game to replace the table's with.
       return message;
     }
     // A type the seat contract does not list is a fault, not an ignored frame.

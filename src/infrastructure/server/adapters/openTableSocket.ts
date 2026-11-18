@@ -100,7 +100,7 @@ async function openTableSocket<TOutbound>(args: {
 
   const connection: TableConnection<TOutbound> = {
     // Asks the server for the whole state, for a table that has fallen behind.
-    requestGameSnapshot: () => send('requestGameSnapshot', {}),
+    requestGameRecord: () => send('requestGameRecord', {}),
     // The table is left; the server hears the socket close.
     close: () => {
       socket.close();

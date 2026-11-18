@@ -27,9 +27,9 @@ interface TableStream {
   /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
   cardFlights: Accessor<CardFlight[]>;
   /**
-   * Every point the table has passed through since its game opened: each
-   * state the server sent whole, and each event folded with the state it led
-   * to. Events missed while the socket was down are not here.
+   * Every point the game has passed through: the record's, replayed from the
+   * state the game opened on, then each event folded since, with the state it
+   * led to, and any state the server sent whole.
    */
   points: Accessor<readonly TablePoint[]>;
   /** How many events have been folded: tells one ask of a choice from the next. */
@@ -57,14 +57,13 @@ interface TableStream {
   fly: (flights: CardFlight[]) => void;
   /** The board finished, or gave up, the replay. */
   playbackDone: () => void;
-  /** The server sent the state whole: the table opened, or was reloaded. */
+  /** The server sent the state whole, without the game's record. */
   snapshotted: (state: GameState) => void;
   /**
-   * The server sent the game's every event so far, straight after a
-   * snapshot: the timeline becomes that record, its last point showing the
-   * snapshot. Points before it can be listed but not shown.
+   * The server sent the whole game: the timeline becomes its points, from
+   * the state it opened on to the present. Never merged with the last.
    */
-  logged: (events: readonly ProjectedEvent[]) => void;
+  recorded: (points: readonly TablePoint[]) => void;
   /** One more event was folded onto the table's state; this is where it led. */
   folded: (event: ProjectedEvent, state: GameState) => void;
   /**
@@ -161,7 +160,7 @@ function createTableStream(): TableStream {
       setMovePlayback(undefined);
     },
     snapshotted: (state) => {
-      // A whole state is a point of its own: where the table opened, or a
+      // A whole state is a point of its own: where the game opened, or a
       // reload after a gap. One that follows another with no event between
       // them stands in its place, since nothing could be missing.
       setPoints((before) => {
@@ -173,19 +172,9 @@ function createTableStream(): TableStream {
         return [...kept, { state, event: undefined }];
       });
     },
-    logged: (events) => {
-      setPoints((before) => {
-        // The snapshot just before the record is where its last event led.
-        const last = before.at(-1);
-        const present = last?.event === undefined ? last?.state : undefined;
-        if (events.length === 0) {
-          return before;
-        }
-        return events.map((event, index) => ({
-          event,
-          state: index === events.length - 1 ? present : undefined,
-        }));
-      });
+    recorded: (record) => {
+      // The record is the game's whole timeline, so it replaces the table's.
+      setPoints(record);
       // What was being looked at belonged to the timeline just replaced.
       setViewing(undefined);
     },

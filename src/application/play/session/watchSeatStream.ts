@@ -72,6 +72,15 @@ function watchSeatStream(args: {
     // the right table.
     subscribeRouteGame(args.ingestPorts, id, routeGameMode);
 
+    // A state the server sent whole is the board now.
+    const tookState = (gameState: GameState): void => {
+      ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
+      // A refusal shown before it is out of date.
+      args.submission.clearRejection();
+      // A readable state means the stream is healthy again.
+      args.stream.recovered();
+    };
+
     const session = createSeatStreamSession({
       gameId: id,
       side: humanSide,
@@ -82,15 +91,14 @@ function watchSeatStream(args: {
       onStatus: args.stream.statusChanged,
       // The seat-visible state is what the player trusts, so it replaces the
       // board.
-      // The game's record so far rebuilds the log, whole from its start.
-      onEventLog: args.stream.logged,
       onSnapshot: (gameState) => {
-        ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
+        tookState(gameState);
         args.stream.snapshotted(gameState);
-        // A refusal shown before the snapshot is out of date.
-        args.submission.clearRejection();
-        // A readable snapshot means the stream is healthy again.
-        args.stream.recovered();
+      },
+      // The whole game replaces the board and the log, from its start.
+      onRecord: (gameState, points) => {
+        tookState(gameState);
+        args.stream.recorded(points);
       },
       // Each event the server applied moves the board forward.
       onFoldedState: (change, event) => {

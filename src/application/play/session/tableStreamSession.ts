@@ -2,7 +2,7 @@ import type { Accessor } from 'solid-js';
 import type { CardFlight, MovePlayback } from '@board';
 import type {
   GameState,
-  ProjectedEvent,
+  ProjectedGame,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   TableConnection,
@@ -10,12 +10,13 @@ import type {
   TableStreamEventFrame,
   TableStreamFrame,
 } from '@ports';
+import type { TablePoint } from '@stateViews';
 import { foldStreamEvent } from './foldStreamEvent';
 import {
   logMovePlayback,
   logTableStreamInbound,
   logTableStreamOwnFrame,
-  logTableStreamSnapshotRequest,
+  logTableStreamRecordRequest,
 } from './logTableStream';
 import type { StreamTable } from './logTableStream';
 
@@ -41,10 +42,13 @@ interface TableStreamSessionDeps<
   gameState: Accessor<GameState | undefined>;
   /** The socket's state changed; the header shows it. */
   onStatus: (status: TableConnectionStatus) => void;
-  /** The state the server sent on connect or on request. */
+  /** The state the server sent whole, without the game's record. */
   onSnapshot: (state: GameState) => void;
-  /** The game's every event so far, sent straight after a snapshot. */
-  onEventLog: (events: readonly ProjectedEvent[]) => void;
+  /**
+   * The whole game the server sent, on connect or on request: the state now,
+   * and every point it passed through, which replace the table's own.
+   */
+  onRecord: (state: GameState, points: readonly TablePoint[]) => void;
   /** An event was applied: the state after it, and the event. */
   onFolded: (state: GameState, event: TableStreamEventFrame) => void;
   /** Cards are about to move: the table still shows where they are. */
@@ -99,6 +103,60 @@ const RECONNECT_DELAYS_MS: readonly number[] = [
 const FOLD_FAILED_REASON =
   'An update from the server could not be applied here, so the board was reloaded from the server. This client and the server may be running different rules.';
 
+/**
+ * What the player is told when the game's record could not be replayed here
+ * to its end: the board is the server's, but the log cannot show the table
+ * after the event that failed.
+ */
+const REPLAY_FAILED_REASON =
+  "The game's record could not be replayed here, so the log cannot show the table at its later points. The board is the server's. This client and the server may be running different rules.";
+
+/** A game's record replayed: every point, and whether an event failed. */
+interface ReplayedRecord {
+  /** The opening state, then each event with the state it led to. */
+  points: TablePoint[];
+  /** An event could not be folded here; the points after it have no state. */
+  failed: boolean;
+}
+
+/**
+ * Replay a game's record, as the table folds each live event
+ * (`foldStreamEvent`): the opening state, then each event with the state it
+ * led to. The last point holds the record's own state, so the present is the
+ * server's. An event that will not fold means the rules here and the server's
+ * differ: the points after it are listed without a state, so the log names
+ * them but cannot show them. Caught here, at the frame, as a live fold is.
+ */
+function replayRecord(
+  table: StreamTable,
+  record: ProjectedGame,
+): ReplayedRecord {
+  const points: TablePoint[] = [
+    { state: record.openingState, event: undefined },
+  ];
+  let state: GameState | undefined = record.openingState;
+  let failed = false;
+  record.events.forEach((event, index) => {
+    if (state !== undefined) {
+      try {
+        state = foldStreamEvent(state, event).next;
+      } catch (error) {
+        console.error(`${table} record: event ${String(index)} failed`, error);
+        state = undefined;
+        failed = true;
+      }
+    }
+    points.push({ state, event });
+  });
+  const last = points.at(-1);
+  if (last !== undefined) {
+    points[points.length - 1] = { ...last, state: record.gameState };
+  }
+
+  // The game, point by point, ending at the present.
+  return { points, failed };
+}
+
 /** Stands in for a subscription not yet made, or already ended. */
 function unsubscribeNothing(): void {
   /* No subscription is attached yet. */
@@ -110,7 +168,7 @@ function isTableStreamFrame<TOwn extends { type: string }>(
 ): message is TableStreamFrame {
   const shared =
     message.type === 'gameSnapshot' ||
-    message.type === 'eventLog' ||
+    message.type === 'gameRecord' ||
     message.type === 'playerChoice' ||
     message.type === 'gameEffect' ||
     message.type === 'streamFault';
@@ -149,15 +207,15 @@ function createTableStreamSession<
   // board; the player is told once that snapshot has landed.
   let foldFailed = false;
 
-  // Ask the server for the state, which is what the player may trust when a
-  // fold failed or the table is empty.
-  const requestSnapshot = (): boolean => {
+  // Ask the server for the whole game, which is what the player may trust
+  // when a fold failed or the table is empty, and which keeps the log whole.
+  const requestRecord = (): boolean => {
     // No connection, so nothing could be asked.
     if (connection === undefined) {
       return false;
     }
-    logTableStreamSnapshotRequest(deps.table);
-    return connection.requestGameSnapshot();
+    logTableStreamRecordRequest(deps.table);
+    return connection.requestGameRecord();
   };
 
   // One event the server applied: fold it onto the state the table shows.
@@ -173,7 +231,7 @@ function createTableStreamSession<
         error: 'no local state yet',
       });
       console.error(`${deps.table} stream fold: no local state yet`);
-      requestSnapshot();
+      requestRecord();
       return;
     }
     try {
@@ -213,12 +271,29 @@ function createTableStreamSession<
 
       // The authoritative state replaces what could not be folded.
       foldFailed = true;
-      const requested = requestSnapshot();
+      const requested = requestRecord();
 
       // No snapshot can be asked for: the owner says the board may be wrong.
       if (!requested) {
         deps.onFoldLost();
       }
+    }
+  };
+
+  // The server sent the state whole: any replay is cut short.
+  const landing = (): void => {
+    reconnectAttempts = 0;
+    deps.onMovePlayback(undefined);
+  };
+
+  // The state has landed: nothing is in flight, and a board an event could
+  // not be applied to has been replaced, which the player is told after it
+  // lands, since a landing clears the table's fault.
+  const landed = (): void => {
+    deps.onSettled();
+    if (foldFailed) {
+      foldFailed = false;
+      deps.onStreamFault(FOLD_FAILED_REASON);
     }
   };
 
@@ -238,26 +313,23 @@ function createTableStreamSession<
       case 'gameSnapshot': {
         // A snapshot is the truth now: drop any replay and show it.
         logTableStreamInbound(deps.table, message);
-        reconnectAttempts = 0;
-        deps.onMovePlayback(undefined);
+        landing();
         deps.onSnapshot(message.payload);
-
-        // The server has spoken, so nothing is in flight.
-        deps.onSettled();
-
-        // The snapshot replaced a board an event could not be applied to. Said
-        // after it lands, since a snapshot clears the table's fault.
-        if (foldFailed) {
-          foldFailed = false;
-          deps.onStreamFault(FOLD_FAILED_REASON);
-        }
+        landed();
         break;
       }
-      case 'eventLog': {
-        // The game's record so far, for the table's log; the snapshot just
-        // before it is already the board.
+      case 'gameRecord': {
+        // The whole game is the truth now: the table's timeline is replaced
+        // by its replay, and the board shows its state.
         logTableStreamInbound(deps.table, message);
-        deps.onEventLog(message.payload);
+        landing();
+        const { points, failed } = replayRecord(deps.table, message.payload);
+        deps.onRecord(message.payload.gameState, points);
+        landed();
+        // Said after it lands, since a landing clears the table's fault.
+        if (failed) {
+          deps.onStreamFault(REPLAY_FAILED_REASON);
+        }
         break;
       }
       case 'playerChoice':
@@ -344,7 +416,7 @@ function createTableStreamSession<
       }
       unsubStatus = stopStatus;
       // Reconcile after subscribe — do not rely on the open-time push alone.
-      requestSnapshot();
+      requestRecord();
       return true;
     } catch (error) {
       // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.

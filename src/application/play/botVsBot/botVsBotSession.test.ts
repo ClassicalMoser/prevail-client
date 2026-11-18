@@ -1,11 +1,13 @@
 import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
 import type { GameState } from '@classicalmoser/prevail-rules/domain';
+import type { TablePoint } from '@stateViews';
 import { createFakeGameBotVsBot } from '@testing';
 import type { FakeBotVsBotConnection, FakeGameBotVsBot } from '@testing';
 import { createBotVsBotSession } from './botVsBotSession';
 
 /** Everything the session reported, and the step control it handed out. */
 interface Reports {
+  records: { state: GameState; points: readonly TablePoint[] }[];
   snapshots: GameState[];
   rejections: string[];
   faults: string[];
@@ -20,6 +22,7 @@ async function watching(fake: FakeGameBotVsBot): Promise<{
   dispose: () => void;
 }> {
   const reports: Reports = {
+    records: [],
     snapshots: [],
     rejections: [],
     faults: [],
@@ -35,8 +38,8 @@ async function watching(fake: FakeGameBotVsBot): Promise<{
     onStatus: () => {
       /* Status is the table stream's; these specs do not read it. */
     },
-    onEventLog: () => {
-      /* The record is not under test here. */
+    onRecord: (state, points) => {
+      reports.records.push({ state, points });
     },
     onSnapshot: (state) => {
       reports.snapshots.push(state);
@@ -80,7 +83,7 @@ describe('createBotVsBotSession function', () => {
 
     expect([
       fake.connectArgs[0]?.gameId,
-      connection.snapshotRequests(),
+      connection.recordRequests(),
     ]).toStrictEqual(['game-1', 1]);
   }, 1000);
 
@@ -166,7 +169,7 @@ describe('createBotVsBotSession function, after a drop', () => {
 
     expect([
       fake.connections.length,
-      reopened?.snapshotRequests(),
+      reopened?.recordRequests(),
       reopened?.steps(),
     ]).toStrictEqual([2, 1, 1]);
   }, 1000);

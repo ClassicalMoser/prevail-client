@@ -12,7 +12,7 @@ HTTP ports (take a resource set, unwrap each response)
 
 Socket ports (take the WebSocket base URL)
 
-- `openTableSocket` — the one browser socket every table opens: token, URL, listeners, the buffer before the first subscriber, status, `requestGameSnapshot`, and a `send` each adapter wraps
+- `openTableSocket` — the one browser socket every table opens: token, URL, listeners, the buffer before the first subscriber, status, `requestGameRecord`, and a `send` each adapter wraps
 - `createGameSeatAdapter` — `GameSeat`: `openTableSocket` at the seat's path, with `sendChoice`
 - `createGameBotVsBotAdapter` — `GameBotVsBot`: `openTableSocket` at the watch's path, with `step`
 - `waitForWebSocketOpen` — resolves when open, rejects if the socket closes or errors first

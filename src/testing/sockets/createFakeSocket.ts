@@ -13,8 +13,8 @@ interface FakeSocket<Outbound> {
   subscribeStatus: (
     listener: (status: TableConnectionStatus) => void,
   ) => () => void;
-  /** The client asks for the game's snapshot; false if the socket is shut. */
-  requestGameSnapshot: () => boolean;
+  /** The client asks for the whole game; false if the socket is shut. */
+  requestGameRecord: () => boolean;
   /** The client closes the connection. */
   close: () => void;
   /** The server sends a message to every current subscriber. */
@@ -25,8 +25,8 @@ interface FakeSocket<Outbound> {
   setOpen: (open: boolean) => void;
   /** True while sends can go out. */
   isOpen: () => boolean;
-  /** How many snapshots the client asked for. */
-  snapshotRequests: () => number;
+  /** How many times the client asked for the whole game. */
+  recordRequests: () => number;
   /** Whether the client closed this connection. */
   closed: () => boolean;
 }
@@ -39,7 +39,7 @@ function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
   const statusListeners = new Set<(status: TableConnectionStatus) => void>();
 
   // What the client has done to the socket, for the test to read back.
-  const state = { open: true, closed: false, snapshotRequests: 0 };
+  const state = { open: true, closed: false, recordRequests: 0 };
 
   const socket: FakeSocket<Outbound> = {
     subscribe: (listener) => {
@@ -54,12 +54,12 @@ function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
         statusListeners.delete(listener);
       };
     },
-    requestGameSnapshot: () => {
+    requestGameRecord: () => {
       // A closed or refusing socket cannot carry the request.
       if (!state.open || state.closed) {
         return false;
       }
-      state.snapshotRequests += 1;
+      state.recordRequests += 1;
       return true;
     },
     close: () => {
@@ -82,7 +82,7 @@ function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
       state.open = open;
     },
     isOpen: () => state.open && !state.closed,
-    snapshotRequests: () => state.snapshotRequests,
+    recordRequests: () => state.recordRequests,
     closed: () => state.closed,
   };
   // The caller gets a socket that is open, with nothing yet sent or asked.

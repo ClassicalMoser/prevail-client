@@ -4,6 +4,7 @@ import type {
   GameState,
   ProjectedEvent,
 } from '@classicalmoser/prevail-rules/domain';
+import type { TablePoint } from '@stateViews';
 import type {
   GameBotVsBot,
   GameBotVsBotConnection,
@@ -32,8 +33,11 @@ interface BotVsBotSessionDeps {
   onStatus: (status: TableConnectionStatus) => void;
   /** The authoritative state the server sent on connect or on request. */
   onSnapshot: (state: GameState) => void;
-  /** The game's every event so far, sent straight after a snapshot. */
-  onEventLog: (events: readonly ProjectedEvent[]) => void;
+  /**
+   * The whole game the server sent, on connect or on request: the state now,
+   * and every point it passed through.
+   */
+  onRecord: (state: GameState, points: readonly TablePoint[]) => void;
   /** An event was applied: the state after it, and the event. */
   onFolded: (state: GameState, event: ProjectedEvent) => void;
   /** Cards are about to move: the table still shows where they are. */
@@ -89,7 +93,7 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
     gameState: deps.gameState,
     onStatus: deps.onStatus,
     onSnapshot: deps.onSnapshot,
-    onEventLog: deps.onEventLog,
+    onRecord: deps.onRecord,
     // The board shows the state after the event, and a bot's choice is what a
     // step plays, so it ends the wait.
     onFolded: (state, event) => {

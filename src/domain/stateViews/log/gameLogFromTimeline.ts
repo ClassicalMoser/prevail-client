@@ -8,10 +8,10 @@ import { eventLogLine } from './eventLogLine';
 
 /**
  * One point a table passed through: a state, and the event that led to it.
- * A point with no event is a state the server sent whole: where the table
- * opened, or where it was reloaded after a gap. A point from the game's
- * record before the table opened has no state: the table can list it but
- * not show it.
+ * A point with no event is a state the server sent whole: where the game
+ * opened, or where the table was reloaded after a gap. A point the record
+ * could not be replayed to has no state: the table can list it but not show
+ * it.
  */
 interface TablePoint {
   /** The game as it stood at this point, when the table has it. */
@@ -38,11 +38,11 @@ interface GameLogEntry {
   text: string;
 }
 
-// A state the server sent whole: the first is where this table opened; a later
+// A state the server sent whole: the first is where the game opened; a later
 // one replaced the table after a gap, so events may be missing just before it.
 function snapshotLine(at: number): string {
   return at === 0
-    ? 'The game as this table opened it'
+    ? 'The game opens'
     : 'Reloaded from the server; some events before this may be missing';
 }
 

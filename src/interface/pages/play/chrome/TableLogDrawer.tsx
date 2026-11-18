@@ -59,7 +59,7 @@ interface TimelineStops {
 }
 
 // The arithmetic of a table's timeline, shared by its gauge and its log: a
-// line from before the table opened is listed but cannot be shown, so the
+// line the record could not be replayed to is listed but cannot be shown, so the
 // slider steps through the showable lines alone.
 function timelineStops(timeline: TableTimeline): TimelineStops {
   const entries = (): GameLogEntry[] => timeline.log();
@@ -303,7 +303,7 @@ function TableLogDrawer(props: {
                 <li class="groove-bottom" data-log-line={entry.at}>
                   {/* A line the table can show is a row the reader picks; */}
                   {/* the shown one is dyed weld and marked as the current */}
-                  {/* step. One from before the table opened is only read. */}
+                  {/* step. One the record could not replay to is only read. */}
                   <Show
                     when={entry.viewable}
                     fallback={

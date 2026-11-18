@@ -2,7 +2,10 @@ import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   PlayerChoiceEvent,
+  AuthoritativeProjectedGame,
+  Event,
 } from '@classicalmoser/prevail-rules/domain';
+import type { TablePoint } from '@stateViews';
 import { createFakeGameSeat } from '@testing';
 import type { FakeGameSeat, FakeSeatConnection } from '@testing';
 import { createSeatStreamSession } from './seatStreamSession';
@@ -11,6 +14,7 @@ import type { SeatStreamSession } from './seatStreamSession';
 /** Everything the session reported, in the order it reported it. */
 interface Reports {
   statuses: string[];
+  records: { state: GameState; points: readonly TablePoint[] }[];
   snapshots: GameState[];
   rejections: string[];
   faults: string[];
@@ -32,6 +36,7 @@ function seatSession(
 } {
   const reports: Reports = {
     statuses: [],
+    records: [],
     snapshots: [],
     rejections: [],
     faults: [],
@@ -49,8 +54,8 @@ function seatSession(
     onStatus: (status) => {
       reports.statuses.push(status);
     },
-    onEventLog: () => {
-      /* The record is not under test here. */
+    onRecord: (state, points) => {
+      reports.records.push({ state, points });
     },
     onSnapshot: (state) => {
       reports.snapshots.push(state);
@@ -97,9 +102,33 @@ const choice: PlayerChoiceEvent = {
   order: null,
 };
 
+// A game that opened empty, with these events since.
+const opening = createEmptyGameState('mini');
+function record(events: readonly Event[]): AuthoritativeProjectedGame {
+  return {
+    visibility: 'authoritative',
+    id: '00000000-0000-4000-8000-000000000001',
+    gameMode: 'mini',
+    whitePlayer: '00000000-0000-4000-8000-000000000002',
+    blackPlayer: '00000000-0000-4000-8000-000000000003',
+    openingState: opening,
+    events,
+    gameState: opening,
+  };
+}
+
+// A commander move on a board with no commander: the rules cannot fold it.
+const strayMove: PlayerChoiceEvent = {
+  eventType: 'playerChoice',
+  choiceType: 'moveCommander',
+  player: 'white',
+  from: 'A-1',
+  to: 'A-2',
+};
+
 /** How a seat's socket session talks to the server, played by a fake seat. */
 describe('createSeatStreamSession function', () => {
-  it('connects as its side and asks for a snapshot rather than trusting the open-time push', async () => {
+  it('connects as its side and asks for the whole game rather than trusting the open-time push', async () => {
     expect.hasAssertions();
     const seat = createFakeGameSeat();
     const { session } = seatSession(seat);
@@ -107,8 +136,39 @@ describe('createSeatStreamSession function', () => {
 
     expect([
       seat.connectArgs[0]?.side,
-      opened(seat).snapshotRequests(),
+      opened(seat).recordRequests(),
     ]).toStrictEqual(['white', 1]);
+  }, 1000);
+
+  it('replays a record from its opening state to the present', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    opened(seat).emit({ type: 'gameRecord', payload: record([]) });
+
+    expect([
+      reports.records[0]?.points.length,
+      reports.records[0]?.points[0]?.state,
+      reports.faults,
+    ]).toStrictEqual([1, opening, []]);
+  }, 1000);
+
+  it('lists the events after one that will not replay, and says why', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    const { session, reports } = seatSession(seat);
+    await session.start();
+    opened(seat).emit({
+      type: 'gameRecord',
+      payload: record([strayMove, strayMove]),
+    });
+    const points = reports.records[0]?.points ?? [];
+
+    expect([
+      points.map((point) => point.state !== undefined),
+      reports.faults.length,
+    ]).toStrictEqual([[true, false, true], 1]);
   }, 1000);
 
   it('shows a snapshot and stops waiting on the choice in flight', async () => {
@@ -263,7 +323,7 @@ describe('createSeatStreamSession function, after a drop', () => {
 
     expect([
       seat.connections.length,
-      opened(seat).snapshotRequests(),
+      opened(seat).recordRequests(),
     ]).toStrictEqual([2, 1]);
   }, 1000);
 
