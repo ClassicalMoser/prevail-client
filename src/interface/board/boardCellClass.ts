@@ -21,14 +21,14 @@ const boardGridClass =
   'relative grid h-auto max-h-full w-[min(100%,calc(100cqh*var(--board-cols)/var(--board-rows)))] max-w-full bg-felt bg-repeat shadow-[0_0.25rem_0.85rem_color-mix(in_oklab,var(--color-side-black)_16%,transparent)] [aspect-ratio:var(--board-cols)/var(--board-rows)] [background-size:calc(100%/var(--board-cols))_calc(100%/var(--board-rows))] [grid-template-columns:repeat(var(--board-cols),1fr)] [grid-template-rows:repeat(var(--board-rows),1fr)]';
 
 // Which wash a cell wears: legal, selected or in-range preview; idle cells wear
-// none. The wash alone tells the states apart: legal is a pale glow, selected
-// a deeper gold.
+// none. The wash alone tells the states apart: gold where the choice is
+// legal, white light while the pointer is on a legal cell, woad once chosen.
 function highlightWash(
   highlight: CellHighlight | 'preview' | 'none' | undefined,
 ): string | undefined {
   // A legal cell is a place the staged choice may go.
   if (highlight === 'legal') {
-    const legal = `${washShape} bg-halo/45 forced-colors:[outline:2px_dotted_Highlight]`;
+    const legal = `${washShape} bg-legal/55 group-hover/cell:bg-hovered/55 forced-colors:[outline:2px_dotted_Highlight]`;
 
     // The caller gets the legal wash.
     return legal;
@@ -36,7 +36,7 @@ function highlightWash(
 
   // The cell the player has picked.
   if (highlight === 'selected') {
-    const selected = `${washShape} bg-gold/60 forced-colors:[outline:2px_solid_Highlight]`;
+    const selected = `${washShape} bg-chosen/70 forced-colors:[outline:2px_solid_Highlight]`;
 
     // The caller gets the selected wash.
     return selected;
@@ -84,7 +84,7 @@ function boardCellClass(
   const facing = view?.facingPicker === true;
   const frame = facing ? 'z-2 overflow-visible' : 'overflow-hidden';
   const pointer = actionable ? 'cursor-pointer' : '';
-  const cellClass = `relative isolate m-0 box-border min-w-0 ${pointer} border-0 bg-transparent p-0 [&_img:first-child]:block [&_img:first-child]:h-full [&_img:first-child]:w-full [&_img:first-child]:object-cover ${frame}`;
+  const cellClass = `group/cell relative isolate m-0 box-border min-w-0 ${pointer} border-0 bg-transparent p-0 [&_img:first-child]:block [&_img:first-child]:h-full [&_img:first-child]:w-full [&_img:first-child]:object-cover ${frame}`;
 
   // The caller gets the whole class string for the cell.
   return cellClass;

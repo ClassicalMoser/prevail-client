@@ -753,12 +753,18 @@
   );
   --color-felt: #5c6b3f;
   --color-selected: rgb(234 179 8);
-  /* Hand card that can be played, or is already staged. */
-  --color-lit: rgb(34 211 238);
   /* Flag cloth behind unit artwork. */
   --color-banner: oklch(0.95 0.016 95);
   /* Light edge so facing glyphs read on a cell. */
   --color-halo: oklch(0.98 0.01 95);
+  /*
+   * Choice in play, one meaning per colour wherever a choice is offered
+   * (cells, hand cards, the setup strip, facing darts): gold where a choice
+   * is legal, white light under the pointer, woad once it is chosen.
+   */
+  --color-legal: var(--color-gold);
+  --color-hovered: var(--color-halo);
+  --color-chosen: var(--color-woad);
   --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

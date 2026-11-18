@@ -164,6 +164,7 @@ export function PlayHandStrip(props: {
                       class={handCard}
                       data-hand-card={id}
                       data-lit={selected() || legal() ? '' : undefined}
+                      data-chosen={selected() ? '' : undefined}
                     >
                       {/* The thumb is picture only; hover preview off. */}
                       <div class={handLift} aria-hidden="true">

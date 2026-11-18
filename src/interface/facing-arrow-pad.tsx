@@ -98,13 +98,14 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
           return (
             <button
               type="button"
-              // The target is at least 24px (UI.md Input). The dart turns gold
-              // on hover and when chosen: at this size a change of colour reads
-              // where a change of size does not.
+              // The target is at least 24px (UI.md Input). A dart is gold, as
+              // every legal choice is, white under the pointer and woad once
+              // chosen: at this size a change of colour reads where a change
+              // of size does not.
               // TODO(wrong): `focus-visible:outline-bronze` loses to the global `:focus-visible !important` rule, so it is dead; MATERIALS says a control does not choose its own focus colour. What would settle it: drop it.
               class={cx(
-                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-halo transition-colors duration-150 hover:text-gold focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
-                isSelected() && 'text-gold',
+                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-legal transition-colors duration-150 hover:text-hovered focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
+                isSelected() && 'text-chosen',
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
               disabled={props.disabled}

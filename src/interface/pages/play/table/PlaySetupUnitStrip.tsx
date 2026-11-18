@@ -48,7 +48,15 @@ export function PlaySetupUnitStrip(props: {
                 // A type with none left is dimmed but kept, so the roster stays
                 // whole; this is an opacity, not a material tier (UI.md).
                 classList={{ 'opacity-[0.42]': group.remaining === 0 }}
-                data-lit={group.selected ? '' : undefined}
+                // Lit while it may be picked or is picked, so the strip marks
+                // a legal choice as the board and the hand do.
+                data-lit={
+                  group.selected ||
+                  (group.remaining > 0 && !props.choicePending())
+                    ? ''
+                    : undefined
+                }
+                data-chosen={group.selected ? '' : undefined}
               >
                 <div class={handLift} aria-hidden="true">
                   <PublishedCardThumb
