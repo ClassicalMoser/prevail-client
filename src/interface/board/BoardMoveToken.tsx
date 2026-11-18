@@ -72,6 +72,11 @@ function TravellingToken(props: {
 
   const frame = (): MovePlaybackFrame => {
     const current = frames[Math.min(index(), frames.length - 1)];
+    // The playback was checked for its start frame above, so a frame is always
+    // showing.
+    if (current === undefined) {
+      throw new Error('A move playback needs at least its start frame');
+    }
 
     // The caller gets the frame now showing: where the token is and its angle.
     return current;
@@ -93,13 +98,14 @@ function TravellingToken(props: {
     // Every timer started is kept, so a replaced or finished token clears them all.
     const timers: number[] = [];
     const advance = (next: number): void => {
-      if (next >= frames.length) {
+      const nextFrame = frames[next];
+      if (nextFrame === undefined) {
         // The last frame has been shown for its full transition.
         props.onDone();
         return;
       }
       setIndex(next);
-      const ms = frames[next].motion === 'turn' ? TURN_MS : STEP_MS;
+      const ms = nextFrame.motion === 'turn' ? TURN_MS : STEP_MS;
       timers.push(
         globalThis.setTimeout(() => {
           advance(next + 1);

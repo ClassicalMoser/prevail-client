@@ -96,22 +96,21 @@ function engagementLabelAtCoordinate(
   board: Board | undefined,
   coordinate: Coordinate,
 ): string {
-  const units = unitsAtCoordinate(board, coordinate);
+  // The rules cap a space at two units, so at most two can be named.
+  const [first, second] = unitsAtCoordinate(board, coordinate);
 
   // No unit can be named, so the choice still says which space it resolves.
-  if (units.length === 0) {
+  if (first === undefined) {
     return `Resolve ${coordinate}`;
   }
 
   // One unit alone: the choice names it and where it stands.
-  if (units.length === 1) {
-    return `${units[0].unitType.name} at ${coordinate}`;
+  if (second === undefined) {
+    return `${first.unitType.name} at ${coordinate}`;
   }
 
   // An engaged pair (§6.1.1): the choice names both fighters and the space.
-  // units[1] exists here because the list has at least two entries, and the
-  // rules cap a space at two units.
-  return `${units[0].unitType.name} vs ${units[1].unitType.name} (${coordinate})`;
+  return `${first.unitType.name} vs ${second.unitType.name} (${coordinate})`;
 }
 
 /**
@@ -153,20 +152,20 @@ function combatContextFromState(
  * where the melee is.
  */
 function formatCombatEngagementLine(context: CombatContextView): string {
-  const units = context.units;
+  const [first, second] = context.units;
 
-  // Two fighters (§6.1.1): both are named so the player knows which melee.
-  if (units.length >= 2) {
-    return `${units[0].unitType.name} vs ${units[1].unitType.name} at ${context.location}`;
+  // No names were found: the line still places the melee.
+  if (first === undefined) {
+    return `Melee at ${context.location}`;
   }
 
   // One name only: say who and where.
-  if (units.length === 1) {
-    return `${units[0].unitType.name} at ${context.location}`;
+  if (second === undefined) {
+    return `${first.unitType.name} at ${context.location}`;
   }
 
-  // No names were found: the line still places the melee.
-  return `Melee at ${context.location}`;
+  // Two fighters (§6.1.1): both are named so the player knows which melee.
+  return `${first.unitType.name} vs ${second.unitType.name} at ${context.location}`;
 }
 
 /**
