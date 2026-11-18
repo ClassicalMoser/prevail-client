@@ -202,6 +202,34 @@ function PlayHandDock(props: {
     return { style, reach: card.reach };
   };
 
+  // The space the grown cards take, from the leftmost card's edge to the
+  // rightmost's and as tall as a card grows, rising from the row's foot at
+  // the near edge and hanging from its top at the far edge.
+  const reachArea = (): JSX.CSSProperties => {
+    const cards = layout();
+    if (focus() === undefined || cards.length === 0) {
+      return { display: 'none' };
+    }
+    const left = Math.min(...cards.map((card) => card.left));
+    const right = Math.max(
+      ...cards.map((card) => card.left + face() * card.scale),
+    );
+    const tall = ((face() * 7) / 5) * magnify();
+    const style: JSX.CSSProperties = {
+      left: `${left}px`,
+      width: `${right - left}px`,
+      height: `${tall}px`,
+    };
+    if (props.open === 'up') {
+      style.bottom = '0px';
+    } else {
+      style.top = '0px';
+    }
+
+    // Where the pointer still counts as on the hand.
+    return style;
+  };
+
   // The resting centre of card `index`, where focus on it is taken to be.
   const restingCentre = (index: number): number => {
     const stride = face() * (1 - overlap);
@@ -249,6 +277,12 @@ function PlayHandDock(props: {
         }
       }}
     >
+      {/* While the hand is in use, the whole reach of its grown cards */}
+      {/* hears the pointer: a pointer left in a gap the cards opened, or */}
+      {/* where a card stood before it grew, is still on the hand, so the */}
+      {/* hand does not settle under it and grow again. At rest it is */}
+      {/* nothing, and the board beside the hand takes the pointer. */}
+      <div aria-hidden="true" class="absolute" style={reachArea()} />
       <DockContext.Provider value={place}>
         {props.children}
       </DockContext.Provider>
