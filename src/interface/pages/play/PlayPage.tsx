@@ -86,10 +86,13 @@ export function PlayPage(): JSX.Element {
             () => core.game.outcome().status !== 'ongoing',
           );
 
-          // The board takes no clicks when the game is over or while the
-          // seat waits for the server's answer to the choice it sent.
+          // The board takes no clicks when the game is over, while the
+          // seat waits for the server's answer to the choice it sent, or
+          // while the player looks back at a past point in the log.
           const boardHeld = (): boolean =>
-            gameFinished() || session.choicePending();
+            gameFinished() ||
+            session.choicePending() ||
+            session.timeline.viewing() !== undefined;
 
           // Whether the hand is live is a fact about the open choice, read
           // once here.
@@ -144,10 +147,10 @@ export function PlayPage(): JSX.Element {
                 log={log}
                 humanSide={humanSide}
                 session={session}
-                hasGameState={core.game.hasGameState}
-                roundNumber={core.game.roundNumber}
-                phaseLabel={core.game.phaseLabel}
-                outcome={core.game.outcome}
+                hasGameState={session.table.hasGameState}
+                roundNumber={session.table.roundNumber}
+                phaseLabel={session.table.phaseLabel}
+                outcome={session.table.outcome}
               />
 
               {/* Until a game is on the table, a sentence says why, as at a
@@ -161,7 +164,9 @@ export function PlayPage(): JSX.Element {
                       <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
                         {/* A finished game drops the hands, keeps the rest. */}
                         <PlayTableFrame
-                          boardShape={() => boardGridLayout(core.game.board())}
+                          boardShape={() =>
+                            boardGridLayout(session.table.board())
+                          }
                           hands={() => !gameFinished()}
                           farPiles={
                             <PlaySeatPiles
@@ -181,7 +186,7 @@ export function PlayPage(): JSX.Element {
                             <PlayInPlayRow
                               slots={session.playCardSlots}
                               describe={(card) =>
-                                core.game.describeCommandCard()(card)
+                                session.table.describeCommandCard()(card)
                               }
                               nearSide={humanSide}
                             />
@@ -204,7 +209,7 @@ export function PlayPage(): JSX.Element {
                                   side={humanSide}
                                   handCards={session.handCards}
                                   describe={(card) =>
-                                    core.game.describeCommandCard()(card)
+                                    session.table.describeCommandCard()(card)
                                   }
                                   selectable={() => handControl() !== undefined}
                                   choicePending={() =>
@@ -231,7 +236,7 @@ export function PlayPage(): JSX.Element {
                           }
                           board={
                             <BoardComponent
-                              board={core.game.board}
+                              board={session.table.board}
                               cells={session.boardCells}
                               orientation={() =>
                                 boardOrientationForSeat(humanSide())
@@ -267,18 +272,18 @@ export function PlayPage(): JSX.Element {
                             <PlayInitiativeMark
                               edge={() =>
                                 initiativeScreenEdge(
-                                  core.game.initiative(),
+                                  session.table.initiative(),
                                   boardOrientationForSeat(humanSide()),
                                 )
                               }
                               label={() =>
-                                initiativeLabel(core.game.initiative())
+                                initiativeLabel(session.table.initiative())
                               }
                             />
                           }
                         />
                       </div>
-                      <TableLogDrawer log={log} entries={session.log} />
+                      <TableLogDrawer log={log} timeline={session.timeline} />
                     </div>
 
                     {/* The rail is below, so acting need not cross the board. */}

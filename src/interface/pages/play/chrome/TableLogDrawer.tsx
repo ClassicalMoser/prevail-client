@@ -1,5 +1,6 @@
 import { playerSideLabel } from '@application';
-import type { GameLogEntry } from '@application';
+import type { GameLogEntry, TableTimeline } from '@application';
+import { Button } from '@interface/components';
 import {
   createEffect,
   createSignal,
@@ -63,32 +64,55 @@ function useTableLog(): TableLog {
 
 /**
  * The game log, a narrow drawer on the right of the table: what has happened,
- * oldest first, each line led by the side whose choice it was. It is read,
- * so it is pale hide (MATERIALS.md); opening it narrows the table rather
- * than covering it, and the table sizes itself to what is left. The newest
- * line stays in view as lines arrive, unless the reader has scrolled back.
+ * oldest first, each line led by the side whose choice it was. Choosing a
+ * line, or moving the slider, shows the table as it stood then; the present
+ * is as far as it goes, and Back to the present returns there. It is read,
+ * so it is pale hide (MATERIALS.md); opening it narrows the table rather than
+ * covering it. The newest line stays in view as lines arrive, unless the
+ * reader has scrolled back.
  */
-// Mounted by `PlayPage` and `BotVsBotPage` beside the table; the entries are
-// the table's own projection (`log`), so a seat and a watch read alike.
+// Mounted by `PlayPage` and `BotVsBotPage` beside the table; the timeline is
+// the table's own (`timeline`), so a seat and a watch read and move alike.
 function TableLogDrawer(props: {
   /** The log's open state and id, from `useTableLog`. */
   log: TableLog;
-  /** The entries, oldest first. */
-  entries: Accessor<GameLogEntry[]>;
+  /** The table's log and the point it shows. */
+  timeline: TableTimeline;
 }): JSX.Element {
   const headingId = createUniqueId();
   let listElement: HTMLOListElement | undefined;
   // Whether the reader was at the newest line before the list grew.
   let following = true;
 
+  const entries = (): GameLogEntry[] => props.timeline.log();
+  const live = (): boolean => props.timeline.viewing() === undefined;
+  // The entry shown: the one at the point viewed, or the newest at the present.
+  const shownEntry = (): number => {
+    const at = props.timeline.viewing();
+    const list = entries();
+    if (at === undefined) {
+      return list.length - 1;
+    }
+    const index = list.findIndex((entry) => entry.at === at);
+    return index === -1 ? list.length - 1 : index;
+  };
+  // Show the table at an entry; the newest entry is the present.
+  const showEntry = (index: number): void => {
+    const list = entries();
+    const entry = list[index];
+    const newest = index >= list.length - 1;
+    props.timeline.view(entry === undefined || newest ? undefined : entry.at);
+  };
+
   // An effect, not a memo: it scrolls the list, which lives outside Solid. A
-  // new line is brought into view only for a reader already at the end.
+  // new line is brought into view only for a reader at the present and
+  // already at the end.
   createEffect(
     on(
-      () => props.entries().length,
+      () => entries().length,
       () => {
         const list = listElement;
-        if (list !== undefined && following) {
+        if (list !== undefined && following && live()) {
           list.scrollTop = list.scrollHeight;
         }
       },
@@ -106,20 +130,48 @@ function TableLogDrawer(props: {
           Log
         </h2>
         <Show
-          when={props.entries().length > 0}
+          when={entries().length > 0}
           fallback={
             <p class="px-3 pb-3 font-body text-sm text-muted-foreground">
-              Nothing has happened this round yet.
+              Nothing has happened yet.
             </p>
           }
         >
-          {/* The list scrolls, so it is a tab stop a keyboard can scroll. */}
+          {/* The slider moves through the lines: the newest is the present. */}
+          <div class="flex flex-col gap-1 px-3 pb-2">
+            <input
+              type="range"
+              aria-label="Show the game at"
+              class="w-full"
+              min={0}
+              max={Math.max(0, entries().length - 1)}
+              value={shownEntry()}
+              aria-valuetext={entries()[shownEntry()]?.text}
+              onInput={(event) => {
+                showEntry(event.currentTarget.valueAsNumber);
+              }}
+            />
+            {/* Looking back is said in words, with the way back beside it. */}
+            <Show when={!live()}>
+              <div class="flex items-center justify-between gap-2 font-body text-xs">
+                <span>Showing the past</span>
+                <Button
+                  type="button"
+                  variant="bronze"
+                  size="xs"
+                  onClick={() => {
+                    props.timeline.view(undefined);
+                  }}
+                >
+                  Back to the present
+                </Button>
+              </div>
+            </Show>
+          </div>
           <ol
             ref={(element) => {
               listElement = element;
             }}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must take focus to be scrolled by keys
-            tabIndex={0}
             aria-labelledby={headingId}
             class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 font-body text-sm"
             onScroll={(event) => {
@@ -128,15 +180,26 @@ function TableLogDrawer(props: {
                 list.scrollHeight - list.scrollTop - list.clientHeight < 8;
             }}
           >
-            <For each={props.entries()}>
-              {(entry) => (
-                <li class="groove-bottom py-1">
-                  <Show when={entry.side}>
-                    {(side) => (
-                      <span class="heading">{playerSideLabel(side())} </span>
-                    )}
-                  </Show>
-                  {entry.text}
+            <For each={entries()}>
+              {(entry, index) => (
+                <li class="groove-bottom">
+                  {/* A line is a row the reader picks; the shown one is */}
+                  {/* dyed weld and marked as the current step. */}
+                  <button
+                    type="button"
+                    class={`w-full py-1 text-left ${index() === shownEntry() && !live() ? 'bg-weld' : ''}`}
+                    aria-current={index() === shownEntry() ? 'step' : undefined}
+                    onClick={() => {
+                      showEntry(index());
+                    }}
+                  >
+                    <Show when={entry.side}>
+                      {(side) => (
+                        <span class="heading">{playerSideLabel(side())} </span>
+                      )}
+                    </Show>
+                    {entry.text}
+                  </button>
                 </li>
               )}
             </For>

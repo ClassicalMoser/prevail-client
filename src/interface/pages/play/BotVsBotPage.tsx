@@ -183,7 +183,7 @@ export function BotVsBotPage(): JSX.Element {
                   }
                 />
               </div>
-              <TableLogDrawer log={log} entries={table.log} />
+              <TableLogDrawer log={log} timeline={table.timeline} />
             </div>
           }
         >
