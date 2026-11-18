@@ -45,8 +45,7 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 ## Input
 
 - Nothing is reachable only by hover. Hover may add to something. It may not be the only way in
-- Card previews open on hover, on focus, and on an explicit action (click, Enter, long-press)
-- At the table a card opens only on command, and nothing opens by hover or focus alone: a 12×18 board leaves no room for a card that covers it uninvited
+- A card opens only on command, on every page alike, and nothing opens by hover or focus alone: a 12×18 board leaves no room for a card that covers it uninvited
 - Every action works by keyboard. Tab order follows reading order
 - Focus is always visible. Do not remove an outline without a replacement
 - After an action, focus goes somewhere sensible. It is never lost to `<body>`
