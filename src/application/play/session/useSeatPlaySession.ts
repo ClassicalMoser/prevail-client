@@ -21,7 +21,6 @@ import type { Accessor } from 'solid-js';
 import type {
   CardEconomyView,
   CombatContextView,
-  IssuedCommandView,
   PlayCardSlotsView,
   SetupUnitTypeGroup,
 } from '@stateViews';
@@ -89,8 +88,6 @@ type UseSeatPlaySessionResult = {
   pressure: Accessor<string | undefined>;
   /** The two cards in play this round (§4.1.2). */
   playCardSlots: Accessor<PlayCardSlotsView>;
-  /** The commands issued this round and where they stand (§4.3). */
-  issuedCommands: Accessor<IssuedCommandView[]>;
   /** How many cards sit in each place (§10.1), for each side. */
   cardEconomy: Accessor<CardEconomyView>;
   /** The melee being resolved, for its rail; `undefined` outside melee. */
@@ -303,7 +300,6 @@ function useSeatPlaySession(
     waitHint: view.waitHint,
     pressure: view.pressure,
     playCardSlots: core.game.playCardSlots,
-    issuedCommands: view.issuedCommands,
     cardEconomy: core.game.cardEconomy,
     combatContext: view.combatContext,
     selection: draft.selection,

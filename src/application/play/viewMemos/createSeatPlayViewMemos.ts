@@ -59,7 +59,6 @@ function createSeatPlayViewMemos(
     canConfirmAssignUnitSupport: gates.canConfirmAssignUnitSupport,
     canUndo: gates.canUndo,
     canRetry: gates.canRetry,
-    issuedCommands: table.issuedCommands,
     combatContext: table.combatContext,
     choiceRejectedMessage: status.choiceRejectedMessage,
   };

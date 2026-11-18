@@ -1,6 +1,4 @@
 export { formatCommandLabel } from './formatCommandLabel';
-export { issuedCommandsFromState } from './issuedCommandsFromState';
-export type { IssuedCommandView } from './issuedCommandsFromState';
 export { playCardSlotsFromState } from './playCardSlotsFromState';
 export type {
   PlayCardSlotView,

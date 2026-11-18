@@ -5,15 +5,14 @@ import type { Accessor } from 'solid-js';
 import {
   combatContextFromState,
   formatCommandLabel,
-  issuedCommandsFromState,
   remainingCommandsBySide,
 } from '@stateViews';
-import type { CombatContextView, IssuedCommandView } from '@stateViews';
+import type { CombatContextView } from '@stateViews';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**
  * Table readouts that do not depend on the staged selection.
- * Combat and issued commands are projections of the game; the card counts and
+ * Combat is a projection of the game; the card counts and
  * the cards in play are `core.game`'s, which every table shares.
  * Remaining commands stay keyed by side.
  * `remainingBySide` stays internal so the wait hint can name whose commands are left.
@@ -21,8 +20,6 @@ import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 interface CardTableMemo {
   /** The melee in resolution; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
-  /** The orders issued this round. */
-  issuedCommands: Accessor<IssuedCommandView[]>;
   /**
    * The commands each side may still issue, as the rules hold them (§4.3.3);
    * `undefined` outside Phase 3.
@@ -38,10 +35,6 @@ function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
   const combatContext = createMemo(() => {
     const context = combatContextFromState(args.gameState());
     return context;
-  });
-  const issuedCommands = createMemo(() => {
-    const issued = issuedCommandsFromState(args.gameState());
-    return issued;
   });
   // Commands are left to issue only in Phase 3 (§4.3), so the table asks for
   // them only while the game is in it; in any other phase it shows none.
@@ -80,7 +73,6 @@ function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
   // The wait hint takes `remainingBySide` from here.
   const memo: CardTableMemo = {
     combatContext,
-    issuedCommands,
     remainingBySide,
     remainingCommandsView,
   };

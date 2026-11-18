@@ -52,7 +52,6 @@ import type {
 } from '@board';
 import {
   formatCommandLabel,
-  issuedCommandsFromState,
   playCardSlotsFromState,
   remainingCommandsBySide,
   cardEconomyFromState,
@@ -68,7 +67,6 @@ import type {
   CardEconomyView,
   CombatContextView,
   CommitmentStatusView,
-  IssuedCommandView,
   PlayCardSlotView,
   GameLogEntry,
   SetupUnitTypeGroup,
@@ -156,10 +154,8 @@ export {
   type PlayHighlights,
   type SeatSelection,
   formatCommandLabel,
-  issuedCommandsFromState,
   playCardSlotsFromState,
   remainingCommandsBySide,
-  type IssuedCommandView,
   type PlayCardSlotView,
   cardEconomyFromState,
   formatCardEconomyMeter,

@@ -21,9 +21,6 @@ export { gameLogFromState } from './log/gameLogFromState';
 export type { GameLogEntry } from './log/gameLogFromState';
 export type { EventLogLine } from './log/eventLogLine';
 export { formatCommandLabel } from './playVisibility/formatCommandLabel';
-export { issuedCommandsFromState } from './playVisibility/issuedCommandsFromState';
-export type { IssuedCommandView } from './playVisibility/issuedCommandsFromState';
-export { issuedOrdersFromState } from './playVisibility/issuedOrdersFromState';
 export { playCardSlotsFromState } from './playVisibility/playCardSlotsFromState';
 export type {
   PlayCardSlotView,

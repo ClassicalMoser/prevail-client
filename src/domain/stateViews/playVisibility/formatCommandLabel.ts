@@ -6,7 +6,7 @@ import type { Command } from '@classicalmoser/prevail-rules/domain';
  * It does not show the enum keys `movement`, `rangedAttack`, `units`, or `lines`.
  * One of something is singular ("1 line"). More than one is plural ("2 units").
  * Read by the issue-command choice list, the remaining-commands table, the
- * issued-command log, the wait hint and the commanded-unit marks, so a command
+ * game log, the wait hint and the commanded-unit marks, so a command
  * reads alike wherever the player meets it.
  */
 function formatCommandLabel(command: Command): string {

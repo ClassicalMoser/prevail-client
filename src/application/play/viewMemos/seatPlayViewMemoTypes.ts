@@ -15,11 +15,7 @@ import type {
   PlayRemainingCommandsView,
 } from '@ports';
 import type { Accessor } from 'solid-js';
-import type {
-  CombatContextView,
-  IssuedCommandView,
-  SetupUnitTypeGroup,
-} from '@stateViews';
+import type { CombatContextView, SetupUnitTypeGroup } from '@stateViews';
 import type { MovePlayback, BoardCellView } from '@board';
 import type { ChoiceListItem, SeatSelection } from '@selection';
 
@@ -100,8 +96,6 @@ interface SeatPlayViewMemos {
   canUndo: Accessor<boolean>;
   /** The last choice may be sent again. */
   canRetry: Accessor<boolean>;
-  /** The orders issued this round. */
-  issuedCommands: Accessor<IssuedCommandView[]>;
   /** The melee in resolution; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
   /**
