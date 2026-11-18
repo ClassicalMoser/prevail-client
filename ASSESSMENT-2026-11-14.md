@@ -169,7 +169,7 @@ Done: specs for `@selection` — 59 cases over dispatch, setup, support, commit,
 
 Done 2026-11-17: specs for choosing the next melee and whether to rally; dead code removed (four unmounted components that repeated live words, the army query options, `gameKeys`, an unused query, two placement helpers, `CardAction`); `typecheck` holds source to `noUncheckedIndexedAccess` through `tsconfig.source.json` (specs keep the main config).
 
-Open: a standing unused-export check (knip relies on the TypeScript JS API, which TypeScript 7 does not ship); the unused devDependencies `@antfu/eslint-config`, `eslint-config-prettier` and `prettier` (pnpm refused to remove them here: the installed modules came from another pnpm store, and a reinstall rebuilds the linked rules); `PlayTableStrip` is unmounted but shows what nothing else does (the commands remaining and issued) — mount it or not is the author's; largeModules.
+Open: a standing unused-export check (knip relies on the TypeScript JS API, which TypeScript 7 does not ship); `PlayTableStrip` is unmounted but shows what nothing else does (the commands remaining and issued) — mount it or not is the author's; largeModules.
 
 ### 7. Rules duplication
 
