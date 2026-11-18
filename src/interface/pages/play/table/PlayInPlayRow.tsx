@@ -47,7 +47,9 @@ function facedownOf(
 
 // One seat's mat with the card it has chosen or revealed (§4.1: both choose
 // face down, then reveal). Only `PlayInPlayRow` mounts it.
-// TODO(wrong): the in-play thumbs have no keyboard path to inspect a card, and their hover preview is switched off (`disableHoverPreview`), so a revealed card's text is reachable by no one but the image (UI.md Input).
+// A mat with a revealed card is a tab stop, so the keyboard can rest on it and
+// hold Alt to see the card large (`CardInspectLayer`), as the pointer does.
+// TODO(wrong): their hover preview is switched off (`disableHoverPreview`), so hover and focus open nothing on their own; only the inspect gesture does (UI.md Input: previews open on hover, on focus, and on an explicit action).
 function SlotView(props: {
   /** What the seat has put in play: a revealed card, a face-down one, or none. */
   slot: Accessor<PlayCardSlotView>;
@@ -58,14 +60,17 @@ function SlotView(props: {
 }): JSX.Element {
   return (
     <div class="@container-size flex min-h-0 flex-1 items-center justify-center">
-      <div
+      {/* A figure, captioned by its state, so focus on it reads the seat and */}
+      {/* the card. */}
+      <figure
         class={`${sidePlate[props.side()]} aspect-5/7 w-[min(100%,calc(100cqh*5/7))] max-h-full`}
         data-in-play={props.side()}
+        tabIndex={cardOf(props.slot()) === undefined ? undefined : 0}
       >
         {/* The mat is a picture, so its state is read here. */}
-        <span class="sr-only">
+        <figcaption class="sr-only">
           {playerSideLabel(props.side())}. {props.slot().label}
-        </span>
+        </figcaption>
         <div
           class="absolute inset-[6%] min-h-0"
           data-in-play-card={props.side()}
@@ -96,7 +101,7 @@ function SlotView(props: {
             )}
           </Show>
         </div>
-      </div>
+      </figure>
     </div>
   );
 }
