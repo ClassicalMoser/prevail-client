@@ -141,6 +141,27 @@ function parseGameSeatOutbound(
       // The caller gets the server's own reason for the refusal.
       return message;
     }
+    // The game's every event so far, sent straight after a snapshot.
+    case 'eventLog': {
+      const parsed = outbound.eventLog.safeParse(payload);
+      if (!parsed.success) {
+        console.error('Seat WS: invalid eventLog', parsed.error);
+        const fault = unreadableFrameFault(
+          "the game's record",
+          schemaIssuesDetail(parsed.error.issues),
+        );
+
+        // The caller gets a fault, not a record with holes in it.
+        return fault;
+      }
+      const message: GameSeatOutbound = {
+        type: 'eventLog',
+        payload: parsed.data,
+      };
+
+      // The caller gets the record to rebuild the table's log from.
+      return message;
+    }
     // A type the seat contract does not list is a fault, not an ignored frame.
     default: {
       console.error('Seat WS: unknown outbound type', type);

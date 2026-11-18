@@ -1,5 +1,6 @@
 import type {
   AuthoritativeGameState,
+  Event,
   FailValidationResult,
   GameEffectEvent,
   PlayerChoiceEvent,
@@ -9,12 +10,14 @@ import type { TableConnection, TableStreamFault } from './tableConnection';
 /**
  * What the watch socket sends. Events arrive as the server applied them, whole
  * and unprojected, so the page folds them as a seat does. A snapshot is the
- * authoritative state. A step that played nothing comes back as `stepRejected`.
+ * authoritative state, followed by the game's every event so far, whole. A
+ * step that played nothing comes back as `stepRejected`.
  */
 type GameBotVsBotOutbound =
   | { type: 'playerChoice'; payload: PlayerChoiceEvent }
   | { type: 'gameEffect'; payload: GameEffectEvent }
   | { type: 'gameSnapshot'; payload: AuthoritativeGameState }
+  | { type: 'eventLog'; payload: readonly Event[] }
   | { type: 'stepRejected'; payload: FailValidationResult }
   | TableStreamFault;
 

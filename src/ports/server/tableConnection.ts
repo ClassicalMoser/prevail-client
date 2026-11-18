@@ -1,6 +1,7 @@
 import type {
   GameEffectEvent,
   GameState,
+  ProjectedEvent,
   ProjectedPlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
 
@@ -25,11 +26,23 @@ type TableStreamEventFrame =
   | { type: 'gameEffect'; payload: GameEffectEvent };
 
 /**
- * The frames every table's socket sends, whoever sits at it: the state, each
- * event the server applied, and a fault. Each socket adds its own refusal frame.
+ * Every event of the game so far, oldest first, as this table may see them.
+ * The server sends it straight after each snapshot, so a table opened or
+ * reloaded mid-game still has the whole game's record.
+ */
+interface TableStreamEventLog {
+  type: 'eventLog';
+  payload: readonly ProjectedEvent[];
+}
+
+/**
+ * The frames every table's socket sends, whoever sits at it: the state, the
+ * game's record so far, each event the server applied, and a fault. Each
+ * socket adds its own refusal frame.
  */
 type TableStreamFrame =
   | { type: 'gameSnapshot'; payload: GameState }
+  | TableStreamEventLog
   | TableStreamEventFrame
   | TableStreamFault;
 
@@ -67,6 +80,7 @@ export type {
   TableConnection,
   TableConnectionStatus,
   TableStreamEventFrame,
+  TableStreamEventLog,
   TableStreamFault,
   TableStreamFrame,
 };
