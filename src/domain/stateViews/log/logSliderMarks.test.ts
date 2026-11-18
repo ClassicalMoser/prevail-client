@@ -4,7 +4,15 @@ import { logSliderMarks } from './logSliderMarks';
 
 // A line in a round and phase; its words do not matter here.
 function line(round: number, phase: Phase): GameLogEntry {
-  return { key: '', at: 0, round, phase, side: undefined, text: '' };
+  return {
+    key: '',
+    at: 0,
+    viewable: true,
+    round,
+    phase,
+    side: undefined,
+    text: '',
+  };
 }
 
 const entries = [

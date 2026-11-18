@@ -9,11 +9,13 @@ import { eventLogLine } from './eventLogLine';
 /**
  * One point a table passed through: a state, and the event that led to it.
  * A point with no event is a state the server sent whole: where the table
- * opened, or where it was reloaded after a gap.
+ * opened, or where it was reloaded after a gap. A point from the game's
+ * record before the table opened has no state: the table can list it but
+ * not show it.
  */
 interface TablePoint {
-  /** The game as it stood at this point. */
-  state: GameState;
+  /** The game as it stood at this point, when the table has it. */
+  state: GameState | undefined;
   /** The event that led here, as this view received it; none for a snapshot. */
   event: ProjectedEvent | undefined;
 }
@@ -24,9 +26,11 @@ interface GameLogEntry {
   key: string;
   /** The point in the table's timeline this entry shows when chosen. */
   at: number;
+  /** Whether the table can show this point: it has the state there. */
+  viewable: boolean;
   /** The round the game stood in at this point. */
   round: number;
-  /** The phase it stood in, or none between phases. */
+  /** The phase it stood in, or none between phases or where it is unknown. */
   phase: Phase | undefined;
   /** The side whose choice it was, or none for what the rules did. */
   side: PlayerSide | undefined;
@@ -50,14 +54,27 @@ function snapshotLine(at: number): string {
  */
 function gameLogFromTimeline(points: readonly TablePoint[]): GameLogEntry[] {
   const entries: GameLogEntry[] = [];
+  // The round, counted along the record where no state says it: the game
+  // opens in round 0 and every round ends with its `roundEnd`.
+  let round = 0;
   points.forEach(({ state, event }, at) => {
+    if (event?.eventType === 'gameEffect' && event.effectType === 'roundEnd') {
+      round += 1;
+    }
+    const phaseState = state?.currentRoundState.currentPhaseState;
+    if (state !== undefined) {
+      round = state.currentRoundState.roundNumber;
+    }
     // Where the game stood at the point, for the slider's badges and ticks.
-    const phaseState = state.currentRoundState.currentPhaseState;
     const where = {
       key: String(at),
       at,
-      round: state.currentRoundState.roundNumber,
-      phase: phaseState === 'none' ? undefined : phaseState.phase,
+      viewable: state !== undefined,
+      round,
+      phase:
+        phaseState === undefined || phaseState === 'none'
+          ? undefined
+          : phaseState.phase,
     };
     if (event === undefined) {
       entries.push({ ...where, side: undefined, text: snapshotLine(at) });

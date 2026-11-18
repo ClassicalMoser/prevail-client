@@ -40,4 +40,21 @@ describe('gameLogFromTimeline function', () => {
 
     expect(gameLogFromTimeline([])).toStrictEqual([]);
   }, 1000);
+
+  it('lists record points it cannot show, counting rounds by their ends', () => {
+    expect.hasAssertions();
+    const roundEnd = {
+      eventType: 'gameEffect',
+      effectType: 'roundEnd',
+    } as const;
+    const log = gameLogFromTimeline([
+      { state: undefined, event: roundEnd },
+      { state: undefined, event: roundEnd },
+    ]);
+
+    expect(log.map((entry) => [entry.round, entry.viewable])).toStrictEqual([
+      [1, false],
+      [2, false],
+    ]);
+  }, 1000);
 });
