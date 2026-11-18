@@ -48,7 +48,23 @@ describe('logSliderMarks function', () => {
   it('marks only each round once the rounds are many', () => {
     expect.hasAssertions();
 
-    // 100 lines: twenty-five rounds.
-    expect(logSliderMarks(lines(100)).ticks).toHaveLength(25);
+    // 48 lines: rounds 0 to 11.
+    expect(logSliderMarks(lines(48)).ticks).toHaveLength(12);
+  }, 1000);
+
+  it('numbers round 0 while the game is short', () => {
+    expect.hasAssertions();
+
+    // 44 lines: rounds 0 to 10.
+    expect(logSliderMarks(lines(44)).rounds[0]?.round).toBe(0);
+  }, 1000);
+
+  it('leaves round 0 unnumbered once the game is long', () => {
+    expect.hasAssertions();
+    const marks = logSliderMarks(lines(48));
+
+    expect(marks.rounds[0]).toStrictEqual({ index: 4, round: 1 });
+    // Round 0 still has its graduation.
+    expect(marks.ticks[0]).toBe(0);
   }, 1000);
 });
