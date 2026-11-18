@@ -1,4 +1,7 @@
-import { LEGAL_INITIATIVES } from '@classicalmoser/prevail-rules/domain';
+import {
+  LEGAL_INITIATIVES,
+  meetsCardsPerInitiative,
+} from '@classicalmoser/prevail-rules/domain';
 import type { ArmyCompositionStatus } from '@classicalmoser/prevail-rules/domain';
 
 /**
@@ -137,9 +140,8 @@ function armyCompositionNotes(
             bound: `${perInitiative}`,
             spoken: `of ${perInitiative} cards`,
           },
-          // The rules judge the spread as a whole; a row is met when its
-          // value holds exactly the mode's number.
-          count === perInitiative,
+          // The rules' own check, one initiative at a time.
+          meetsCardsPerInitiative(count, perInitiative),
           `Initiative ${initiative}:`,
         ),
       );

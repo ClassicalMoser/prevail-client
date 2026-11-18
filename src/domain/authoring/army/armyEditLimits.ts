@@ -1,6 +1,7 @@
 import {
   armyCompositionByMode,
   armyCompositionInitiatives,
+  isWithinMaxUnitTypeCount,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
@@ -39,8 +40,12 @@ const maxCopiesForUnit = (unitType: UnitType): number => unitType.limit;
 
 // Whether the mode has a free slot for one more different unit type (§3.1.3).
 // Called by `armyCanAddUnit` and `armyWithUnitCount`.
+// Asked of the rules: would one more type still be within the mode's most?
 const canAddUnitType = (army: Army, mode: GameModeName): boolean =>
-  army.units.length < armyCompositionByMode[mode].maxUnitTypeCount;
+  isWithinMaxUnitTypeCount(
+    army.units.length + 1,
+    armyCompositionByMode[mode].maxUnitTypeCount,
+  );
 
 // Whether the mode still has room for this card. Called by `commandCardAction`
 // and `armyWithCommandCard`.
