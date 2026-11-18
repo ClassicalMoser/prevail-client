@@ -65,6 +65,7 @@ function SlotView(props: {
       <figure
         class={`${sidePlate[props.side()]} aspect-5/7 w-[min(100%,calc(100cqh*5/7))] max-h-full`}
         data-in-play={props.side()}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focused only to be read and inspected (hold Alt); it does nothing on its own
         tabIndex={cardOf(props.slot()) === undefined ? undefined : 0}
       >
         {/* The mat is a picture, so its state is read here. */}

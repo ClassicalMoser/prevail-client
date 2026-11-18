@@ -27,7 +27,6 @@ import {
 // The player sees a row of cards peeking along their belt; pointing at or
 // focusing one lifts and enlarges it, and when a choice is answered by a card,
 // clicking it plays it. Mounted by `PlayPage` (near) and `BotVsBotPage` (both).
-// TODO(wrong): when `selectable()` is false the card is a `<span>` with no focus, so a hand that cannot be chosen from cannot be inspected by keyboard; in-play thumbs likewise (UI.md Input: nothing reachable only by hover).
 // TODO(wrong): `aria-pressed` marks a card as legal or selected, but a legal card is not a toggle that is on; `aria-pressed` is for on/off only (UI.md ARIA; listed under Known violations).
 // TODO(composition): the `handCard`/`handLift`/`handHit` trio is applied here twice (the skip card and each hand card) and again in `PlaySetupUnitStrip`.
 export function PlayHandStrip(props: {
@@ -87,7 +86,9 @@ export function PlayHandStrip(props: {
 
   // The player's place: the next card that can be chosen, else the hand.
   const nextCardOrHand = (): HTMLElement | undefined => {
-    const next = section?.querySelector<HTMLElement>('button:not(:disabled)');
+    const next = section?.querySelector<HTMLElement>(
+      'button:not(:disabled):not([aria-disabled="true"])',
+    );
 
     // The caller gets the next live card, or the hand itself.
     return next ?? section;
@@ -190,10 +191,24 @@ export function PlayHandStrip(props: {
                       <span id={descriptionId} class="sr-only">
                         {props.describe(view().card)}
                       </span>
-                      {/* A button only when a card can be chosen. */}
+                      {/* A button only when a card can be chosen. Otherwise */}
+                      {/* the card is still a stop for the keyboard, named */}
+                      {/* and described, so it can be read and held up */}
+                      {/* (hold Alt) as the pointer can. */}
                       <Show
                         when={props.selectable()}
-                        fallback={<span class={handHitStatic} />}
+                        fallback={
+                          <figure
+                            class={handHitStatic}
+                            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focused only to be read and inspected (hold Alt); it does nothing on its own
+                            tabIndex={0}
+                            aria-describedby={descriptionId}
+                          >
+                            <figcaption class="sr-only">
+                              {view().card.name}
+                            </figcaption>
+                          </figure>
+                        }
                       >
                         <button
                           type="button"
@@ -204,10 +219,14 @@ export function PlayHandStrip(props: {
                           // Disabled, not hidden: a card that cannot be played
                           // stays on the belt, since the hand is the army
                           // (§3.1.2).
-                          disabled={!canActivate()}
-                          onClick={() =>
-                            props.onHandCardActivate(view().card.id)
-                          }
+                          // `aria-disabled`, not `disabled`, so it keeps focus
+                          // and can still be read and inspected.
+                          aria-disabled={!canActivate()}
+                          onClick={() => {
+                            if (canActivate()) {
+                              props.onHandCardActivate(view().card.id);
+                            }
+                          }}
                         />
                       </Show>
                     </div>
