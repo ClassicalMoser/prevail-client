@@ -11,7 +11,7 @@ import type {
 import type {
   GameSeat,
   GameSeatConnection,
-  GameSeatConnectionStatus,
+  TableConnectionStatus,
   GameSeatOutbound,
 } from '@ports';
 import {
@@ -28,7 +28,7 @@ import {
  */
 interface SeatStreamSessionCallbacks {
   /** The socket's state changed; the header shows it. */
-  onStatus: (status: GameSeatConnectionStatus) => void;
+  onStatus: (status: TableConnectionStatus) => void;
   /** The seat-visible state the server sent on connect or on request. */
   onSnapshot: (gameState: GameState) => void;
   /** The state after one more event was folded onto the seat's view. */

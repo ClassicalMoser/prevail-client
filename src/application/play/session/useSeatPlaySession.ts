@@ -8,7 +8,7 @@ import { useAuth } from '@application/authContext';
 import { useCore } from '@application/coreContext';
 import { useGameSeat } from '@application/serverPortsContext';
 import type {
-  GameSeatConnectionStatus,
+  TableConnectionStatus,
   PlayChoicePresentation,
   PlayHandCardView,
   PlayRemainingCommandsView,
@@ -45,7 +45,7 @@ import { seatTurnLine } from '@hints';
  */
 type UseSeatPlaySessionResult = {
   /** The socket's state, for the header. */
-  connectionStatus: Accessor<GameSeatConnectionStatus>;
+  connectionStatus: Accessor<TableConnectionStatus>;
   /**
    * The finished notice that the server refused the player's last choice, with
    * its reason; `undefined` when there is no notice.

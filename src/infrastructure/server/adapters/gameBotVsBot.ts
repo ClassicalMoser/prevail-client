@@ -2,7 +2,7 @@ import type {
   GameBotVsBot,
   GameBotVsBotConnection,
   GameBotVsBotOutbound,
-  GameSeatConnectionStatus,
+  TableConnectionStatus,
 } from '@ports';
 import { botVsBotInGameWsContract } from '@classicalmoser/prevail-contracts';
 import { parseGameBotVsBotOutbound } from './parseGameBotVsBotOutbound';
@@ -18,7 +18,7 @@ import { waitForWebSocketOpen } from './waitForWebSocketOpen';
 // Faults: as `createGameSeatAdapter`: no token throws, a socket that fails to
 // open rejects connect, an unreadable frame is a `streamFault`, a send while
 // not open is logged and answers `false`.
-// TODO(composition): shares about seventy lines with `createGameSeatAdapter`; see the mark there. It also types its status as `GameSeatConnectionStatus`, borrowed from the seat's port.
+// TODO(composition): shares about seventy lines with `createGameSeatAdapter`; see the mark there. It also types its status as `TableConnectionStatus`, borrowed from the seat's port.
 export function createGameBotVsBotAdapter(wsBaseUrl: string): GameBotVsBot {
   const base = wsBaseUrl.replace(/\/$/u, '');
 
@@ -40,14 +40,14 @@ export function createGameBotVsBotAdapter(wsBaseUrl: string): GameBotVsBot {
       // Who is listening for messages, and who for the connection's status.
       const listeners = new Set<(message: GameBotVsBotOutbound) => void>();
       const statusListeners = new Set<
-        (status: GameSeatConnectionStatus) => void
+        (status: TableConnectionStatus) => void
       >();
       /** The server may push before the page has subscribed. */
       const pendingMessages: GameBotVsBotOutbound[] = [];
-      let status: GameSeatConnectionStatus = 'connecting';
+      let status: TableConnectionStatus = 'connecting';
 
       // The one place status changes, so every subscriber hears of it.
-      const setStatus = (next: GameSeatConnectionStatus): void => {
+      const setStatus = (next: TableConnectionStatus): void => {
         status = next;
         for (const listener of statusListeners) {
           listener(next);

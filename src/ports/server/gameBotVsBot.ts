@@ -4,7 +4,7 @@ import type {
   GameEffectEvent,
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
-import type { GameSeatConnectionStatus, GameSeatStreamFault } from './gameSeat';
+import type { TableConnection, TableStreamFault } from './tableConnection';
 
 /**
  * What the watch socket sends. Events arrive as the server applied them, whole
@@ -16,25 +16,15 @@ type GameBotVsBotOutbound =
   | { type: 'gameEffect'; payload: GameEffectEvent }
   | { type: 'gameSnapshot'; payload: AuthoritativeGameState }
   | { type: 'stepRejected'; payload: FailValidationResult }
-  | GameSeatStreamFault;
+  | TableStreamFault;
 
 /**
  * One open watch socket. Implemented by the adapter in
  * `@infrastructure/server/adapters/gameBotVsBot`; driven by `botVsBotSession`.
  */
-interface GameBotVsBotConnection {
+interface GameBotVsBotConnection extends TableConnection<GameBotVsBotOutbound> {
   /** Ask the server to play one bot choice. False when the socket cannot send. */
   step: () => boolean;
-  /** Ask for the current authoritative snapshot (reconcile). */
-  requestGameSnapshot: () => boolean;
-  /** End the watch; the session calls it when the page leaves. */
-  close: () => void;
-  /** Subscribe to parsed outbound messages; returns unsubscribe. */
-  subscribe: (listener: (message: GameBotVsBotOutbound) => void) => () => void;
-  /** Subscribe to the socket's state; returns unsubscribe. */
-  subscribeStatus: (
-    listener: (status: GameSeatConnectionStatus) => void,
-  ) => () => void;
 }
 
 /** What the adapter needs to open a watch socket. */

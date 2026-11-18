@@ -1,4 +1,4 @@
-import type { GameSeatConnectionStatus } from '@ports';
+import type { TableConnectionStatus } from '@ports';
 
 /**
  * The part of a socket connection both table sockets share, played by the
@@ -11,7 +11,7 @@ interface FakeSocket<Outbound> {
   subscribe: (listener: (message: Outbound) => void) => () => void;
   /** Listen for status changes; the return value stops listening. */
   subscribeStatus: (
-    listener: (status: GameSeatConnectionStatus) => void,
+    listener: (status: TableConnectionStatus) => void,
   ) => () => void;
   /** The client asks for the game's snapshot; false if the socket is shut. */
   requestGameSnapshot: () => boolean;
@@ -20,7 +20,7 @@ interface FakeSocket<Outbound> {
   /** The server sends a message to every current subscriber. */
   emit: (message: Outbound) => void;
   /** The socket's status changes. */
-  setStatus: (status: GameSeatConnectionStatus) => void;
+  setStatus: (status: TableConnectionStatus) => void;
   /** Whether a send can go out. A socket that is not open refuses every send. */
   setOpen: (open: boolean) => void;
   /** True while sends can go out. */
@@ -36,7 +36,7 @@ function createFakeSocket<Outbound>(): FakeSocket<Outbound> {
   // The subscribers a real socket would deliver server messages and status
   // changes to.
   const listeners = new Set<(message: Outbound) => void>();
-  const statusListeners = new Set<(status: GameSeatConnectionStatus) => void>();
+  const statusListeners = new Set<(status: TableConnectionStatus) => void>();
 
   // What the client has done to the socket, for the test to read back.
   const state = { open: true, closed: false, snapshotRequests: 0 };

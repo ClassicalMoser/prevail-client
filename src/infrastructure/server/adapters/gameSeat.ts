@@ -5,7 +5,7 @@ import type {
 import type {
   GameSeat,
   GameSeatConnection,
-  GameSeatConnectionStatus,
+  TableConnectionStatus,
   GameSeatOutbound,
 } from '@ports';
 import { waitForWebSocketOpen } from './waitForWebSocketOpen';
@@ -44,7 +44,7 @@ const seatPath = (side: PlayerSide, gameId: string): string => {
 // message; a send while the socket is not open is logged and answers `false`.
 // The adapter does not reconnect: a closed socket reports `closed`, or
 // `refused` when the server closed it on purpose, and the session decides.
-// TODO(composition): about seventy lines of this and `createGameBotVsBotAdapter` are the same: the two listener sets, the pending buffer, the status, the dispatch, the `message`, `close` and `error` listeners. Compared: they differ in the path, the message parser and the send functions. The bot adapter also borrows `GameSeatConnectionStatus` from the seat's port. One shared socket connection would settle both.
+// TODO(composition): about seventy lines of this and `createGameBotVsBotAdapter` are the same: the two listener sets, the pending buffer, the status, the dispatch, the `message`, `close` and `error` listeners. Compared: they differ in the path, the message parser and the send functions. The bot adapter also borrows `TableConnectionStatus` from the seat's port. One shared socket connection would settle both.
 export function createGameSeatAdapter(wsBaseUrl: string): GameSeat {
   const base = wsBaseUrl.replace(/\/$/u, '');
 
@@ -62,14 +62,14 @@ export function createGameSeatAdapter(wsBaseUrl: string): GameSeat {
       // Who is listening for messages, and who for the connection's status.
       const listeners = new Set<(message: GameSeatOutbound) => void>();
       const statusListeners = new Set<
-        (status: GameSeatConnectionStatus) => void
+        (status: TableConnectionStatus) => void
       >();
       /** Server may push a snapshot on open before the app has subscribed. */
       const pendingMessages: GameSeatOutbound[] = [];
-      let status: GameSeatConnectionStatus = 'connecting';
+      let status: TableConnectionStatus = 'connecting';
 
       // The one place status changes, so every subscriber hears of it.
-      const setStatus = (next: GameSeatConnectionStatus): void => {
+      const setStatus = (next: TableConnectionStatus): void => {
         status = next;
         for (const listener of statusListeners) {
           listener(next);

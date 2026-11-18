@@ -1,4 +1,4 @@
-import type { GameSeatStreamFault } from '@ports';
+import type { TableStreamFault } from '@ports';
 
 /** The part of a zod issue the fault text reads. */
 interface SchemaIssue {
@@ -45,13 +45,10 @@ function schemaIssuesDetail(issues: readonly SchemaIssue[]): string {
  * @param detail - Why it could not be read.
  * @returns A `streamFault` message carrying the reason.
  */
-function unreadableFrameFault(
-  what: string,
-  detail: string,
-): GameSeatStreamFault {
+function unreadableFrameFault(what: string, detail: string): TableStreamFault {
   // The message is kept whole: what arrived and why it could not be read, so
   // the player and a bug report both see the cause.
-  const fault: GameSeatStreamFault = {
+  const fault: TableStreamFault = {
     type: 'streamFault',
     payload: {
       reason: `The server sent ${what} this client cannot read. ${detail}`,

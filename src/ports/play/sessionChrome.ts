@@ -1,4 +1,4 @@
-import type { GameSeatConnectionStatus } from '../server/gameSeat';
+import type { TableConnectionStatus } from '../server/tableConnection';
 
 /**
  * Header / status chrome for a seat play session.
@@ -9,7 +9,7 @@ interface PlaySessionChrome {
    * The socket's state. The type is borrowed from the seat port; the bot-vs-bot
    * table reuses it for its own socket.
    */
-  connectionStatus: GameSeatConnectionStatus;
+  connectionStatus: TableConnectionStatus;
   /**
    * Why the server refused the player's last choice; `''` when none is shown.
    */

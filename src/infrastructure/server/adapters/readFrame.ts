@@ -1,4 +1,4 @@
-import type { GameSeatStreamFault } from '@ports';
+import type { TableStreamFault } from '@ports';
 import { unreadableFrameFault } from './unreadableFrameFault';
 
 /**
@@ -7,7 +7,7 @@ import { unreadableFrameFault } from './unreadableFrameFault';
  */
 type ReadFrame =
   | { read: true; type: unknown; payload: unknown }
-  | { read: false; fault: GameSeatStreamFault };
+  | { read: false; fault: TableStreamFault };
 
 /** Read a frame down to its envelope. Both table sockets send `{ type, payload }` as JSON. */
 // Boundary: a faulty frame becomes a `streamFault` value and is also logged.

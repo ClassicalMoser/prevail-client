@@ -1,4 +1,4 @@
-import type { GameSeatConnectionStatus } from '@ports';
+import type { TableConnectionStatus } from '@ports';
 import { createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { CardFlight, MovePlayback } from '@board';
@@ -13,7 +13,7 @@ import type { CardFlight, MovePlayback } from '@board';
  * the accessors.
  */
 interface TableStream {
-  status: Accessor<GameSeatConnectionStatus>;
+  status: Accessor<TableConnectionStatus>;
   /** The server sent something this client cannot read. Not a rejection: nothing to retry. */
   fault: Accessor<string | undefined>;
   /** A move to replay on the board, until the board says it has finished. */
@@ -23,7 +23,7 @@ interface TableStream {
   /** A new game: the old connection, fault and replay belong to the last one. */
   connecting: () => void;
   /** The socket's own status changed. */
-  statusChanged: (status: GameSeatConnectionStatus) => void;
+  statusChanged: (status: TableConnectionStatus) => void;
   /** The server sent something unreadable. */
   faulted: (reason: string) => void;
   /** A readable snapshot arrived, so the stream is healthy again. */
@@ -41,8 +41,7 @@ function createTableStream(): TableStream {
   // Four signals for what the table shows about its socket. They are created
   // once per table and live as long as its page; only the named transitions
   // below write them, and the socket session is their sole caller.
-  const [status, setStatus] =
-    createSignal<GameSeatConnectionStatus>('connecting');
+  const [status, setStatus] = createSignal<TableConnectionStatus>('connecting');
   const [fault, setFault] = createSignal<string | undefined>();
   const [movePlayback, setMovePlayback] = createSignal<
     MovePlayback | undefined

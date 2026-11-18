@@ -7,7 +7,7 @@ import type {
   GameBotVsBot,
   GameBotVsBotConnection,
   GameBotVsBotOutbound,
-  GameSeatConnectionStatus,
+  TableConnectionStatus,
 } from '@ports';
 import type { CardFlight, MovePlayback } from '@board';
 import { foldStreamEvent } from '../session/foldStreamEvent';
@@ -27,7 +27,7 @@ interface BotVsBotSessionDeps {
   /** The state events are folded onto; read at each event, not captured. */
   gameState: Accessor<GameState | undefined>;
   /** The socket's state changed; the header shows it. */
-  onStatus: (status: GameSeatConnectionStatus) => void;
+  onStatus: (status: TableConnectionStatus) => void;
   /** The authoritative state the server sent on connect or on request. */
   onSnapshot: (state: GameState) => void;
   /** An event was applied: this is the state after it. */

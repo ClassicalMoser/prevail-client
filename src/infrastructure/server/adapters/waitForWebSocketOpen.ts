@@ -1,4 +1,4 @@
-import type { GameSeatConnectionStatus } from '@ports';
+import type { TableConnectionStatus } from '@ports';
 
 /** Resolves once the socket is open; rejects if it closes or errors first. */
 // Boundary: turns the socket's open, error and close events into one promise
@@ -6,7 +6,7 @@ import type { GameSeatConnectionStatus } from '@ports';
 // the status is set to match. Callers: both socket adapters, once per connect.
 const waitForWebSocketOpen = (
   socket: WebSocket,
-  setStatus: (next: GameSeatConnectionStatus) => void,
+  setStatus: (next: TableConnectionStatus) => void,
 ): Promise<void> => {
   // Already open: nothing to wait for.
   if (socket.readyState === WebSocket.OPEN) {

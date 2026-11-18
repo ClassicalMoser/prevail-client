@@ -3,10 +3,14 @@ import type {
   GameSeat,
   GameSeatConnectArgs,
   GameSeatConnection,
-  GameSeatConnectionStatus,
   GameSeatOutbound,
-  GameSeatStreamFault,
 } from './gameSeat';
+import type {
+  TableConnection,
+  TableConnectionStatus,
+  TableStreamFault,
+  TableStreamFrame,
+} from './tableConnection';
 import type {
   GameBotVsBot,
   GameBotVsBotConnectArgs,
@@ -32,9 +36,11 @@ export {
   type GameSeat,
   type GameSeatConnectArgs,
   type GameSeatConnection,
-  type GameSeatConnectionStatus,
   type GameSeatOutbound,
-  type GameSeatStreamFault,
+  type TableConnection,
+  type TableConnectionStatus,
+  type TableStreamFault,
+  type TableStreamFrame,
   type Games,
   type CommandCards,
   type UnitCards,
