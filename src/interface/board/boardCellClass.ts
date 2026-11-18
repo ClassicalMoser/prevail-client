@@ -37,7 +37,7 @@ function highlightWash(
 
   // The cell the player has picked.
   if (highlight === 'selected') {
-    const selected = `${washShape} bg-chosen/90 forced-colors:[outline:2px_solid_Highlight]`;
+    const selected = `${washShape} bg-chosen forced-colors:[outline:2px_solid_Highlight]`;
 
     // The caller gets the selected wash.
     return selected;
@@ -68,7 +68,7 @@ function highlightWash(
  * board of them stays calm. The cell's name already says which command, so
  * forced colours draw nothing for it.
  */
-const commandedWash = `${washShape} bg-chosen/45 forced-colors:hidden`;
+const commandedWash = `${washShape} bg-chosen/55 forced-colors:hidden`;
 
 /**
  * The classes of a cell's wash, its own layer between the tile and the
