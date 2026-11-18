@@ -90,9 +90,9 @@ function watchSeatStream(args: {
         args.stream.recovered();
       },
       // Each event the server applied moves the board forward.
-      onFoldedState: (change) => {
+      onFoldedState: (change, event) => {
         ingestFoldedGameState(args.ingestPorts, change);
-        args.stream.folded();
+        args.stream.folded(event);
       },
       // Motion, refusal and fault go to the signals that own them.
       onCardFlights: args.stream.fly,

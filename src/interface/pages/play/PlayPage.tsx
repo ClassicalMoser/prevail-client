@@ -278,7 +278,7 @@ export function PlayPage(): JSX.Element {
                           }
                         />
                       </div>
-                      <TableLogDrawer log={log} entries={core.game.log} />
+                      <TableLogDrawer log={log} entries={session.log} />
                     </div>
 
                     {/* The rail is below, so acting need not cross the board. */}

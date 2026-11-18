@@ -2,6 +2,7 @@ import type { Accessor } from 'solid-js';
 import type {
   FailValidationResult,
   GameState,
+  ProjectedEvent,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameBotVsBot,
@@ -31,8 +32,8 @@ interface BotVsBotSessionDeps {
   onStatus: (status: TableConnectionStatus) => void;
   /** The authoritative state the server sent on connect or on request. */
   onSnapshot: (state: GameState) => void;
-  /** An event was applied: this is the state after it. */
-  onFolded: (state: GameState) => void;
+  /** An event was applied: the state after it, and the event. */
+  onFolded: (state: GameState, event: ProjectedEvent) => void;
   /** Cards are about to move: the table still shows where they are. */
   onCardFlights: (flights: CardFlight[]) => void;
   /** A move event arrived: replay it. Undefined clears a replay in progress. */
@@ -89,7 +90,7 @@ function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
     // The board shows the state after the event, and a bot's choice is what a
     // step plays, so it ends the wait.
     onFolded: (state, event) => {
-      deps.onFolded(state);
+      deps.onFolded(state, event.payload);
       if (event.type === 'playerChoice') {
         deps.onStepSettled();
       }

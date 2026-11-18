@@ -21,6 +21,7 @@ import type { Accessor } from 'solid-js';
 import type {
   CardEconomyView,
   CombatContextView,
+  GameLogEntry,
   PlayCardSlotsView,
   SetupUnitTypeGroup,
 } from '@stateViews';
@@ -96,6 +97,8 @@ type UseSeatPlaySessionResult = {
   selection: Accessor<SeatSelection>;
   /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
   cardFlights: Accessor<CardFlight[]>;
+  /** The game log: the events this seat has received, in words. */
+  log: Accessor<GameLogEntry[]>;
   /** A move to replay on the board: the token slides and turns, then clears. */
   movePlayback: Accessor<MovePlayback | undefined>;
   /** The board finished (or gave up) the replay. */
@@ -157,7 +160,7 @@ function useSeatPlaySession(
   bindSeatSelection({
     legalOptions,
     gameState: core.game.state,
-    folds: stream.folds,
+    folds: () => stream.events().length,
     draft,
     submission,
   });
@@ -306,6 +309,7 @@ function useSeatPlaySession(
     selection: draft.selection,
     movePlayback: stream.movePlayback,
     cardFlights: stream.cardFlights,
+    log: stream.log,
     onMovePlaybackDone: stream.playbackDone,
     onCellClick: actions.onCellClick,
     onMovePreview: setMovePreviewCoordinate,

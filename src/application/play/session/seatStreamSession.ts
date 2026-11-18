@@ -6,6 +6,7 @@ import type {
   GameState,
   PlayerChoiceEvent,
   PlayerSide,
+  ProjectedEvent,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameSeat,
@@ -28,12 +29,18 @@ interface SeatStreamSessionCallbacks {
   onStatus: (status: TableConnectionStatus) => void;
   /** The seat-visible state the server sent on connect or on request. */
   onSnapshot: (gameState: GameState) => void;
-  /** The state after one more event was folded onto the seat's view. */
-  onFoldedState: (change: {
-    gameId: string;
-    gameMode: GameModeName;
-    gameState: GameState;
-  }) => void;
+  /**
+   * The state after one more event was folded onto the seat's view, and the
+   * event, as the seat received it.
+   */
+  onFoldedState: (
+    change: {
+      gameId: string;
+      gameMode: GameModeName;
+      gameState: GameState;
+    },
+    event: ProjectedEvent,
+  ) => void;
   /** Cards are about to move: the table still shows where they are. */
   onCardFlights: (flights: CardFlight[]) => void;
   /** A move event arrived: replay it. Undefined clears a replay in progress. */
@@ -110,12 +117,15 @@ function createSeatStreamSession(
     onStatus: deps.onStatus,
     onSnapshot: deps.onSnapshot,
     // The store takes a fold with the game and mode it belongs to.
-    onFolded: (gameState) => {
-      deps.onFoldedState({
-        gameId: deps.gameId,
-        gameMode: deps.gameMode,
-        gameState,
-      });
+    onFolded: (gameState, frame) => {
+      deps.onFoldedState(
+        {
+          gameId: deps.gameId,
+          gameMode: deps.gameMode,
+          gameState,
+        },
+        frame.payload,
+      );
     },
     onCardFlights: deps.onCardFlights,
     onMovePlayback: deps.onMovePlayback,

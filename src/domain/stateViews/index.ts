@@ -17,8 +17,8 @@ export type {
 } from './combatContextFromState';
 export { commitSubjectFromState } from './commitSubjectFromState';
 export { eventLogLine } from './log/eventLogLine';
-export { gameLogFromState } from './log/gameLogFromState';
-export type { GameLogEntry } from './log/gameLogFromState';
+export { gameLogFromEvents } from './log/gameLogFromEvents';
+export type { GameLogEntry } from './log/gameLogFromEvents';
 export type { EventLogLine } from './log/eventLogLine';
 export { formatCommandLabel } from './playVisibility/formatCommandLabel';
 export { playCardSlotsFromState } from './playVisibility/playCardSlotsFromState';

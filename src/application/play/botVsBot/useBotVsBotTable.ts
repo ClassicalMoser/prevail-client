@@ -19,6 +19,7 @@ import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo'
 import { createBotVsBotSession } from './botVsBotSession';
 import { botVsBotStepLabel, canStepBotVsBot } from '@botVsBot';
 import type { BotVsBotStepStatus } from '@botVsBot';
+import type { GameLogEntry } from '@stateViews';
 
 /**
  * A bot-vs-bot table.
@@ -70,6 +71,8 @@ interface UseBotVsBotTableResult {
   step: () => void;
   /** Cards about to fly between hand, in-play, and discard. */
   cardFlights: Accessor<CardFlight[]>;
+  /** The game log: the events this watch has received, in words. */
+  log: Accessor<GameLogEntry[]>;
   /** A move to replay on the board. */
   movePlayback: Accessor<MovePlayback | undefined>;
   /** The board finished (or gave up) the replay. */
@@ -135,8 +138,9 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       },
       // An event moved the game on: the board shows it, the button says a step
       // was played, and an old refusal no longer applies.
-      onFolded: (next) => {
+      onFolded: (next, event) => {
         setState(next);
+        stream.folded(event);
         setStepStatus('played');
         setRefusal(undefined);
       },
@@ -277,6 +281,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     step,
     movePlayback: stream.movePlayback,
     cardFlights: stream.cardFlights,
+    log: stream.log,
     onMovePlaybackDone: stream.playbackDone,
   };
   return table;

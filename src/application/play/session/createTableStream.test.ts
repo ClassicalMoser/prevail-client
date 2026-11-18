@@ -37,14 +37,21 @@ describe('createTableStream function', () => {
     ]);
   }, 1000);
 
-  it('counts each folded event, and a reconnect does not reset the count', () => {
+  it('records each folded event, and a new game starts the record afresh', () => {
     expect.hasAssertions();
     const stream = createTableStream();
-    stream.folded();
-    stream.folded();
+    const roundEnd = {
+      eventType: 'gameEffect',
+      effectType: 'roundEnd',
+    } as const;
+    stream.folded(roundEnd);
+    stream.folded(roundEnd);
+    const before = stream.events().length;
     stream.connecting();
-    stream.folded();
+    stream.folded(roundEnd);
 
-    expect(stream.folds()).toBe(3);
+    expect([before, stream.events().length, stream.log().length]).toStrictEqual(
+      [2, 1, 1],
+    );
   }, 1000);
 });
