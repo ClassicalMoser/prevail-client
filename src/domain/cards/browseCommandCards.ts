@@ -3,8 +3,13 @@ import type {
   CommandType,
   StatModifier,
   Trait,
+  UnitSupportType,
 } from '@classicalmoser/prevail-rules/domain';
-import { traits } from '@classicalmoser/prevail-rules/domain';
+import {
+  LEGAL_INITIATIVES,
+  traits,
+  unitSupportTypes,
+} from '@classicalmoser/prevail-rules/domain';
 
 // TODO(composition): this file does three jobs: the filter bar's vocabulary (the `*Choices` lists and `*FromInput` parsers), the matching and ordering of cards, and the words for the closed bar. Settle by deciding whether vocabulary and matching are one concern (a query) or two (a bar and a catalog).
 /** How the browser orders command cards; ties always break by name. */
@@ -15,14 +20,17 @@ type CommandCardSort =
   | 'cost-asc'
   | 'name';
 
-/** An initiative value to show, 1 to 4 (§3.1.7), or every card. */
-type CommandCardInitiativeFilter = 'any' | '1' | '2' | '3' | '4';
+/**
+ * An initiative value to show (§3.1.7), written as its control writes it, or
+ * every card.
+ */
+type CommandCardInitiativeFilter = 'any' | `${number}`;
 
 /** A stat a card can be committed for (§8.2), or every card. */
 type CommandCardCommitFilter = 'any' | StatModifier;
 
 /** The kind of unit support a card grants (§10.4), or every card. */
-type CommandCardSupportFilter = 'any' | 'generic' | 'trait' | 'unitType';
+type CommandCardSupportFilter = 'any' | UnitSupportType;
 
 /** A trait a card's support names, or every card. Read only while support is trait. */
 type CommandCardTraitFilter = 'any' | Trait;
@@ -85,10 +93,12 @@ const commandCardSortChoices: readonly CommandCardBrowseChoice<CommandCardSort>[
 const commandCardInitiativeChoices: readonly CommandCardBrowseChoice<CommandCardInitiativeFilter>[] =
   [
     { value: 'any', label: 'Any initiative' },
-    { value: '1', label: '1' },
-    { value: '2', label: '2' },
-    { value: '3', label: '3' },
-    { value: '4', label: '4' },
+    ...LEGAL_INITIATIVES.map(
+      (initiative): CommandCardBrowseChoice<CommandCardInitiativeFilter> => ({
+        value: `${initiative}`,
+        label: `${initiative}`,
+      }),
+    ),
   ];
 
 // TODO(composition): this list repeats `statModifierChoices` in @authoring, which already pairs each commit stat with a label. Compared by reading both: the same five stats, this list adds 'any'. Settle by building it from the authoring list.
@@ -103,13 +113,23 @@ const commandCardCommitChoices: readonly CommandCardBrowseChoice<CommandCardComm
     { value: 'defense', label: 'Defense' },
   ];
 
+// Keyed by the rules' support kinds, so a kind the rules add needs a label.
+const supportFilterLabels: Record<UnitSupportType, string> = {
+  generic: 'Any unit',
+  trait: 'Trait',
+  unitType: 'Unit',
+};
+
 /** The kinds of support the filter offers, with "any" first. */
 const commandCardSupportChoices: readonly CommandCardBrowseChoice<CommandCardSupportFilter>[] =
   [
     { value: 'any', label: 'Any support' },
-    { value: 'generic', label: 'Any unit' },
-    { value: 'trait', label: 'Trait' },
-    { value: 'unitType', label: 'Unit' },
+    ...unitSupportTypes.map(
+      (kind): CommandCardBrowseChoice<CommandCardSupportFilter> => ({
+        value: kind,
+        label: supportFilterLabels[kind],
+      }),
+    ),
   ];
 
 // TODO(composition): a second trait-to-words helper. `traitChoices` in @authoring (via `keyWords`) and `traitLabel` in cardListMarks name traits too; this one only capitalizes. Compared by reading: they agree for single-word traits. Settle by taking the label from `traitChoices`.
