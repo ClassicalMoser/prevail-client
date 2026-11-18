@@ -9,8 +9,6 @@ import {
   createUniqueId,
   For,
   on,
-  onCleanup,
-  onMount,
   Show,
 } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -144,27 +142,9 @@ function TableGauge(props: {
 }): JSX.Element {
   const place = timelineStops(props.timeline);
 
-  // The slider's marks: a graduation per line while each has five pixels of
-  // the slot, else per phase. The slot is the gauge's middle, always mounted,
-  // so the marks change only when the window does.
-  let slotElement: HTMLDivElement | undefined;
-  const [slotHeight, setSlotHeight] = createSignal(0);
-  onMount(() => {
-    const slot = slotElement;
-    if (slot === undefined) {
-      return;
-    }
-    const observer = new ResizeObserver(([entry]) => {
-      setSlotHeight(entry?.contentRect.height ?? 0);
-    });
-    observer.observe(slot);
-    onCleanup(() => {
-      observer.disconnect();
-    });
-  });
-  const marks = createMemo(() =>
-    logSliderMarks(place.stops(), Math.floor(slotHeight() / 5)),
-  );
+  // The slider's marks: a graduation per line, phase or round, by how much
+  // the game has run.
+  const marks = createMemo(() => logSliderMarks(place.stops()));
 
   return (
     <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-stretch py-2">
@@ -188,12 +168,7 @@ function TableGauge(props: {
           <ChevronRight aria-hidden="true" class="size-5" />
         </Show>
       </button>
-      <div
-        ref={(element) => {
-          slotElement = element;
-        }}
-        class="flex min-h-0 flex-1 flex-col"
-      >
+      <div class="flex min-h-0 flex-1 flex-col">
         <VerticalSlider
           label="Show the game at"
           value={place.shownStop()}

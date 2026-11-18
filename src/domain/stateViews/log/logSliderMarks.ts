@@ -1,22 +1,24 @@
 import type { GameLogEntry } from './gameLogFromTimeline';
 
+/** A graduation per line while there are at most this many lines. */
+const linesForTicks = 30;
+/** A graduation per phase while the game has run at most this many rounds. */
+const roundsForPhaseTicks = 20;
+
 /** What the log's slider marks along its slot, by the place of each line. */
 interface LogSliderMarks {
-  /** A numbered badge where each round begins: the line's place and round. */
+  /** A number where each round begins: the line's place and the round. */
   rounds: { index: number; round: number }[];
-  /** A tick for each line, or for each phase where lines would crowd. */
+  /** A graduation for each line, each phase or each round. */
   ticks: number[];
 }
 
 /**
- * The marks along the log's slider: a badge with the round's number where a
- * round begins, and a tick per line, or, when more lines than `room` would
- * crowd the slot, a tick where each phase begins instead.
+ * The marks along the log's slider: the round's number where each round
+ * begins, and a graduation per line while the lines are few (about 30), per
+ * phase while the rounds are few (about 20), and per round past that.
  */
-function logSliderMarks(
-  entries: readonly GameLogEntry[],
-  room: number,
-): LogSliderMarks {
+function logSliderMarks(entries: readonly GameLogEntry[]): LogSliderMarks {
   const rounds: { index: number; round: number }[] = [];
   const phaseStarts: number[] = [];
   entries.forEach((entry, index) => {
@@ -32,11 +34,17 @@ function logSliderMarks(
       phaseStarts.push(index);
     }
   });
-  const ticks =
-    entries.length <= room ? entries.map((_, index) => index) : phaseStarts;
+  // Few lines: one graduation each.
+  if (entries.length <= linesForTicks) {
+    return { rounds, ticks: entries.map((_, index) => index) };
+  }
+  // Few rounds: one where each phase begins.
+  if (rounds.length <= roundsForPhaseTicks) {
+    return { rounds, ticks: phaseStarts };
+  }
 
-  // The badges and the ticks, by line.
-  return { rounds, ticks };
+  // A long game: one where each round begins.
+  return { rounds, ticks: rounds.map(({ index }) => index) };
 }
 
 export { type LogSliderMarks, logSliderMarks };
