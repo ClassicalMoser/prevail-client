@@ -64,6 +64,18 @@ function useTableLog(): TableLog {
   return { open, toggle, id: createUniqueId(), onKeyDown };
 }
 
+// One line's words, led by the side whose choice it was.
+function LineWords(props: { entry: GameLogEntry }): JSX.Element {
+  return (
+    <>
+      <Show when={props.entry.side}>
+        {(side) => <span class="heading">{playerSideLabel(side())} </span>}
+      </Show>
+      {props.entry.text}
+    </>
+  );
+}
+
 /**
  * The game log, a narrow drawer on the right of the table: what has happened,
  * oldest first, each line led by the side whose choice it was. Choosing a
@@ -89,18 +101,22 @@ function TableLogDrawer(props: {
   const entries = (): GameLogEntry[] => props.timeline.log();
   const live = (): boolean => props.timeline.viewing() === undefined;
   // The entry shown: the one at the point viewed, or the newest at the present.
-  const shownEntry = (): number => {
-    const at = props.timeline.viewing();
-    const list = entries();
-    if (at === undefined) {
-      return list.length - 1;
-    }
-    const index = list.findIndex((entry) => entry.at === at);
+  // The lines the table can show, which the slider steps through; a line
+  // from before the table opened is listed but cannot be shown.
+  const stops = (): GameLogEntry[] =>
+    entries().filter((entry) => entry.viewable);
+  // The point shown: the one looked back to, or the newest that can be shown.
+  const shownAt = (): number | undefined =>
+    props.timeline.viewing() ?? stops().at(-1)?.at;
+  // The slider's place: the stop shown.
+  const shownStop = (): number => {
+    const list = stops();
+    const index = list.findIndex((entry) => entry.at === shownAt());
     return index === -1 ? list.length - 1 : index;
   };
-  // Show the table at an entry; the newest entry is the present.
-  const showEntry = (index: number): void => {
-    const list = entries();
+  // Show the table at a stop; the newest stop is the present.
+  const showStop = (index: number): void => {
+    const list = stops();
     const entry = list[index];
     const newest = index >= list.length - 1;
     props.timeline.view(entry === undefined || newest ? undefined : entry.at);
@@ -127,19 +143,19 @@ function TableLogDrawer(props: {
     });
   });
   const marks = createMemo(() =>
-    logSliderMarks(entries(), Math.floor(slotHeight() / 5)),
+    logSliderMarks(stops(), Math.floor(slotHeight() / 5)),
   );
 
   // An effect, not a memo: it scrolls the list, which lives outside Solid. The
   // line shown is kept in view as the slider moves it.
   createEffect(
-    on(shownEntry, (index) => {
+    on(shownAt, (at) => {
       // At the present the newest line follows the reader's own scrolling.
       if (live()) {
         return;
       }
       listElement
-        ?.querySelector(`[data-log-line="${index}"]`)
+        ?.querySelector(`[data-log-line="${at}"]`)
         ?.scrollIntoView({ block: 'nearest' });
     }),
   );
@@ -205,10 +221,10 @@ function TableLogDrawer(props: {
           >
             <VerticalSlider
               label="Show the game at"
-              value={shownEntry()}
-              max={Math.max(0, entries().length - 1)}
-              onChange={showEntry}
-              valueText={(index) => entries()[index]?.text ?? ''}
+              value={shownStop()}
+              max={Math.max(0, stops().length - 1)}
+              onChange={showStop}
+              valueText={(index) => stops()[index]?.text ?? ''}
               ticks={marks().ticks}
               tags={marks().rounds.map(({ index, round }) => ({
                 at: index,
@@ -228,29 +244,34 @@ function TableLogDrawer(props: {
               }}
             >
               <For each={entries()}>
-                {(entry, index) => (
-                  <li class="groove-bottom" data-log-line={index()}>
-                    {/* A line is a row the reader picks; the shown one is */}
-                    {/* dyed weld and marked as the current step. */}
-                    <button
-                      type="button"
-                      class={`w-full py-1 text-left ${index() === shownEntry() && !live() ? 'bg-weld' : ''}`}
-                      aria-current={
-                        index() === shownEntry() ? 'step' : undefined
+                {(entry) => (
+                  <li class="groove-bottom" data-log-line={entry.at}>
+                    {/* A line the table can show is a row the reader picks; */}
+                    {/* the shown one is dyed weld and marked as the current */}
+                    {/* step. One from before the table opened is only read. */}
+                    <Show
+                      when={entry.viewable}
+                      fallback={
+                        <p class="py-1 text-muted-foreground">
+                          <LineWords entry={entry} />
+                        </p>
                       }
-                      onClick={() => {
-                        showEntry(index());
-                      }}
                     >
-                      <Show when={entry.side}>
-                        {(side) => (
-                          <span class="heading">
-                            {playerSideLabel(side())}{' '}
-                          </span>
-                        )}
-                      </Show>
-                      {entry.text}
-                    </button>
+                      <button
+                        type="button"
+                        class={`w-full py-1 text-left ${entry.at === shownAt() && !live() ? 'bg-weld' : ''}`}
+                        aria-current={
+                          entry.at === shownAt() ? 'step' : undefined
+                        }
+                        onClick={() => {
+                          showStop(
+                            stops().findIndex((stop) => stop.at === entry.at),
+                          );
+                        }}
+                      >
+                        <LineWords entry={entry} />
+                      </button>
+                    </Show>
                   </li>
                 )}
               </For>

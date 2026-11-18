@@ -5,9 +5,9 @@ import type { JSX } from 'solid-js';
 
 /**
  * A vertical slider made as a gauge: a bronze plate with a channel cut down
- * it, graduations engraved beside the channel, a silver knob riding in it,
- * and tags of dyed hide off the plate's other side for the marks that matter
- * most. The plate is a fitting, so plain bronze; the knob is the control, the
+ * its right side and a silver knob riding in it; on the plate left of the
+ * channel, graduations engraved, and numbers engraved beside the marks that
+ * matter most. The plate is a fitting, so plain bronze; the knob is the control, the
  * main one where it is used, so silver (MATERIALS.md Controls). Kobalte gives
  * it its behaviour and its voice: a slider for assistive technology, moved by
  * dragging, a click on the plate, or the arrow keys, Page Up and Down, Home
@@ -27,7 +27,7 @@ const VerticalSlider = (props: {
   valueText: (value: number) => string;
   /** Values that get a graduation beside the channel. */
   ticks: readonly number[];
-  /** Values that get a tag off the plate, with the tag's words. */
+  /** Values that get a number engraved on the plate, with its figures. */
   tags: readonly { at: number; label: string }[];
   /** Extra classes for the slider. */
   class?: string;
@@ -52,36 +52,38 @@ const VerticalSlider = (props: {
         }
       }}
       aria-label={props.label}
-      class={cx('relative flex h-full w-14 justify-end py-3', props.class)}
+      class={cx('relative flex h-full w-12 justify-end py-3', props.class)}
     >
       {/* The plate is the track: a click anywhere on it moves the knob. */}
-      <SliderPrimitive.Track class="metal-plate metal-bronze-face relative mr-2 h-full w-7 rounded-sm">
-        {/* The channel, cut down the plate's middle. */}
+      <SliderPrimitive.Track class="metal-plate metal-bronze-face relative mr-2 h-full w-10 rounded-sm">
+        {/* The channel, cut down the plate's right side. */}
         <span
           aria-hidden="true"
-          class="metal-slot metal-bronze-face pointer-events-none absolute inset-y-0 left-[calc(50%-0.25rem)] w-2 rounded-full"
+          class="metal-slot metal-bronze-face pointer-events-none absolute inset-y-0 right-1 w-2 rounded-full"
         />
-        {/* A graduation is a line engraved on the plate beside the channel: */}
-        {/* a cut in shade with a lit lip below it, longer where a tag is. */}
+        {/* A graduation is a line engraved on the plate, left of the */}
+        {/* channel: a cut in shade with a lit lip below it, longer where a */}
+        {/* number is. */}
         <For each={props.ticks}>
           {(tick) => (
             <span
               aria-hidden="true"
               class={cx(
-                'pointer-events-none absolute right-0.5 h-px bg-[color-mix(in_oklab,var(--color-shade)_75%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,var(--color-halo)_55%,transparent)]',
+                'pointer-events-none absolute right-[0.875rem] h-px bg-[color-mix(in_oklab,var(--color-shade)_75%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,var(--color-halo)_55%,transparent)]',
                 tagged(tick) ? 'w-2.5' : 'w-1.5',
               )}
               style={{ top: along(tick) }}
             />
           )}
         </For>
-        {/* A tag is a small strip of dyed hide off the plate, lettered in */}
-        {/* Ysabeau at medium, as a count is (MATERIALS.md Lettering). */}
+        {/* A number is engraved in the plate at its graduation's left, in */}
+        {/* the plate's own ink and lip, figures in Ysabeau at medium, as a */}
+        {/* count's are (MATERIALS.md Lettering). */}
         <For each={props.tags}>
           {(tag) => (
             <span
               aria-hidden="true"
-              class="raised ground-dark texture-leather-30 pointer-events-none absolute right-full mr-1 -translate-y-1/2 rounded-xs bg-woad px-1 font-body text-[0.6rem] leading-tight font-medium text-paper"
+              class="pointer-events-none absolute left-1 -translate-y-1/2 font-body text-[0.6rem] leading-none font-medium tabular-nums"
               style={{ top: along(tag.at) }}
             >
               {tag.label}
@@ -91,7 +93,7 @@ const VerticalSlider = (props: {
         {/* The knob, a round silver stud riding in the channel. Kobalte says */}
         {/* its number; the value's words are said instead. */}
         <SliderPrimitive.Thumb
-          class="metal-round block size-5 rounded-full left-[calc(50%-0.625rem)]"
+          class="metal-round block size-5 rounded-full left-[calc(100%-1.125rem)]"
           aria-valuetext={props.valueText(props.value)}
         >
           <SliderPrimitive.Input />
