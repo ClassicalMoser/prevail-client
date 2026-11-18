@@ -107,7 +107,7 @@ export function PlayHandStrip(props: {
           <Show when={showRefuse()}>
             <div class={handCard}>
               {/* The picture is hidden; the button's label names it. */}
-              <div class={handLift} aria-hidden="true">
+              <div class={handLift} aria-hidden="true" data-card-face>
                 <FaceDownCardThumb stamp="Skip" />
               </div>
               <button
@@ -167,7 +167,7 @@ export function PlayHandStrip(props: {
                       data-chosen={selected() ? '' : undefined}
                     >
                       {/* The thumb is picture only; hover preview off. */}
-                      <div class={handLift} aria-hidden="true">
+                      <div class={handLift} aria-hidden="true" data-card-face>
                         <PublishedCardThumb
                           kind="command"
                           id={view().card.id}

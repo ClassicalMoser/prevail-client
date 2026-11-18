@@ -27,7 +27,8 @@ export function CardBackPile(props: {
   return (
     // The pile is decoration: its owner names it and counts it, so the pile
     // itself is hidden from a screen reader.
-    <div class="relative aspect-5/7 w-full" aria-hidden="true">
+    // It is the card a flight leaves from or lands on (`data-card-face`).
+    <div class="relative aspect-5/7 w-full" aria-hidden="true" data-card-face>
       <Show when={filled()}>
         <span class="texture-leather-30 absolute top-0 left-[6%] h-[88%] w-[88%] rounded-[0.15rem] border border-bronze/40 bg-card-back-edge" />
       </Show>

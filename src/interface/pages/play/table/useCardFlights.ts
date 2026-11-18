@@ -43,12 +43,13 @@ function handOrigin(
   const cards = [...hand.querySelectorAll<HTMLElement>('[data-hand-card]')];
   const card =
     cards.find((item) => item.dataset.handCard === cardId) ?? cards[0];
-  // A hand card is a short clipped strip; its first child is the whole face.
-  // The opponent's hand has no strip, and its first child is the card back.
-  const face = (card ?? hand).firstElementChild;
+  // The card's whole face is marked `data-card-face`: within a hand card,
+  // which is a short clipped strip, or the card back of a hand with no strip
+  // (the opponent's). The mark names it, so no layout is assumed.
+  const face = (card ?? hand).querySelector<HTMLElement>('[data-card-face]');
 
   // The caller gets the element to copy the picture from.
-  return face instanceof HTMLElement ? face : (card ?? hand);
+  return face ?? undefined;
 }
 
 /**
@@ -176,8 +177,8 @@ function start(flight: CardFlight): void {
 
   // At cleanup the card in play goes to the played pile.
   if (flight.kind === 'retire') {
-    // The pile's first child is the card back; the section also holds a caption.
-    const pile = find(`[data-pile="played-${flight.side}"] > div`);
+    // The card lands on the pile's top card, not its caption.
+    const pile = find(`[data-pile="played-${flight.side}"] [data-card-face]`);
     if (pile !== undefined && slot.childElementCount > 0) {
       fly(slot, pile, undefined);
     }
