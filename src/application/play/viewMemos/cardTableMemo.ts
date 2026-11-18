@@ -35,7 +35,7 @@ interface CardTableMemo {
   issuedCommands: Accessor<IssuedCommandView[]>;
   /**
    * The commands each side may still issue, as the rules hold them (§4.3.3);
-   * `undefined` before a game.
+   * `undefined` outside Phase 3.
    */
   remainingBySide: Accessor<Partial<Record<PlayerSide, Command[]>> | undefined>;
   /** The same commands, worded for the page. */
@@ -61,9 +61,18 @@ function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
     const issued = issuedCommandsFromState(args.gameState());
     return issued;
   });
+  // Commands are left to issue only in Phase 3 (§4.3), so the table asks for
+  // them only while the game is in it; in any other phase it shows none.
   const remainingBySide = createMemo(() => {
-    const remaining = remainingCommandsBySide(args.gameState());
-    return remaining;
+    const state = args.gameState();
+    const phaseState = state?.currentRoundState.currentPhaseState;
+    const issuing =
+      phaseState !== undefined &&
+      phaseState !== 'none' &&
+      phaseState.phase === 'issueCommands';
+    return state !== undefined && issuing
+      ? remainingCommandsBySide(state)
+      : undefined;
   });
 
   // Both sides' remaining commands are worded here, so the page shows what an
