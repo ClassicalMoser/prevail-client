@@ -85,7 +85,6 @@ import {
 import type {
   ArmyUnitBrowseQuery,
   CardEditor,
-  ArmyBudgetProjection,
   ArmyLensMode,
   ArmyCardAction,
   ArmyCardCatalogs,
@@ -241,7 +240,6 @@ export {
   armyLensModes,
   isArmyLensMode,
   type ArmyLensMode,
-  type ArmyBudgetProjection,
   CoreProvider,
   useCore,
   type BoardCellView,

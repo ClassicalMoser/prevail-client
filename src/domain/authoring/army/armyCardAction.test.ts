@@ -3,13 +3,13 @@ import {
   tempUnits,
   whiteMiniStarterArmy,
 } from '@classicalmoser/prevail-rules/sampleValues';
+import { armyCompositionByMode } from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
   CommandCard,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 
-import { compositionRules } from './armyEditLimits';
 import {
   armyCardAction,
   commandCardAction,
@@ -72,7 +72,7 @@ describe('armyCardAction function', () => {
 
   it('refuses the first copy when every unit slot is taken', () => {
     expect.hasAssertions();
-    const rules = compositionRules('mini');
+    const rules = armyCompositionByMode.mini;
     const target = unitNamed('Target', 4, 1);
     const fillers = Array.from({ length: rules.maxUnitTypeCount }, (_, index) =>
       unitNamed(`Filler ${index}`, 3, 1),

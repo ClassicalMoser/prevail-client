@@ -4,7 +4,6 @@ import {
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
-  ArmyCompositionRules,
   CommandCard,
   GameModeName,
   UnitType,
@@ -77,16 +76,9 @@ const canAddCommandCard = (
   return forInitiative < rules.cardsPerInitiative;
 };
 
-// The rules package's composition limits for a mode, passed through so callers
-// read them from here. Used by `projectArmyBudget`; no caller outside this
-// folder.
-const compositionRules = (mode: GameModeName): ArmyCompositionRules =>
-  armyCompositionByMode[mode];
-
 export {
   maxCommandCardsForMode,
   maxCopiesForUnit,
   canAddUnitType,
   canAddCommandCard,
-  compositionRules,
 };

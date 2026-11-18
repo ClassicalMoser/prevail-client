@@ -1,9 +1,9 @@
 import type {
   Army,
+  ArmyCompositionStatus,
   CommandCard,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import type { ArmyBudgetProjection } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
 import { createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -28,7 +28,7 @@ export const ArmyEditorForm = (props: {
    * What the army costs and holds against its mode's limits; `undefined` until
    * worked out.
    */
-  budget: Accessor<ArmyBudgetProjection | undefined>;
+  budget: Accessor<ArmyCompositionStatus | undefined>;
   /** Whether the army meets its mode's rules. */
   isModeValid: Accessor<boolean>;
   /** Every current unit card; `undefined` while loading. */

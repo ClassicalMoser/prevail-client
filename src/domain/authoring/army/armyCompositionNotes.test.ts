@@ -1,37 +1,24 @@
-import { armyCompositionByMode } from '@classicalmoser/prevail-rules/domain';
-import type { ArmyBudgetProjection } from './projectArmyBudget';
+import type { ArmyCompositionStatus } from '@classicalmoser/prevail-rules/domain';
 import { armyCompositionNotes } from './armyCompositionNotes';
 
-// A projection written by hand rather than from `projectArmyBudget`, so the
+// A status written by hand rather than from `getArmyCompositionStatus`, so the
 // cases test how notes are made from figures. Cost is over the ceiling and the
 // morale floor is unset, so a met, an unmet and an absent rule are all present.
-const budget: ArmyBudgetProjection = {
-  rules: {
-    ...armyCompositionByMode.mini,
-    maxArmyCost: 50,
-    minMoraleValue: null,
-    cardsPerInitiative: 1,
-  },
-  totalCost: 60,
-  totalMorale: 4,
-  cardsByInitiative: { 1: 1, 2: 0 },
-  unitTypeSlotsUsed: 2,
-  unitTypeSlotsMax: 4,
-  commandCardCount: 1,
-  commandCardMax: undefined,
-  satisfied: {
-    cost: false,
-    morale: true,
-    unitTypes: true,
-    commandTotal: true,
-    byInitiative: { 1: true, 2: false },
+const status: ArmyCompositionStatus = {
+  cost: { value: 60, limit: 50, met: false },
+  morale: { value: 4, limit: null, met: true },
+  unitTypeCount: { value: 2, limit: 4, met: true },
+  cardsPerInitiative: {
+    value: { 1: 1, 2: 0, 3: 1, 4: 1 },
+    limit: 1,
+    met: false,
   },
 };
 
 describe('armyCompositionNotes function', () => {
   it('shows figures to the eye and says the state in words', () => {
     expect.hasAssertions();
-    const [cost] = armyCompositionNotes(budget);
+    const [cost] = armyCompositionNotes(status);
 
     expect(cost).toStrictEqual({
       key: 'cost',
@@ -43,19 +30,38 @@ describe('armyCompositionNotes function', () => {
 
   it('leaves out the rules the mode does not set', () => {
     expect.hasAssertions();
-    const keys = armyCompositionNotes(budget).map((entry) => entry.key);
+    const keys = armyCompositionNotes(status).map((entry) => entry.key);
 
     expect(keys).toStrictEqual([
       'cost',
       'unitTypes',
+      'commands',
       'initiative-1',
       'initiative-2',
+      'initiative-3',
+      'initiative-4',
     ]);
+  }, 1000);
+
+  it('counts the hand against the size the spread fixes', () => {
+    expect.hasAssertions();
+    const commands = armyCompositionNotes(status).find(
+      (entry) => entry.key === 'commands',
+    );
+
+    expect(commands).toStrictEqual({
+      key: 'commands',
+      text: 'Commands 3/4',
+      label: 'Commands 3 of 4, not met',
+      met: false,
+    });
   }, 1000);
 
   it('spells out initiative for assistive technology', () => {
     expect.hasAssertions();
-    const second = armyCompositionNotes(budget).at(-1);
+    const second = armyCompositionNotes(status).find(
+      (entry) => entry.key === 'initiative-2',
+    );
 
     expect(second).toStrictEqual({
       key: 'initiative-2',

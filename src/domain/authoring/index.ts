@@ -23,7 +23,6 @@ export {
 export {
   canAddCommandCard,
   canAddUnitType,
-  compositionRules,
   maxCommandCardsForMode,
   maxCopiesForUnit,
 } from './army/armyEditLimits';
@@ -47,12 +46,7 @@ export type {
   ArmyDraftLoadStep,
 } from './army/armyDraftLoadStep';
 export type { ArmyCompositionNote } from './army/armyCompositionNotes';
-export {
-  armyBudgetIsMet,
-  isGameModeName,
-  projectArmyBudget,
-} from './army/projectArmyBudget';
-export type { ArmyBudgetProjection } from './army/projectArmyBudget';
+export { armyBudgetIsMet } from './army/armyBudgetIsMet';
 export {
   validateArmyForMode,
   armiesForMode,

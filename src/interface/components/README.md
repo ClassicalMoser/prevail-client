@@ -4,7 +4,7 @@ The pieces every page is built from: buttons, fields, notices, page frames, tabs
 
 Behavior comes from Kobalte where a widget needs it. Looks are Tailwind classes using the tokens in `app.css`. See [`../../../UI.md`](../../../UI.md) and [`../../../MATERIALS.md`](../../../MATERIALS.md).
 
-Reads from application: pure helpers and choice lists (`traitChoices`, `cardListHeading`, `armyDisplayName`) and view types (`CardListMark`, `ArmyBudgetProjection`, `CardEditor`). One component, `AppNav`, calls `useAuth`.
+Reads from application: pure helpers and choice lists (`traitChoices`, `cardListHeading`, `armyDisplayName`) and view types (`CardListMark`, `CardEditor`). One component, `AppNav`, calls `useAuth`.
 
 ## Where to look
 

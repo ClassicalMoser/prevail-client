@@ -2,7 +2,7 @@
 
 What a player sees when making cards and armies: the form for each card kind, the army builder, and the card faces they preview.
 
-Reads from application: `CardEditor` (for `CardEditorPage`), `ArmyBudgetProjection`, `ArmyCardAction`, `CardListMark`, `ArmyUnitBrowseQuery`, and the choice lists (`traitChoices`, `unitStatChoices`, `commandTypeChoices`, `maxCardModifiers`). The page passes in the editor; the form calls `updateDraft` or the setter it was handed. `AppNav` also reads `useAuth`.
+Reads from application: `CardEditor` (for `CardEditorPage`), `ArmyCardAction`, `CardListMark`, `ArmyUnitBrowseQuery`, and the choice lists (`traitChoices`, `unitStatChoices`, `commandTypeChoices`, `maxCardModifiers`). The page passes in the editor; the form calls `updateDraft` or the setter it was handed. `AppNav` also reads `useAuth`.
 
 ## Where to look
 

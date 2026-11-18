@@ -3,9 +3,9 @@ import {
   commandCardsInInitiativeOrder,
 } from '@application';
 import { Check } from 'lucide-solid';
-import type { ArmyBudgetProjection } from '@application';
 import type {
   Army,
+  ArmyCompositionStatus,
   CommandCard,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
@@ -31,7 +31,7 @@ import type { ArmyListCard } from './army-card-list';
  */
 const CompositionNotes = (props: {
   /** What the army costs and holds against the mode's limits. */
-  budget: Accessor<ArmyBudgetProjection>;
+  budget: Accessor<ArmyCompositionStatus>;
   /**
    * Whether the army meets its mode's rules; when it does not, the list says
    * so.
@@ -75,7 +75,7 @@ export const ArmyCompositionPanel = (props: {
    * What the army costs and holds against its mode's limits; `undefined` until
    * it is worked out.
    */
-  budget: Accessor<ArmyBudgetProjection | undefined>;
+  budget: Accessor<ArmyCompositionStatus | undefined>;
   /** Whether the army meets its mode's rules. */
   isModeValid: Accessor<boolean>;
   /** The unit catalog, to name the units a command card reaches. */

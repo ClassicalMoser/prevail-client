@@ -33,7 +33,6 @@ import {
   openArmyUnitBrowse,
   armyLensModes,
   isArmyLensMode,
-  isGameModeName,
   useArmyEditor,
   validateArmyForMode,
   armiesForMode,
@@ -45,7 +44,6 @@ import {
   unitCardAction,
 } from './army';
 import type {
-  ArmyBudgetProjection,
   ArmyCardAction,
   ArmyCardCatalogs,
   ArmyCompositionNote,
@@ -79,7 +77,6 @@ export {
   browseArmyUnits,
   openArmyUnitBrowse,
   type ArmyUnitBrowseQuery,
-  type ArmyBudgetProjection,
   type ArmyCardAction,
   type ArmyCardCatalogs,
   type ArmyCompositionNote,
@@ -95,7 +92,6 @@ export {
   unitCardAction,
   armyLensModes,
   isArmyLensMode,
-  isGameModeName,
   useArmyEditor,
   validateArmyForMode,
   armiesForMode,

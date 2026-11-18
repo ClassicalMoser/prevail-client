@@ -1,5 +1,7 @@
+import { getArmyCompositionStatus } from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
+  ArmyCompositionStatus,
   CommandCard,
   GameModeName,
   UnitType,
@@ -23,15 +25,12 @@ import {
   unitTypeForCard,
   armyBudgetIsMet,
   armyDraftLoadStep,
-  isGameModeName,
-  projectArmyBudget,
   validateArmyShape,
 } from '@authoring';
 import type {
   ArmyCardAction,
   ArmyCardCatalogs,
   ArmyLensMode,
-  ArmyBudgetProjection,
 } from '@authoring';
 
 /**
@@ -70,7 +69,7 @@ interface UseArmyEditorResult {
   /** Whether the army meets the lens mode's limits. */
   isModeValid: Accessor<boolean>;
   /** Cost, morale and card counts against the lens mode's limits. */
-  budget: Accessor<ArmyBudgetProjection | undefined>;
+  budget: Accessor<ArmyCompositionStatus | undefined>;
   /** Check the draft and save it; shows the errors if it is not valid. */
   save: () => void;
   /** The save mutation, read for pending and failure state. */
@@ -108,7 +107,7 @@ interface UseArmyEditorResult {
 
 /**
  * Load one owned army and keep a local draft.
- * Composition math lives in `projectArmyBudget`. The next draft lives in
+ * Composition math lives in the rules' `getArmyCompositionStatus`. The next draft lives in
  * `armyDraftEdits`. The control view for one card lives in `armyCardAction`.
  * The mode is a local lens. It is not part of the route and it is not saved.
  * This hook hydrates, validates shape, and saves.
@@ -394,14 +393,14 @@ function useArmyEditor(
 
   // How the army stands against the lens mode's limits (§3.1.3). A memo, since
   // it is worked out from the draft and the lens alone.
-  const budget = createMemo((): ArmyBudgetProjection | undefined => {
+  const budget = createMemo((): ArmyCompositionStatus | undefined => {
     const army = draft();
     if (army === undefined) {
       return;
     }
     const mode = gameMode();
-    const projection = projectArmyBudget(army, mode);
-    return projection;
+    const status = getArmyCompositionStatus(army, mode);
+    return status;
   });
 
   // Whether the army can be fielded in the lens mode: within budget and with
@@ -464,10 +463,4 @@ function useArmyEditor(
   };
 }
 
-export {
-  isGameModeName,
-  type ArmyDraft,
-  type ArmyBudgetProjection,
-  type UseArmyEditorResult,
-  useArmyEditor,
-};
+export { type ArmyDraft, type UseArmyEditorResult, useArmyEditor };

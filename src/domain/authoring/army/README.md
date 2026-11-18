@@ -11,10 +11,10 @@ It imports the rules package for `armyCompositionByMode` and the schemas. The mo
 ## Where to look
 
 - Validation — `validateArmyShape` (before a mode is chosen), `validateArmyForMode`, `armiesForMode`, `armiesInNoMode`
-- Cost and limits — `projectArmyBudget`, `armyBudgetIsMet`, `armyCompositionNotes`, `maxCommandCardsForMode`, `maxCopiesForUnit`, `canAddUnitType`, `canAddCommandCard`, `compositionRules`
+- Cost and limits — the rules' `getArmyCompositionStatus` (read by `armyBudgetIsMet` and `armyCompositionNotes`), `maxCommandCardsForMode`, `maxCopiesForUnit`, `canAddUnitType`, `canAddCommandCard`
 - Edits — `armyWithName`, `armyWithUnitCount`, `armyWithoutUnit`, `armyWithCommandCard`, `armyWithoutCommandCard`
 - Button state — `armyCardAction` (`unitCardAction`, `commandCardAction`): the count, `canIncrease`, and the button names
-- Modes — `armyLensModes` (every mode but the tutorial), `isArmyLensMode`, `isGameModeName`
+- Modes — `armyLensModes` (every mode but the tutorial), `isArmyLensMode`
 - The unit browser — `browseArmyUnits`, `openArmyUnitBrowse`, `armyUnitBrowseActiveLabels`, `armyUnitBrowseFiltersCleared`, `armyUnitRosterChoices`, `armyUnitSortChoices`
 
 ## Conventions

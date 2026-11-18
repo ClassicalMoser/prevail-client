@@ -21,7 +21,6 @@ import {
   unitTypeForCard,
   canAddCommandCard,
   canAddUnitType,
-  compositionRules,
   maxCommandCardsForMode,
   maxCopiesForUnit,
 } from '@authoring';
@@ -36,12 +35,8 @@ import type {
   CommandCardAction,
   UnitCardAction,
 } from '@authoring';
-import { isGameModeName, useArmyEditor } from './useArmyEditor';
-import type {
-  ArmyBudgetProjection,
-  ArmyDraft,
-  UseArmyEditorResult,
-} from './useArmyEditor';
+import { useArmyEditor } from './useArmyEditor';
+import type { ArmyDraft, UseArmyEditorResult } from './useArmyEditor';
 
 export {
   type ArmyUnitBrowseQuery,
@@ -53,13 +48,11 @@ export {
   armyUnitSortFromInput,
   browseArmyUnits,
   openArmyUnitBrowse,
-  type ArmyBudgetProjection,
   type ArmyDraft,
   type UseArmyEditorResult,
   type ArmyLensMode,
   armyLensModes,
   isArmyLensMode,
-  isGameModeName,
   useArmyEditor,
   type ArmyDraftValidationResult,
   validateArmyForMode,
@@ -80,7 +73,6 @@ export {
   unitTypeForCard,
   canAddCommandCard,
   canAddUnitType,
-  compositionRules,
   maxCommandCardsForMode,
   maxCopiesForUnit,
 };
