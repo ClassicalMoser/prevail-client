@@ -7,7 +7,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 export function initialMoveUnitSelection(): SeatSelection {
   // The commander stays unless the player says otherwise; it "may stay behind"
   // (§4.3.10).
-  const selection: SeatSelection = { kind: 'moveUnit', bringCommander: false };
+  const selection: SeatSelection = { kind: 'moveUnit', moveCommander: false };
   // The draft the seat holds while the moving unit's ending is chosen.
   return selection;
 }

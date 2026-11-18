@@ -29,7 +29,7 @@ export function applySetupHighlights(
   // where the army stands and can click one to lift the unit again.
   const placed = new Set(
     selection.kind === 'setup'
-      ? selection.placements.map((p) => p.placement.coordinate)
+      ? selection.unitPlacements.map((p) => p.placement.coordinate)
       : [],
   );
   // A unit may deploy facing any direction (§3.5.1), so a free cell offers all

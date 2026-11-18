@@ -27,13 +27,13 @@ export function handleRangedCellClick(args: {
 
   // The shooter was named before; its own cell is not a target.
   if (
-    selection.attacker === undefined ||
-    selection.attacker.placement.coordinate === coordinate
+    selection.shooter === undefined ||
+    selection.shooter.placement.coordinate === coordinate
   ) {
     return { selection };
   }
   // No target yet: the click is the target (§4.3.11 step 3).
-  if (selection.target === undefined) {
+  if (selection.targetUnit === undefined) {
     return pickRangedTarget({ coordinate, options, selection });
   }
 

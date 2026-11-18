@@ -23,7 +23,7 @@ export function buildIssueCommandSubmit(
     options.choiceType !== 'issueCommand' ||
     selection.kind !== 'issueCommand' ||
     selection.command === undefined ||
-    selection.selected.length === 0
+    selection.units.length === 0
   ) {
     return undefined;
   }
@@ -36,7 +36,7 @@ export function buildIssueCommandSubmit(
   // Which units the order reaches, in the order the player staged them. For a
   // line that is every unit of it in rank order, as `pickLineEnd` took it from
   // the rules' legal line.
-  const units = selection.selected.map((entry) => entry.unit);
+  const units = selection.units.map((entry) => entry.unit);
   // A lines order lists its whole line (§4.3.5); a units order names its units
   // (§4.3.2). The rules check that a listed line is all of a legal one.
   const named: OrderSelection =

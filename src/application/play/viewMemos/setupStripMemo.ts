@@ -51,7 +51,7 @@ function createSetupStripMemo(args: SeatPlayViewMemoArgs): SetupStripMemo {
       const none: UnitInstance[] = [];
       return none;
     }
-    const placed = selection.placements.map((placement) => placement.unit);
+    const placed = selection.unitPlacements.map((placement) => placement.unit);
 
     // Staged units count as set down, so the strip's counts fall as the player
     // places them.

@@ -12,8 +12,8 @@ export function initialRangedSelection(
   // aimed at nothing yet.
   return {
     kind: 'performRangedAttack',
-    attacker: options.shooter,
-    target: undefined,
-    supporters: [],
+    shooter: options.shooter,
+    targetUnit: undefined,
+    supportingUnits: [],
   };
 }

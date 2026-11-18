@@ -40,7 +40,7 @@ export function pickLineStart(args: {
     selection: {
       ...issueSelection,
       lineStart: start,
-      selected: [],
+      units: [],
     },
   };
 }

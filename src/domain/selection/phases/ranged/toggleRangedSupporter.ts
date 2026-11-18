@@ -29,15 +29,15 @@ export function switchRangedTargetOrToggleSupporter(args: {
   }
 
   const { coordinate, selection, state } = args;
-  if (selection.attacker === undefined || selection.target === undefined) {
+  if (selection.shooter === undefined || selection.targetUnit === undefined) {
     return { selection };
   }
 
   // Only a unit that could independently make this same shot may support it
   // (§7.3.4), so the rules list who.
   const supportersLegal = getLegalRangedAttackSupporters(
-    selection.attacker,
-    selection.target,
+    selection.shooter,
+    selection.targetUnit,
     state,
   );
   const supporterHit = supportersLegal.find(
@@ -49,19 +49,19 @@ export function switchRangedTargetOrToggleSupporter(args: {
   }
 
   // A second click on a named supporter releases it, giving back its shot.
-  const already = selection.supporters.some(
+  const already = selection.supportingUnits.some(
     (u) => unitKey(u.unit) === unitKey(supporterHit.unit),
   );
   const supporters = already
-    ? selection.supporters.filter(
+    ? selection.supportingUnits.filter(
         (u) => unitKey(u.unit) !== unitKey(supporterHit.unit),
       )
-    : [...selection.supporters, supporterHit];
+    : [...selection.supportingUnits, supporterHit];
   // The draft with the supporter named or released.
   return {
     selection: {
       ...selection,
-      supporters,
+      supportingUnits: supporters,
     },
   };
 }

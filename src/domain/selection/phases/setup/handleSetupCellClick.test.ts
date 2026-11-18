@@ -32,7 +32,7 @@ describe('handleSetupCellClick function', () => {
     expect(result.selection).toStrictEqual({
       kind: 'setup',
       selectedUnit: second,
-      placements: [
+      unitPlacements: [
         { unit: first, placement: { coordinate: 'A-3', facing: 'south' } },
       ],
       awaitingCommander: false,
@@ -75,7 +75,7 @@ describe('handleSetupCellClick function', () => {
     expect(result.selection).toStrictEqual({
       kind: 'setup',
       selectedUnit: first,
-      placements: [],
+      unitPlacements: [],
       awaitingCommander: false,
       commanderCoordinate: undefined,
     });

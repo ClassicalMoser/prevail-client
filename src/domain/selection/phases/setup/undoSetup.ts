@@ -15,13 +15,13 @@ export function undoSetup(
   // TODO(wrong): a soft guard behind two gates other layers own. `hasStagedUndo` is false with no placements, and `seatSelectionSync` keeps a setup draft only under `setupUnits` options. A question that should not be asked throws (DESIGN, "Faults and absence"); settle by throwing here with the missing thing named.
   if (
     options.choiceType !== 'setupUnits' ||
-    selection.placements.length === 0
+    selection.unitPlacements.length === 0
   ) {
     return selection;
   }
 
   // Undo takes back the most recent placement (the last in the draft's order).
-  const placements = selection.placements.slice(0, -1);
+  const placements = selection.unitPlacements.slice(0, -1);
 
   // The unit put in hand is the first of the rules' listed units still not
   // down. It is the unit just lifted only when units were placed in the listed
@@ -34,7 +34,7 @@ export function undoSetup(
   return {
     kind: 'setup',
     selectedUnit: remaining.find(() => true),
-    placements,
+    unitPlacements: placements,
     awaitingCommander: false,
     commanderCoordinate: undefined,
   };

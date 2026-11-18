@@ -62,7 +62,7 @@ export function pickLineEnd(args: {
   return {
     selection: {
       ...issueSelection,
-      selected: line.units,
+      units: line.units,
     },
   };
 }

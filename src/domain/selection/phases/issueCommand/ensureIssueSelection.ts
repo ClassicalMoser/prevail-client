@@ -21,7 +21,7 @@ export function ensureIssueSelection(
       : {
           kind: 'issueCommand',
           command: undefined,
-          selected: [],
+          units: [],
           lineStart: undefined,
         };
 

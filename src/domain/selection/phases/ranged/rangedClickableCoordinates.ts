@@ -23,15 +23,15 @@ function rangedClickableCoordinates(
   state: GameState,
 ): Coordinate[] {
   const targets = options.targets.map((target) => target.placement.coordinate);
-  const { attacker, target } = selection;
+  const { shooter, targetUnit } = selection;
 
   // No target is chosen yet, so only the targets may be picked.
-  if (attacker === undefined || target === undefined) {
+  if (shooter === undefined || targetUnit === undefined) {
     return targets;
   }
 
   // With a target chosen, its supporters may be picked as well.
-  const supporters = getLegalRangedAttackSupporters(attacker, target, state);
+  const supporters = getLegalRangedAttackSupporters(shooter, targetUnit, state);
   return [
     ...targets,
     ...supporters.map((supporter) => supporter.placement.coordinate),

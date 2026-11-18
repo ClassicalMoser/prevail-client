@@ -20,14 +20,14 @@ export function selectSetupUnit(
   // A unit that was already down is lifted, so it can be set elsewhere; one
   // not yet down is simply chosen. Choosing a unit also ends the wait for the
   // commander, since a unit is out of place again.
-  const placements = selection.placements.filter(
+  const placements = selection.unitPlacements.filter(
     (p) => unitKey(p.unit) !== unitKey(unit),
   );
   // The draft with this unit in hand and the rest of the army where it stood.
   return {
     kind: 'setup',
     selectedUnit: unit,
-    placements,
+    unitPlacements: placements,
     awaitingCommander: false,
     commanderCoordinate: undefined,
   };

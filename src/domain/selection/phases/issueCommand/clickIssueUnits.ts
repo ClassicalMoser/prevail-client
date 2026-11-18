@@ -33,7 +33,7 @@ export function clickIssueUnits(args: {
   }
 
   // Clicking a picked unit takes it back out of the order.
-  const already = issueSelection.selected.some(
+  const already = issueSelection.units.some(
     (u) => unitKey(u.unit) === unitKey(hit.unit),
   );
   if (already) {
@@ -41,14 +41,14 @@ export function clickIssueUnits(args: {
     return {
       selection: {
         ...issueSelection,
-        selected: issueSelection.selected.filter(
+        units: issueSelection.units.filter(
           (u) => unitKey(u.unit) !== unitKey(hit.unit),
         ),
       },
     };
   }
   // `command.number` is a selection cap — refuse going over.
-  if (issueSelection.selected.length >= command.number) {
+  if (issueSelection.units.length >= command.number) {
     // The order is full (§4.3.2), so another unit is refused until one is taken
     // out.
     return { selection: issueSelection };
@@ -58,7 +58,7 @@ export function clickIssueUnits(args: {
   return {
     selection: {
       ...issueSelection,
-      selected: [...issueSelection.selected, hit],
+      units: [...issueSelection.units, hit],
     },
   };
 }

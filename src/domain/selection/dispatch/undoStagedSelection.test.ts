@@ -34,7 +34,7 @@ describe('undoStagedSelection function', () => {
       kind: 'setup',
       selectedUnit: second,
       awaitingCommander: false,
-      placements: [{ placement: { coordinate: 'A-3' } }],
+      unitPlacements: [{ placement: { coordinate: 'A-3' } }],
     });
   }, 1000);
 
@@ -64,7 +64,7 @@ describe('undoStagedSelection function', () => {
     expect(result).toMatchObject({
       kind: 'issueCommand',
       command: { size: 'units', type: 'movement' },
-      selected: [],
+      units: [],
     });
   }, 1000);
 
@@ -83,9 +83,9 @@ describe('undoStagedSelection function', () => {
 
     expect(result).toMatchObject({
       kind: 'performRangedAttack',
-      attacker: { placement: { coordinate: 'E-5' } },
-      target: undefined,
-      supporters: [],
+      shooter: { placement: { coordinate: 'E-5' } },
+      targetUnit: undefined,
+      supportingUnits: [],
     });
   }, 1000);
 
@@ -94,12 +94,12 @@ describe('undoStagedSelection function', () => {
     const { state, options } = moveUnitScenario();
 
     const result = undoStagedSelection(
-      { kind: 'moveUnit', bringCommander: true },
+      { kind: 'moveUnit', moveCommander: true },
       options,
       state,
     );
 
-    expect(result).toStrictEqual({ kind: 'moveUnit', bringCommander: false });
+    expect(result).toStrictEqual({ kind: 'moveUnit', moveCommander: false });
   }, 1000);
 
   it('takes back the unit most recently given a place of support', () => {

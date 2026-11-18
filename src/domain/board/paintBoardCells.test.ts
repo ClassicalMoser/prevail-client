@@ -148,7 +148,7 @@ describe('paintBoardCells function', () => {
     const selection: SeatSelection = {
       kind: 'setup',
       selectedUnit: undefined,
-      placements: [
+      unitPlacements: [
         {
           unit,
           placement: { coordinate, facing: 'south' },

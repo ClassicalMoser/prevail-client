@@ -15,7 +15,10 @@ export function undoRanged(
 
   // Undo clears the target and any supporters at once, back to the shooter with
   // its targets lit (§4.3.11).
-  if (selection.target !== undefined || selection.supporters.length > 0) {
+  if (
+    selection.targetUnit !== undefined ||
+    selection.supportingUnits.length > 0
+  ) {
     return initialRangedSelection(options);
   }
 

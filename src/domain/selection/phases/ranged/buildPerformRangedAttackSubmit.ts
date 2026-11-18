@@ -20,8 +20,8 @@ export function buildPerformRangedAttackSubmit(
   if (
     options.choiceType !== 'performRangedAttack' ||
     selection.kind !== 'performRangedAttack' ||
-    selection.attacker === undefined ||
-    selection.target === undefined
+    selection.shooter === undefined ||
+    selection.targetUnit === undefined
   ) {
     return undefined;
   }
@@ -31,8 +31,8 @@ export function buildPerformRangedAttackSubmit(
   return {
     eventType: PLAYER_CHOICE_EVENT_TYPE,
     choiceType: 'performRangedAttack',
-    player: selection.attacker.unit.playerSide,
-    targetUnit: selection.target,
-    supportingUnits: selection.supporters,
+    player: selection.shooter.unit.playerSide,
+    targetUnit: selection.targetUnit,
+    supportingUnits: selection.supportingUnits,
   };
 }

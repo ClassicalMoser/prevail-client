@@ -24,7 +24,7 @@ export function selectIssueCommand(
   return {
     kind: 'issueCommand',
     command,
-    selected: [],
+    units: [],
     lineStart: undefined,
   };
 }

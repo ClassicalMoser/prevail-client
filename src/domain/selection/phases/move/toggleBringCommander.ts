@@ -10,5 +10,5 @@ export function toggleBringCommander(selection: SeatSelection): SeatSelection {
   }
 
   // The draft with the ride flipped; it is read when the arrow is clicked.
-  return { ...selection, bringCommander: !selection.bringCommander };
+  return { ...selection, moveCommander: !selection.moveCommander };
 }

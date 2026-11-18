@@ -28,7 +28,7 @@ export function applyIssueCommandHighlights(
 
   // Units already picked show as chosen; they override legal, so a picked unit
   // does not look pickable again.
-  for (const picked of selection.selected) {
+  for (const picked of selection.units) {
     cells[picked.placement.coordinate] = 'selected';
   }
 

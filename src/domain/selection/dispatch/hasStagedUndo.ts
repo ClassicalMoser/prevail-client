@@ -8,19 +8,19 @@ export function hasStagedUndo(selection: SeatSelection): boolean {
   switch (selection.kind) {
     case 'setup': {
       // A unit has been set down.
-      return selection.placements.length > 0;
+      return selection.unitPlacements.length > 0;
     }
     case 'issueCommand': {
       // A unit, or the start of a line, has been picked.
-      return selection.selected.length > 0 || selection.lineStart !== undefined;
+      return selection.units.length > 0 || selection.lineStart !== undefined;
     }
     case 'performRangedAttack': {
       // The shot has a target or a supporter. The shooter was named by an
       // earlier choice and is not undone here.
       return (
-        selection.attacker !== undefined ||
-        selection.target !== undefined ||
-        selection.supporters.length > 0
+        selection.shooter !== undefined ||
+        selection.targetUnit !== undefined ||
+        selection.supportingUnits.length > 0
       );
     }
     case 'moveUnit': {

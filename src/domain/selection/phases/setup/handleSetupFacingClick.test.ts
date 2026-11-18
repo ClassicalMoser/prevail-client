@@ -33,7 +33,7 @@ describe('handleSetupFacingClick function', () => {
 
     expect(result.selection).toMatchObject({
       kind: 'setup',
-      placements: [
+      unitPlacements: [
         { unit: first, placement: { coordinate: 'A-3', facing: 'east' } },
       ],
     });

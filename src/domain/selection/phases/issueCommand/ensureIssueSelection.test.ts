@@ -43,7 +43,7 @@ describe('ensureIssueSelection function', () => {
     const staged: SeatSelection = {
       kind: 'issueCommand',
       command,
-      selected: [],
+      units: [],
       lineStart: undefined,
     };
     // The player's chosen command is kept even though the offer lists another

@@ -10,7 +10,7 @@ describe('hasStagedUndo function', () => {
     const selection: SeatSelection = {
       kind: 'issueCommand',
       command: tempCommandCards[0].command,
-      selected: [],
+      units: [],
       lineStart: undefined,
     };
 

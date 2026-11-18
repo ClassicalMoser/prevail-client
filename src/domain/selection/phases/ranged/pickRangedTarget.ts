@@ -19,7 +19,7 @@ export function pickRangedTarget(args: {
 }): CellClickResult {
   const { coordinate, options, selection } = args;
   // There is no shot without a shooter; the draft stays.
-  if (selection.attacker === undefined) {
+  if (selection.shooter === undefined) {
     return { selection };
   }
 
@@ -38,9 +38,9 @@ export function pickRangedTarget(args: {
   return {
     selection: {
       kind: 'performRangedAttack',
-      attacker: selection.attacker,
-      target,
-      supporters: [],
+      shooter: selection.shooter,
+      targetUnit: target,
+      supportingUnits: [],
     },
   };
 }

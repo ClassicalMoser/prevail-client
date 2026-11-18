@@ -66,7 +66,7 @@ function boardProgressHint(
 
     // A units order selects between one and the printed number (§4.3.2).
     if (selection.command.size === 'units') {
-      const hint = `${selection.selected.length} / up to ${selection.command.number} units`;
+      const hint = `${selection.units.length} / up to ${selection.command.number} units`;
       return hint;
     }
 
@@ -76,12 +76,12 @@ function boardProgressHint(
     }
 
     // The second click names the other end; the same unit twice is a line of one (§4.3.5).
-    if (selection.selected.length === 0) {
+    if (selection.units.length === 0) {
       return 'Click an end (same unit = single)';
     }
 
     // The line is chosen; the player sees how many units it commands.
-    const hint = `Line: ${selection.selected.length} unit(s)`;
+    const hint = `Line: ${selection.units.length} unit(s)`;
     return hint;
   }
 
@@ -93,18 +93,18 @@ function boardProgressHint(
   // A shot is staged in the order the rules ask: shooter, target, supporters (§4.3.11).
   if (selection.kind === 'performRangedAttack') {
     // No shooter yet; only a unit ordered by the Shoot command can shoot (§4.3.11).
-    if (selection.attacker === undefined) {
+    if (selection.shooter === undefined) {
       return 'Click a commanded unit to attack with';
     }
 
     // The target must be an enemy in the forward arc (§4.3.11, step 3).
-    if (selection.target === undefined) {
+    if (selection.targetUnit === undefined) {
       return 'Click an enemy in range / front arc';
     }
 
     // Supporters are named; each adds +1 and spends its shot (§7.3.4).
-    if (selection.supporters.length > 0) {
-      const hint = `Target locked · ${selection.supporters.length} supporter(s) — Confirm`;
+    if (selection.supportingUnits.length > 0) {
+      const hint = `Target locked · ${selection.supportingUnits.length} supporter(s) — Confirm`;
       return hint;
     }
 

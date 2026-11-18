@@ -4,5 +4,5 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 export function undoMoveUnit(
   selection: Extract<SeatSelection, { kind: 'moveUnit' }>,
 ): SeatSelection {
-  return { ...selection, bringCommander: false };
+  return { ...selection, moveCommander: false };
 }

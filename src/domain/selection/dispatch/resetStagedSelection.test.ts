@@ -33,7 +33,7 @@ describe('resetStagedSelection function', () => {
     expect(resetStagedSelection(options, state)).toMatchObject({
       kind: 'setup',
       selectedUnit: options.setupUnits.units[0],
-      placements: [],
+      unitPlacements: [],
       awaitingCommander: false,
     });
   }, 1000);
@@ -44,7 +44,7 @@ describe('resetStagedSelection function', () => {
 
     expect(resetStagedSelection(options, state)).toStrictEqual({
       kind: 'moveUnit',
-      bringCommander: false,
+      moveCommander: false,
     });
   }, 1000);
 
@@ -60,9 +60,9 @@ describe('resetStagedSelection function', () => {
     ]).toMatchObject([
       {
         kind: 'performRangedAttack',
-        attacker: { placement: { coordinate: 'E-5' } },
-        target: undefined,
-        supporters: [],
+        shooter: { placement: { coordinate: 'E-5' } },
+        targetUnit: undefined,
+        supportingUnits: [],
       },
       ['C-7'],
     ]);
@@ -81,7 +81,7 @@ describe('resetStagedSelection function', () => {
       {
         kind: 'issueCommand',
         command: { size: 'units', type: 'movement' },
-        selected: [],
+        units: [],
       },
       ['E-5'],
     ]);
@@ -98,10 +98,10 @@ describe('resetStagedSelection function', () => {
       state,
     });
 
-    expect(picked.selection).toMatchObject({ selected: [expect.anything()] });
+    expect(picked.selection).toMatchObject({ units: [expect.anything()] });
     expect(resetStagedSelection(options, state)).toMatchObject({
       kind: 'issueCommand',
-      selected: [],
+      units: [],
     });
   }, 1000);
 });

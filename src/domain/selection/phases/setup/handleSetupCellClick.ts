@@ -30,7 +30,7 @@ export function handleSetupCellClick(args: {
   if (!selection.awaitingCommander) {
     // A staged unit can be taken back off the board by clicking it, to place it
     // again elsewhere.
-    const staged = selection.placements.find(
+    const staged = selection.unitPlacements.find(
       (p) => p.placement.coordinate === coordinate,
     );
     if (staged !== undefined) {
@@ -70,6 +70,6 @@ export function handleSetupCellClick(args: {
   // click sends it all.
   return {
     selection,
-    submit: buildSetupSubmit(options, selection.placements, coordinate),
+    submit: buildSetupSubmit(options, selection.unitPlacements, coordinate),
   };
 }

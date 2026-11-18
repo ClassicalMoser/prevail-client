@@ -87,7 +87,7 @@ function pendingOn(
   }
 
   // The player sees their staged units on the cells they picked.
-  const placements = selection.placements.filter(
+  const placements = selection.unitPlacements.filter(
     (entry) => entry.placement.coordinate === coordinate,
   );
   return placements;

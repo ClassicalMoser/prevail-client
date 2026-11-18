@@ -17,7 +17,7 @@ export function switchRangedTarget(args: {
 }): CellClickResult | undefined {
   const { coordinate, options, selection } = args;
   // A switch needs a shooter and a target to leave; the draft stays.
-  if (selection.attacker === undefined || selection.target === undefined) {
+  if (selection.shooter === undefined || selection.targetUnit === undefined) {
     return { selection };
   }
 
@@ -28,7 +28,7 @@ export function switchRangedTarget(args: {
   );
   if (
     newTarget === undefined ||
-    newTarget.placement.coordinate === selection.target.placement.coordinate
+    newTarget.placement.coordinate === selection.targetUnit.placement.coordinate
   ) {
     // Not a different target, so the click is for the caller to read as a
     // supporter.
@@ -40,9 +40,9 @@ export function switchRangedTarget(args: {
   return {
     selection: {
       kind: 'performRangedAttack',
-      attacker: selection.attacker,
-      target: newTarget,
-      supporters: [],
+      shooter: selection.shooter,
+      targetUnit: newTarget,
+      supportingUnits: [],
     },
   };
 }

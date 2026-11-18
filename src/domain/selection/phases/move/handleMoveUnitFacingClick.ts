@@ -45,7 +45,7 @@ export function handleMoveUnitFacingClick(args: {
       choiceType: 'moveUnit',
       player: options.movingUnit.unit.playerSide,
       path: [...move.path],
-      moveCommander: selection.kind === 'moveUnit' && selection.bringCommander,
+      moveCommander: selection.kind === 'moveUnit' && selection.moveCommander,
     },
   };
 }

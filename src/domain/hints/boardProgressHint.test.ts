@@ -22,7 +22,7 @@ function blockedIssue(restrictions: Restrictions): SeatSelection {
   const selection: SeatSelection = {
     kind: 'issueCommand',
     command: command(restrictions),
-    selected: [],
+    units: [],
     lineStart: undefined,
   };
   return selection;
@@ -84,7 +84,7 @@ describe('boardProgressHint function', () => {
         },
         modifiers: [],
       },
-      selected: [],
+      units: [],
       lineStart: undefined,
     };
     const hint = boardProgressHint(selection, []);

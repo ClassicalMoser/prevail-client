@@ -23,7 +23,7 @@ function presentMoveChoice(
     // shows only when the player has that choice.
     commanderRide:
       args.commanderWithMover && args.selection.kind === 'moveUnit'
-        ? { bringing: args.selection.bringCommander }
+        ? { bringing: args.selection.moveCommander }
         : undefined,
   };
 

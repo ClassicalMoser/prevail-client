@@ -25,15 +25,15 @@ export function applyRangedHighlights(
   }
 
   // The shooter shows as picked so the player sees whose shot this is.
-  if (selection.attacker !== undefined) {
-    cells[selection.attacker.placement.coordinate] = 'selected';
+  if (selection.shooter !== undefined) {
+    cells[selection.shooter.placement.coordinate] = 'selected';
   }
   // The target shows as picked over its legal mark.
-  if (selection.target !== undefined) {
-    cells[selection.target.placement.coordinate] = 'selected';
+  if (selection.targetUnit !== undefined) {
+    cells[selection.targetUnit.placement.coordinate] = 'selected';
   }
   // Each supporter named shows as picked; naming one spends its shot (§7.3.4).
-  for (const supporter of selection.supporters) {
+  for (const supporter of selection.supportingUnits) {
     cells[supporter.placement.coordinate] = 'selected';
   }
 }

@@ -53,9 +53,9 @@ describe('handleChooseShooterCellClick and initialRangedSelection functions', ()
 
     expect(selection).toMatchObject({
       kind: 'performRangedAttack',
-      attacker: shooter,
-      target: undefined,
-      supporters: [],
+      shooter,
+      targetUnit: undefined,
+      supportingUnits: [],
     });
   }, 1000);
 });

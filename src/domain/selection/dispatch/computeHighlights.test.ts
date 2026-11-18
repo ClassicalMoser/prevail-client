@@ -66,7 +66,7 @@ describe('computeHighlights function', () => {
     const selection = {
       kind: 'setup' as const,
       selectedUnit: undefined,
-      placements: [],
+      unitPlacements: [],
       awaitingCommander: true,
       commanderCoordinate: undefined,
     };

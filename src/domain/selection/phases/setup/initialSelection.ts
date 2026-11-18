@@ -13,7 +13,7 @@ export function initialSetupSelection(
   return {
     kind: 'setup',
     selectedUnit: options.setupUnits.units[0],
-    placements: [],
+    unitPlacements: [],
     awaitingCommander: false,
     commanderCoordinate: undefined,
   };

@@ -35,7 +35,9 @@ export function placeSetupUnit(args: {
 
   // One unit to a space (§3.5.1), so a cell that already holds a staged unit
   // refuses another.
-  if (selection.placements.some((p) => p.placement.coordinate === coordinate)) {
+  if (
+    selection.unitPlacements.some((p) => p.placement.coordinate === coordinate)
+  ) {
     return { selection };
   }
 
@@ -45,7 +47,7 @@ export function placeSetupUnit(args: {
     unit: selection.selectedUnit,
     placement: { coordinate, facing },
   };
-  const placements = [...selection.placements, placement];
+  const placements = [...selection.unitPlacements, placement];
 
   // The next unit to place is the first one not yet down.
   const remaining = options.setupUnits.units.filter(
@@ -59,7 +61,7 @@ export function placeSetupUnit(args: {
       selection: {
         kind: 'setup',
         selectedUnit: undefined,
-        placements,
+        unitPlacements: placements,
         awaitingCommander: true,
         commanderCoordinate: undefined,
       },
@@ -77,7 +79,7 @@ export function placeSetupUnit(args: {
     selection: {
       kind: 'setup',
       selectedUnit: next,
-      placements,
+      unitPlacements: placements,
       awaitingCommander: false,
       commanderCoordinate: undefined,
     },

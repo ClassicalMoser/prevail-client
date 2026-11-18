@@ -27,14 +27,14 @@ function isFull(
   }
   const { command } = selection;
   if (command.size === 'lines') {
-    return selection.lineStart !== undefined && selection.selected.length > 0;
+    return selection.lineStart !== undefined && selection.units.length > 0;
   }
   const eligible = getLegalUnitsForIssueCommand(
     command,
     options.issueCommands.player,
     state,
   ).length;
-  return selection.selected.length >= Math.min(command.number, eligible);
+  return selection.units.length >= Math.min(command.number, eligible);
 }
 
 /**

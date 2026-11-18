@@ -49,7 +49,7 @@ describe('handleCellClick function', () => {
     // White sits at the north edge of the board and looks south.
     expect(result.selection).toMatchObject({
       kind: 'setup',
-      placements: [{ placement: { coordinate: 'A-3', facing: 'south' } }],
+      unitPlacements: [{ placement: { coordinate: 'A-3', facing: 'south' } }],
     });
     expect(result.submit).toBeUndefined();
   }, 1000);
@@ -155,7 +155,7 @@ describe('handleCellClick function', () => {
     });
 
     expect(result).toStrictEqual({
-      selection: { kind: 'moveUnit', bringCommander: false },
+      selection: { kind: 'moveUnit', moveCommander: false },
     });
   }, 1000);
 
@@ -173,7 +173,7 @@ describe('handleCellClick function', () => {
 
     expect(result.selection).toMatchObject({
       kind: 'issueCommand',
-      selected: [{ placement: { coordinate: 'E-5', facing: 'north' } }],
+      units: [{ placement: { coordinate: 'E-5', facing: 'north' } }],
     });
   }, 1000);
 
@@ -192,7 +192,7 @@ describe('handleCellClick function', () => {
 
     expect(result.selection).toMatchObject({
       kind: 'issueCommand',
-      selected: [],
+      units: [],
     });
   }, 1000);
 
@@ -210,7 +210,7 @@ describe('handleCellClick function', () => {
 
     expect(result.selection).toMatchObject({
       kind: 'performRangedAttack',
-      target: { placement: { coordinate: 'C-7', facing: 'south' } },
+      targetUnit: { placement: { coordinate: 'C-7', facing: 'south' } },
     });
   }, 1000);
 
@@ -229,7 +229,7 @@ describe('handleCellClick function', () => {
 
     expect(result.selection).toMatchObject({
       kind: 'performRangedAttack',
-      target: undefined,
+      targetUnit: undefined,
     });
   }, 1000);
 

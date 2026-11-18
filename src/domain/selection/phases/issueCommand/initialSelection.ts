@@ -11,7 +11,7 @@ export function initialIssueCommandSelection(): SeatSelection {
   return {
     kind: 'issueCommand',
     command: undefined,
-    selected: [],
+    units: [],
     lineStart: undefined,
   };
 }

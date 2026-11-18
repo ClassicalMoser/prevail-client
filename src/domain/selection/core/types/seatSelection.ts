@@ -27,7 +27,7 @@ export type SeatSelection =
        */
       selectedUnit: UnitInstance | undefined;
       /** The units set down so far, each with its cell and facing. */
-      placements: UnitWithPlacement[];
+      unitPlacements: UnitWithPlacement[];
       /** After all units are placed, click a unit cell to stack the commander. */
       awaitingCommander: boolean;
       /** The cell chosen for the commander. */
@@ -41,7 +41,7 @@ export type SeatSelection =
        */
       kind: 'moveUnit';
       /** Whether the commander in the unit's space rides along (§4.3.10). */
-      bringCommander: boolean;
+      moveCommander: boolean;
     }
   | {
       kind: 'issueCommand';
@@ -51,21 +51,21 @@ export type SeatSelection =
        */
       command: Command | undefined;
       /** Units size: toggled picks. Lines size: start–end segment once end is chosen. */
-      selected: UnitWithPlacement[];
+      units: UnitWithPlacement[];
       /** Lines size: chosen line start before end. */
       lineStart: UnitWithPlacement | undefined;
     }
   | {
       kind: 'performRangedAttack';
       /** The shooter, named by an earlier choice. */
-      attacker: UnitWithPlacement | undefined;
+      shooter: UnitWithPlacement | undefined;
       /** The enemy unit aimed at, once picked (§4.3.11 step 3). */
-      target: UnitWithPlacement | undefined;
+      targetUnit: UnitWithPlacement | undefined;
       /**
        * Units that add their shots to this attack (§7.3.4); each one picked
        * spends its own shot.
        */
-      supporters: UnitWithPlacement[];
+      supportingUnits: UnitWithPlacement[];
     }
   | {
       kind: 'routDiscard';

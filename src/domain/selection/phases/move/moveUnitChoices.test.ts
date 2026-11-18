@@ -120,7 +120,7 @@ describe('applyMoveUnitHighlights and handleMoveUnitFacingClick functions', () =
       coordinate: 'E-4',
       facing: 'north',
       options: moveOptions,
-      selection: { kind: 'moveUnit', bringCommander: false },
+      selection: { kind: 'moveUnit', moveCommander: false },
     });
 
     expect(result.submit).toStrictEqual({
@@ -138,7 +138,7 @@ describe('applyMoveUnitHighlights and handleMoveUnitFacingClick functions', () =
       coordinate: 'E-4',
       facing: 'south',
       options: moveOptions,
-      selection: { kind: 'moveUnit', bringCommander: false },
+      selection: { kind: 'moveUnit', moveCommander: false },
     });
 
     expect(result.submit).toBeUndefined();
@@ -171,7 +171,7 @@ describe('handleMoveUnitFacingClick, toggleBringCommander and commanderWithMovin
       coordinate: 'E-4',
       facing: 'north',
       options: moveOptions,
-      selection: { kind: 'moveUnit', bringCommander: true },
+      selection: { kind: 'moveUnit', moveCommander: true },
     });
 
     expect(result.submit).toMatchObject({ moveCommander: true });
@@ -181,12 +181,12 @@ describe('handleMoveUnitFacingClick, toggleBringCommander and commanderWithMovin
     expect.hasAssertions();
     const once = toggleBringCommander({
       kind: 'moveUnit',
-      bringCommander: false,
+      moveCommander: false,
     });
     const twice = toggleBringCommander(once);
 
-    expect(once).toStrictEqual({ kind: 'moveUnit', bringCommander: true });
-    expect(twice).toStrictEqual({ kind: 'moveUnit', bringCommander: false });
+    expect(once).toStrictEqual({ kind: 'moveUnit', moveCommander: true });
+    expect(twice).toStrictEqual({ kind: 'moveUnit', moveCommander: false });
   }, 1000);
 
   it('leaves a selection that is not a move alone', () => {
