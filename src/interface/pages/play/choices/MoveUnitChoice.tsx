@@ -1,6 +1,6 @@
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { Button } from '@interface/components';
+import { Checkbox } from '@interface/components';
 
 // The player moves a unit or a commander (§4.3, §4.2) by clicking the board;
 // where a commander stands with the unit, they choose whether it rides along
@@ -16,21 +16,18 @@ export function MoveUnitChoice(props: {
 }): JSX.Element {
   return (
     <>
-      {/* The toggle shows only when a commander stands with the mover. */}
+      {/* The choice shows only when a commander stands with the mover. A
+          ticked box says plainly whether it rides; the label is the
+          question, and the box its answer. */}
       <Show when={props.commanderRide()}>
         {(ride) => (
-          <Button
-            type="button"
-            // The name is fixed and `aria-pressed` carries the state, so a
-            // screen reader hears "Commander rides along, pressed" or not.
-            // Silver marks the active state beside the bronze plates; that is a
-            // metal standing in for a state (assessment, metalRank).
-            variant={ride().bringing ? 'silver' : 'bronze'}
-            aria-pressed={ride().bringing}
-            onClick={props.onToggleBringCommander}
-          >
-            Commander rides along
-          </Button>
+          <Checkbox
+            checked={ride().bringing}
+            onChange={() => {
+              props.onToggleBringCommander();
+            }}
+            label="Commander rides along"
+          />
         )}
       </Show>
       <Show when={props.progress()}>
