@@ -301,18 +301,18 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       {
         active: false,
         filled: 1,
-        id: 'generic',
         label: 'Any unit ×2',
         places: 2,
         text: 'Any unit ×2 · 1 of 2',
+        unitSupport: genericSupport(2),
       },
       {
         active: true,
         filled: 0,
-        id: `unitType:${velites.id}`,
         label: `${velites.name} ×1`,
         places: 1,
         text: `${velites.name} ×1 · 0 of 1`,
+        unitSupport: velitesSupport(1),
       },
     ]);
   }, 1000);

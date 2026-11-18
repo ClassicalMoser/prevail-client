@@ -1,4 +1,7 @@
-import { findPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
+import {
+  findPositionOfUnit,
+  isSameUnitSupportKind,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptionsFor,
@@ -6,7 +9,6 @@ import type {
 import { unitKey } from '@gameState';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import type { HighlightDraft } from '../../core/highlightDraft';
-import { supportKind } from './supportKind';
 import { unitsWithoutSupport } from './unitsWithoutSupport';
 
 /**
@@ -34,14 +36,6 @@ export function applySupportHighlights(
 
   const support = options.assignUnitSupport;
   const { cells } = draft;
-  // Which support place the player is filling now; its eligible units are the
-  // ones to light.
-  const activeKind =
-    selection.kind === 'assignUnitSupport' &&
-    selection.activeSupport !== undefined
-      ? supportKind(selection.activeSupport)
-      : undefined;
-
   // Hand cards are not highlighted: the hand sums into categories, so no
   // single card is used. The rail's category buttons carry that state.
 
@@ -50,6 +44,9 @@ export function applySupportHighlights(
   if (selection.kind !== 'assignUnitSupport') {
     return;
   }
+  // Which support place the player is filling now; its eligible units are the
+  // ones to light.
+  const activeSupport = selection.activeSupport;
 
   // A unit takes only one place (§10.4.4), so a unit already given one is no
   // longer offered to another.
@@ -76,9 +73,12 @@ export function applySupportHighlights(
   }
 
   // The category being filled is the one the rail's buttons made active.
-  const activeCategory = support.categories.find(
-    (category) => supportKind(category.unitSupport) === activeKind,
-  );
+  const activeCategory =
+    activeSupport === undefined
+      ? undefined
+      : support.categories.find((category) =>
+          isSameUnitSupportKind(category.unitSupport, activeSupport),
+        );
   if (activeCategory === undefined) {
     // No category is active, so no unit is offered.
     return;
@@ -86,7 +86,9 @@ export function applySupportHighlights(
 
   // A category whose places are all filled offers nobody more.
   const filled = selection.assignments
-    .filter((assignment) => supportKind(assignment.unitSupport) === activeKind)
+    .filter((assignment) =>
+      isSameUnitSupportKind(assignment.unitSupport, activeCategory.unitSupport),
+    )
     .reduce((sum, assignment) => sum + assignment.units.length, 0);
   if (filled >= activeCategory.unitSupport.count) {
     return;

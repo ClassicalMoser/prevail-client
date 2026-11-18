@@ -1,7 +1,7 @@
 import type { PlayChoicePresentation, PlaySupportCategory } from '@ports';
 import { assignUnitSupportHint } from '@hints';
 import { supportCategoryLabel, supportCategoryText } from '@labels';
-import { supportKind } from '@selection';
+import { isSameUnitSupportKind } from '@classicalmoser/prevail-rules/domain';
 import { textOrEmpty } from '../fill/textOrEmpty';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 
@@ -21,31 +21,32 @@ function presentSupportChoice(
   const selection = args.selection;
   const staged = selection.kind === 'assignUnitSupport' ? selection : undefined;
   // The category the next unit click fills shows as pressed.
-  const activeKind =
-    staged?.activeSupport === undefined
-      ? undefined
-      : supportKind(staged.activeSupport);
+  const activeSupport = staged?.activeSupport;
 
   // One button per stack of places the hand adds up to (§10.4.3), with how many
   // are used.
   const supportCategories: PlaySupportCategory[] =
     base.options.choiceType === 'assignUnitSupport'
       ? base.options.assignUnitSupport.categories.map((category) => {
-          const id = supportKind(category.unitSupport);
           const filled =
-            staged?.assignments.find(
-              (assignment) => supportKind(assignment.unitSupport) === id,
+            staged?.assignments.find((assignment) =>
+              isSameUnitSupportKind(
+                assignment.unitSupport,
+                category.unitSupport,
+              ),
             )?.units.length ?? 0;
           const label = supportCategoryLabel(category);
           const places = category.unitSupport.count;
           const entry: PlaySupportCategory = {
-            id,
+            unitSupport: category.unitSupport,
             label,
             // The rail renders this string; it does not build one.
             text: supportCategoryText(label, filled, places),
             filled,
             places,
-            active: id === activeKind,
+            active:
+              activeSupport !== undefined &&
+              isSameUnitSupportKind(activeSupport, category.unitSupport),
           };
           return entry;
         })

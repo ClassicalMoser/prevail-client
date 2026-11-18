@@ -1,4 +1,7 @@
-import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  UnitFacing,
+  UnitSupport,
+} from '@classicalmoser/prevail-rules/domain';
 
 /**
  * Player intents a play view may fire.
@@ -28,7 +31,7 @@ interface PlayViewIntents {
   /** Send the staged unit support assignment (§10.4.4). */
   onConfirmAssignUnitSupport: () => void;
   /** Make this unit-support kind the one the next unit click fills. */
-  onSelectSupportCategory: (id: string) => void;
+  onSelectSupportCategory: (unitSupport: UnitSupport) => void;
   /**
    * Activate a hand card by id.
    * Application routes to choose / commit / rout / support.

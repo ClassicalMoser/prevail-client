@@ -1,9 +1,9 @@
+import { isSameUnitSupportKind } from '@classicalmoser/prevail-rules/domain';
 import type {
   LegalPlayerChoiceOptions,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { supportKind } from './supportKind';
 
 export function selectAssignUnitSupportCard(
   options: LegalPlayerChoiceOptions,
@@ -16,8 +16,8 @@ export function selectAssignUnitSupportCard(
   ) {
     return selection;
   }
-  const category = options.assignUnitSupport.categories.find(
-    (entry) => supportKind(entry.unitSupport) === supportKind(card.unitSupport),
+  const category = options.assignUnitSupport.categories.find((entry) =>
+    isSameUnitSupportKind(entry.unitSupport, card.unitSupport),
   );
   if (category === undefined) {
     return selection;

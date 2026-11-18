@@ -1,3 +1,4 @@
+import type { UnitSupport } from '@classicalmoser/prevail-rules/domain';
 import { Button } from '@interface/components';
 import type { PlaySupportCategory } from '@ports';
 import { For, Show } from 'solid-js';
@@ -19,7 +20,7 @@ export function SupportChoice(props: {
   /** Assigning may stop: every unit the cards can hold is covered. */
   canConfirm: Accessor<boolean>;
   /** The player picked the category the next unit goes into. */
-  onSelectCategory: (id: string) => void;
+  onSelectCategory: (unitSupport: UnitSupport) => void;
   /** The player confirmed the assignments. */
   onConfirm: () => void;
 }): JSX.Element {
@@ -32,7 +33,7 @@ export function SupportChoice(props: {
             type="button"
             variant={category.active ? 'silver' : 'bronze'}
             aria-pressed={category.active}
-            onClick={() => props.onSelectCategory(category.id)}
+            onClick={() => props.onSelectCategory(category.unitSupport)}
           >
             {category.text}
           </Button>

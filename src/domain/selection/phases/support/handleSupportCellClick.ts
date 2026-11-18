@@ -1,4 +1,7 @@
-import { isSameUnitInstance } from '@classicalmoser/prevail-rules/domain';
+import {
+  isSameUnitInstance,
+  isSameUnitSupportKind,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
   GameState,
@@ -6,7 +9,6 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { supportKind } from './supportKind';
 import { toggleUnitOnActiveCategory } from './toggleUnitOnActiveCategory';
 import { unitAtCoordinate } from './unitAtCoordinate';
 
@@ -41,8 +43,8 @@ export function handleSupportCellClick(args: {
 
   // The active place's category, as the rules listed it with its eligible
   // units.
-  const category = support.categories.find(
-    (entry) => supportKind(entry.unitSupport) === supportKind(activeSupport),
+  const category = support.categories.find((entry) =>
+    isSameUnitSupportKind(entry.unitSupport, activeSupport),
   );
   if (category === undefined) {
     return { selection };

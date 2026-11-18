@@ -1,11 +1,13 @@
-import { isSameUnitInstance } from '@classicalmoser/prevail-rules/domain';
+import {
+  isSameUnitInstance,
+  isSameUnitSupportKind,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   LegalSupportCategory,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { supportKind } from './supportKind';
 
 type SupportSelection = Extract<SeatSelection, { kind: 'assignUnitSupport' }>;
 
@@ -27,7 +29,7 @@ export function toggleUnitOnActiveCategory(args: {
   // draft.
   if (
     active === undefined ||
-    supportKind(active) !== supportKind(category.unitSupport)
+    !isSameUnitSupportKind(active, category.unitSupport)
   ) {
     return { selection };
   }
@@ -47,9 +49,8 @@ export function toggleUnitOnActiveCategory(args: {
   // back out.
   const wasOnActive =
     selection.assignments
-      .find(
-        (assignment) =>
-          supportKind(assignment.unitSupport) === supportKind(active),
+      .find((assignment) =>
+        isSameUnitSupportKind(assignment.unitSupport, active),
       )
       ?.units.some((unit) => isSameUnitInstance(unit, spaceUnit)) === true;
 
@@ -59,9 +60,8 @@ export function toggleUnitOnActiveCategory(args: {
   }
 
   // The units already in this category, without the one being moved.
-  const activeAssignment = withoutUnit.find(
-    (assignment) =>
-      supportKind(assignment.unitSupport) === supportKind(category.unitSupport),
+  const activeAssignment = withoutUnit.find((assignment) =>
+    isSameUnitSupportKind(assignment.unitSupport, category.unitSupport),
   );
 
   // A category holds only as many units as its cards give places (§10.4.2);
@@ -79,8 +79,7 @@ export function toggleUnitOnActiveCategory(args: {
   const assignments = [
     ...withoutUnit.filter(
       (assignment) =>
-        supportKind(assignment.unitSupport) !==
-        supportKind(category.unitSupport),
+        !isSameUnitSupportKind(assignment.unitSupport, category.unitSupport),
     ),
     nextActive,
   ];

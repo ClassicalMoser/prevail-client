@@ -2,6 +2,7 @@ import type {
   GameModeName,
   PlayerChoiceEvent,
   PlayerSide,
+  UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 import { useAuth } from '@application/authContext';
 import { useCore } from '@application/coreContext';
@@ -26,7 +27,7 @@ import type {
 import { createSeatPlayActions } from '../seatPlayActions';
 import { bindSeatSelection } from './seatSelectionSync';
 import { activateHandCard } from './activateHandCard';
-import { supportKind, legalOptionsForSeat } from '@selection';
+import { legalOptionsForSeat } from '@selection';
 import { watchSeatStream } from './watchSeatStream';
 import type { SeatSelection } from '@selection';
 import { submitPlayerChoice } from './submitPlayerChoice';
@@ -247,24 +248,10 @@ function useSeatPlaySession(
     }
   };
 
-  // A rail category button names its kind by id; the options hold the support.
-  const onSelectSupportCategory = (id: string): void => {
-    const options = legalOptions();
-
-    // Category buttons exist only under an assignment choice, so a click under
-    // any other is stale.
-    if (options?.choiceType !== 'assignUnitSupport') {
-      return;
-    }
-    const category = options.assignUnitSupport.categories.find(
-      (entry) => supportKind(entry.unitSupport) === id,
-    );
-    // The category must be one the rules listed.
-    if (category !== undefined) {
-      actions.onSelectAssignUnitSupportCard({
-        unitSupport: category.unitSupport,
-      });
-    }
+  // A rail category button sends back the support kind it shows; the action
+  // keeps it only if the rules listed it.
+  const onSelectSupportCategory = (unitSupport: UnitSupport): void => {
+    actions.onSelectAssignUnitSupportCard({ unitSupport });
   };
 
   // A hand click means a different thing under each choice, so it is routed by
