@@ -1,17 +1,17 @@
-import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
+import {
+  tempCommandCards,
+  tempUnits,
+} from '@classicalmoser/prevail-rules/sampleValues';
 import {
   createEmptyGameState,
   createUnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
+  CommandCard,
   CommandSize,
   CommandType,
-  Event,
   GameState,
-  IssueCommandEvent,
-  OrderSelection,
-  PlayerSide,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
@@ -35,50 +35,43 @@ function command(
   return value;
 }
 
-function issue(
-  player: PlayerSide,
-  commandValue: Command,
-  selection: OrderSelection,
-): IssueCommandEvent {
-  const event: IssueCommandEvent = {
-    eventType: 'playerChoice',
-    choiceType: 'issueCommand',
-    player,
-    order: { command: commandValue, selection },
-  };
-  return event;
+/** A card in play that carries `value`. */
+function cardWith(value: Command): CommandCard {
+  const [base] = tempCommandCards;
+  return { ...base, command: value };
 }
 
-/** An order given to these units. */
-function unitsOf(...units: UnitInstance[]): OrderSelection {
-  return { selectionType: 'units', units };
-}
-
-/** A round that logged these events. */
-function withEvents(events: Event[]): GameState {
+/** A round in which `units` were commanded, under these cards in play. */
+function commanded(
+  units: UnitInstance[],
+  white: CommandCard | null,
+  black: CommandCard | null,
+): GameState {
   const state = createEmptyGameState('mini');
   const next: GameState = {
     ...state,
-    currentRoundState: {
-      ...state.currentRoundState,
-      events,
+    currentRoundState: { ...state.currentRoundState, commandedUnits: units },
+    cardState: {
+      ...state.cardState,
+      white: { ...state.cardState.white, inPlay: white },
+      black: { ...state.cardState.black, inPlay: black },
     },
   };
   return next;
 }
 
-/** Issued commands name the units. The map is what the board mark reads. */
+/** Commanded units carry their side's command. The map is what the board mark reads. */
 describe('commandedUnitsFromState function', () => {
-  it('maps each side to its first command and ignores a later order for the same unit', () => {
+  it('names each commanded unit with its own side’s command in play', () => {
     expect.hasAssertions();
 
     const white = createUnitInstance('white', tempUnits[0], 1);
     const black = createUnitInstance('black', tempUnits[1], 1);
-    const state = withEvents([
-      issue('white', command('movement', 'units', 2), unitsOf(white)),
-      issue('black', command('rangedAttack', 'units', 1), unitsOf(black)),
-      issue('white', command('movement', 'units', 1), unitsOf(white)),
-    ]);
+    const state = commanded(
+      [white, black],
+      cardWith(command('movement', 'units', 2)),
+      cardWith(command('rangedAttack', 'units', 1)),
+    );
     const marks = commandedUnitsFromState(state);
 
     expect([...marks.entries()]).toStrictEqual([
@@ -87,18 +80,17 @@ describe('commandedUnitsFromState function', () => {
     ]);
   }, 1000);
 
-  it('marks every unit a line order lists', () => {
+  it('marks every unit a line order commanded', () => {
     expect.hasAssertions();
 
     const first = createUnitInstance('white', tempUnits[0], 1);
     const middle = createUnitInstance('white', tempUnits[0], 2);
     const last = createUnitInstance('white', tempUnits[0], 3);
-    const state = withEvents([
-      issue('white', command('movement', 'lines', 1), {
-        selectionType: 'line',
-        units: [last, middle, first],
-      }),
-    ]);
+    const state = commanded(
+      [last, middle, first],
+      cardWith(command('movement', 'lines', 1)),
+      null,
+    );
     const marks = commandedUnitsFromState(state);
 
     expect([...marks.keys()]).toStrictEqual([
@@ -108,26 +100,11 @@ describe('commandedUnitsFromState function', () => {
     ]);
   }, 1000);
 
-  it('marks nobody for a player who stops issuing', () => {
-    expect.hasAssertions();
-
-    const stop: IssueCommandEvent = {
-      eventType: 'playerChoice',
-      choiceType: 'issueCommand',
-      player: 'white',
-      order: null,
-    };
-    const marks = commandedUnitsFromState(withEvents([stop]));
-
-    expect([...marks.entries()]).toStrictEqual([]);
-  }, 1000);
-
-  it('is empty when the round has issued nothing', () => {
+  it('is empty when the round has commanded no one', () => {
     expect.hasAssertions();
 
     const marks = commandedUnitsFromState(createEmptyGameState('mini'));
-    const entries = [...marks.entries()];
 
-    expect(entries).toStrictEqual([]);
+    expect([...marks.entries()]).toStrictEqual([]);
   }, 1000);
 });

@@ -1,4 +1,7 @@
-import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
+import {
+  tempCommandCards,
+  tempUnits,
+} from '@classicalmoser/prevail-rules/sampleValues';
 import { boardCoordinateLabel, unitInstanceLabel } from '@gameState';
 import {
   addUnitToBoard,
@@ -6,13 +9,15 @@ import {
   createUnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
+  AuthoritativeGameState,
   Board,
   Command,
+  CommandCard,
   CommandSize,
   CommandType,
   Coordinate,
   GameState,
-  IssueCommandEvent,
+  PlayerSide,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import { emptySelection } from '@selection';
@@ -48,18 +53,31 @@ function command(
   return value;
 }
 
-/** The game with this board and these issue-command choices made this round. */
+/**
+ * The game with this board and these units commanded this round, each side
+ * under a card in play carrying the command given.
+ */
 function withBoard(
-  state: GameState,
+  state: AuthoritativeGameState,
   board: Board,
-  events: IssueCommandEvent[] = [],
+  orders: { unit: UnitInstance; command: Command }[] = [],
 ): GameState {
+  const [base] = tempCommandCards;
+  const inPlay = (side: PlayerSide): CommandCard | null => {
+    const order = orders.find(({ unit }) => unit.playerSide === side);
+    return order === undefined ? null : { ...base, command: order.command };
+  };
   const next: GameState = {
     ...state,
     boardState: board,
     currentRoundState: {
       ...state.currentRoundState,
-      events,
+      commandedUnits: orders.map(({ unit }) => unit),
+    },
+    cardState: {
+      ...state.cardState,
+      white: { ...state.cardState.white, inPlay: inPlay('white') },
+      black: { ...state.cardState.black, inPlay: inPlay('black') },
     },
   };
   return next;
@@ -244,15 +262,7 @@ describe('paintBoardCells function', () => {
       'north',
     );
     const next = withBoard(state, board, [
-      {
-        eventType: 'playerChoice',
-        choiceType: 'issueCommand',
-        player: 'white',
-        order: {
-          command: command('movement', 'units', 2),
-          selection: { selectionType: 'units', units: [white] },
-        },
-      },
+      { unit: white, command: command('movement', 'units', 2) },
     ]);
     const cells = paintBoardCells({ state: next });
     const whiteCell = cells[whiteAt];
@@ -285,15 +295,7 @@ describe('paintBoardCells function', () => {
       'south',
     );
     const next = withBoard(state, board, [
-      {
-        eventType: 'playerChoice',
-        choiceType: 'issueCommand',
-        player: 'black',
-        order: {
-          command: command('rangedAttack', 'units', 1),
-          selection: { selectionType: 'units', units: [black] },
-        },
-      },
+      { unit: black, command: command('rangedAttack', 'units', 1) },
     ]);
     const cell = paintBoardCells({ state: next })[at];
 
