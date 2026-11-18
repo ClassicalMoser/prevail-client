@@ -83,7 +83,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
   return (
     <fieldset
       class={cx(
-        'pointer-events-none absolute inset-0 z-130 m-0 grid min-w-0 grid-cols-3 grid-rows-3 place-items-center border-0 p-0',
+        'pointer-events-none absolute inset-0 m-0 grid min-w-0 grid-cols-3 grid-rows-3 place-items-center border-0 p-0',
         props.class,
       )}
     >

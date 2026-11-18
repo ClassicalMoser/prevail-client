@@ -122,7 +122,7 @@ export const UnitComponent = (props: {
   // TODO(wrong): pending is shown by a fade and a yellow glow alone, and the screen-reader label does not say it is pending. What would settle it: application words "staged" into `label`, and the sighted cue is not opacity.
   return (
     <div
-      class={`pointer-events-none absolute top-1/4 left-0 z-100 h-auto w-full max-h-full ${props.engaged === true ? engagedTransform[props.facing] : facingTransform[props.facing]}${props.pending === true ? ' opacity-70 drop-shadow-[0_0_0.2rem_color-mix(in_oklab,var(--color-selected)_85%,transparent)]' : ''}${props.template.ink === 'white' ? ' drop-shadow-[0_0_0.08rem_color-mix(in_oklab,var(--color-shade)_90%,transparent)]' : ''}`}
+      class={`pointer-events-none absolute top-1/4 left-0 h-auto w-full max-h-full ${props.engaged === true ? engagedTransform[props.facing] : facingTransform[props.facing]}${props.pending === true ? ' opacity-70 drop-shadow-[0_0_0.2rem_color-mix(in_oklab,var(--color-selected)_85%,transparent)]' : ''}${props.template.ink === 'white' ? ' drop-shadow-[0_0_0.08rem_color-mix(in_oklab,var(--color-shade)_90%,transparent)]' : ''}`}
       onMouseEnter={(event) => {
         props.onHoverStart?.(event.currentTarget);
       }}
