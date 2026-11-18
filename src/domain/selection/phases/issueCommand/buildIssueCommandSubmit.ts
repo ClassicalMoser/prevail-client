@@ -6,26 +6,30 @@ import type {
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { canConfirmIssueCommand } from './canConfirmIssueCommand';
 
 /**
  * The issue-command event for the draft: the command and the units (or the
- * whole line) it is given to. `undefined` when the draft is not ready to
- * send. Called by `issueCommandActions.onConfirmIssueCommand`; the Confirm
- * button is enabled by `canConfirmIssueCommand`.
+ * whole line) it is given to. `undefined` while the draft names no command,
+ * no unit, or only one end of a line. Whether the order is legal is the
+ * rules' to say (`rulesAccept`). Called by
+ * `issueCommandActions.onConfirmIssueCommand` and `choiceGatesMemo`.
  */
 export function buildIssueCommandSubmit(
   options: LegalPlayerChoiceOptions,
   selection: SeatSelection,
 ): PlayerChoiceEvent | undefined {
-  // Nothing is sent for a draft that does not name a command and a legal count
-  // of picks (§4.3.2).
+  // Nothing is built for a draft that names no command or no unit yet.
   if (
     options.choiceType !== 'issueCommand' ||
     selection.kind !== 'issueCommand' ||
     selection.command === undefined ||
-    !canConfirmIssueCommand(selection)
+    selection.selected.length === 0
   ) {
+    return undefined;
+  }
+
+  // A line is named by both its ends (§4.3.5), so it waits for the second.
+  if (selection.command.size === 'lines' && selection.lineStart === undefined) {
     return undefined;
   }
 

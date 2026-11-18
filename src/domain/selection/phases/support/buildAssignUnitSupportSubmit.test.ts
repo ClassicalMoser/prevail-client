@@ -1,32 +1,28 @@
 import { assignUnitSupportScenario } from '../../testing/seatScenarios';
 import { supportFilledScenario } from '../../testing/supportDrafts';
 import { buildAssignUnitSupportSubmit } from './buildAssignUnitSupportSubmit';
-import { canConfirmAssignUnitSupport } from './canConfirmAssignUnitSupport';
+import { rulesAccept } from '../../core/rulesAccept';
 import { handleSupportCellClick } from './handleSupportCellClick';
 import { initialSupportSelection } from './initialSelection';
 
-describe('canConfirmAssignUnitSupport function', () => {
-  it('is false while a place is empty and a unit could still fill it', () => {
+describe('rulesAccept function on a support assignment', () => {
+  it('refuses while a place is empty and a unit could still fill it', () => {
     expect.hasAssertions();
-    const { options } = assignUnitSupportScenario();
+    const { state, options } = assignUnitSupportScenario();
+    const event = buildAssignUnitSupportSubmit(
+      options,
+      initialSupportSelection(options),
+    );
 
-    expect(
-      canConfirmAssignUnitSupport(initialSupportSelection(options), options),
-    ).toBe(false);
+    expect(rulesAccept(event, state)).toBe(false);
   }, 1000);
 
-  it('is true once every place is filled, though a unit goes without', () => {
+  it('accepts once every place is filled, though a unit goes without', () => {
     expect.hasAssertions();
-    const { options, selection } = supportFilledScenario();
+    const { state, options, selection } = supportFilledScenario();
+    const event = buildAssignUnitSupportSubmit(options, selection);
 
-    expect(canConfirmAssignUnitSupport(selection, options)).toBe(true);
-  }, 1000);
-
-  it('is false when no support is owed to the seat', () => {
-    expect.hasAssertions();
-    const { selection } = supportFilledScenario();
-
-    expect(canConfirmAssignUnitSupport(selection, undefined)).toBe(false);
+    expect(rulesAccept(event, state)).toBe(true);
   }, 1000);
 });
 
@@ -52,7 +48,7 @@ describe('buildAssignUnitSupportSubmit function', () => {
     });
   }, 1000);
 
-  it('sends nothing while the assignment is not complete', () => {
+  it('builds a half-filled assignment, which the rules then refuse', () => {
     expect.hasAssertions();
     const { state, options } = assignUnitSupportScenario();
     // One of two places filled: a unit could still fill the other.
@@ -62,9 +58,8 @@ describe('buildAssignUnitSupportSubmit function', () => {
       selection: initialSupportSelection(options),
       state,
     });
+    const event = buildAssignUnitSupportSubmit(options, half.selection);
 
-    expect(
-      buildAssignUnitSupportSubmit(options, half.selection),
-    ).toBeUndefined();
+    expect(rulesAccept(event, state)).toBe(false);
   }, 1000);
 });

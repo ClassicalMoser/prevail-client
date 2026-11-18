@@ -4,23 +4,21 @@ import type {
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { canConfirmAssignUnitSupport } from './canConfirmAssignUnitSupport';
 
 /**
  * The unit support event for the draft: each placed unit with the support it
- * fills (§10.4.4). `undefined` when the assignment is not complete. Called by
- * `supportActions.onConfirmAssignUnitSupport`; the Confirm button is enabled
- * by `canConfirmAssignUnitSupport`.
+ * fills (§10.4.4). Whether the assignment may stop here (§10.4.5) is the
+ * rules' to say (`rulesAccept`). Called by
+ * `supportActions.onConfirmAssignUnitSupport` and `choiceGatesMemo`.
  */
 export function buildAssignUnitSupportSubmit(
   options: LegalPlayerChoiceOptions,
   selection: SeatSelection,
 ): PlayerChoiceEvent | undefined {
-  // Nothing is sent until the assignment is maximal (§10.4.5).
+  // Only a support draft under a support choice builds an assignment.
   if (
     options.choiceType !== 'assignUnitSupport' ||
-    selection.kind !== 'assignUnitSupport' ||
-    !canConfirmAssignUnitSupport(selection, options)
+    selection.kind !== 'assignUnitSupport'
   ) {
     return undefined;
   }

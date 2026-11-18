@@ -19,7 +19,6 @@ import {
   emptyHighlightDraft,
   applySupportHighlights,
   buildAssignUnitSupportSubmit,
-  canConfirmAssignUnitSupport,
   handleSupportCellClick,
   initialSupportSelection,
   selectAssignUnitSupportCard,
@@ -69,7 +68,7 @@ function draft(
   return { activeSupport, assignments, kind: 'assignUnitSupport' };
 }
 
-describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCellClick, canConfirmAssignUnitSupport, applySupportHighlights and presentPlayChoice functions', () => {
+describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCellClick, buildAssignUnitSupportSubmit, applySupportHighlights and presentPlayChoice functions', () => {
   const skirmisher = whiteUnit(velites, 1);
   const heavy = whiteUnit(legion, 1);
 
@@ -201,23 +200,16 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
     });
   }, 1000);
 
-  it('confirms only when no unused slot can still cover someone', () => {
+  it('names one entry per unit in the assignment it builds', () => {
     expect.hasAssertions();
     const options = supportOptions([
       { eligibleUnits: [skirmisher, heavy], unitSupport: genericSupport(2) },
       { eligibleUnits: [skirmisher], unitSupport: velitesSupport(1) },
     ]);
 
-    const partial = draft(genericSupport(2), [
-      { unitSupport: genericSupport(2), units: [heavy] },
-    ]);
-    expect(canConfirmAssignUnitSupport(partial, options)).toBe(false);
-
     const maximal = draft(genericSupport(2), [
       { unitSupport: genericSupport(2), units: [skirmisher, heavy] },
     ]);
-    expect(canConfirmAssignUnitSupport(maximal, options)).toBe(true);
-
     expect(buildAssignUnitSupportSubmit(options, maximal)).toStrictEqual({
       // The draft groups units by support; the event names one entry per unit.
       assignments: [

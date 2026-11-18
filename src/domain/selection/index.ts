@@ -22,17 +22,14 @@ import { undoStagedSelection } from './dispatch/undoStagedSelection';
 import { handCardsFromState } from './handCardsFromState';
 import { buildDoneIssuingSubmit } from './phases/issueCommand/buildDoneIssuingSubmit';
 import { buildIssueCommandSubmit } from './phases/issueCommand/buildIssueCommandSubmit';
-import { canConfirmIssueCommand } from './phases/issueCommand/canConfirmIssueCommand';
 import { issueCommandLabels } from './phases/issueCommand/issueCommandLabels';
 import { selectIssueCommand } from './phases/issueCommand/selectIssueCommand';
 import { buildPerformRangedAttackSubmit } from './phases/ranged/buildPerformRangedAttackSubmit';
-import { canConfirmPerformRangedAttack } from './phases/ranged/canConfirmPerformRangedAttack';
 import { commanderWithMovingUnit } from './phases/move/commanderWithMovingUnit';
 import { toggleBringCommander } from './phases/move/toggleBringCommander';
 import { toggleRoutDiscardCard } from './phases/rout/toggleRoutDiscardCard';
 import { selectSetupUnit } from './phases/setup/selectSetupUnit';
 import { buildAssignUnitSupportSubmit } from './phases/support/buildAssignUnitSupportSubmit';
-import { canConfirmAssignUnitSupport } from './phases/support/canConfirmAssignUnitSupport';
 import { selectAssignUnitSupportCard } from './phases/support/selectAssignUnitSupportCard';
 import { commitRefuseEvent } from './phases/commit/commitRefuseEvent';
 import { isListChoiceType } from './phases/resolve/isListChoiceType';
@@ -59,22 +56,20 @@ export {
   handCardsFromState,
   buildDoneIssuingSubmit,
   buildIssueCommandSubmit,
-  canConfirmIssueCommand,
   issueCommandLabels,
   selectIssueCommand,
   buildPerformRangedAttackSubmit,
   commanderWithMovingUnit,
   toggleBringCommander,
-  canConfirmPerformRangedAttack,
   toggleRoutDiscardCard,
   selectSetupUnit,
   buildAssignUnitSupportSubmit,
-  canConfirmAssignUnitSupport,
   selectAssignUnitSupportCard,
   commitRefuseEvent,
   isListChoiceType,
 };
 export { emptyHighlightDraft } from './core/highlightDraft';
+export { rulesAccept } from './core/rulesAccept';
 export { legalDestinationsForUnit } from './phases/move/legalDestinationsForUnit';
 export { applySupportHighlights } from './phases/support/applySupportHighlights';
 export { handleSupportCellClick } from './phases/support/handleSupportCellClick';

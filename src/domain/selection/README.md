@@ -17,6 +17,6 @@ This layer imports `@utils`, `@gameState`, and `@stateViews`. Legality, validati
 
 ## Conventions
 
-- A phase folder names its files by what they do: `initialSelection`, `handle*Click`, `apply*Highlights`, `undo*`, `build*Submit`, `canConfirm*`. A choice with no staging, such as a commit, has only the highlights and the list items.
+- A phase folder names its files by what they do: `initialSelection`, `handle*Click`, `apply*Highlights`, `undo*`, `build*Submit`. Whether a built choice may be sent is the rules' to say (`rulesAccept`). A choice with no staging, such as a commit, has only the highlights and the list items.
 - A click handler returns a `CellClickResult`: the next selection, and a submit event only when that click completes the choice. A choice that needs a confirm button builds its event in a `build*Submit`.
 - `legalOptionsForSeat` answers `undefined` when no choice is owed to this seat, and drops the engine's `null`. A throw from a rules `get*` inside a click handler is a fault and reaches the page.
