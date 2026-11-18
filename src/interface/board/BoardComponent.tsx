@@ -11,12 +11,10 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { AnchoredPublishedCardPreview } from '@interface/components';
 import singleTile from '../../assets/singleTile.png';
 import { BoardCell } from './BoardCell';
 import { BoardMoveToken } from './BoardMoveToken';
 import { boardGridClass } from './boardCellClass';
-import { useUnitHover } from './useUnitHover';
 
 /**
  * Draws the grid. Chips, names, and highlights arrive already built.
@@ -24,7 +22,8 @@ import { useUnitHover } from './useUnitHover';
  * It does not read a `BoardSpace` or decide which cells are legal.
  */
 // The player sees the battlefield as a grid of squares, turned so their own
-// edge is at the bottom, and may rest on a token to read its card. Mounted by
+// edge is at the bottom, and may hold Alt over a token to read its card
+// (`CardInspectLayer`). Mounted by
 // `PlayPage`, `BotVsBotPage` and the home tutorial; it reads accessors only.
 // The grid is the WAI-ARIA grid pattern: one tab stop, arrow keys move between
 // cells as the player sees them (the far seat's board is turned, so the keys
@@ -59,8 +58,6 @@ function BoardComponent(props: {
   /** The hover or focus left, so the preview ends. */
   onMovePreviewEnd?: () => void;
 }): JSX.Element {
-  const hover = useUnitHover();
-
   // Rows and column count are derived once per board, so each cell is placed
   // from the same sorted layout.
   const layout = createMemo(() => {
@@ -237,8 +234,6 @@ function BoardComponent(props: {
                           onFacingClick={props.onFacingClick}
                           onMovePreview={props.onMovePreview}
                           onMovePreviewEnd={props.onMovePreviewEnd}
-                          showUnitHover={hover.showUnitHover}
-                          clearUnitHover={hover.clearUnitHover}
                         />
                       )}
                     </For>
@@ -257,18 +252,6 @@ function BoardComponent(props: {
               </Show>
             </div>
           </div>
-          {/* The unit card floats beside the cell, outside the frame. */}
-          <Show when={hover.hoverCard()}>
-            {(card) => (
-              <AnchoredPublishedCardPreview
-                kind="unit"
-                id={card().id}
-                version={card().version}
-                name={card().name}
-                anchor={hover.hoverAnchor}
-              />
-            )}
-          </Show>
         </>
       )}
     </Show>

@@ -6,7 +6,7 @@ import { createEffect, createMemo, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { turnFacing } from '@application';
 import { inspectGroup } from '@interface/lib';
-import type { BoardCellView, BoardUnitView, FacingTurn } from '@application';
+import type { BoardCellView, FacingTurn } from '@application';
 import { BoardCellBody } from './BoardCellBody';
 import { boardCellClass } from './boardCellClass';
 
@@ -41,10 +41,6 @@ function BoardCell(props: {
   onMovePreview?: (coordinate: Coordinate) => void;
   /** The pointer or focus left, so the preview ends. */
   onMovePreviewEnd?: () => void;
-  /** Open the unit's card after the hover delay. */
-  showUnitHover: (unit: BoardUnitView, el: HTMLElement) => void;
-  /** Close or cancel the unit's card. */
-  clearUnitHover: () => void;
 }): JSX.Element {
   // Read through the accessor, so only this cell repaints when its view
   // changes.
@@ -136,19 +132,14 @@ function BoardCell(props: {
   };
   // The token is rotated and must not be the click target.
   // A transformed child of the cell button drops the click.
-  // Pointer or focus enters: the unit's card is scheduled and the move is
-  // previewed.
-  const enterCell = (el: HTMLElement): void => {
-    const unit = cellView()?.units[0];
-    if (unit !== undefined) {
-      props.showUnitHover(unit, el);
-    }
+  // Pointer or focus enters: the move is previewed. A unit's card opens only
+  // on command (hold Alt), never on hover or focus alone, so nothing covers
+  // the board while the player looks across it.
+  const enterCell = (): void => {
     props.onMovePreview?.(props.coordinate);
   };
-  // Pointer or focus leaves: any card and preview are dropped, so none
-  // outlives it.
+  // Pointer or focus leaves: the preview is dropped, so none outlives it.
   const leaveCell = (): void => {
-    props.clearUnitHover();
     props.onMovePreviewEnd?.();
   };
 
@@ -169,15 +160,11 @@ function BoardCell(props: {
             class={cellClass()}
             aria-label={cellName()}
             onClick={() => props.onCellClick?.(props.coordinate)}
-            onMouseEnter={(event) => {
-              enterCell(event.currentTarget);
-            }}
+            onMouseEnter={enterCell}
             onMouseLeave={leaveCell}
             // Focus previews a move as hover does, so the keyboard sees what the
-            // pointer sees, the unit's card included.
-            onFocus={(event) => {
-              enterCell(event.currentTarget);
-            }}
+            // pointer sees.
+            onFocus={enterCell}
             onBlur={leaveCell}
           >
             <BoardCellBody
@@ -203,13 +190,9 @@ function BoardCell(props: {
         class={cellClass()}
         aria-label={cellName()}
         onKeyDown={turnPicker}
-        onMouseEnter={(event) => {
-          enterCell(event.currentTarget);
-        }}
+        onMouseEnter={enterCell}
         onMouseLeave={leaveCell}
-        onFocus={(event) => {
-          enterCell(event.currentTarget);
-        }}
+        onFocus={enterCell}
         onBlur={leaveCell}
       >
         <BoardCellBody

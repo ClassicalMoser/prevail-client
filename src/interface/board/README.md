@@ -4,11 +4,9 @@ The grid draws chips it is given. Application paints them, one `BoardCellView` a
 
 | File             | Job                                                                                    |
 | ---------------- | -------------------------------------------------------------------------------------- |
-| `BoardComponent` | Frame, grid, hover card                                                                |
+| `BoardComponent` | Frame and grid                                                                         |
 | `BoardCell`      | One gridcell: a button, or a named div when facing arrows show or the board is watched |
 | `BoardCellBody`  | Tile, commanders, unit chips, facing pad                                               |
 | `boardCellClass` | Highlight wash and cell chrome                                                         |
-| `useUnitHover`   | Delayed unit-card preview                                                              |
 | `commanderIcon`  | Side icon for a commander marker                                                       |
 | `BoardMoveToken` | The unit sliding and turning along a move as it is replayed                            |
-| `types`          | The props the board shares with its cells                                              |
