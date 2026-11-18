@@ -18,8 +18,7 @@ export function commanderWithMovingUnit(
   if (
     options === undefined ||
     state === undefined ||
-    options.choiceType !== 'moveUnit' ||
-    options.movingUnit === null
+    options.choiceType !== 'moveUnit'
   ) {
     // No unit is being moved (or no snapshot), so there is no commander to
     // bring.

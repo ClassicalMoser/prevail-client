@@ -30,9 +30,9 @@ export function handleMoveUnitFacingClick(args: {
     isSamePlacement(placement, { coordinate, facing }),
   );
 
-  // The arrow must name an ending the rules listed, and there must be a unit
-  // moving; otherwise the click does nothing.
-  if (move === undefined || options.movingUnit === null) {
+  // The arrow must name an ending the rules listed; otherwise the click does
+  // nothing.
+  if (move === undefined) {
     return { selection };
   }
 

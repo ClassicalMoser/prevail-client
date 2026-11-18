@@ -13,9 +13,7 @@ export function applyMoveUnitHighlights(
   const { cells, facingPickerCells, facingPickerFacings } = draft;
   // The unit being moved shows as picked, so the player sees which piece the
   // arrows belong to.
-  if (options.movingUnit !== null) {
-    cells[options.movingUnit.placement.coordinate] = 'selected';
-  }
+  cells[options.movingUnit.placement.coordinate] = 'selected';
   // A move ends on a cell and a facing (§5.3), so the destinations are
   // placements.
   const destinations = options.moves.map((move) => move.placement);
