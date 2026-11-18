@@ -5,6 +5,10 @@ import {
   unitKey,
 } from '@gameState';
 import type { BoardUnitView } from '@gameState';
+import {
+  getBoardCoordinates,
+  getBoardSpace,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   UnitFacing,
@@ -157,11 +161,9 @@ function paintBoardCells(args: {
 
   const cells: Partial<Record<string, BoardCellView>> = {};
   // The player gets one cell per space, so the grid is always complete.
-  for (const [coordinate, space] of Object.entries(state.boardState.board)) {
-    // TODO(composition): `Object.entries` on a record typed with optional values forces this guard; a space is never absent from a board. Settle by typing the board's spaces as present.
-    if (space === undefined) {
-      continue;
-    }
+  // The rules list the board's spaces, so every one is present.
+  for (const coordinate of getBoardCoordinates(state.boardState)) {
+    const space = getBoardSpace(state.boardState, coordinate);
     // Published occupants, then the seat's staged setup placements, which
     // have been ordered nothing.
     const published = boardSpaceUnits(space).map((unit) =>
