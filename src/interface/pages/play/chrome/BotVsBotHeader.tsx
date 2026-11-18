@@ -37,6 +37,11 @@ export function BotVsBotHeader(props: {
   stepPending: Accessor<boolean>;
   /** Why the last step failed, if it did. */
   stepError: Accessor<string | undefined>;
+  /**
+   * A server fault, said in place as a seat's action bar says it; it is not a
+   * refusal.
+   */
+  streamFault: Accessor<string | undefined>;
   /** The watcher pressed Step. */
   onStep: () => void;
 }): JSX.Element {
@@ -67,12 +72,17 @@ export function BotVsBotHeader(props: {
       }
       below={
         // A second row appears only when there is something to say in it.
-        <Show when={outcomeDetail() || props.stepError()}>
+        <Show
+          when={outcomeDetail() || props.stepError() || props.streamFault()}
+        >
           <div class="groove-top flex min-h-11 shrink-0 items-center gap-x-3 px-2">
             <Show when={outcomeDetail()}>
               {(detail) => (
                 <span class="text-xs text-muted-foreground">{detail()}</span>
               )}
+            </Show>
+            <Show when={props.streamFault()}>
+              {(message) => <p class="text-destructive text-xs">{message()}</p>}
             </Show>
             <Show when={props.stepError()}>
               {(message) => <p class="text-destructive text-xs">{message()}</p>}

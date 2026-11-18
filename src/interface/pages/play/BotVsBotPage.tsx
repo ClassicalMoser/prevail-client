@@ -75,6 +75,7 @@ export function BotVsBotPage(): JSX.Element {
         canStep={table.canStep}
         stepPending={table.stepPending}
         stepError={table.stepError}
+        streamFault={table.streamFault}
         onStep={table.step}
       />
       {/* Until the first snapshot the table shows why, not an empty board. */}

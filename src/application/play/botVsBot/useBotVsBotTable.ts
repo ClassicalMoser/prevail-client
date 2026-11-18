@@ -36,6 +36,11 @@ interface UseBotVsBotTableResult {
   game: GameStateProjections;
   /** The watch socket's state, for the header. */
   connectionStatus: Accessor<TableConnectionStatus>;
+  /**
+   * A server fault: the stream sent something this client cannot read. Before
+   * a game it is the placeholder's words; once a game is on, the header's.
+   */
+  streamFault: Accessor<string | undefined>;
   /** Every cell as drawn, with commanded units marked. */
   boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
   /** White's hand, shown with no marks. */
@@ -257,6 +262,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     placeholder,
     game,
     connectionStatus: stream.status,
+    streamFault: stream.fault,
     boardCells,
     whiteHand,
     blackHand,
