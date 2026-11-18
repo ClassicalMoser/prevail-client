@@ -242,7 +242,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   const boardCells = createMemo(() => {
     const painted = projectBoardCells(board());
     const commands = commandedUnitsFromState(state());
-    const marked = markCommandedBoardCells(painted, board(), commands);
+    const marked = markCommandedBoardCells(painted, commands);
     const shown = hideAnimatedUnit(marked, stream.movePlayback());
     return shown;
   });

@@ -1,18 +1,15 @@
-import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
+import { isSameUnitInstance } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Coordinate,
+  PlayerSide,
+  UnitInstance,
+} from '@classicalmoser/prevail-rules/domain';
 import type { MovePlayback } from './movePlayback';
 
-/** The two fields that name a unit on a cell: a side holds one of each type. */
-interface NamedUnit {
-  /** The owner's side, as a string so the helper serves home and play cells alike. */
-  playerSide: string;
-  /** The unit type's id, which with the side names a unit on its cell. */
-  unitTypeId: string;
-}
-
 /** The cell without one commander of the side. */
-function removeOne<Cell extends { commanders: string[] }>(
+function removeOne<Cell extends { commanders: PlayerSide[] }>(
   cell: Cell,
-  side: string,
+  side: PlayerSide,
 ): Cell {
   const at = cell.commanders.indexOf(side);
 
@@ -31,17 +28,17 @@ function removeOne<Cell extends { commanders: string[] }>(
 /**
  * The cells with the travelling token lifted off its resting cell.
  * The state already holds the finished move, so while the token travels it
- * would show twice: once moving and once at its destination. A space holds at
- * most one unit of a side, so side and unit type name a unit; a commander is
- * named by its side. With no playback the cells come back as they are.
+ * would show twice: once moving and once at its destination. The travelling
+ * unit is the rules' own, so it is found by identity; a commander is named by
+ * its side. With no playback the cells come back as they are.
  *
  * @param cells - The painted cells, play or watch
  * @param playback - The move being replayed, if any
  * @returns The cells to draw
  */
 function hideAnimatedUnit<
-  Unit extends NamedUnit,
-  Cell extends { units: Unit[]; commanders: string[] },
+  Unit extends { unit: UnitInstance },
+  Cell extends { units: Unit[]; commanders: PlayerSide[] },
 >(
   cells: Readonly<Partial<Record<string, Cell>>>,
   playback: MovePlayback | undefined,
@@ -61,19 +58,15 @@ function hideAnimatedUnit<
     return cells;
   }
 
-  // A unit is told by side and type, since a space holds one unit of a side
-  // (§2.2.1); a commander is told by side alone and takes no room (§2.2.2).
+  // A unit is told by identity; a commander is told by side alone and takes
+  // no room (§2.2.2).
   const { token } = playback;
   const lifted =
     token.kind === 'unit'
       ? {
           ...cell,
           units: cell.units.filter(
-            (unit) =>
-              !(
-                unit.playerSide === token.unit.playerSide &&
-                unit.unitTypeId === token.unit.unitTypeId
-              ),
+            (chip) => !isSameUnitInstance(chip.unit, token.unit.unit),
           ),
         }
       : removeOne(cell, token.side);

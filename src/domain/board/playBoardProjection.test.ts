@@ -110,7 +110,7 @@ describe('projectPlayBoardCells function', () => {
     expect(chip).toMatchObject({
       pending: true,
       label,
-      playerSide: 'black',
+      unit: { playerSide: 'black' },
     });
     expect(view?.highlight).toBe('selected');
     expect(view?.facingPicker).toBe(false);

@@ -45,7 +45,7 @@ function BoardCellBody(props: {
                 <UnitComponent
                   facing={unit.facing}
                   template={unit.template}
-                  imageUrl={unit.imageUrl}
+                  imageUrl={unit.unit.unitType.imageUrl}
                   engaged={unit.engaged}
                   label={unit.label}
                   pending={unit.pending}

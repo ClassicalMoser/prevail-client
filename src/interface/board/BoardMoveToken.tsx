@@ -152,7 +152,7 @@ function TravellingToken(props: {
               <UnitComponent
                 facing="north"
                 template={token.unit.template}
-                imageUrl={token.unit.imageUrl}
+                imageUrl={token.unit.unit.unitType.imageUrl}
                 label={token.unit.label}
               />
             ) : (

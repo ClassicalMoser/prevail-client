@@ -109,7 +109,6 @@ describe('markCommandedBoardCells function', () => {
     ]);
     const cells = markCommandedBoardCells(
       projectBoardCells(next.boardState),
-      next.boardState,
       commandedUnitsFromState(next),
     );
     const whiteCell = cells[whiteAt];
@@ -154,7 +153,6 @@ describe('markCommandedBoardCells function', () => {
     ]);
     const cells = markCommandedBoardCells(
       projectBoardCells(next.boardState),
-      next.boardState,
       commandedUnitsFromState(next),
     );
     const cell = cells[at];

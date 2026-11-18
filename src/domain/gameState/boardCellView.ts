@@ -26,27 +26,19 @@ import type { UnitMarkTemplate } from './unitMarkTemplate';
  * `boardUnitView`, read by the board cell and the hover stat preview.
  */
 interface BoardUnitView {
-  /** The unit named by side and type, shared with the issued-commands list. */
-  label: string;
+  /** The unit itself, as the rules hold it: side, type, and which one it is. */
+  unit: UnitInstance;
   /** Which way the token points (§2.3.1). */
   facing: UnitFacing;
-  /** Frame and name plate. Artwork is a separate slot in the banner. */
+  /** The unit named by side and type, shared with the issued-commands list. */
+  label: string;
+  /** Frame and name plate. Artwork is the unit type's own image. */
   template: UnitMarkTemplate;
-  /** Banner illustration. The unit type's image URL, or null when it has none. */
-  imageUrl: string | null;
-  /** Whose unit it is, which decides the token's ink. */
-  playerSide: PlayerSide;
   /**
    * This unit was issued a command this round.
    * Omitted when it was not. The board draws a stroke; the cell name says the command.
    */
   commanded?: boolean;
-  /** Published unit card identity for hover stat preview. */
-  unitTypeId: string;
-  /** The version of the published card, so the preview shows the right stats. */
-  unitTypeVersion: string;
-  /** The unit type's own name, without the side. */
-  unitTypeName: string;
   /** Half of an engaged pair. The two tokens share one octagon. */
   engaged: boolean;
 }
@@ -78,26 +70,20 @@ function unitInstanceLabel(unit: UnitInstance): string {
   return label;
 }
 
-/** One token: label, facing, printed template, and the banner illustration. */
+/** One token: the unit, its facing, its label and its printed template. */
 function boardUnitView(
   unit: UnitInstance,
   facing: UnitFacing,
   engaged: boolean,
 ): BoardUnitView {
-  // The token's ink follows its side; the artwork is the unit type's own.
+  // The token's ink follows its side; the unit rides along whole, so the
+  // artwork and the hover card are read from its type.
   const template = unitMarkTemplate(unit.playerSide);
-  const imageUrl = unit.unitType.imageUrl;
-
-  // The card identity rides along so hovering a token can show its card.
   const view: BoardUnitView = {
-    label: unitInstanceLabel(unit),
+    unit,
     facing,
+    label: unitInstanceLabel(unit),
     template,
-    imageUrl,
-    playerSide: unit.playerSide,
-    unitTypeId: unit.unitType.id,
-    unitTypeVersion: unit.unitType.version,
-    unitTypeName: unit.unitType.name,
     engaged,
   };
 

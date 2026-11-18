@@ -38,7 +38,7 @@ describe('projectBoardCells function', () => {
       `${spoken}, White ${unit.unitType.name} facing north`,
     );
     expect(view?.template).toStrictEqual({ ink: 'white', nameLines: 'one' });
-    expect(view?.imageUrl).toBe(unit.unitType.imageUrl);
+    expect(view?.unit).toStrictEqual(unit);
     expect(view?.engaged).toBe(false);
   }, 1000);
 

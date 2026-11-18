@@ -92,7 +92,7 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
     });
     // Both sides' issued units stay marked after the choice rail has moved on.
     const commands = commandedUnitsFromState(args.gameState());
-    const marked = markCommandedBoardCells(painted, args.board(), commands);
+    const marked = markCommandedBoardCells(painted, commands);
     // A move being replayed travels as a token; its resting cell waits.
     const shown = hideAnimatedUnit(marked, args.movePlayback());
 

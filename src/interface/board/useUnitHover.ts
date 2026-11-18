@@ -42,15 +42,8 @@ function useUnitHover(): {
   };
 
   const showUnitHover = (unit: BoardUnitViewProps, el: HTMLElement): void => {
-    const id = unit.unitTypeId;
-    const version = unit.unitTypeVersion;
-    const name = unit.unitTypeName;
-
-    // TODO(composition): `unitTypeId`, `unitTypeVersion` and `unitTypeName` are required `string`s on `BoardUnitView`, so this check can never be true; a belt-and-braces guard that hides a fault if the type is ever loosened.
-    if (id === undefined || version === undefined || name === undefined) {
-      clearUnitHover();
-      return;
-    }
+    // The card to show is the unit's own type, as the rules hold it.
+    const { id, version, name } = unit.unit.unitType;
     // A new hover replaces the old, so two cards never overlap.
     clearUnitHover();
     const rect = el.getBoundingClientRect();

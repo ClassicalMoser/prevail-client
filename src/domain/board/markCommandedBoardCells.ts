@@ -1,15 +1,8 @@
 import { boardCellAccessibleName, unitKey } from '@gameState';
 import type { BoardUnitView } from '@gameState';
-import {
-  hasEngagedUnits,
-  hasSingleUnit,
-} from '@classicalmoser/prevail-rules/domain';
 import type {
-  Board,
   PlayerSide,
   UnitFacing,
-  UnitInstance,
-  UnitPresence,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellHighlight } from '@selection';
 
@@ -18,7 +11,7 @@ import type { CellHighlight } from '@selection';
  * Home cells have no highlight. Play cells do. Both already have an accessible name.
  */
 interface CommandMarkCell {
-  /** The unit chips, in the order `occupantsOf` lists occupants. */
+  /** The unit chips, each carrying its unit. */
   units: readonly BoardUnitView[];
   /** The commanders on the cell, for the cell's name. */
   commanders: readonly PlayerSide[];
@@ -28,30 +21,6 @@ interface CommandMarkCell {
   highlight?: CellHighlight | 'preview' | 'none';
   /** Whether the facing picker is open, for the cell's name. */
   facingPicker?: boolean;
-}
-
-/**
- * Occupants in the same order `boardSpaceToCellView` pushes chips.
- * A single unit is one. An engaged pair is primary, then secondary.
- * An empty space is none. Staged setup chips are not in this list.
- */
-// TODO(composition): this order is a contract with `boardSpaceToCellView` in @gameState, kept by a comment: the chip at index i is taken to be occupant i. Settle by having the projection carry each chip's unit key, so this pass need not re-read the board.
-function occupantsOf(presence: UnitPresence): UnitInstance[] {
-  // One unit stands alone in its space (§2.2.1).
-  if (hasSingleUnit(presence)) {
-    const units = [presence.unit];
-    return units;
-  }
-
-  // An engagement holds the engaging unit and the defender (§6.1.3).
-  if (hasEngagedUnits(presence)) {
-    const units = [presence.primaryUnit, presence.secondaryUnit];
-    return units;
-  }
-
-  // An empty space has no one to have been commanded.
-  const none: UnitInstance[] = [];
-  return none;
 }
 
 /**
@@ -93,31 +62,19 @@ function markedName(
  */
 function markCommandedBoardCells<T extends CommandMarkCell>(
   cells: Readonly<Partial<Record<string, T>>>,
-  board: Board | undefined,
   commands: ReadonlyMap<string, string>,
 ): Readonly<Partial<Record<string, T>>> {
-  // No board, or nobody ordered yet: there is nothing to mark, so the cells
-  // come back as they are.
-  if (board === undefined || commands.size === 0) {
+  // Nobody ordered yet: there is nothing to mark, so the cells come back as
+  // they are.
+  if (commands.size === 0) {
     return cells;
   }
 
-  // The board is read for occupants, since a chip carries no unit identity here.
-  const spaces = new Map(Object.entries(board.board));
   const marked: Partial<Record<string, T>> = {};
   for (const [coordinate, cell] of Object.entries(cells)) {
     if (cell === undefined) {
       continue;
     }
-    const space = spaces.get(coordinate);
-
-    // A painted cell with no space behind it cannot have an ordered unit.
-    // TODO(composition): the painted cells come from this board, so this should not happen; a silent pass-through hides a mismatch. Settle by whether it should throw.
-    if (space === undefined) {
-      marked[coordinate] = cell;
-      continue;
-    }
-    const occupants = occupantsOf(space.unitPresence);
     let anyCommanded = false;
     const nameUnits: {
       label: string;
@@ -125,12 +82,10 @@ function markCommandedBoardCells<T extends CommandMarkCell>(
       commandLabel?: string;
     }[] = [];
 
-    // Each chip is matched to its occupant to learn if that unit was ordered.
-    // Staged setup chips have no occupant, so they are never marked.
-    const units = cell.units.map((chip, index) => {
-      const occupant = occupants[index];
-      const commandLabel =
-        occupant === undefined ? undefined : commands.get(unitKey(occupant));
+    // Each chip carries its unit, so the order is looked up by the unit
+    // itself. A staged setup unit has been issued nothing.
+    const units = cell.units.map((chip) => {
+      const commandLabel = commands.get(unitKey(chip.unit));
       nameUnits.push({
         label: chip.label,
         facing: chip.facing,
