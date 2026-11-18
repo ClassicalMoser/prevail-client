@@ -56,7 +56,8 @@ export function PlayActionBar(props: {
         rail = element;
       }}
       tabindex="-1"
-      class="bar shrink-0 text-sm"
+      // Above the table, so the lower part of each hand card tucks under it.
+      class="bar relative z-10 shrink-0 text-sm"
     >
       <div class="flex min-h-11 shrink-0 flex-nowrap items-center gap-x-3 overflow-x-auto groove-top px-2">
         <Show when={engagement()}>

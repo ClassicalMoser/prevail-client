@@ -55,7 +55,9 @@ export function PlayPage(): JSX.Element {
   const gameId = createMemo(() => params().gameId);
 
   return (
-    <main class="flex h-full min-h-0 flex-col overflow-hidden">
+    // `clip`, not `hidden`: the hand runs off the table under the bar, and
+    // a hidden overflow would still scroll to show a card that takes focus.
+    <main class="flex h-full min-h-0 flex-col overflow-clip">
       {/* An unreadable side is not coerced into a seat; the player is told. */}
       <Show
         when={side()}

@@ -9,27 +9,18 @@ import { inspectGroup } from '@interface/lib';
 import { createMemo, createUniqueId, For, onCleanup, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { focusIfLost } from '../focusIfLost';
-import {
-  handCard,
-  handHit,
-  handHitStatic,
-  handLift,
-  handLiftDown,
-  handLiftUp,
-  handRow,
-  handSection,
-} from './handDock';
+import { PlayHandDock, PlayHandDockCard } from './PlayHandDock';
+import { handHit, handHitStatic } from './handDock';
 
 /**
- * One side's hand — title-band peek; dock enlarge follows the small hit targets
- * (expanded art does not steal hover from neighbors).
+ * One side's hand, in a `PlayHandDock`: cards laid over one another off the
+ * table's edge, growing as the pointer or focus moves along them.
  * `side` names the belt. It is not "your" hand.
  */
-// The player sees a row of cards peeking along their belt; pointing at or
-// focusing one lifts and enlarges it, and when a choice is answered by a card,
+// The player sees a row of cards peeking along their belt; pointing along it
+// or focusing one lifts and enlarges the nearest, and when a choice is answered by a card,
 // clicking it plays it. Mounted by `PlayPage` (near) and `BotVsBotPage` (both).
 // TODO(wrong): `aria-pressed` marks a card as legal or selected, but a legal card is not a toggle that is on; `aria-pressed` is for on/off only (UI.md ARIA; listed under Known violations).
-// TODO(composition): the `handCard`/`handLift`/`handHit` trio is applied here twice (the skip card and each hand card) and again in `PlaySetupUnitStrip`.
 export function PlayHandStrip(props: {
   /** The belt this strip is on; not a claim that it is the viewer's hand. */
   side: Accessor<PlayerSide>;
@@ -62,25 +53,6 @@ export function PlayHandStrip(props: {
   const showRefuse = (): boolean => props.canRefuseCommit();
   const total = (): number => hand().length + (showRefuse() ? 1 : 0);
 
-  // The near belt opens up over the board; the far one opens down onto it.
-  const sectionClass = (): string => {
-    const open = props.open?.() ?? 'up';
-    if (open === 'down') {
-      // The caller gets the far belt's classes.
-      return `${handSection} ${handLiftDown}`;
-    }
-
-    // The caller gets the near belt's classes.
-    return `${handSection} ${handLiftUp}`;
-  };
-  // The row sizes its overlap from the card count, set as a CSS variable.
-  const handCount = (): string => {
-    const count = String(total());
-
-    // The caller gets the count as the variable's value.
-    return count;
-  };
-
   // The hand's container, where focus rests when the card the player was on
   // is played and no card is left to take it.
   let section: HTMLElement | undefined;
@@ -104,17 +76,16 @@ export function PlayHandStrip(props: {
         }}
         // Focusable by script only, as the place focus returns to.
         tabindex="-1"
-        class={sectionClass()}
-        style={{ '--hand-count': handCount() }}
+        class="relative z-3 w-full"
         data-hand={props.side()}
         aria-label={`${playerSideLabel(props.side())} hand`}
       >
-        <div class={handRow}>
+        <PlayHandDock count={total} open={props.open?.() ?? 'up'}>
           {/* Skip is a face-down card, so the choice reads as a card. */}
           <Show when={showRefuse()}>
-            <div class={handCard}>
+            <PlayHandDockCard index={0}>
               {/* The picture is hidden; the button's label names it. */}
-              <div class={handLift} aria-hidden="true" data-card-face>
+              <div aria-hidden="true" data-card-face>
                 <FaceDownCardThumb stamp="Skip" />
               </div>
               <button
@@ -124,10 +95,10 @@ export function PlayHandStrip(props: {
                 disabled={props.choicePending()}
                 onClick={() => props.onRefuseCommit()}
               />
-            </div>
+            </PlayHandDockCard>
           </Show>
           <For each={handIds()}>
-            {(id) => {
+            {(id, position) => {
               const card = createMemo((): PlayHandCardView | undefined => {
                 const cards = hand();
                 const found = cards.find((item) => item.card.id === id);
@@ -167,20 +138,20 @@ export function PlayHandStrip(props: {
               return (
                 <Show when={card()}>
                   {(view) => (
-                    <div
+                    <PlayHandDockCard
+                      // After the skip card, when there is one.
+                      index={position() + (showRefuse() ? 1 : 0)}
                       ref={(element) => {
                         cardElement = element;
                       }}
-                      class={handCard}
                       // The control lies beside the face, not around it, so
                       // the card is a group for the inspect layer.
-                      {...inspectGroup}
-                      data-hand-card={id}
-                      data-lit={selected() || legal() ? '' : undefined}
-                      data-chosen={selected() ? '' : undefined}
+                      marks={{ ...inspectGroup, 'data-hand-card': id }}
+                      lit={selected() || legal()}
+                      chosen={selected()}
                     >
                       {/* The thumb is picture only. */}
-                      <div class={handLift} aria-hidden="true" data-card-face>
+                      <div aria-hidden="true" data-card-face>
                         <PublishedCardThumb
                           kind="command"
                           id={view().card.id}
@@ -232,13 +203,13 @@ export function PlayHandStrip(props: {
                           }}
                         />
                       </Show>
-                    </div>
+                    </PlayHandDockCard>
                   )}
                 </Show>
               );
             }}
           </For>
-        </div>
+        </PlayHandDock>
       </section>
     </Show>
   );

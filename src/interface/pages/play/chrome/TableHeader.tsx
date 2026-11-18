@@ -50,7 +50,8 @@ export function TableHeader(props: {
   const roundPhase = (): string | undefined =>
     roundPhaseLabel(props.roundNumber(), props.phaseLabel());
   return (
-    <header class="bar flex shrink-0 flex-col text-sm">
+    // Above the table, so the far hand on a watch tucks under it.
+    <header class="bar relative z-10 flex shrink-0 flex-col text-sm">
       <div class="flex flex-nowrap items-center gap-x-3 overflow-hidden px-2 py-1.5">
         {/* Before the first snapshot there is no round or phase to show. */}
         <Show when={props.hasGameState()}>

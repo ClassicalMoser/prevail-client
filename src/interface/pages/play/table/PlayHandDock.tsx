@@ -1,0 +1,211 @@
+import { dockLayout } from '@interface/lib';
+import type { DockCard } from '@interface/lib';
+import {
+  createContext,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+  useContext,
+} from 'solid-js';
+import type { Accessor, JSX } from 'solid-js';
+
+/** How much of each card the next one covers at rest. */
+const overlap = 0.4;
+/** The narrowest a card at rest may be, in CSS pixels. */
+const narrowestFace = 28;
+/** The widest a card at rest may be, in board squares (`--u`). */
+const widestFace = 2.32;
+/** A grown card is at least this wide, in CSS pixels, so its name reads. */
+const readableFace = 176;
+/** Or this many board squares, where a square is large. */
+const readableSquares = 3.2;
+/** How far from the pointer cards still grow, in resting card widths. */
+const reachFaces = 2.2;
+
+/** Where one card of the dock goes: its place, its growth and its depth. */
+interface DockPlace {
+  /** The card's style: its position, scale and stacking. */
+  style: JSX.CSSProperties;
+  /** How near the pointer it is, from 0 to 1. */
+  reach: number;
+}
+
+// Handed to each `PlayHandDockCard` by its `PlayHandDock`.
+const DockContext = createContext<(index: number) => DockPlace>();
+
+/**
+ * A row of cards along one edge of the table, laid over one another and
+ * running off the edge, as cards held at a table do. As the pointer moves
+ * along the row, or focus moves through it, the cards nearest grow, rise and
+ * push their neighbours apart (`dockLayout`), so the one under it shows whole;
+ * nothing is cropped. `up` is the near edge: cards rise over the board and
+ * their lower part tucks under the bar below. `down` is the far edge on a
+ * watch: cards hang and grow down. Each card is a `PlayHandDockCard`.
+ */
+// Mounted by `PlayHandStrip` and `PlaySetupUnitStrip`. It owns the pointer's
+// place along the row; the cards are the caller's.
+function PlayHandDock(props: {
+  /** How many cards are in the row. */
+  count: Accessor<number>;
+  /** Which way the cards rise: `up` at the near edge, `down` at the far. */
+  open: 'up' | 'down';
+  /** The cards, each a `PlayHandDockCard`. */
+  children: JSX.Element;
+}): JSX.Element {
+  // The row's width and the table's square, kept as the table resizes.
+  const [width, setWidth] = createSignal(0);
+  const [square, setSquare] = createSignal(0);
+  // Where the pointer or focus is along the row; nothing when it is away.
+  const [focus, setFocus] = createSignal<number | undefined>();
+  let rowElement: HTMLDivElement | undefined;
+
+  onMount(() => {
+    const element = rowElement;
+    if (element === undefined) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry === undefined) {
+        return;
+      }
+      setWidth(entry.contentRect.width);
+      // The square is set on the table by `PlayTableFrame` as `--u`.
+      const u = Number.parseFloat(
+        getComputedStyle(element).getPropertyValue('--u'),
+      );
+      setSquare(Number.isFinite(u) ? u : 0);
+    });
+    observer.observe(element);
+    onCleanup(() => {
+      observer.disconnect();
+    });
+  });
+
+  // A card's width at rest: the row's width shared out, within its bounds.
+  const face = createMemo((): number => {
+    const count = Math.max(1, props.count());
+    const shared = (width() - 24) / (overlap + (1 - overlap) * count);
+    const widest = square() > 0 ? square() * widestFace : 144;
+    const size = Math.min(widest, Math.max(narrowestFace, shared));
+    return size;
+  });
+  // The band shows the top of each card, its name and figures.
+  const peek = (): number => Math.max(36, (face() * 7) / 12);
+  // A grown card is wide enough to read.
+  const magnify = (): number => {
+    const target = Math.max(readableFace, square() * readableSquares);
+    const scale = Math.min(3, Math.max(1.35, target / face()));
+    return scale;
+  };
+  const layout = createMemo((): DockCard[] => {
+    const cards = dockLayout({
+      count: props.count(),
+      face: face(),
+      overlap,
+      magnify: magnify(),
+      radius: face() * reachFaces,
+      width: width(),
+      focus: focus(),
+    });
+    return cards;
+  });
+  // A grown card rises until, under the pointer, all of it stands clear of
+  // the edge.
+  const place = (index: number): DockPlace => {
+    const card = layout()[index] ?? { left: 0, scale: 1, reach: 0 };
+    const height = (face() * 7) / 5;
+    const rise = card.reach * (height * magnify() - peek());
+    const lift = props.open === 'up' ? -rise : rise;
+    const depth = card.reach > 0 ? 100 + Math.round(card.reach * 100) : index;
+    const style: JSX.CSSProperties = {
+      transform: `translate(${card.left}px, ${lift}px) scale(${card.scale})`,
+      'transform-origin': props.open === 'up' ? 'top center' : 'bottom center',
+      'z-index': depth,
+    };
+    return { style, reach: card.reach };
+  };
+
+  // The resting centre of card `index`, where focus on it is taken to be.
+  const restingCentre = (index: number): number => {
+    const stride = face() * (1 - overlap);
+    const count = props.count();
+    const restWidth = face() + stride * (count - 1);
+    const centre = (width() - restWidth) / 2 + face() / 2 + index * stride;
+    return centre;
+  };
+
+  return (
+    <div
+      ref={(element) => {
+        rowElement = element;
+      }}
+      class="relative w-full"
+      style={{ height: `${peek()}px`, '--face': `${face()}px` }}
+      onPointerMove={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        setFocus(event.clientX - box.left);
+      }}
+      onPointerLeave={() => {
+        setFocus(undefined);
+      }}
+      onFocusIn={(event) => {
+        const card = event.target.closest<HTMLElement>('[data-dock-index]');
+        const index = Number(card?.dataset.dockIndex);
+        if (Number.isInteger(index)) {
+          setFocus(restingCentre(index));
+        }
+      }}
+      onFocusOut={(event) => {
+        const next = event.relatedTarget;
+        if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
+          setFocus(undefined);
+        }
+      }}
+    >
+      <DockContext.Provider value={place}>
+        {props.children}
+      </DockContext.Provider>
+    </div>
+  );
+}
+
+/**
+ * One card in a `PlayHandDock`, at its place in the row. Lit while it is a legal
+ * choice, in woad once chosen, white under the pointer.
+ */
+function PlayHandDockCard(props: {
+  /** The card's place in the row, from the left. */
+  index: number;
+  /** A legal choice now, or the one chosen. */
+  lit?: boolean;
+  /** The card chosen. */
+  chosen?: boolean;
+  /** The card's own data marks, such as `data-hand-card` and its group. */
+  marks?: Record<string, string>;
+  /** Extra classes from the caller, such as a dimmed card. */
+  class?: string;
+  /** Receives the card's element, for the caller's focus and flights. */
+  ref?: (element: HTMLDivElement) => void;
+  /** The face and the control laid over it. */
+  children: JSX.Element;
+}): JSX.Element {
+  const place = useContext(DockContext);
+  const style = (): JSX.CSSProperties => place?.(props.index).style ?? {};
+
+  return (
+    <div
+      ref={props.ref}
+      {...props.marks}
+      data-dock-index={props.index}
+      data-lit={props.lit === true ? '' : undefined}
+      data-chosen={props.chosen === true ? '' : undefined}
+      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-transform duration-100 ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
+      style={style()}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+export { PlayHandDock, PlayHandDockCard };

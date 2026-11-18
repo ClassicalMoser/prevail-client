@@ -61,7 +61,9 @@ export function BotVsBotPage(): JSX.Element {
   useCardFlights(table.cardFlights);
 
   return (
-    <main class="flex h-full min-h-0 flex-col overflow-hidden">
+    // `clip`, not `hidden`: the hand runs off the table under the bar, and
+    // a hidden overflow would still scroll to show a card that takes focus.
+    <main class="flex h-full min-h-0 flex-col overflow-clip">
       {/* One polite live region for the whole page, always mounted. */}
       <PlayLiveRegion text={table.announcement} />
       {/* The watch's name, for a screen reader's heading list. */}

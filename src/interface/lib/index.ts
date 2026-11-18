@@ -2,6 +2,8 @@
 // preview placement, and the marks the inspect layer finds a card by. No game,
 // no state, no application.
 import { cva, cx } from './cva';
+import { dockLayout } from './dockLayout';
+import type { DockCard, DockSpace } from './dockLayout';
 import {
   inspectAttributes,
   inspectGroup,
@@ -21,6 +23,9 @@ export {
   cva,
   cx,
   cardSvgUrl,
+  dockLayout,
+  type DockCard,
+  type DockSpace,
   inspectAttributes,
   inspectGroup,
   inspectTargetAt,
