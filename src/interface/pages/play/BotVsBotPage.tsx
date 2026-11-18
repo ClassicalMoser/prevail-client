@@ -18,6 +18,8 @@ import {
   TableLogDrawer,
   useTableLog,
 } from './chrome/TableLogDrawer';
+import { useTableDrawer } from './chrome/useTableDrawer';
+import { PlayReserveDrawer } from './table/PlayReserveDrawer';
 import { useCardFlights } from './table/useCardFlights';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
@@ -64,8 +66,14 @@ export function BotVsBotPage(): JSX.Element {
   const table = useBotVsBotTable(gameId);
   // Cards fly between piles and hands as events land, as at a seat.
   useCardFlights(table.cardFlights);
-  // The log beside the table, opened from the header or with `L`.
+  // The log beside the table, opened from the gauge or with `L`.
   const log = useTableLog();
+  // The reserve over the rail, opened from its edge or with `R`; it opens by
+  // itself while either side has units to place.
+  const reserve = useTableDrawer('r', () => {
+    const { white: whiteReserve, black: blackReserve } = table.game.reserve();
+    return whiteReserve.length > 0 || blackReserve.length > 0;
+  });
 
   return (
     // `clip`, not `hidden`: the hand runs off the table under the bar, and
@@ -78,6 +86,7 @@ export function BotVsBotPage(): JSX.Element {
         role="presentation"
         onKeyDown={(event) => {
           log.onKeyDown(event);
+          reserve.onKeyDown(event);
         }}
       >
         {/* One polite live region for the whole page, always mounted. */}
@@ -174,6 +183,20 @@ export function BotVsBotPage(): JSX.Element {
                       cells={table.boardCells}
                       movePlayback={table.movePlayback}
                       onMovePlaybackDone={table.onMovePlaybackDone}
+                    />
+                  }
+                  // Both reserves are only read: both seats are bots.
+                  reserve={
+                    <PlayReserveDrawer
+                      drawer={reserve}
+                      far={{
+                        side: white,
+                        groups: () => table.game.reserve().white,
+                      }}
+                      near={{
+                        side: black,
+                        groups: () => table.game.reserve().black,
+                      }}
                     />
                   }
                   // The board stays canonical, so initiative is read on that frame.

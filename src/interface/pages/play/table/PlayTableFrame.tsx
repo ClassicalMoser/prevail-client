@@ -36,6 +36,8 @@ export function PlayTableFrame(props: {
   initiative: JSX.Element;
   /** The board's rows and columns, which the table is sized around. */
   boardShape: Accessor<BoardGridLayout | undefined>;
+  /** The reserve drawer, laid over the rail when it is pulled out. */
+  reserve?: JSX.Element;
 }): JSX.Element {
   // The frame's own size, kept as the window or the page around it changes.
   const [space, setSpace] = createSignal({ width: 0, height: 0 });
@@ -89,6 +91,18 @@ export function PlayTableFrame(props: {
     return style;
   };
 
+  // The rail's width, which the reserve drawer covers.
+  const railStyle = (): JSX.CSSProperties => {
+    const u = square();
+    const style: JSX.CSSProperties =
+      u === undefined
+        ? { width: '25%' }
+        : { width: `${u * tableShares.rail}px` };
+
+    // The rail's share of the frame before the board is known.
+    return style;
+  };
+
   // The board's row is the board's own height: its rows of squares.
   const boardRowStyle = (): JSX.CSSProperties => {
     const u = square();
@@ -105,7 +119,7 @@ export function PlayTableFrame(props: {
       ref={(element) => {
         frameElement = element;
       }}
-      class="@container-size grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,3fr)] overflow-visible"
+      class="@container-size relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,3fr)] overflow-visible"
       style={frameStyle()}
     >
       {/* The rail is a landmark beside the board: piles and cards in play. */}
@@ -114,6 +128,13 @@ export function PlayTableFrame(props: {
         {props.inPlay}
         <div class="shrink-0">{props.nearPiles}</div>
       </aside>
+      {/* The reserve is pulled out over the rail, above the hands. */}
+      <div
+        class="pointer-events-none absolute inset-y-0 left-0 z-7"
+        style={railStyle()}
+      >
+        {props.reserve}
+      </div>
       {/* The board's row is exactly the board's height, and the two hand */}
       {/* bands share what is left, so each band's inner edge is the board's */}
       {/* edge: a hand sized and cut by its band follows the board. */}

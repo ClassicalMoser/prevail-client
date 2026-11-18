@@ -22,13 +22,14 @@ import {
   TableLogDrawer,
   useTableLog,
 } from './chrome/TableLogDrawer';
+import { useTableDrawer } from './chrome/useTableDrawer';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlayOpponentHand } from './table/PlayOpponentHand';
 import { parseSide } from './playPageHelpers';
 import { PlaySeatPiles } from './table/PlaySeatPiles';
 import { useCardFlights } from './table/useCardFlights';
-import { PlaySetupUnitStrip } from './table/PlaySetupUnitStrip';
+import { PlayReserveDrawer } from './table/PlayReserveDrawer';
 import { PlayTableFrame } from './table/PlayTableFrame';
 import { TablePlaceholder } from './table/TablePlaceholder';
 
@@ -77,8 +78,11 @@ export function PlayPage(): JSX.Element {
           // so an unreadable side connects no socket at all. It closes when
           // this branch does.
           const session = useSeatPlaySession(gameId, humanSide);
-          // The log beside the table, opened from the header or with `L`.
+          // The log beside the table, opened from the gauge or with `L`.
           const log = useTableLog();
+          // The reserve over the rail, opened from its edge or with `R`; it
+          // opens by itself while the seat has units to place.
+          const reserve = useTableDrawer('r', session.showSetupStrip);
 
           // Cards fly between piles, hands and slots as events land, so the
           // player sees where a played card went. It is a side effect on the
@@ -140,6 +144,7 @@ export function PlayPage(): JSX.Element {
               onKeyDown={(event) => {
                 cancelOnEscape(event);
                 log.onKeyDown(event);
+                reserve.onKeyDown(event);
               }}
             >
               {/* One polite live region for the whole page, always mounted. */}
@@ -207,39 +212,48 @@ export function PlayPage(): JSX.Element {
                             />
                           }
                           nearHand={
-                            // Setup shows the unit roster in place of the hand, since
-                            // no cards are played until the armies are placed (§3.3).
-                            <Show
-                              when={session.showSetupStrip()}
-                              fallback={
-                                <PlayHandStrip
-                                  side={humanSide}
-                                  handCards={session.handCards}
-                                  describe={(card) =>
-                                    session.table.describeCommandCard()(card)
-                                  }
-                                  selectable={() => handControl() !== undefined}
-                                  choicePending={() =>
-                                    handControl()?.choicePending ?? false
-                                  }
-                                  canRefuseCommit={() =>
-                                    handControl()?.canRefuseCommit ?? false
-                                  }
-                                  onHandCardActivate={
-                                    session.onHandCardActivate
-                                  }
-                                  onRefuseCommit={session.onRefuseCommit}
-                                />
+                            <PlayHandStrip
+                              side={humanSide}
+                              handCards={session.handCards}
+                              describe={(card) =>
+                                session.table.describeCommandCard()(card)
                               }
-                            >
-                              <PlaySetupUnitStrip
-                                groups={session.setupUnitGroups}
-                                choicePending={session.choicePending}
-                                onSelectSetupUnitType={
-                                  session.onSelectSetupUnitType
-                                }
-                              />
-                            </Show>
+                              selectable={() => handControl() !== undefined}
+                              choicePending={() =>
+                                handControl()?.choicePending ?? false
+                              }
+                              canRefuseCommit={() =>
+                                handControl()?.canRefuseCommit ?? false
+                              }
+                              onHandCardActivate={session.onHandCardActivate}
+                              onRefuseCommit={session.onRefuseCommit}
+                            />
+                          }
+                          // While the seat sets up, its own reserve is the
+                          // setup roster, which it picks from and whose
+                          // counts fall as it stages units; otherwise both
+                          // reserves are read from the table shown.
+                          reserve={
+                            <PlayReserveDrawer
+                              drawer={reserve}
+                              far={{
+                                side: farSide,
+                                groups: () =>
+                                  session.table.reserve()[farSide()],
+                              }}
+                              near={{
+                                side: humanSide,
+                                groups: () =>
+                                  session.showSetupStrip()
+                                    ? session.setupUnitGroups()
+                                    : session.table.reserve()[humanSide()],
+                                pick: {
+                                  active: session.showSetupStrip,
+                                  choicePending: session.choicePending,
+                                  onSelect: session.onSelectSetupUnitType,
+                                },
+                              }}
+                            />
                           }
                           board={
                             <BoardComponent

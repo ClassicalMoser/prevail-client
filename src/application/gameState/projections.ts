@@ -16,9 +16,14 @@ import { commandCardDescription } from '@cards';
 import {
   cardEconomyFromState,
   playCardSlotsFromState,
+  reserveBySide,
   unitNamesInGame,
 } from '@stateViews';
-import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
+import type {
+  CardEconomyView,
+  PlayCardSlotsView,
+  ReserveView,
+} from '@stateViews';
 
 /**
  * Read-only views of one game, whatever it comes from: the core store's
@@ -48,6 +53,8 @@ interface GameStateProjections {
    * units in this game; what a face says to a reader who cannot see it.
    */
   describeCommandCard: Accessor<(card: CommandCard) => string>;
+  /** Each side's units not yet on the board, by type (§3.5). */
+  reserve: Accessor<ReserveView>;
   /** Units removed from the battle for good (§9.3.1). */
   routedUnits: Accessor<UnitInstance[] | undefined>;
   /** Sides whose commander has been defeated (§4.2.8). */
@@ -99,6 +106,8 @@ const createGameStateProjections = (
     return (card: CommandCard): string => commandCardDescription(card, names);
   });
 
+  const reserve = createMemo(() => reserveBySide(state()?.reservedUnits));
+
   const routedUnits = createMemo(() => state()?.routedUnits);
 
   const lostCommanders = createMemo(() => state()?.lostCommanders);
@@ -119,6 +128,7 @@ const createGameStateProjections = (
     cardEconomy,
     playCardSlots,
     describeCommandCard,
+    reserve,
     routedUnits,
     lostCommanders,
     outcome,

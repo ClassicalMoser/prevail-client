@@ -18,6 +18,7 @@ import {
   useContext,
 } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { cardGlow } from './handDock';
 
 /** How long the hand takes to settle as the pointer comes or goes, in ms. */
 const settleMs = 260;
@@ -39,7 +40,7 @@ const DockContext = createContext<(index: number) => JSX.CSSProperties>();
  * are `handFan`'s; this owns the measuring, the pointer and the timing. Each
  * card is a `PlayHandDockCard`.
  */
-// Mounted by `PlayHandStrip` and `PlaySetupUnitStrip`. It owns the pointer's
+// Mounted by `PlayHandStrip`. It owns the pointer's
 // place along the row; the cards are the caller's.
 function PlayHandDock(props: {
   /** How many cards are in the row. */
@@ -253,7 +254,7 @@ function PlayHandDockCard(props: {
       data-dock-index={props.index}
       data-lit={props.lit === true ? '' : undefined}
       data-chosen={props.chosen === true ? '' : undefined}
-      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-transform ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
+      class={`group/hand absolute top-0 left-0 w-(--face) ${cardGlow} transition-transform ease-out will-change-transform motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
       style={style()}
     >
       {props.children}

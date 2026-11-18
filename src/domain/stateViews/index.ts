@@ -29,6 +29,8 @@ export type {
   PlayCardSlotsView,
 } from './playVisibility/playCardSlotsFromState';
 export { remainingCommandsBySide } from './playVisibility/remainingCommandsBySide';
+export { reserveBySide } from './reserveBySide';
+export type { ReserveView } from './reserveBySide';
 export { setupUnitsByType } from './setupUnitsByType';
 export type { SetupUnitTypeGroup } from './setupUnitsByType';
 export { unitNamesInGame } from './unitNamesInGame';
