@@ -138,7 +138,6 @@ describe('computeHighlights function', () => {
     const selection = ensureIssueSelection(
       options,
       selectionForOptions(options),
-      state,
     );
 
     const highlights = computeHighlights(options, selection, state);

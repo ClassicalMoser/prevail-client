@@ -10,6 +10,7 @@ import type { PlayHighlights } from '../core/types/playHighlights';
 import type { SeatSelection } from '../core/types/seatSelection';
 import { applyCommitCardHighlights } from '../phases/commit/applyCommitCardHighlights';
 import { applyIssueCommandHighlights } from '../phases/issueCommand/applyIssueCommandHighlights';
+import { clickableUnitCoordinates } from './clickableUnitCoordinates';
 import { applyChooseMovingUnitHighlights } from '../phases/move/applyChooseMovingUnitHighlights';
 import { applyMoveCommanderHighlights } from '../phases/move/applyMoveCommanderHighlights';
 import { applyMoveUnitHighlights } from '../phases/move/applyMoveUnitHighlights';
@@ -96,11 +97,19 @@ export function computeHighlights(
       break;
     }
     case 'issueCommand': {
-      applyIssueCommandHighlights(draft, selection);
+      applyIssueCommandHighlights(
+        draft,
+        selection,
+        clickableUnitCoordinates(options, selection, state),
+      );
       break;
     }
     case 'performRangedAttack': {
-      applyRangedHighlights(draft, selection);
+      applyRangedHighlights(
+        draft,
+        selection,
+        clickableUnitCoordinates(options, selection, state),
+      );
       break;
     }
     default: {

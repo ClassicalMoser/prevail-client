@@ -1,4 +1,4 @@
-import type { Command } from '@classicalmoser/prevail-rules/domain';
+import type { Command, Coordinate } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '@selection';
 
 /**
@@ -50,12 +50,15 @@ function restrictionHint(command: Command): string {
  * Read by the issue-command, move and ranged presenters, which show it as the
  * rail's detail under the choice.
  */
-function boardProgressHint(selection: SeatSelection): string | undefined {
+function boardProgressHint(
+  selection: SeatSelection,
+  clickable: readonly Coordinate[],
+): string | undefined {
   // Issuing a command (§4.3.2, §4.3.3): the hint follows the draft step by step.
   if (selection.kind === 'issueCommand' && selection.command !== undefined) {
     // No unit may take this command (§4.3.4), so the player is told why
     // rather than left to click at nothing.
-    if (selection.legalUnitCoordinates.length === 0) {
+    if (clickable.length === 0) {
       const restrictions = restrictionHint(selection.command);
       const hint = `No eligible units (${restrictions})`;
       return hint;

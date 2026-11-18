@@ -1,3 +1,4 @@
+import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
@@ -8,6 +9,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
 export function applyRangedHighlights(
   draft: HighlightDraft,
   selection: SeatSelection,
+  clickable: readonly Coordinate[],
 ): void {
   // For the render before `seatSelectionSync` swaps in this choice's draft, the
   // old draft lights nothing here.
@@ -18,7 +20,7 @@ export function applyRangedHighlights(
 
   // The legal targets, and once one is chosen the legal supporters beside them
   // (§4.3.11 steps 3 and 4).
-  for (const coordinate of selection.legalUnitCoordinates) {
+  for (const coordinate of clickable) {
     cells[coordinate] = 'legal';
   }
 

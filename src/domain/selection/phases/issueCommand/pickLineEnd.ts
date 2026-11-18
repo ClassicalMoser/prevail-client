@@ -63,9 +63,6 @@ export function pickLineEnd(args: {
     selection: {
       ...issueSelection,
       selected: line.units,
-      legalUnitCoordinates: open.map(
-        (candidate) => otherEnd(candidate, lineStart).placement.coordinate,
-      ),
     },
   };
 }

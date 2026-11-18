@@ -72,7 +72,6 @@ function clickUntilFull(): {
   let selection: SeatSelection = ensureIssueSelection(
     options,
     selectionForOptions(options),
-    state,
   );
   if (selection.kind !== 'issueCommand' || selection.command === undefined) {
     throw new Error('The scenario offers no command');

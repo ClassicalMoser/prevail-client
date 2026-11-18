@@ -7,7 +7,6 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { linesWithEnd, otherEnd } from './lineEnds';
 
 type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
 
@@ -35,20 +34,13 @@ export function pickLineStart(args: {
     return { selection: issueSelection };
   }
 
-  // Lines that can still be completed from this end; their other ends are the
-  // cells to light next.
-  const open = linesWithEnd(lines, start);
-
-  // The draft with the first end chosen, no units picked yet, and the possible
-  // second ends lit.
+  // The draft with the first end chosen and no units picked yet; the possible
+  // second ends are lit from it (`issueClickableCoordinates`).
   return {
     selection: {
       ...issueSelection,
       lineStart: start,
       selected: [],
-      legalUnitCoordinates: open.map(
-        (line) => otherEnd(line, start).placement.coordinate,
-      ),
     },
   };
 }

@@ -16,6 +16,7 @@ import { hasStagedUndo } from './dispatch/hasStagedUndo';
 import { legalOptionsForSeat } from './dispatch/legalOptionsForSeat';
 import { resetStagedSelection } from './dispatch/resetStagedSelection';
 import { selectionForOptions } from './dispatch/selectionForOptions';
+import { clickableUnitCoordinates } from './dispatch/clickableUnitCoordinates';
 import { undoStagedSelection } from './dispatch/undoStagedSelection';
 import { handCardsFromState } from './handCardsFromState';
 import { buildDoneIssuingSubmit } from './phases/issueCommand/buildDoneIssuingSubmit';
@@ -41,6 +42,7 @@ export {
   type PlayHighlights,
   type SeatSelection,
   choiceListItems,
+  clickableUnitCoordinates,
   computeHighlights,
   handleCellClick,
   handleFacingClick,

@@ -12,7 +12,6 @@ describe('hasStagedUndo function', () => {
       command: tempCommandCards[0].command,
       selected: [],
       lineStart: undefined,
-      legalUnitCoordinates: [],
     };
 
     expect(hasStagedUndo(selection)).toBe(false);

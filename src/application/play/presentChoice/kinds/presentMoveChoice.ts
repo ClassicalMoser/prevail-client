@@ -12,7 +12,9 @@ function presentMoveChoice(
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
   // The hint says what to click next.
-  const detail = textOrEmpty(boardProgressHint(args.selection));
+  const detail = textOrEmpty(
+    boardProgressHint(args.selection, args.clickableUnits),
+  );
   const move: PlayChoicePresentation = {
     ...base,
     detail,

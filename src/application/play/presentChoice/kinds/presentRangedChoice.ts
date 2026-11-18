@@ -12,7 +12,9 @@ function presentRangedChoice(
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
   // The hint says whether the target or supporters are still to pick (§4.3.11).
-  const detail = textOrEmpty(boardProgressHint(args.selection));
+  const detail = textOrEmpty(
+    boardProgressHint(args.selection, args.clickableUnits),
+  );
   const ranged: PlayChoicePresentation = {
     ...base,
     detail,

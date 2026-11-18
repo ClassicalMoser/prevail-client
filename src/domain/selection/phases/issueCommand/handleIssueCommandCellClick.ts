@@ -74,7 +74,7 @@ export function handleIssueCommandCellClick(args: {
 }): CellClickResult {
   const { coordinate, options, selection, state } = args;
   // The click is read against a draft that names the command being issued.
-  const issueSelection = ensureIssueSelection(options, selection, state);
+  const issueSelection = ensureIssueSelection(options, selection);
   const command = issueSelection.command;
 
   // No command to order with, so the click has no meaning and the draft stays.

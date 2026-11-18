@@ -1,7 +1,5 @@
-import { getLegalRangedAttackSupporters } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  GameState,
   LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
@@ -16,9 +14,8 @@ export function switchRangedTarget(args: {
   coordinate: Coordinate;
   options: LegalPlayerChoiceOptionsFor<'performRangedAttack'>;
   selection: RangedSelection;
-  state: GameState;
 }): CellClickResult | undefined {
-  const { coordinate, options, selection, state } = args;
+  const { coordinate, options, selection } = args;
   // A switch needs a shooter and a target to leave; the draft stays.
   if (selection.attacker === undefined || selection.target === undefined) {
     return { selection };
@@ -38,14 +35,6 @@ export function switchRangedTarget(args: {
     return undefined;
   }
 
-  // Supporters depend on the target, so the rules answer for the new one
-  // (§7.3.4).
-  const nextSupporters = getLegalRangedAttackSupporters(
-    selection.attacker,
-    newTarget,
-    state,
-  );
-
   // The draft aimed at the new target; supporters named for the old one are
   // dropped, as they may not be able to shoot this one.
   return {
@@ -54,10 +43,6 @@ export function switchRangedTarget(args: {
       attacker: selection.attacker,
       target: newTarget,
       supporters: [],
-      legalUnitCoordinates: [
-        ...targets.map((u) => u.placement.coordinate),
-        ...nextSupporters.map((u) => u.placement.coordinate),
-      ],
     },
   };
 }

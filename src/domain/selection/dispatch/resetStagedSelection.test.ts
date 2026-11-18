@@ -1,4 +1,5 @@
 import { handleCellClick } from './handleCellClick';
+import { clickableUnitCoordinates } from './clickableUnitCoordinates';
 import { resetStagedSelection } from './resetStagedSelection';
 import { selectionForOptions } from './selectionForOptions';
 import {
@@ -51,25 +52,39 @@ describe('resetStagedSelection function', () => {
     expect.hasAssertions();
     const { state, options } = performRangedAttackScenario();
 
-    expect(resetStagedSelection(options, state)).toMatchObject({
-      kind: 'performRangedAttack',
-      attacker: { placement: { coordinate: 'E-5' } },
-      target: undefined,
-      supporters: [],
-      legalUnitCoordinates: ['C-7'],
-    });
+    const selection = resetStagedSelection(options, state);
+
+    expect([
+      selection,
+      clickableUnitCoordinates(options, selection, state),
+    ]).toMatchObject([
+      {
+        kind: 'performRangedAttack',
+        attacker: { placement: { coordinate: 'E-5' } },
+        target: undefined,
+        supporters: [],
+      },
+      ['C-7'],
+    ]);
   }, 1000);
 
   it('stages the first command offered when an order is owed, with nothing picked', () => {
     expect.hasAssertions();
     const { state, options } = issueCommandScenario();
 
-    expect(resetStagedSelection(options, state)).toMatchObject({
-      kind: 'issueCommand',
-      command: { size: 'units', type: 'movement' },
-      selected: [],
-      legalUnitCoordinates: ['E-5'],
-    });
+    const selection = resetStagedSelection(options, state);
+
+    expect([
+      selection,
+      clickableUnitCoordinates(options, selection, state),
+    ]).toMatchObject([
+      {
+        kind: 'issueCommand',
+        command: { size: 'units', type: 'movement' },
+        selected: [],
+      },
+      ['E-5'],
+    ]);
   }, 1000);
 
   it('drops the picks already made on an order', () => {

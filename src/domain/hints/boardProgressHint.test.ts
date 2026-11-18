@@ -17,14 +17,13 @@ function command(restrictions: Restrictions): Command {
 }
 
 // A draft with no eligible unit is the case the restriction text explains, so
-// `legalUnitCoordinates` is empty and nothing is selected.
+// nothing is selected and no cell may be clicked.
 function blockedIssue(restrictions: Restrictions): SeatSelection {
   const selection: SeatSelection = {
     kind: 'issueCommand',
     command: command(restrictions),
     selected: [],
     lineStart: undefined,
-    legalUnitCoordinates: [],
   };
   return selection;
 }
@@ -38,6 +37,7 @@ describe('boardProgressHint function', () => {
         inspirationRangeRestriction: -1,
         traitRestrictions: ['javelin', 'missile'],
       }),
+      [],
     );
 
     expect(hint).toBe('No eligible units (traits: javelin, missile · up to 2)');
@@ -51,6 +51,7 @@ describe('boardProgressHint function', () => {
         inspirationRangeRestriction: -1,
         unitRestrictions: ['00000000-0000-4000-8000-000000000001'],
       }),
+      [],
     );
 
     expect(hint).toBe('No eligible units (1 named unit type · up to 2)');
@@ -63,6 +64,7 @@ describe('boardProgressHint function', () => {
         restrictionType: 'none',
         inspirationRangeRestriction: 3,
       }),
+      [],
     );
 
     expect(hint).toBe('No eligible units (within inspiration 3 · up to 2)');
@@ -84,9 +86,8 @@ describe('boardProgressHint function', () => {
       },
       selected: [],
       lineStart: undefined,
-      legalUnitCoordinates: [],
     };
-    const hint = boardProgressHint(selection);
+    const hint = boardProgressHint(selection, []);
 
     expect(hint).toBe('No eligible units (no restrictions)');
   }, 1000);

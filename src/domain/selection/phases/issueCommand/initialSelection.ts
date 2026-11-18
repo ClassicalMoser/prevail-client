@@ -13,6 +13,5 @@ export function initialIssueCommandSelection(): SeatSelection {
     command: undefined,
     selected: [],
     lineStart: undefined,
-    legalUnitCoordinates: [],
   };
 }

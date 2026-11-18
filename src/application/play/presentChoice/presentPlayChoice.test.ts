@@ -36,6 +36,7 @@ function baseArgs(
   const args: PresentPlayChoiceArgs = {
     legalOptions: undefined,
     selection: emptySelection(),
+    clickableUnits: [],
     choicePending: false,
     canUndo: false,
     canRefuseCommit: false,

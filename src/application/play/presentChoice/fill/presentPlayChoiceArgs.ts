@@ -1,5 +1,6 @@
 import type {
   Command,
+  Coordinate,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CombatContextView } from '@stateViews';
@@ -18,6 +19,7 @@ interface PresentPlayChoiceArgs {
   legalOptions: LegalPlayerChoiceOptions | undefined;
   /** The staged draft, which hints read to say what is picked so far. */
   selection: SeatSelection;
+  clickableUnits: readonly Coordinate[];
   /** A choice is in flight. */
   choicePending: boolean;
   /** Undo is allowed; decided by `choiceGatesMemo`. */

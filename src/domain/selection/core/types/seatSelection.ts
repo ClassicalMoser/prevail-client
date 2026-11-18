@@ -54,8 +54,6 @@ export type SeatSelection =
       selected: UnitWithPlacement[];
       /** Lines size: chosen line start before end. */
       lineStart: UnitWithPlacement | undefined;
-      /** Cells the next click may pick, for the board to light. */
-      legalUnitCoordinates: Coordinate[];
     }
   | {
       kind: 'performRangedAttack';
@@ -68,11 +66,6 @@ export type SeatSelection =
        * spends its own shot.
        */
       supporters: UnitWithPlacement[];
-      /**
-       * Cells the next click may pick: the legal targets, and the legal
-       * supporters once a target is chosen.
-       */
-      legalUnitCoordinates: Coordinate[];
     }
   | {
       kind: 'routDiscard';

@@ -32,5 +32,5 @@ export function undoIssueCommand(
   }
 
   // The same command with no picks, and its first-click cells lit again.
-  return selectIssueCommand(options, command, state);
+  return selectIssueCommand(options, command);
 }

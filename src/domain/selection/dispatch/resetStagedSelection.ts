@@ -28,7 +28,7 @@ export function resetStagedSelection(
     const offered = options.issueCommands.commands[0];
     if (offered !== undefined) {
       // The draft starts on the offered command, with its legal units lit.
-      return selectIssueCommand(options, offered, state);
+      return selectIssueCommand(options, offered);
     }
     // No command is offered; the draft is empty.
     return initialIssueCommandSelection();

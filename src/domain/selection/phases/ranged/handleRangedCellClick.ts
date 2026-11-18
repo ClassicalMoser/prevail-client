@@ -34,7 +34,7 @@ export function handleRangedCellClick(args: {
   }
   // No target yet: the click is the target (§4.3.11 step 3).
   if (selection.target === undefined) {
-    return pickRangedTarget({ coordinate, options, selection, state });
+    return pickRangedTarget({ coordinate, options, selection });
   }
 
   // A target is chosen: the click changes the target, or names or releases a

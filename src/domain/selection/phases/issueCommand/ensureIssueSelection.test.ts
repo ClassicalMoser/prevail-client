@@ -1,5 +1,4 @@
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
-import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
 import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import { initialIssueCommandSelection } from './initialSelection';
@@ -21,12 +20,9 @@ describe('ensureIssueSelection function', () => {
         commands: [command, { ...command }],
       },
     } as unknown as IssueOptions; // Only issueCommands is read.
-    // An empty board is enough: the test reads only the chosen command, not the
-    // cells lit for it.
     const selection = ensureIssueSelection(
       options,
       initialIssueCommandSelection(),
-      createEmptyGameState('mini'),
     );
 
     expect(selection.command).toBe(command);
@@ -49,15 +45,10 @@ describe('ensureIssueSelection function', () => {
       command,
       selected: [],
       lineStart: undefined,
-      legalUnitCoordinates: [],
     };
     // The player's chosen command is kept even though the offer lists another
     // first.
-    const selection = ensureIssueSelection(
-      options,
-      staged,
-      createEmptyGameState('mini'),
-    );
+    const selection = ensureIssueSelection(options, staged);
 
     expect(selection.command).toBe(command);
   }, 1000);

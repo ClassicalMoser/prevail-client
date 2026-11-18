@@ -42,7 +42,7 @@ describe('handleChooseShooterCellClick and initialRangedSelection functions', ()
     });
   }, 1000);
 
-  it('starts the aim with the named shooter and its legal targets', () => {
+  it('starts the aim with the named shooter and no target', () => {
     expect.hasAssertions();
     const selection = initialRangedSelection({
       choiceType: 'performRangedAttack',
@@ -55,7 +55,7 @@ describe('handleChooseShooterCellClick and initialRangedSelection functions', ()
       kind: 'performRangedAttack',
       attacker: shooter,
       target: undefined,
-      legalUnitCoordinates: ['C-5'],
+      supporters: [],
     });
   }, 1000);
 });

@@ -1,3 +1,4 @@
+import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
@@ -10,6 +11,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
 export function applyIssueCommandHighlights(
   draft: HighlightDraft,
   selection: SeatSelection,
+  clickable: readonly Coordinate[],
 ): void {
   // For the render before `seatSelectionSync` swaps in this choice's draft, the
   // old draft lights nothing here.
@@ -20,7 +22,7 @@ export function applyIssueCommandHighlights(
 
   // The units the rules allow the command to reach (§4.3.4), or for a line the
   // ends that name a legal one (§4.3.5).
-  for (const coordinate of selection.legalUnitCoordinates) {
+  for (const coordinate of clickable) {
     cells[coordinate] = 'legal';
   }
 

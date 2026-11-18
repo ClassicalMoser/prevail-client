@@ -1,7 +1,5 @@
-import { getLegalRangedAttackSupporters } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  GameState,
   LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
@@ -18,9 +16,8 @@ export function pickRangedTarget(args: {
   coordinate: Coordinate;
   options: LegalPlayerChoiceOptionsFor<'performRangedAttack'>;
   selection: RangedSelection;
-  state: GameState;
 }): CellClickResult {
-  const { coordinate, options, selection, state } = args;
+  const { coordinate, options, selection } = args;
   // There is no shot without a shooter; the draft stays.
   if (selection.attacker === undefined) {
     return { selection };
@@ -36,14 +33,6 @@ export function pickRangedTarget(args: {
     return { selection };
   }
 
-  // Who could join this shot depends on the target, so the rules answer it now
-  // (§7.3.4).
-  const supporters = getLegalRangedAttackSupporters(
-    selection.attacker,
-    target,
-    state,
-  );
-
   // The draft with the target set and no supporters named; targets stay lit so
   // the player can aim elsewhere.
   return {
@@ -52,10 +41,6 @@ export function pickRangedTarget(args: {
       attacker: selection.attacker,
       target,
       supporters: [],
-      legalUnitCoordinates: [
-        ...targets.map((u) => u.placement.coordinate),
-        ...supporters.map((u) => u.placement.coordinate),
-      ],
     },
   };
 }

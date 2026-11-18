@@ -17,7 +17,9 @@ function presentIssueCommandChoice(
   const commands = commandOptions(args);
 
   // The hint says how many units are picked of how many allowed (§4.3.2).
-  const detail = textOrEmpty(boardProgressHint(args.selection));
+  const detail = textOrEmpty(
+    boardProgressHint(args.selection, args.clickableUnits),
+  );
   const issueCommand: PlayChoicePresentation = {
     ...base,
     detail,

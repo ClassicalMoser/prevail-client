@@ -28,11 +28,10 @@ export function switchRangedTargetOrToggleSupporter(args: {
     return switched;
   }
 
-  const { coordinate, options, selection, state } = args;
+  const { coordinate, selection, state } = args;
   if (selection.attacker === undefined || selection.target === undefined) {
     return { selection };
   }
-  const targets = options.targets;
 
   // Only a unit that could independently make this same shot may support it
   // (§7.3.4), so the rules list who.
@@ -63,10 +62,6 @@ export function switchRangedTargetOrToggleSupporter(args: {
     selection: {
       ...selection,
       supporters,
-      legalUnitCoordinates: [
-        ...targets.map((u) => u.placement.coordinate),
-        ...supportersLegal.map((u) => u.placement.coordinate),
-      ],
     },
   };
 }

@@ -1,7 +1,4 @@
-import type {
-  GameState,
-  LegalPlayerChoiceOptionsFor,
-} from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import { selectIssueCommand } from './selectIssueCommand';
 
@@ -14,7 +11,6 @@ type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
 export function ensureIssueSelection(
   options: LegalPlayerChoiceOptionsFor<'issueCommand'>,
   selection: SeatSelection,
-  state: GameState,
 ): IssueSelection {
   // TODO(composition): this recovers a draft of the wrong kind or with no command at click time, which `seatSelectionSync` and `resetStagedSelection` already settle whenever the options change. The "first offered command" step is also in `resetStagedSelection` and `undoIssueCommand`. Settle by one shared function, or by trusting the sync and throwing here on a draft of another kind (DESIGN, "Faults and absence").
   // A draft of another kind is replaced by an empty issue draft, so the click
@@ -27,7 +23,6 @@ export function ensureIssueSelection(
           command: undefined,
           selected: [],
           lineStart: undefined,
-          legalUnitCoordinates: [],
         };
 
   // A command already chosen is kept, so a click never swaps the order the
@@ -44,7 +39,7 @@ export function ensureIssueSelection(
   if (offered === undefined) {
     return issueSelection;
   }
-  const selected = selectIssueCommand(options, offered, state);
+  const selected = selectIssueCommand(options, offered);
 
   // TODO(composition): `selectIssueCommand` takes the wide options type and answers any `SeatSelection`, so this check only narrows; it cannot fail here. Settle by narrowing its parameter and return type.
   if (selected.kind !== 'issueCommand') {

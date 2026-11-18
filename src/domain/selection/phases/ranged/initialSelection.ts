@@ -15,8 +15,5 @@ export function initialRangedSelection(
     attacker: options.shooter,
     target: undefined,
     supporters: [],
-    legalUnitCoordinates: options.targets.map(
-      (target) => target.placement.coordinate,
-    ),
   };
 }

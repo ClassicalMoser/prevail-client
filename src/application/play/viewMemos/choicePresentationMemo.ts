@@ -5,6 +5,7 @@ import type { CombatContextView } from '@stateViews';
 import { commitSubjectFromState } from '@stateViews';
 import { presentPlayChoice } from '../presentChoice';
 import {
+  clickableUnitCoordinates,
   commanderWithMovingUnit,
   issueCommandLabels,
   unsupportedUnitCount,
@@ -37,6 +38,11 @@ function createChoicePresentationMemo(args: {
     const presentation = presentPlayChoice({
       legalOptions: args.seat.legalOptions(),
       selection: args.seat.selection(),
+      clickableUnits: clickableUnitCoordinates(
+        args.seat.legalOptions(),
+        args.seat.selection(),
+        args.seat.gameState(),
+      ),
       choicePending: args.seat.choicePending(),
       canUndo: args.gates.canUndo(),
       canRefuseCommit: args.gates.canRefuseCommit(),
