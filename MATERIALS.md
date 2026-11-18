@@ -36,7 +36,9 @@ From most lasting to least: stone and plaster, metal, wood, leather, cloth.
 | Paper     | `bg-paper`                                        | A printed card. Nothing else                                     | Ink               |
 
 - Wood is natural oak: a working table before stain and varnish. Not blond, which reads as a modern floor, and not dark stained, which is furniture from after the period
-- Wood is always bounded, sized like furniture. It is never a page ground. Work is laid out on it: the card browser, the army builder, and a card editor's preview each lie on a table top (`TableTop`)
+- Wood is always bounded, sized like furniture. It is never a page ground
+- A working page is one table top (`TableTop`), and the whole of its work lies on it: its title on a bronze plate at the head (`TitlePlate`, since bare wood takes no lettering), its actions at the head's right, its pieces (a folio, a form's sheets, a preview) with oak showing between them, and any closing actions at the foot. The board is a working surface, not a frame: nothing fills it edge to edge, and nothing a page works on sits beside it on the stone. The card browser, the armies list, the lobby, the army builder, and the card editors are each one table
+- A page with no work on it (a sign-in, an error) has no table: its title is an inscription on the stone (`PageHeader`)
 - Paper is not a default ground. Tan paper everywhere is monotonous, cliché, and hard to read
 
 ## Colour
@@ -70,7 +72,7 @@ The heraldic rule of tincture: metal on colour, or colour on metal. Never colour
 
 How a letter was made decides where it may go.
 
-- On bare stone or plaster, only inscriptions: page titles and headings, in Cinzel, filled with minium
+- On bare stone or plaster, only inscriptions: the title of a page with no work on it, in Cinzel, filled with minium. A working page's title is a plate on its table
 - On bare wood, nothing. Lettering on the table goes on a record or tag laid on it
 - Anything read rather than glanced at goes on a record: a strip of pale hide (`record`)
 - Three faces, each kept to its job:

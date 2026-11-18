@@ -15,7 +15,8 @@ Controls
 
 Frames and feedback
 
-- `Page`, `PageHeader`, `BackLink`, `TableTop` — the page frame and its heading
+- `Page`, `TableTop`, `TitlePlate`, `BackLink` — the page frame; a working page is one table top with its title plate at the head
+- `PageHeader` — the inscribed title of a page with no work on it (sign-in, error)
 - `Card` and its parts — a surface
 - `Notice`, `NoticeList` — a message in a tone
 - `FolioTabs` and `CARD_KIND_DYES` — tabs and the dye for each card kind
