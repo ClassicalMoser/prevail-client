@@ -7,6 +7,7 @@ import {
 import type {
   Coordinate,
   GameState,
+  PlayerChoiceType,
   PlayerSide,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
@@ -145,7 +146,7 @@ function commitUnit(state: GameState, unit: UnitInstance): CommitUnit {
  */
 function commitSubjectFromState(
   state: GameState | undefined,
-  choiceType: string,
+  choiceType: PlayerChoiceType | undefined,
   seat: PlayerSide,
 ): string | undefined {
   // No game has arrived, so there is nothing to commit a card to.
@@ -154,7 +155,7 @@ function commitSubjectFromState(
   }
 
   // Each commit choice has its own resolution to read the subject from.
-  // An unknown choice type leaves the subject unset and the line absent.
+  // Any other choice, or none, leaves the subject unset and the line absent.
   let subject: CommitSubject | undefined = undefined;
   if (choiceType === 'commitToMelee') {
     // Both fighters are named from the board: the melee's own state holds

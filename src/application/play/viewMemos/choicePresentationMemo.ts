@@ -54,7 +54,7 @@ function createChoicePresentationMemo(args: {
       combatContext: args.combatContext(),
       commitSubject: commitSubjectFromState(
         args.seat.gameState(),
-        args.seat.legalOptions()?.choiceType ?? '',
+        args.seat.legalOptions()?.choiceType,
         args.seat.side(),
       ),
       commanderWithMover: commanderWithMovingUnit(
