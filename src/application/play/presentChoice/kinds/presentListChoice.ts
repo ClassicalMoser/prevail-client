@@ -1,5 +1,4 @@
 import type { PlayChoicePresentation } from '@ports';
-import { listItems } from '../fill/listItems';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 
 /**
@@ -11,10 +10,9 @@ function presentListChoice(
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
   // The buttons the selection layer built from the rules' events.
-  const items = listItems(args.choiceItems);
   const list: PlayChoicePresentation = {
     ...base,
-    items,
+    items: [...args.choiceItems],
   };
 
   // The rail shows the buttons; picking one submits its event.

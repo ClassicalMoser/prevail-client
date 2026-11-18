@@ -1,4 +1,4 @@
-import type { PlayChoiceListItem } from '@ports';
+import type { ChoiceListItem } from '@application';
 import { Button } from '@interface/components';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -8,7 +8,7 @@ import type { Accessor, JSX } from 'solid-js';
 // TODO(composition): every option is a silver plate, but MATERIALS.md says silver is the one main action in its context; a list of equals reads as many main actions (assessment, metalRank).
 export function ChoiceListButtons(props: {
   /** The options: an id the session knows and a label in words. */
-  items: Accessor<PlayChoiceListItem[]>;
+  items: Accessor<ChoiceListItem[]>;
   /** The player picked the option with this id. */
   onChoiceItem: (id: string) => void;
 }): JSX.Element {

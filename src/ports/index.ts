@@ -12,7 +12,6 @@ export type {
   RoundSnapshotStorage,
 } from './engine';
 export type {
-  PlayChoiceListItem,
   PlayChoicePresentation,
   PlayCommandOption,
   PlayHandCardView,

@@ -1,5 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import type { PlayChoiceListItem } from './choiceListItem';
+import type { ChoiceListItem } from '@selection';
 import type { PlayCommandOption } from './commands';
 import type { PlaySupportCategory } from './supportCategory';
 
@@ -45,7 +45,7 @@ interface PlayChoicePresentation {
    */
   commands: PlayCommandOption[];
   /** The buttons of a list-style choice. Empty otherwise. */
-  items: PlayChoiceListItem[];
+  items: ChoiceListItem[];
   /**
    * The unit-support kinds on offer, each with its places filled. Empty
    * outside assign-unit-support.
