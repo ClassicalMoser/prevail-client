@@ -2,13 +2,13 @@ import type { CellHighlight } from '@application';
 import type { BoardCellViewProps } from './types';
 
 /** Shared wash used by legal, selected, and preview. Idle cells add nothing. */
-// Each state also has a shape, so hue is not the only difference: a corner
-// mark that is a circle (legal), a square (selected) or a diamond (preview),
-// and in forced colours, where washes vanish, a system-colour outline that is
-// dotted, solid or dashed.
-// TODO(composition): `--color-legal`, `--color-selected` and `--color-lit` are raw `rgb()` in the theme and the cell state is drawn as inset strokes, where MATERIALS.md says never an inset shadow and UI.md says no raw colour outside the theme.
+// The wash alone tells the states apart: it is there or not, and selected is
+// a deeper wash than legal or preview. In forced colours, where washes
+// vanish, each state is a system-colour outline instead, dotted, solid or
+// dashed.
+// TODO(composition): `--color-legal`, `--color-selected` and `--color-lit` are raw `rgb()` in the theme, where UI.md says no raw colour outside the theme.
 const cellWash =
-  "after:pointer-events-none after:absolute after:inset-[4%] after:z-120 after:rounded-[0.2rem] after:content-[''] before:pointer-events-none before:absolute before:bottom-[6%] before:left-[6%] before:z-120 before:aspect-square before:w-[14%] before:content-[''] forced-colors:before:bg-[Highlight]";
+  "after:pointer-events-none after:absolute after:inset-[4%] after:z-120 after:rounded-[0.2rem] after:content-['']";
 
 /**
  * The grid fills the square frame. Column and row counts are CSS variables
@@ -27,7 +27,7 @@ function cellHighlightClass(
 ): string {
   // A legal cell is a place the staged choice may go.
   if (highlight === 'legal') {
-    const legal = `${cellWash} before:rounded-full before:bg-legal forced-colors:after:[outline:2px_dotted_Highlight] after:bg-legal/12 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--color-legal)_75%,transparent)]`;
+    const legal = `${cellWash} after:bg-legal/20 forced-colors:after:[outline:2px_dotted_Highlight]`;
 
     // The caller gets the legal wash.
     return legal;
@@ -35,7 +35,7 @@ function cellHighlightClass(
 
   // The cell the player has picked.
   if (highlight === 'selected') {
-    const selected = `${cellWash} before:bg-selected forced-colors:after:[outline:2px_solid_Highlight] after:bg-selected/18 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--color-selected)_95%,transparent)]`;
+    const selected = `${cellWash} after:bg-selected/35 forced-colors:after:[outline:2px_solid_Highlight]`;
 
     // The caller gets the selected wash.
     return selected;
@@ -43,7 +43,7 @@ function cellHighlightClass(
 
   // A cell a ranged attack could reach, shown while the player looks at it.
   if (highlight === 'preview') {
-    const preview = `${cellWash} before:bg-ring before:[clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] forced-colors:after:[outline:2px_dashed_Highlight] after:bg-ring/18 after:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--ring)_80%,transparent)]`;
+    const preview = `${cellWash} after:bg-ring/25 forced-colors:after:[outline:2px_dashed_Highlight]`;
 
     // The caller gets the in-range wash.
     return preview;
@@ -56,24 +56,20 @@ function cellHighlightClass(
 
 /**
  * Cell chrome: the tile image fills the button, and the wash sits on top.
- * A facing picker overflows so the arrows are visible, and a legal wash
- * drops its shadow so it does not fight the arrows. Only a cell the player can
- * act on gets the pointing hand.
+ * A facing picker overflows so its darts are visible. Only a cell the player
+ * can act on gets the pointing hand.
  */
 function boardCellClass(
   view: BoardCellViewProps | undefined,
   actionable: boolean,
 ): string {
-  // While a facing is chosen the arrows overflow the cell, so it must not clip.
+  // While a facing is chosen the darts overflow the cell, so it must not clip.
   const facing = view?.facingPicker === true;
   const wash = cellHighlightClass(view?.highlight);
   const frame = facing ? 'z-2 overflow-visible' : 'overflow-hidden';
 
-  // The legal stroke would fight the arrows, so it is dropped under them.
-  const soften =
-    facing && view?.highlight === 'legal' ? 'after:shadow-none' : '';
   const pointer = actionable ? 'cursor-pointer' : '';
-  const cellClass = `relative m-0 box-border min-w-0 ${pointer} border-0 bg-transparent p-0 [&_img:first-child]:block [&_img:first-child]:h-full [&_img:first-child]:w-full [&_img:first-child]:object-cover ${frame} ${wash} ${soften}`;
+  const cellClass = `relative m-0 box-border min-w-0 ${pointer} border-0 bg-transparent p-0 [&_img:first-child]:block [&_img:first-child]:h-full [&_img:first-child]:w-full [&_img:first-child]:object-cover ${frame} ${wash}`;
 
   // The caller gets the whole class string for the cell.
   return cellClass;
