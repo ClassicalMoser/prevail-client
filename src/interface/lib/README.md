@@ -23,7 +23,8 @@ Placing a preview
 
 Sizing the table
 
-- `dockLayout` — where each card of a hand goes as the pointer moves along it, Dock-style; has a spec
+- `dockLayout`, `restingCentres` — where each card of a hand goes as the pointer moves along it, Dock-style; has a spec
+- `handSizes`, `cardTransform`, `farHandCut`, `handReach`, `nearestCard` (`handFan.ts`) — how large a hand's cards are, how each leans and grows about its top right corner, and where the far hand is cut; has a spec
 - `tableMeasure` — the size of one board square for the table's space; every part of the table is a multiple of it; has a spec
 
 ## What stays out
