@@ -158,11 +158,7 @@ function playUntilOwed(
         throw new Error('No card to choose');
       }
       state = applyEvent(first, state);
-    } else if (
-      options.choiceType === 'moveCommander' &&
-      options.startingCoordinate !== null &&
-      options.playerSource !== 'bothPlayers'
-    ) {
+    } else if (options.choiceType === 'moveCommander') {
       state = applyEvent(
         {
           eventType: 'playerChoice',
