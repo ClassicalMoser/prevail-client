@@ -1,10 +1,8 @@
 import { PLAYER_CHOICE_EVENT_TYPE } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import { concretePlayer } from '../../core/concretePlayer';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
 
@@ -16,26 +14,21 @@ export function handleMoveCommanderCellClick(args: {
   coordinate: Coordinate;
   options: Extract<LegalPlayerChoiceOptions, { choiceType: 'moveCommander' }>;
   selection: SeatSelection;
-  state: GameState;
 }): CellClickResult {
-  const { coordinate, options, selection, state } = args;
-  // A commander moves only to a space the rules listed (§4.2.4); with no
-  // starting space there is nothing to move.
-  if (
-    options.startingCoordinate === null ||
-    !options.destinations.includes(coordinate)
-  ) {
+  const { coordinate, options, selection } = args;
+  // A commander moves only to a space the rules listed (§4.2.4).
+  if (!options.destinations.includes(coordinate)) {
     return { selection };
   }
 
   // Choosing the destination is the whole choice, so the click sends the move
-  // from where the commander stands.
+  // from where the commander stands, as the side the rules asked.
   return {
     selection,
     submit: {
       eventType: PLAYER_CHOICE_EVENT_TYPE,
       choiceType: 'moveCommander',
-      player: concretePlayer(options, state),
+      player: options.playerSource,
       from: options.startingCoordinate,
       to: coordinate,
     },

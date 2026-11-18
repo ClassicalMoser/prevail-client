@@ -46,7 +46,6 @@ export function handleCellClick(args: {
         coordinate,
         options,
         selection,
-        state,
       });
     }
     case 'chooseShooter': {
