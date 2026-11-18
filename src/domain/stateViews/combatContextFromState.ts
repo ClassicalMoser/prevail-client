@@ -10,7 +10,7 @@ import type {
   Commitment,
   Coordinate,
   GameState,
-  PlayerSide,
+  UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 
 /**
@@ -23,14 +23,6 @@ type CommitmentStatusView =
   | { kind: 'declined' }
   | { kind: 'completed'; cardLabel: string };
 
-/** A unit standing in a space, named for the rail; no identity beyond its name and owner. */
-interface CombatUnitLabel {
-  /** The unit type's printed name. */
-  name: string;
-  /** The side that owns it, so the panel can colour or order the pair. */
-  playerSide: PlayerSide;
-}
-
 /**
  * The melee being fought now (§4.4), as the combat panel and action bar show it.
  * Written by `combatContextFromState`, read by `cardTableMemo` and the panel.
@@ -41,7 +33,7 @@ interface CombatContextView {
   /** The engaged space the fight is in. */
   location: Coordinate;
   /** The units in that space: two for an engagement (§6.1.1). */
-  units: CombatUnitLabel[];
+  units: UnitInstance[];
   /** What white has done about committing a card to this melee. */
   whiteCommitment: CommitmentStatusView;
   /** What black has done about committing a card to this melee. */
@@ -74,10 +66,10 @@ const commitmentStatus = (commitment: Commitment): CommitmentStatusView => {
  * Read by `combatContextFromState`, `commitSubjectFromState` and the melee
  * choice list, so one engagement is named the same way everywhere.
  */
-function unitLabelsAtCoordinate(
+function unitsAtCoordinate(
   board: Board | undefined,
   coordinate: Coordinate,
-): CombatUnitLabel[] {
+): UnitInstance[] {
   // No board has arrived, so nobody can be named.
   if (board === undefined) {
     return [];
@@ -88,33 +80,17 @@ function unitLabelsAtCoordinate(
 
   // A lone unit: one name. The caller gets just that unit.
   if (hasSingleUnit(presence)) {
-    const single: CombatUnitLabel[] = [
-      {
-        name: presence.unit.unitType.name,
-        playerSide: presence.unit.playerSide,
-      },
-    ];
-    return single;
+    return [presence.unit];
   }
 
   // An engagement holds two units in one space (§6.1.1); the caller gets both,
   // the engaging unit first and the defender second.
   if (hasEngagedUnits(presence)) {
-    const engaged: CombatUnitLabel[] = [
-      {
-        name: presence.primaryUnit.unitType.name,
-        playerSide: presence.primaryUnit.playerSide,
-      },
-      {
-        name: presence.secondaryUnit.unitType.name,
-        playerSide: presence.secondaryUnit.playerSide,
-      },
-    ];
-    return engaged;
+    return [presence.primaryUnit, presence.secondaryUnit];
   }
   // An empty space: nobody stands there to name.
   // (the caller gets an empty list)
-  const none: CombatUnitLabel[] = [];
+  const none: UnitInstance[] = [];
   return none;
 }
 
@@ -129,7 +105,7 @@ function engagementLabelAtCoordinate(
   board: Board | undefined,
   coordinate: Coordinate,
 ): string {
-  const units = unitLabelsAtCoordinate(board, coordinate);
+  const units = unitsAtCoordinate(board, coordinate);
 
   // No unit can be named, so the choice still says which space it resolves.
   if (units.length === 0) {
@@ -138,13 +114,13 @@ function engagementLabelAtCoordinate(
 
   // One unit alone: the choice names it and where it stands.
   if (units.length === 1) {
-    return `${units[0].name} at ${coordinate}`;
+    return `${units[0].unitType.name} at ${coordinate}`;
   }
 
   // An engaged pair (§6.1.1): the choice names both fighters and the space.
   // units[1] exists here because the list has at least two entries, and the
   // rules cap a space at two units.
-  return `${units[0].name} vs ${units[1].name} (${coordinate})`;
+  return `${units[0].unitType.name} vs ${units[1].unitType.name} (${coordinate})`;
 }
 
 /**
@@ -171,7 +147,7 @@ function combatContextFromState(
   const context: CombatContextView = {
     kind: 'melee',
     location: melee.location,
-    units: unitLabelsAtCoordinate(state.boardState, melee.location),
+    units: unitsAtCoordinate(state.boardState, melee.location),
     whiteCommitment: commitmentStatus(whiteCommitment),
     blackCommitment: commitmentStatus(blackCommitment),
   };
@@ -190,12 +166,12 @@ function formatCombatEngagementLine(context: CombatContextView): string {
 
   // Two fighters (§6.1.1): both are named so the player knows which melee.
   if (units.length >= 2) {
-    return `${units[0].name} vs ${units[1].name} at ${context.location}`;
+    return `${units[0].unitType.name} vs ${units[1].unitType.name} at ${context.location}`;
   }
 
   // One name only: say who and where.
   if (units.length === 1) {
-    return `${units[0].name} at ${context.location}`;
+    return `${units[0].unitType.name} at ${context.location}`;
   }
 
   // No names were found: the line still places the melee.
@@ -222,9 +198,8 @@ function formatCommitmentStatus(status: CommitmentStatusView): string {
 
 export {
   type CommitmentStatusView,
-  type CombatUnitLabel,
   type CombatContextView,
-  unitLabelsAtCoordinate,
+  unitsAtCoordinate,
   engagementLabelAtCoordinate,
   combatContextFromState,
   formatCombatEngagementLine,

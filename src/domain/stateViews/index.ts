@@ -9,11 +9,10 @@ export {
   engagementLabelAtCoordinate,
   formatCombatEngagementLine,
   formatCommitmentStatus,
-  unitLabelsAtCoordinate,
+  unitsAtCoordinate,
 } from './combatContextFromState';
 export type {
   CombatContextView,
-  CombatUnitLabel,
   CommitmentStatusView,
 } from './combatContextFromState';
 export { commitSubjectFromState } from './commitSubjectFromState';

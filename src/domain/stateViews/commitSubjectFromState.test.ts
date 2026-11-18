@@ -1,19 +1,18 @@
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
+import { createUnitInstance } from '@classicalmoser/prevail-rules/domain';
 import {
   commitSubjectFromState,
   commitSubjectText,
 } from './commitSubjectFromState';
 import type { CommitUnit } from './commitSubjectFromState';
 
-// Plain value objects are enough: the sentence reads only a unit's name, side
-// and space, never a rules `UnitInstance`.
+// The sentence reads a unit's type name, its side and its space.
 const mine: CommitUnit = {
-  name: 'Legion',
-  playerSide: 'white',
+  unit: createUnitInstance('white', tempUnits[1], 1),
   coordinate: 'B-3',
 };
 const theirs: CommitUnit = {
-  name: 'Velites',
-  playerSide: 'black',
+  unit: createUnitInstance('black', tempUnits[0], 1),
   coordinate: 'C-2',
 };
 
@@ -22,7 +21,7 @@ describe('commitSubjectText function', () => {
     expect.hasAssertions();
 
     expect(commitSubjectText({ kind: 'movement', mover: mine }, 'white')).toBe(
-      'Your Legion at B-3 is moving',
+      'Your Manipular Legion at B-3 is moving',
     );
   }, 1000);
 
@@ -34,7 +33,9 @@ describe('commitSubjectText function', () => {
       'white',
     );
 
-    expect(text).toBe('Enemy Velites at C-2 is shooting your Legion at B-3');
+    expect(text).toBe(
+      'Enemy Velites at C-2 is shooting your Manipular Legion at B-3',
+    );
   }, 1000);
 
   it('names an enemy shooter alone, before any target is chosen', () => {
@@ -56,7 +57,9 @@ describe('commitSubjectText function', () => {
       'white',
     );
 
-    expect(text).toBe('Melee at B-3: your Legion against enemy Velites');
+    expect(text).toBe(
+      'Melee at B-3: your Manipular Legion against enemy Velites',
+    );
   }, 1000);
 
   it('has nothing to say without a game state', () => {

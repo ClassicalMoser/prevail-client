@@ -11,14 +11,12 @@ import type {
   PlayerSide,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
-import { unitLabelsAtCoordinate } from './combatContextFromState';
+import { unitsAtCoordinate } from './combatContextFromState';
 
 /** A unit named for the seat reading it, with the space it stands on. */
 interface CommitUnit {
-  /** The unit type's printed name. */
-  name: string;
-  /** The owner, so the sentence can say "your" or "enemy". */
-  playerSide: PlayerSide;
+  /** The unit, as the rules hold it: its type names it, its side owns it. */
+  unit: UnitInstance;
   /** Undefined when the unit is off the board. */
   coordinate: Coordinate | undefined;
 }
@@ -37,8 +35,8 @@ type CommitSubject =
 /** "your Legion" or "enemy Velites": the owner as the reading seat sees it. */
 function ownedName(unit: CommitUnit, seat: PlayerSide): string {
   // The player must know whose unit the card is lent to.
-  const owner = unit.playerSide === seat ? 'your' : 'enemy';
-  const text = `${owner} ${unit.name}`;
+  const owner = unit.unit.playerSide === seat ? 'your' : 'enemy';
+  const text = `${owner} ${unit.unit.unitType.name}`;
   // The caller gets the unit named from the reading seat's side.
   return text;
 }
@@ -117,13 +115,11 @@ function commitSubjectText(subject: CommitSubject, seat: PlayerSide): string {
 }
 
 /** A unit and where it stands, or no space if it has left the board. */
-// TODO(composition): the name, side and space of a unit are also worked out by `unitLabelsAtCoordinate` here and `unitInstanceLabel` in @gameState; compared by reading, they differ in that this one finds the unit's space and may answer none. Settle by whether one unit-naming helper can carry both.
 function commitUnit(state: GameState, unit: UnitInstance): CommitUnit {
   // The unit is off the board; the line then names it without a space.
   const placement = findPositionOfUnit(state.boardState, unit);
   const view: CommitUnit = {
-    name: unit.unitType.name,
-    playerSide: unit.playerSide,
+    unit,
     coordinate: placement?.coordinate,
   };
   // The caller gets the unit named, and placed when it is still on the board.
@@ -165,12 +161,8 @@ function commitSubjectFromState(
       subject = {
         kind: 'melee',
         location: melee.location,
-        units: unitLabelsAtCoordinate(state.boardState, melee.location).map(
-          (unit) => ({
-            name: unit.name,
-            playerSide: unit.playerSide,
-            coordinate: undefined,
-          }),
+        units: unitsAtCoordinate(state.boardState, melee.location).map(
+          (unit) => ({ unit, coordinate: undefined }),
         ),
       };
     }
