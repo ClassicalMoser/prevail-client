@@ -9,7 +9,7 @@ import type { AuthoringChoice } from './authoringChoices';
 // Callers: the restrictions editor and the unit-support fields, to let an
 // author name unit types a card restricts or supports.
 function unitTypeChoices(
-  units: readonly Pick<UnitType, 'id' | 'name'>[],
+  units: readonly UnitType[],
 ): AuthoringChoice<string>[] {
   // The author recognises a unit by its name, so the name is the label and
   // the id, which the card stores, never reaches the screen. Alphabetical,

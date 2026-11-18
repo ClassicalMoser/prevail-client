@@ -1,3 +1,4 @@
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import {
   modifierName,
   removeChoiceName,
@@ -9,8 +10,8 @@ describe('unitTypeChoices, removeChoiceName and modifierName functions', () => {
   it('offers unit cards by name in alphabetical order, keeping the id as the value', () => {
     expect.hasAssertions();
     const choices = unitTypeChoices([
-      { id: 'b', name: 'Velites' },
-      { id: 'a', name: 'Hastati' },
+      { ...tempUnits[0], id: 'b', name: 'Velites' },
+      { ...tempUnits[0], id: 'a', name: 'Hastati' },
     ]);
 
     expect(choices).toStrictEqual([

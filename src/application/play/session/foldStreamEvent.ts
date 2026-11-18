@@ -1,19 +1,11 @@
 import { plainGameState } from '@application/gameState';
 import { applyEvent } from '@classicalmoser/prevail-rules/domain';
 import type {
-  GameEffectEvent,
   GameState,
-  PlayerChoiceEvent,
-  ProjectedPlayerChoiceEvent,
+  ProjectedEvent,
 } from '@classicalmoser/prevail-rules/domain';
 import { cardFlightsFromEvent, movePlaybackFromChoice } from '@board';
 import type { CardFlight, MovePlayback } from '@board';
-
-/** An event a table's socket delivers, as the server applied it. */
-type StreamEvent =
-  | GameEffectEvent
-  | PlayerChoiceEvent
-  | ProjectedPlayerChoiceEvent;
 
 /**
  * What one event does to a table: the state after it, the move to replay if
@@ -42,7 +34,7 @@ interface FoldedStreamEvent {
  */
 function foldStreamEvent(
   current: GameState,
-  event: StreamEvent,
+  event: ProjectedEvent,
 ): FoldedStreamEvent {
   // Rules must see a plain tree — store proxies break apply/fold.
   // TODO(composition): `plainGameState` unwraps here, but `current` is passed on as it is to `movePlaybackFromChoice` below, so the store's proxy still reaches code that reads the rules. See the TODO(composition) on `legalDestinationsForUnit`. Settle by one unwrap where the state leaves the store.
@@ -63,4 +55,4 @@ function foldStreamEvent(
   return folded;
 }
 
-export { foldStreamEvent, type FoldedStreamEvent, type StreamEvent };
+export { foldStreamEvent, type FoldedStreamEvent };

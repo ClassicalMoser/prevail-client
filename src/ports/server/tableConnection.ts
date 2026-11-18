@@ -1,7 +1,6 @@
 import type {
   GameEffectEvent,
   GameState,
-  PlayerChoiceEvent,
   ProjectedPlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
 
@@ -18,13 +17,11 @@ interface TableStreamFault {
 
 /**
  * An event the server applied, as a table's socket delivers it. A seat's
- * choices are projected for its side; a watch's arrive whole.
+ * choices are projected for its side; a watch's arrive whole, which the rules
+ * count as projected too.
  */
 type TableStreamEventFrame =
-  | {
-      type: 'playerChoice';
-      payload: PlayerChoiceEvent | ProjectedPlayerChoiceEvent;
-    }
+  | { type: 'playerChoice'; payload: ProjectedPlayerChoiceEvent }
   | { type: 'gameEffect'; payload: GameEffectEvent };
 
 /**

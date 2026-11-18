@@ -1,5 +1,5 @@
 import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
-import type { MovePlayback } from '@application';
+import type { MovePlayback, MovePlaybackFrame } from '@application';
 import { createSignal, onCleanup, onMount, Show, untrack } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { UnitComponent } from '@interface/unit';
@@ -70,7 +70,7 @@ function TravellingToken(props: {
     throw new Error('A move playback needs at least its start frame');
   }
 
-  const frame = (): MovePlayback['frames'][number] => {
+  const frame = (): MovePlaybackFrame => {
     const current = frames[Math.min(index(), frames.length - 1)];
 
     // The caller gets the frame now showing: where the token is and its angle.
