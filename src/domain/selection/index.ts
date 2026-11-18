@@ -1,8 +1,6 @@
 // TODO(composition): this index imports every module by path and ignores the sub-barrels (`core/index.ts`, `dispatch/index.ts`, `phases/*/index.ts`), so each name is listed twice and the two lists drift. Several core exports are used by nothing outside this layer (`finalizeHighlights`, `placementForCoordinate`, `placementForCoordinateAndFacing`, `facingsForCoordinate`). Settle by re-exporting from the sub-barrels and exporting only what other layers call.
 import { defaultFacingForSide } from './core/defaultFacingForSide';
 import { emptySelection } from './core/emptySelection';
-import { formatPlayerChoiceZodIssues } from './core/preflight/formatPlayerChoiceZodIssues';
-import { preflightPlayerChoice } from './core/preflight/preflightPlayerChoice';
 import type { CellClickResult } from './core/types/cellClickResult';
 import type {
   CellHighlight,
@@ -37,8 +35,6 @@ import { isListChoiceType } from './phases/resolve/isListChoiceType';
 export {
   defaultFacingForSide,
   emptySelection,
-  formatPlayerChoiceZodIssues,
-  preflightPlayerChoice,
   type CellClickResult,
   type CellHighlight,
   type ChoiceListItem,

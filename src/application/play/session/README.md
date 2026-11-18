@@ -15,6 +15,6 @@ Signals and the socket for one seat. `useSeatPlaySession` is the only Solid entr
 | `createSeatDraft`      | Owns the staged draft: stage, undo, restart, realign; changed only through those transitions                               |
 | `realignSelection`     | Pure: the draft that fits the choice owed, or keep                                                                         |
 | `seatSelectionSync`    | One effect: restart the draft when the choice changes, realign it otherwise                                                |
-| `submitPlayerChoice`   | Send one choice and remember it for retry                                                                                  |
+| `submitPlayerChoice`   | Have the rules check one choice, send it, and remember it for retry                                                        |
 | `activateHandCard`     | Turn a hand click into the selection action for this choice                                                                |
 | `logSeatStream`        | Dev logging for the socket                                                                                                 |

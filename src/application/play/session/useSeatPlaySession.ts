@@ -177,7 +177,10 @@ function useSeatPlaySession(
   // The one way a choice leaves the seat; it reads the send function at the
   // moment of sending.
   const submit = (choice: PlayerChoiceEvent): void => {
-    submitPlayerChoice({ submission, sendChoice: seatSend.send }, choice);
+    submitPlayerChoice(
+      { submission, sendChoice: seatSend.send, gameState: core.game.state },
+      choice,
+    );
   };
 
   // Intents turn a click into the next SeatSelection, or into a player-choice event.

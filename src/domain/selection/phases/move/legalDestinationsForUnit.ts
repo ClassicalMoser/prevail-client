@@ -16,7 +16,7 @@ export function legalDestinationsForUnit(
   state: GameState,
 ): UnitPlacement[] {
   // Plain clone — Solid store proxies can break engine equality checks.
-  // TODO(composition): every call into the rules from a store clones on its own (here, preflight, the move and shooter clicks, setup). DESIGN.md asks for one unwrap where state leaves the store; settle where that is.
+  // TODO(composition): every call into the rules from a store clones on its own (here, the move and shooter clicks, setup). DESIGN.md asks for one unwrap where state leaves the store; settle where that is.
   const moves = getLegalUnitMoves(cloneDraft(unit), state);
   const destinations = Array.from(moves, (move) => move.placement);
   return destinations;

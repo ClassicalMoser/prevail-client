@@ -8,8 +8,6 @@ import {
   placementForCoordinate,
   placementForCoordinateAndFacing,
 } from './placementHelpers';
-import { formatPlayerChoiceZodIssues } from './preflight/formatPlayerChoiceZodIssues';
-import { preflightPlayerChoice } from './preflight/preflightPlayerChoice';
 import type { CellClickResult } from './types/cellClickResult';
 import type { CellHighlight, PlayHighlights } from './types/playHighlights';
 import type { ChoiceListItem } from './types/choiceListItem';
@@ -24,8 +22,6 @@ export {
   facingsForCoordinate,
   placementForCoordinate,
   placementForCoordinateAndFacing,
-  formatPlayerChoiceZodIssues,
-  preflightPlayerChoice,
   type CellClickResult,
   type CellHighlight,
   type ChoiceListItem,
