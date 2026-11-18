@@ -16,6 +16,10 @@ export type {
   CommitmentStatusView,
 } from './combatContextFromState';
 export { commitSubjectFromState } from './commitSubjectFromState';
+export { eventLogLine } from './log/eventLogLine';
+export { gameLogFromState } from './log/gameLogFromState';
+export type { GameLogEntry } from './log/gameLogFromState';
+export type { EventLogLine } from './log/eventLogLine';
 export { formatCommandLabel } from './playVisibility/formatCommandLabel';
 export { issuedCommandsFromState } from './playVisibility/issuedCommandsFromState';
 export type { IssuedCommandView } from './playVisibility/issuedCommandsFromState';

@@ -168,6 +168,7 @@ import type {
   UseSeatPlaySessionResult,
   ChoiceListItem,
   SetupUnitTypeGroup,
+  GameLogEntry,
 } from './play';
 import { createRouteResponseError, isRouteResponseError } from '@ports';
 import type { RouteResponseError } from '@ports';
@@ -311,6 +312,7 @@ export {
   type SideCardEconomy,
   type ChoiceListItem,
   type SetupUnitTypeGroup,
+  type GameLogEntry,
   type UseSeatPlaySessionResult,
   type RouteResponseError,
   createRouteResponseError,

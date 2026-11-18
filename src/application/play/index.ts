@@ -70,6 +70,7 @@ import type {
   CommitmentStatusView,
   IssuedCommandView,
   PlayCardSlotView,
+  GameLogEntry,
   SetupUnitTypeGroup,
   SideCardEconomy,
 } from '@stateViews';
@@ -173,6 +174,7 @@ export {
   type CommitmentStatusView,
   setupUnitsByType,
   type SetupUnitTypeGroup,
+  type GameLogEntry,
   ingestFoldedGameState,
   ingestSeatSnapshot,
   subscribeRouteGame,

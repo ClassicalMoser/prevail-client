@@ -15,10 +15,15 @@ import type { GameOutcome } from '@gameState';
 import { commandCardDescription } from '@cards';
 import {
   cardEconomyFromState,
+  gameLogFromState,
   playCardSlotsFromState,
   unitNamesInGame,
 } from '@stateViews';
-import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
+import type {
+  CardEconomyView,
+  GameLogEntry,
+  PlayCardSlotsView,
+} from '@stateViews';
 
 /**
  * Read-only views of one game, whatever it comes from: the core store's
@@ -48,6 +53,8 @@ interface GameStateProjections {
    * units in this game; what a face says to a reader who cannot see it.
    */
   describeCommandCard: Accessor<(card: CommandCard) => string>;
+  /** What has happened, in words, oldest first: the game log's entries. */
+  log: Accessor<GameLogEntry[]>;
   /** Units removed from the battle for good (§9.3.1). */
   routedUnits: Accessor<UnitInstance[] | undefined>;
   /** Sides whose commander has been defeated (§4.2.8). */
@@ -99,6 +106,10 @@ const createGameStateProjections = (
     return (card: CommandCard): string => commandCardDescription(card, names);
   });
 
+  // The log is read from the same state as everything else on the table, so a
+  // seat, a watch and a replay list the same words.
+  const log = createMemo(() => gameLogFromState(state()));
+
   const routedUnits = createMemo(() => state()?.routedUnits);
 
   const lostCommanders = createMemo(() => state()?.lostCommanders);
@@ -119,6 +130,7 @@ const createGameStateProjections = (
     cardEconomy,
     playCardSlots,
     describeCommandCard,
+    log,
     routedUnits,
     lostCommanders,
     outcome,
