@@ -36,4 +36,15 @@ describe('createTableStream function', () => {
       playback,
     ]);
   }, 1000);
+
+  it('counts each folded event, and a reconnect does not reset the count', () => {
+    expect.hasAssertions();
+    const stream = createTableStream();
+    stream.folded();
+    stream.folded();
+    stream.connecting();
+    stream.folded();
+
+    expect(stream.folds()).toBe(3);
+  }, 1000);
 });

@@ -11,6 +11,8 @@ import type { SeatSubmission } from './createSeatSubmission';
 export function bindSeatSelection(args: {
   legalOptions: Accessor<LegalPlayerChoiceOptions | undefined>;
   gameState: Accessor<GameState | undefined>;
+  /** How many events the table has folded; see `TableStream.folds`. */
+  folds: Accessor<number>;
   draft: Pick<SeatDraft, 'selection' | 'restart' | 'realign'>;
   submission: Pick<SeatSubmission, 'reset'>;
 }): void {
@@ -25,11 +27,11 @@ export function bindSeatSelection(args: {
       return 'none';
     }
     // The same choice can be asked twice running, so the choice alone is not an
-    // identity: the log's length says how far the round has come.
-    const round = args.gameState()?.currentRoundState;
-    // The choice, with how far the round has come: a new ask of the same choice
-    // is a new identity.
-    return `${options.choiceType}:${round?.roundNumber}:${round?.events.length}`;
+    // identity: the table's count of folded events says how far play has come.
+    // A snapshot folds nothing, so it keeps a draft for the same ask.
+    // The choice, with how far play has come: a new ask of the same choice is
+    // a new identity.
+    return `${options.choiceType}:${args.folds()}`;
   });
 
   // One effect keeps the staged draft in step with the choice owed. It is an

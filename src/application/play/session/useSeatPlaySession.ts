@@ -157,6 +157,7 @@ function useSeatPlaySession(
   bindSeatSelection({
     legalOptions,
     gameState: core.game.state,
+    folds: stream.folds,
     draft,
     submission,
   });

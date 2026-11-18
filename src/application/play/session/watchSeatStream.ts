@@ -39,14 +39,8 @@ function watchSeatStream(args: {
   gameState: Accessor<GameState | undefined>;
   /** The two core-store writers a snapshot or fold may use. */
   ingestPorts: GameStateIngestPorts;
-  /**
-   * The table's stream transitions; the accessors are left out, as they are
-   * only read.
-   */
-  stream: Omit<
-    TableStream,
-    'status' | 'fault' | 'movePlayback' | 'cardFlights'
-  >;
+  /** The table's stream: its transitions are what the socket calls. */
+  stream: TableStream;
   /** The in-flight transitions a socket may call. */
   submission: Pick<
     SeatSubmission,
@@ -98,6 +92,7 @@ function watchSeatStream(args: {
       // Each event the server applied moves the board forward.
       onFoldedState: (change) => {
         ingestFoldedGameState(args.ingestPorts, change);
+        args.stream.folded();
       },
       // Motion, refusal and fault go to the signals that own them.
       onCardFlights: args.stream.fly,

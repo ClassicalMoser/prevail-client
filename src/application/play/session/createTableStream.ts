@@ -20,6 +20,11 @@ interface TableStream {
   movePlayback: Accessor<MovePlayback | undefined>;
   /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
   cardFlights: Accessor<CardFlight[]>;
+  /**
+   * How many events this table has folded since it opened: grows by one per
+   * event, so a choice asked again after any event is a new ask.
+   */
+  folds: Accessor<number>;
   /** A new game: the old connection, fault and replay belong to the last one. */
   connecting: () => void;
   /** The socket's own status changed. */
@@ -34,11 +39,13 @@ interface TableStream {
   fly: (flights: CardFlight[]) => void;
   /** The board finished, or gave up, the replay. */
   playbackDone: () => void;
+  /** One more event was folded onto the table's state. */
+  folded: () => void;
 }
 
 /** Build a table's stream view, connecting, with nothing to show yet. */
 function createTableStream(): TableStream {
-  // Four signals for what the table shows about its socket. They are created
+  // Five signals for what the table shows about its socket. They are created
   // once per table and live as long as its page; only the named transitions
   // below write them, and the socket session is their sole caller.
   const [status, setStatus] = createSignal<TableConnectionStatus>('connecting');
@@ -47,12 +54,14 @@ function createTableStream(): TableStream {
     MovePlayback | undefined
   >();
   const [cardFlights, setCardFlights] = createSignal<CardFlight[]>([]);
+  const [folds, setFolds] = createSignal(0);
 
   const stream: TableStream = {
     status,
     fault,
     movePlayback,
     cardFlights,
+    folds,
     connecting: () => {
       // A new game: the old game's fault and replay must not show on the new
       // board.
@@ -86,6 +95,10 @@ function createTableStream(): TableStream {
     playbackDone: () => {
       // The board finished the replay, so the unit's resting cell shows again.
       setMovePlayback(undefined);
+    },
+    folded: () => {
+      // The count only grows: it tells one ask of a choice from the next.
+      setFolds((count) => count + 1);
     },
   };
   // The socket session reports through these; the page reads the accessors.
