@@ -13,8 +13,9 @@ HTTP ports (take a resource set, unwrap each response)
 
 Socket ports (take the WebSocket base URL)
 
-- `createGameSeatAdapter` — `GameSeat`: connect, `sendChoice`, `requestGameSnapshot`, `subscribe`, `subscribeStatus`
-- `createGameBotVsBotAdapter` — `GameBotVsBot`: the same, with `step` instead of a choice
+- `openTableSocket` — the one browser socket every table opens: token, URL, listeners, the buffer before the first subscriber, status, `requestGameSnapshot`, and a `send` each adapter wraps
+- `createGameSeatAdapter` — `GameSeat`: `openTableSocket` at the seat's path, with `sendChoice`
+- `createGameBotVsBotAdapter` — `GameBotVsBot`: `openTableSocket` at the watch's path, with `step`
 - `waitForWebSocketOpen` — resolves when open, rejects if the socket closes or errors first
 
 Reading a frame
@@ -33,7 +34,7 @@ Reading a frame
 ## What stays out
 
 - Folding events into state. Application does that with what it is handed.
-- Reconnecting. A closed seat socket reports `closed`, or `refused` when the server closed it with 1008 (a refusal it would repeat); the seat's session decides whether to open another.
+- Reconnecting. A closed table socket, seat or watch, reports `closed`, or `refused` when the server closed it with 1008 (a refusal it would repeat); the table's session decides whether to open another.
 
 ## As it is now
 
