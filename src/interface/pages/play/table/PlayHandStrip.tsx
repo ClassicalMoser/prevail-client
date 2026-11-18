@@ -76,7 +76,7 @@ export function PlayHandStrip(props: {
         }}
         // Focusable by script only, as the place focus returns to.
         tabindex="-1"
-        class="relative z-3 w-full"
+        class="relative z-3 h-full w-full"
         data-hand={props.side()}
         aria-label={`${playerSideLabel(props.side())} hand`}
       >

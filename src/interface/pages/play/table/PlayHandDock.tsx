@@ -69,6 +69,9 @@ function PlayHandDock(props: {
   // The row's width and the table's square, kept as the table resizes.
   const [width, setWidth] = createSignal(0);
   const [square, setSquare] = createSignal(0);
+  // The band's height: the hand's row fills it, between the board's edge and
+  // the table's.
+  const [band, setBand] = createSignal(0);
   // Where the pointer or focus is along the row; nothing when it is away.
   const [focus, setFocusAt] = createSignal<number | undefined>();
   // The window's height, which caps how tall a grown card stands.
@@ -103,6 +106,7 @@ function PlayHandDock(props: {
         return;
       }
       setWidth(entry.contentRect.width);
+      setBand(entry.contentRect.height);
       setWindowHeight(window.innerHeight);
       // The square is set on the table by `PlayTableFrame` as `--u`.
       const u = Number.parseFloat(
@@ -116,16 +120,24 @@ function PlayHandDock(props: {
     });
   });
 
-  // A card's width at rest: the row's width shared out, within its bounds.
+  // A card's width at rest: the row's width shared out, no wider than the
+  // band shows well (the band shows the top seven-twelfths of a card), within
+  // its bounds.
   const face = createMemo((): number => {
     const count = Math.max(1, props.count());
     const shared = (width() - 24) / (overlap + (1 - overlap) * count);
     const widest = square() > 0 ? square() * widestFace : 144;
-    const size = Math.min(widest, Math.max(narrowestFace, shared));
+    const fits = band() > 0 ? (band() * 12) / 7 : widest;
+    const size = Math.min(widest, fits, Math.max(narrowestFace, shared));
     return size;
   });
-  // The band shows the top of each card, its name and figures.
-  const peek = (): number => Math.max(36, (face() * 7) / 12);
+  // How much of each card shows at rest: the band the table gives the hand,
+  // from the board's edge to the table's, or all of a card that fits in it.
+  const peek = (): number => {
+    const height = (face() * 7) / 5;
+    const shown = band() > 0 ? band() : Math.max(36, (face() * 7) / 12);
+    return Math.min(shown, height);
+  };
   // A grown card is wide enough to read, however small the hand at rest, but
   // no taller than a share of the window.
   const magnify = (): number => {
@@ -244,15 +256,14 @@ function PlayHandDock(props: {
       ref={(element) => {
         rowElement = element;
       }}
-      class="relative w-full transition-[clip-path] ease-out motion-reduce:transition-none"
+      class="relative h-full w-full transition-[clip-path] ease-out motion-reduce:transition-none"
       style={{
-        height: `${peek()}px`,
         '--face': `${face()}px`,
         // The far hand's cut, below the row's own foot; open on every other
         // side, so a card leans and glows freely there.
         'clip-path':
           props.open === 'down'
-            ? `inset(-100vh -100vw ${peek() - cutLine()}px -100vw)`
+            ? `inset(-100vh -100vw ${band() - cutLine()}px -100vw)`
             : undefined,
         'transition-duration': `${settling() ? settleMs : trackMs}ms`,
       }}

@@ -89,6 +89,17 @@ export function PlayTableFrame(props: {
     return style;
   };
 
+  // The board's row is the board's own height: its rows of squares.
+  const boardRowStyle = (): JSX.CSSProperties => {
+    const u = square();
+    const rows = props.boardShape()?.rowCount ?? 0;
+    const style: JSX.CSSProperties =
+      u === undefined ? { flex: '1 1 0%' } : { height: `${u * rows}px` };
+
+    // Before the board is known the row takes the space, as it did.
+    return style;
+  };
+
   return (
     <div
       ref={(element) => {
@@ -103,14 +114,20 @@ export function PlayTableFrame(props: {
         {props.inPlay}
         <div class="shrink-0">{props.nearPiles}</div>
       </aside>
-      <div class="@container-size flex min-h-0 min-w-0 flex-col overflow-visible">
+      {/* The board's row is exactly the board's height, and the two hand */}
+      {/* bands share what is left, so each band's inner edge is the board's */}
+      {/* edge: a hand sized and cut by its band follows the board. */}
+      <div class="@container-size flex min-h-0 min-w-0 flex-col justify-center overflow-visible">
         {/* The far hand sits above the board and under the near hand's z. */}
         <Show when={props.hands()}>
-          <div class="z-2 flex min-h-9 shrink-0 items-end justify-center overflow-visible">
+          <div class="z-2 flex min-h-9 flex-1 items-end justify-center overflow-visible">
             {props.farHand}
           </div>
         </Show>
-        <div class="flex min-h-0 min-w-0 flex-1 flex-row items-stretch overflow-visible">
+        <div
+          class="flex min-h-0 min-w-0 shrink-0 flex-row items-stretch overflow-visible"
+          style={boardRowStyle()}
+        >
           <div class="@container-size flex min-h-0 min-w-0 flex-1 items-center justify-center">
             {props.board}
           </div>
@@ -118,7 +135,7 @@ export function PlayTableFrame(props: {
         </div>
         {/* The near hand stacks highest, so its lifted card clears. */}
         <Show when={props.hands()}>
-          <div class="z-6 flex min-h-9 shrink-0 items-start justify-center overflow-visible">
+          <div class="z-6 flex min-h-9 flex-1 items-start justify-center overflow-visible">
             {props.nearHand}
           </div>
         </Show>

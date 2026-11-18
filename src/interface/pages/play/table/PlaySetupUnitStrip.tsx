@@ -26,7 +26,7 @@ export function PlaySetupUnitStrip(props: {
 
   return (
     <Show when={props.groups().length > 0}>
-      <section class="relative z-3 w-full" aria-label="Units to place">
+      <section class="relative z-3 h-full w-full" aria-label="Units to place">
         <PlayHandDock count={typeCount} open="up">
           <For each={props.groups()}>
             {(group, position) => {
