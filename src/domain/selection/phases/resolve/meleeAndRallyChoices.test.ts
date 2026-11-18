@@ -6,6 +6,11 @@ import {
   rallyScenario,
 } from '../../testing/seatScenarios';
 
+/** The words the rail offers for one rally event. */
+function rallyLabel(performRally: boolean): string {
+  return performRally ? 'Rally' : 'Skip rally';
+}
+
 /**
  * Choosing which melee is fought next (§4.4.1) and whether to rally (§4.5.2):
  * each case plays the rules to the choice and reads what the seat offers.
@@ -56,10 +61,7 @@ describe('itemsForMeleeResolution, chooseMeleeCellClick and itemsForRally functi
     const items = choiceListItems(options, state);
 
     expect(items.map((item) => [item.label, item.event])).toStrictEqual(
-      options.events.map((event) => [
-        event.performRally ? 'Rally' : 'Skip rally',
-        event,
-      ]),
+      options.events.map((event) => [rallyLabel(event.performRally), event]),
     );
   }, 1000);
 });

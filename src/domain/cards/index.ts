@@ -22,6 +22,7 @@ export {
   openCommandCardBrowse,
 } from './browseCommandCards';
 export type { CommandCardBrowseQuery } from './browseCommandCards';
+export { commandCardDescription, unitCardDescription } from './cardDescription';
 export { commandCardFaceDetail, unitCardFaceDetail } from './cardFaceDetail';
 export {
   cardListHeading,
