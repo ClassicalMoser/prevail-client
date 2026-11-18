@@ -1,5 +1,5 @@
 import { createGameRunner } from '@classicalmoser/prevail-rules/application';
-import type { GameRunner } from '@classicalmoser/prevail-rules/application';
+import type { NewGame } from '@classicalmoser/prevail-rules/application';
 import type { GameModeName } from '@classicalmoser/prevail-rules/domain';
 import type {
   EnginePorts,
@@ -27,7 +27,7 @@ const TEMP_STUB_BLACK_PLAYER = '00000000-0000-4000-8000-000000000002';
 function localGameFor(
   gameMode: GameModeName,
   supplies: LocalGameSupplies,
-): Parameters<GameRunner['startNewGame']>[1] {
+): NewGame {
   // The armies for this mode, as composition chose them.
   const { whiteArmy, blackArmy } = supplies.armiesFor(gameMode);
 
