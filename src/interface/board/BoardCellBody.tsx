@@ -8,8 +8,8 @@ import { FacingArrowPad } from '@interface/facing-arrow-pad';
 import { inspectAttributes } from '@interface/lib';
 import { UnitComponent } from '@interface/unit';
 import { cellWashClass } from './boardCellClass';
+import { boardTile } from './boardTile';
 import { commanderIconSrc } from './commanderIcon';
-import singleTile from '../../assets/singleTile.png';
 import type { BoardCellView } from '@application';
 
 /**
@@ -35,7 +35,12 @@ function BoardCellBody(props: {
   return (
     <>
       {/* The tile is decoration; the cell's name already says what is here. */}
-      <img src={singleTile} alt="" />
+      <img
+        src={boardTile.src}
+        srcset={boardTile.srcset}
+        sizes={boardTile.sizes}
+        alt=""
+      />
       <Show when={props.view()}>
         {(view) => (
           <>

@@ -11,10 +11,10 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import singleTile from '../../assets/singleTile.png';
 import { BoardCell } from './BoardCell';
 import { BoardMoveToken } from './BoardMoveToken';
 import { boardGridClass } from './boardCellClass';
+import { boardTile } from './boardTile';
 
 /**
  * Draws the grid. Chips, names, and highlights arrive already built.
@@ -185,7 +185,7 @@ function BoardComponent(props: {
             {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus */}
             <div
               class={boardGridClass}
-              style={{ 'background-image': `url(${singleTile})` }}
+              style={{ 'background-image': `url(${boardTile.src})` }}
               role="grid"
               aria-readonly={props.onCellClick === undefined}
               aria-labelledby="board-heading"
