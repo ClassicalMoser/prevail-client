@@ -76,7 +76,6 @@ export function PlaySetupUnitStrip(props: {
                       size="hand"
                       hideCaption
                       frame="bare"
-                      disableHoverPreview
                     />
                     {/* A count only for more than one copy (§3.1.4). */}
                     <Show when={group.total > 1}>

@@ -27,7 +27,6 @@ import type { InputProps } from './input';
 import { Select } from './select';
 import type { SelectChoice, SelectProps } from './select';
 import {
-  AnchoredPublishedCardPreview,
   AppNav,
   ArmyEditorForm,
   ArmyNameControl,
@@ -73,7 +72,6 @@ export {
   Select,
   type SelectChoice,
   type SelectProps,
-  AnchoredPublishedCardPreview,
   AppNav,
   ArmyEditorForm,
   ArmyNameControl,

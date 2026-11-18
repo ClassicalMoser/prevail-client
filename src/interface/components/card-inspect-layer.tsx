@@ -175,7 +175,6 @@ function CardInspectLayer(): JSX.Element {
       },
       measured(),
       { width: window.innerWidth, height: window.innerHeight },
-      'over',
     );
     return next;
   });

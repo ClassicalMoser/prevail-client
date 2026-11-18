@@ -179,7 +179,7 @@ export function PlayHandStrip(props: {
                       data-lit={selected() || legal() ? '' : undefined}
                       data-chosen={selected() ? '' : undefined}
                     >
-                      {/* The thumb is picture only; hover preview off. */}
+                      {/* The thumb is picture only. */}
                       <div class={handLift} aria-hidden="true" data-card-face>
                         <PublishedCardThumb
                           kind="command"
@@ -189,7 +189,6 @@ export function PlayHandStrip(props: {
                           size="hand"
                           hideCaption
                           frame="bare"
-                          disableHoverPreview
                         />
                       </div>
                       <span id={descriptionId} class="sr-only">

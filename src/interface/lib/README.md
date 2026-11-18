@@ -15,7 +15,7 @@ Card images
 
 Placing a preview
 
-- `placeCardPreview` — where an enlarged card goes beside an anchor, kept inside the viewport; has a spec
+- `placeCardPreview` — where a card held up (hold Alt) goes: over what it lies on, kept inside the viewport; has a spec
 
 ## What stays out
 

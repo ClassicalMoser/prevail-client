@@ -50,7 +50,6 @@ function facedownOf(
 // face down, then reveal). Only `PlayInPlayRow` mounts it.
 // A mat with a revealed card is a tab stop, so the keyboard can rest on it and
 // hold Alt to see the card large (`CardInspectLayer`), as the pointer does.
-// TODO(wrong): their hover preview is switched off (`disableHoverPreview`), so hover and focus open nothing on their own; only the inspect gesture does (UI.md Input: previews open on hover, on focus, and on an explicit action).
 function SlotView(props: {
   /** What the seat has put in play: a revealed card, a face-down one, or none. */
   slot: Accessor<PlayCardSlotView>;
@@ -89,7 +88,6 @@ function SlotView(props: {
                 size="inPlay"
                 hideCaption
                 frame="bare"
-                disableHoverPreview
               />
             )}
           </Show>

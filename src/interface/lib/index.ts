@@ -11,10 +11,7 @@ import {
 import type { InspectableCard, InspectTarget } from './cardInspect';
 import { cardSvgUrl } from './cardSvgUrl';
 import { placeCardPreview } from './placeCardPreview';
-import type {
-  CardPreviewPlacement,
-  CardPreviewPrefer,
-} from './placeCardPreview';
+import type { CardPreviewPlacement } from './placeCardPreview';
 import type { PublishedCardKind } from './cardSvgUrl';
 import { svgToDataUrl } from './svgToDataUrl';
 
@@ -30,7 +27,6 @@ export {
   type InspectTarget,
   placeCardPreview,
   type CardPreviewPlacement,
-  type CardPreviewPrefer,
   type PublishedCardKind,
   svgToDataUrl,
 };

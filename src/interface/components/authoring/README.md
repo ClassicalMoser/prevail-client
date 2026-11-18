@@ -26,7 +26,6 @@ An army editor
 Card faces
 
 - `PublishedCardFace`, `PublishedCardThumb`, `FaceDownCardThumb` — a card from its published SVG
-- `AnchoredPublishedCardPreview` — an enlarged face beside an anchor, placed by `placeCardPreview`
 
 The app bar
 

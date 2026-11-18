@@ -1,6 +1,5 @@
 import { AppNav } from './app-nav';
 import { ArmyEditorForm, ArmyNameControl } from './armies';
-import { AnchoredPublishedCardPreview } from './anchored-published-card-preview';
 import { CardEditorPage } from './card-editor-page';
 import { CommandCardForm } from './command-cards';
 import { FaceDownCardThumb } from './face-down-card-thumb';
@@ -13,7 +12,6 @@ export {
   AppNav,
   ArmyEditorForm,
   ArmyNameControl,
-  AnchoredPublishedCardPreview,
   CardEditorPage,
   CommandCardForm,
   FaceDownCardThumb,

@@ -12,7 +12,7 @@ const sizeClass = {
   sm: 'w-20 sm:w-24',
   /** Fills the in-play slab. The slab owns the 5:7 box. */
   inPlay: 'h-full w-full min-h-0',
-  /** Hover / focus enlarge */
+  /** Medium: the card editor's published face */
   md: 'w-40 sm:w-48',
   /** Pinned face in the card browser and army lists */
   full: 'w-72 max-w-full',
