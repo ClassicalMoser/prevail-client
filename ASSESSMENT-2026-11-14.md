@@ -120,9 +120,9 @@ Two came with a choice the author was away for; the defaults taken:
 - **lock** — the board takes no clicks while a choice is pending, as the hand and the rail already did, and `unlockDraft` is gone. The lock is released only by the server's answer, Retry, Undo or Reset.
 - **stuck** — a closed or failed socket releases the lock (a watch ends its step) and the header shows the status.
 
-The author has since settled the reconnect (2026-11-15): a dropped seat reconnects while the player is signed in, waiting 1 to 30 seconds between tries for about a minute, and asks the new socket for a snapshot. A seat the server refused (close code 1008, now the `refused` status), a signed-out player and a table that never opened are not retried. A bot-vs-bot watch still does not reconnect; its `TODO(composition)` stands.
+The author has since settled the reconnect (2026-11-15): a dropped seat reconnects while the player is signed in, waiting 1 to 30 seconds between tries for about a minute, and asks the new socket for a snapshot. A seat the server refused (close code 1008, now the `refused` status), a signed-out player and a table that never opened are not retried. Since 2026-11-17 a bot-vs-bot watch runs on the same session and reconnects alike.
 
-Open: **rejection (bot-vs-bot)** — an unreadable `stepRejected` is still a made-up refusal. Turning it into a stream fault would hide it mid-game until the watch shows its faults (twoContainers).
+Done 2026-11-17: **rejection (bot-vs-bot)** — an unreadable `stepRejected` is a stream fault, which the watch's header now shows mid-game; the commander's own space keeps its picked mark while it moves (found by the selection specs); an event a table cannot apply is said as a fault once the snapshot has reloaded the board (both tables).
 
 ### 2. Layers and composition
 
@@ -179,13 +179,9 @@ Done, about fifty commits:
 
 Visible changes with it, at the author's request: the red wash marks the space of the melee or engagement being resolved; an issue order sends itself when full; the commander's ride-along is a checkbox; the choice's name always leads the action bar. None was seen in a browser.
 
-Open:
+Done after, 2026-11-17: the draft's clickable cells are asked of the rules when lit (`clickableUnitCoordinates`), not stored; its fields take the events' names (`unitPlacements`, `moveCommander`, `units`, `targetUnit`, `supportingUnits`, and the options' `shooter`); the support draft is the rules' `UnitSupportAssignment` list; `Coordinate` runs from the grid (laid out by the rules' `getCoordinateLayout`, now exported) through cells, intents and highlights; one cell view; the forms hand back whole values (no `Partial` patches); `StreamEvent` is the rules' `ProjectedEvent`; the dead `movingUnit` checks are gone. The rout draft keeps card ids, which is what the rules offer. The recover-draft guards stay: they read each field with the rules' schemas to open legacy cards.
 
-- **`SeatSelection`** still stores `legalUnitCoordinates`, and its field names differ from the events'. Deriving the coordinates needs the state in the presenters, for the "no eligible units" hint.
-- **Pick caps** — `toggleUnitOnActiveCategory` and `clickIssueUnits` refuse a pick past the count where the rules could judge. The author's to decide.
-- **Board types** — coordinates are `string` in the cell views and intents, and there are two cell views.
-- **Authoring patches** — `Partial<CommandCard>` and like patch types in the forms.
-- Smaller: `StreamEvent`, the recover-draft guards, dead `options.movingUnit === null` checks now that the rules never send null.
+Open: **pick caps** — `toggleUnitOnActiveCategory` and `clickIssueUnits` refuse a pick past the count where the rules could judge. The author's to decide.
 
 ## Progress
 
@@ -194,12 +190,12 @@ Open:
 - [x] 0.3 Stale docs
 - [x] 0.4 READMEs
 - [x] 0.5 Commentary pass
-- [x] 1 Bugs (one open)
+- [x] 1 Bugs
 - [ ] 2 Layers and composition (most done)
 - [ ] 3 State (half)
 - [ ] 4 Accessibility (the blocking half)
 - [ ] 5 Look and feel (the clear half)
 - [ ] 6 Rigor (selection specs)
-- [ ] 7 Rules duplication (types, labels, logic, validation done; the draft's shape open)
+- [x] 7 Rules duplication (pick caps the author's to decide)
 - [x] Rules update, 2026-11-15: the client follows the rules package's issuing rework (stopping is an `issueCommand` with no order; a line order lists every unit). `prevail-contracts` was rebuilt against it. The game servers still use `doneIssuingCommands` and `defaultRandom`, so live play needs them brought up too.
 - Measure, 2026-11-17: `pnpm test` 110 files and 460 tests; in-body commentary 20% of 23,516 source body lines, specs 2% of 6,449; marks 83 `TODO(wrong)`, 13 `TODO(misleading)`, 168 `TODO(composition)`.
