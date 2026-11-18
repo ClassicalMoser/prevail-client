@@ -161,7 +161,29 @@ Open, the author's to decide: the board felt (green earth), metal rank for toggl
 
 Done: specs for `@selection` — 59 cases over dispatch, setup, support, commit, rout and retreat, each reaching a real choice through the rules package's scenario fixtures. They found one bug, marked: `applyMoveCommanderHighlights` overwrites the commander's own selected cell as legal.
 
-Open: specs for melee resolution and rally; dead code with an unused-export check in `validate`; `noUncheckedIndexedAccess`; largeModules.
+Open: specs for melee resolution and rally; dead code with an unused-export check in `validate`; `noUncheckedIndexedAccess` (8 errors outside specs, from 9); largeModules.
+
+### 7. Rules duplication
+
+Added 2026-11-17, after a read-only inventory of what the client repeats of the rules package. The rule: a rules type is imported and named as exported, never carved with `Omit`, `Pick`, `Extract`, `Partial` or indexed access; a client shape is declared outright and says why; a question the rules answer is asked of them, and where they have no reader one is added there. The readers and names the client lacked were built in prevail-rules and reached it in builds 4b23e341 and 6dac7a1d.
+
+Done, about fifty commits:
+
+- **Types.** Choice options are `LegalPlayerChoiceOptionsFor<C>`; choice kinds, commitments, support categories, command, restriction and support kinds, `UnitSupport` variants, `RoundEffect` and `NewGame` are the rules' names. `ArmyLensMode` and `LocalGameArmies` are the client's own declared types.
+- **Labels.** Choice titles, phase and step labels (`PhaseStepRecord`) and mode labels are keyed by rules types with no guessed fallback. This fixed the phase header, which showed camelCase for most steps; it now also names the substeps in progress (`getSubstepsInProgress`).
+- **Logic.** Moves send `getSmallestMovePerEnding`'s path; who is asked is `isSideAsked`; the wait hint reads the phase step and `findExpectedEvent`; retreats walk with `findPlacementAfterPath`; the other side, remaining commands (Phase 3 only), facings, melee commitment, support kinds, a space's units and the army budget (`getArmyCompositionStatus` and its per-rule checks) are asked of the rules.
+- **Validation.** Confirm is enabled, and a choice is sent, only when `validatePlayerChoice` accepts it; the client's `canConfirm*` predicates and preflight are gone.
+- **Entities held whole.** Board tokens, combat units and commit subjects hold the `UnitInstance`, setup rows the `UnitType`; commanded marks and replay hiding match by identity. `ChoiceListItem`, `SetupUnitTypeGroup`, `IssuedOrder` and the port's twins are one type each.
+
+Visible changes with it, at the author's request: the red wash marks the space of the melee or engagement being resolved; an issue order sends itself when full; the commander's ride-along is a checkbox; the choice's name always leads the action bar. None was seen in a browser.
+
+Open:
+
+- **`SeatSelection`** still stores `legalUnitCoordinates`, and its field names differ from the events'. Deriving the coordinates needs the state in the presenters, for the "no eligible units" hint.
+- **Pick caps** — `toggleUnitOnActiveCategory` and `clickIssueUnits` refuse a pick past the count where the rules could judge. The author's to decide.
+- **Board types** — coordinates are `string` in the cell views and intents, and there are two cell views.
+- **Authoring patches** — `Partial<CommandCard>` and like patch types in the forms.
+- Smaller: `StreamEvent`, the recover-draft guards, dead `options.movingUnit === null` checks now that the rules never send null.
 
 ## Progress
 
@@ -176,4 +198,6 @@ Open: specs for melee resolution and rally; dead code with an unused-export chec
 - [ ] 4 Accessibility (the blocking half)
 - [ ] 5 Look and feel (the clear half)
 - [ ] 6 Rigor (selection specs)
+- [ ] 7 Rules duplication (types, labels, logic, validation done; the draft's shape open)
 - [x] Rules update, 2026-11-15: the client follows the rules package's issuing rework (stopping is an `issueCommand` with no order; a line order lists every unit). `prevail-contracts` was rebuilt against it. The game servers still use `doneIssuingCommands` and `defaultRandom`, so live play needs them brought up too.
+- Measure, 2026-11-17: `pnpm test` 110 files and 460 tests; in-body commentary 20% of 23,516 source body lines, specs 2% of 6,449; marks 83 `TODO(wrong)`, 13 `TODO(misleading)`, 168 `TODO(composition)`.
