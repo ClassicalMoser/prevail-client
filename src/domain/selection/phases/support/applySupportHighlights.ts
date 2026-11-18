@@ -2,6 +2,7 @@ import {
   findPositionOfUnit,
   isSameUnitSupportKind,
 } from '@classicalmoser/prevail-rules/domain';
+import { filledSupportPlaces } from './filledSupportPlaces';
 import type {
   GameState,
   LegalPlayerChoiceOptionsFor,
@@ -51,18 +52,14 @@ export function applySupportHighlights(
   // A unit takes only one place (§10.4.4), so a unit already given one is no
   // longer offered to another.
   const covered = new Set(
-    selection.assignments.flatMap((assignment) =>
-      assignment.units.map(unitKey),
-    ),
+    selection.assignments.map((assignment) => unitKey(assignment.unit)),
   );
   // Units given a place show as picked, wherever they stand.
-  for (const assignment of selection.assignments) {
-    for (const unit of assignment.units) {
-      // Unit already off the board: there is no space to mark.
-      const placement = findPositionOfUnit(state.boardState, unit);
-      if (placement !== undefined) {
-        cells[placement.coordinate] = 'selected';
-      }
+  for (const { unit } of selection.assignments) {
+    // Unit already off the board: there is no space to mark.
+    const placement = findPositionOfUnit(state.boardState, unit);
+    if (placement !== undefined) {
+      cells[placement.coordinate] = 'selected';
     }
   }
 
@@ -85,11 +82,10 @@ export function applySupportHighlights(
   }
 
   // A category whose places are all filled offers nobody more.
-  const filled = selection.assignments
-    .filter((assignment) =>
-      isSameUnitSupportKind(assignment.unitSupport, activeCategory.unitSupport),
-    )
-    .reduce((sum, assignment) => sum + assignment.units.length, 0);
+  const filled = filledSupportPlaces(
+    selection.assignments,
+    activeCategory.unitSupport,
+  );
   if (filled >= activeCategory.unitSupport.count) {
     return;
   }

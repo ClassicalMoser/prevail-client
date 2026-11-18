@@ -27,9 +27,7 @@ function unitsWithoutSupport(
   // A unit holds a place once any assignment in the draft names it.
   const covered = new Set(
     selection.kind === 'assignUnitSupport'
-      ? selection.assignments.flatMap((assignment) =>
-          assignment.units.map(unitKey),
-        )
+      ? selection.assignments.map((assignment) => unitKey(assignment.unit))
       : [],
   );
   const units = [

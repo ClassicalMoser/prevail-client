@@ -3,6 +3,7 @@ import type {
   Coordinate,
   UnitInstance,
   UnitSupport,
+  UnitSupportAssignment,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
 
@@ -79,6 +80,9 @@ export type SeatSelection =
       kind: 'assignUnitSupport';
       /** Summed hand category currently receiving unit toggles. */
       activeSupport: UnitSupport | undefined;
-      /** Per-category covered units (omit empty on submit). */
-      assignments: { unitSupport: UnitSupport; units: UnitInstance[] }[];
+      /**
+       * Each unit given a place, with the support it fills, in the order
+       * placed; sent as it stands (§10.4.4).
+       */
+      assignments: UnitSupportAssignment[];
     };

@@ -70,6 +70,7 @@ export { emptyHighlightDraft } from './core/highlightDraft';
 export { rulesAccept } from './core/rulesAccept';
 export { legalDestinationsForUnit } from './phases/move/legalDestinationsForUnit';
 export { applySupportHighlights } from './phases/support/applySupportHighlights';
+export { filledSupportPlaces } from './phases/support/filledSupportPlaces';
 export { handleSupportCellClick } from './phases/support/handleSupportCellClick';
 export { initialSupportSelection } from './phases/support/initialSelection';
 export { unsupportedUnitCount } from './phases/support/unitsWithoutSupport';

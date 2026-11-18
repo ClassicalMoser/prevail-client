@@ -34,9 +34,7 @@ export function hasStagedUndo(selection: SeatSelection): boolean {
     }
     case 'assignUnitSupport': {
       // A unit has been given a place.
-      return selection.assignments.some(
-        (assignment) => assignment.units.length > 0,
-      );
+      return selection.assignments.length > 0;
     }
     default: {
       // A choice with no staging has nothing to undo.

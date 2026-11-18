@@ -2,6 +2,7 @@ import type { PlayChoicePresentation, PlaySupportCategory } from '@ports';
 import { assignUnitSupportHint } from '@hints';
 import { supportCategoryLabel, supportCategoryText } from '@labels';
 import { isSameUnitSupportKind } from '@classicalmoser/prevail-rules/domain';
+import { filledSupportPlaces } from '@selection';
 import { textOrEmpty } from '../fill/textOrEmpty';
 import type { PresentPlayChoiceArgs } from '../fill/presentPlayChoiceArgs';
 
@@ -29,12 +30,9 @@ function presentSupportChoice(
     base.options.choiceType === 'assignUnitSupport'
       ? base.options.assignUnitSupport.categories.map((category) => {
           const filled =
-            staged?.assignments.find((assignment) =>
-              isSameUnitSupportKind(
-                assignment.unitSupport,
-                category.unitSupport,
-              ),
-            )?.units.length ?? 0;
+            staged === undefined
+              ? 0
+              : filledSupportPlaces(staged.assignments, category.unitSupport);
           const label = supportCategoryLabel(category);
           const places = category.unitSupport.count;
           const entry: PlaySupportCategory = {

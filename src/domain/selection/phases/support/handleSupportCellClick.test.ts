@@ -24,7 +24,7 @@ describe('handleSupportCellClick function', () => {
       assignments: [
         {
           unitSupport: { supportType: 'generic', count: 2 },
-          units: [{ playerSide: 'white', instanceNumber: 1 }],
+          unit: { playerSide: 'white', instanceNumber: 1 },
         },
       ],
     });

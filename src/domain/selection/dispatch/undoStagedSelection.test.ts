@@ -114,7 +114,7 @@ describe('undoStagedSelection function', () => {
       assignments: [
         {
           unitSupport: { supportType: 'generic', count: 2 },
-          units: [{ instanceNumber: 1 }],
+          unit: { instanceNumber: 1 },
         },
       ],
     });

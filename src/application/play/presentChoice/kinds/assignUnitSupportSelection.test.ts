@@ -13,6 +13,7 @@ import type {
   LegalPlayerChoiceOptionsFor,
   UnitInstance,
   UnitSupport,
+  UnitSupportAssignment,
 } from '@classicalmoser/prevail-rules/domain';
 
 import {
@@ -63,7 +64,7 @@ function supportOptions(
 
 function draft(
   activeSupport: UnitSupport | undefined,
-  assignments: { unitSupport: UnitSupport; units: UnitInstance[] }[],
+  assignments: UnitSupportAssignment[],
 ): SeatSelection {
   return { activeSupport, assignments, kind: 'assignUnitSupport' };
 }
@@ -127,7 +128,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
     });
 
     expect(assigned.selection).toMatchObject({
-      assignments: [{ unitSupport: genericSupport(1), units: [skirmisher] }],
+      assignments: [{ unitSupport: genericSupport(1), unit: skirmisher }],
     });
 
     const cleared = handleSupportCellClick({
@@ -146,7 +147,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       { eligibleUnits: [skirmisher, heavy], unitSupport: genericSupport(1) },
     ]);
     const selection = draft(genericSupport(1), [
-      { unitSupport: genericSupport(1), units: [skirmisher] },
+      { unitSupport: genericSupport(1), unit: skirmisher },
     ]);
     let state = createEmptyGameState('mini');
     state = updateBoardState(
@@ -174,7 +175,8 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       { eligibleUnits: [skirmisher], unitSupport: velitesSupport(1) },
     ]);
     const selection = draft(velitesSupport(1), [
-      { unitSupport: genericSupport(2), units: [skirmisher, heavy] },
+      { unitSupport: genericSupport(2), unit: skirmisher },
+      { unitSupport: genericSupport(2), unit: heavy },
     ]);
     let state = createEmptyGameState('mini');
     state = updateBoardState(
@@ -194,13 +196,13 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
 
     expect(result.selection).toMatchObject({
       assignments: [
-        { unitSupport: genericSupport(2), units: [heavy] },
-        { unitSupport: velitesSupport(1), units: [skirmisher] },
+        { unitSupport: genericSupport(2), unit: heavy },
+        { unitSupport: velitesSupport(1), unit: skirmisher },
       ],
     });
   }, 1000);
 
-  it('names one entry per unit in the assignment it builds', () => {
+  it('sends the placed units as the assignment, one entry per unit', () => {
     expect.hasAssertions();
     const options = supportOptions([
       { eligibleUnits: [skirmisher, heavy], unitSupport: genericSupport(2) },
@@ -208,10 +210,10 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
     ]);
 
     const maximal = draft(genericSupport(2), [
-      { unitSupport: genericSupport(2), units: [skirmisher, heavy] },
+      { unitSupport: genericSupport(2), unit: skirmisher },
+      { unitSupport: genericSupport(2), unit: heavy },
     ]);
     expect(buildAssignUnitSupportSubmit(options, maximal)).toStrictEqual({
-      // The draft groups units by support; the event names one entry per unit.
       assignments: [
         { unitSupport: genericSupport(2), unit: skirmisher },
         { unitSupport: genericSupport(2), unit: heavy },
@@ -264,7 +266,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       { eligibleUnits: [skirmisher], unitSupport: velitesSupport(1) },
     ]);
     const selection = draft(velitesSupport(1), [
-      { unitSupport: genericSupport(2), units: [heavy] },
+      { unitSupport: genericSupport(2), unit: heavy },
     ]);
 
     const presentation = presentSupportChoice(
