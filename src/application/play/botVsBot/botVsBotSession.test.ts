@@ -138,3 +138,33 @@ describe('createBotVsBotSession function', () => {
     expect([connection.closed(), reports.faults]).toStrictEqual([true, []]);
   }, 1000);
 });
+
+/**
+ * A watch that was open comes back after its socket drops, as a seat does.
+ * The waits are real timers, played forward by the spec.
+ */
+describe('createBotVsBotSession function, after a drop', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('opens a new socket after a wait, asks it for a snapshot, and can step again', async () => {
+    expect.hasAssertions();
+    const fake = createFakeGameBotVsBot();
+    const { reports, connection } = await watching(fake);
+    connection.setStatus('closed');
+    await vi.advanceTimersByTimeAsync(1000);
+    const reopened = fake.connections.at(-1);
+    reports.step?.();
+
+    expect([
+      fake.connections.length,
+      reopened?.snapshotRequests(),
+      reopened?.steps(),
+    ]).toStrictEqual([2, 1, 1]);
+  }, 1000);
+});

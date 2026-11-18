@@ -8,9 +8,10 @@ import type {
   GameBotVsBotConnection,
   GameBotVsBotOutbound,
   TableConnectionStatus,
+  TableStreamFrame,
 } from '@ports';
 import type { CardFlight, MovePlayback } from '@board';
-import { foldStreamEvent } from '../session/foldStreamEvent';
+import { createTableStreamSession } from '../session/tableStreamSession';
 
 /**
  * What the watch socket session needs, and what it reports to its owner
@@ -53,7 +54,7 @@ interface BotVsBotSessionDeps {
 interface BotVsBotSession {
   /**
    * Opens the socket and starts folding. Never rejects: a failed connect is
-   * reported as status `error`.
+   * reported as status `error`, and is not retried.
    */
   start: () => Promise<void>;
   /**
@@ -62,183 +63,67 @@ interface BotVsBotSession {
   dispose: () => void;
 }
 
-/** A subscription that has not been attached: calling it does nothing. */
-function nothing(): void {
-  /* No subscription is attached yet. */
-}
+/** The one frame only a watch gets: the server played nothing for a step. */
+type WatchOwnFrame = Exclude<GameBotVsBotOutbound, TableStreamFrame>;
 
 /**
- * Non-Solid watch socket session: connect, fold the events the server applied,
- * and ask for a snapshot when a fold cannot be made. The page watches the same
- * way a seat does, so a move replays by the same mechanism.
+ * One watch socket: the table session every table runs, with what only a
+ * watch has added. Its send function is Step, a bot's choice landing answers
+ * the step in flight (an effect between choices does not), and a step the
+ * server played nothing for is passed on as a refusal. A move replays by the
+ * same mechanism as at a seat, and a dropped watch reconnects as a seat does
+ * (see `createTableStreamSession`).
  */
 function createBotVsBotSession(deps: BotVsBotSessionDeps): BotVsBotSession {
-  // Plain closure state, not signals. `disposed` makes a late frame after
-  // teardown a no-op, so a socket the page has left cannot write into the next
-  // game's table.
-  let disposed = false;
-  let connection: GameBotVsBotConnection | undefined = undefined;
-  let unsubStatus = nothing;
-  let unsubMessages = nothing;
-
-  // Ask the server for the authoritative state, which replaces whatever the
-  // fold could not follow.
-  const requestSnapshot = (): void => {
-    connection?.requestGameSnapshot();
-  };
-
-  const handleMessage = (message: GameBotVsBotOutbound): void => {
-    // A frame after teardown belongs to a game the page has left.
-    if (disposed) {
-      return;
-    }
-    switch (message.type) {
-      case 'gameSnapshot': {
-        // A snapshot is the truth now: drop any replay and show it.
-        deps.onMovePlayback(undefined);
-        deps.onSnapshot(message.payload);
-
-        // The server has spoken, so the step is no longer in flight.
+  const session = createTableStreamSession<
+    WatchOwnFrame,
+    GameBotVsBotConnection
+  >({
+    table: 'watch',
+    connect: (getAccessToken) =>
+      deps.connect({ gameId: deps.gameId, getAccessToken }),
+    getAccessToken: deps.getAccessToken,
+    gameState: deps.gameState,
+    onStatus: deps.onStatus,
+    onSnapshot: deps.onSnapshot,
+    // The board shows the state after the event, and a bot's choice is what a
+    // step plays, so it ends the wait.
+    onFolded: (state, event) => {
+      deps.onFolded(state);
+      if (event.type === 'playerChoice') {
         deps.onStepSettled();
-        break;
       }
-      case 'playerChoice':
-      case 'gameEffect': {
-        // The table is built by applying each event the server applied.
-        const current = deps.gameState();
-
-        // No state to fold onto: ask for one rather than show a board that
-        // skipped an event.
-        if (current === undefined) {
-          requestSnapshot();
-          return;
-        }
-        try {
-          const { next, playback, flights } = foldStreamEvent(
-            current,
-            message.payload,
-          );
-          // Cards fly before the new state lands, so they leave where they
-          // were.
-          if (flights.length > 0) {
-            deps.onCardFlights(flights);
-          }
-
-          // The board now shows the state after the event.
-          deps.onFolded(next);
-
-          // The unit slides along its path instead of jumping.
-          if (playback !== undefined) {
-            deps.onMovePlayback(playback);
-          }
-
-          // A bot's choice is what a step plays, so it ends the wait; an effect
-          // between choices does not.
-          if (message.type === 'playerChoice') {
-            deps.onStepSettled();
-          }
-        } catch (error) {
-          // TODO(wrong): this watch holds the authoritative state and gets every event whole, so a fold that throws means client and server rules disagree. Logging and resyncing hides that; settle whether it should raise a stream fault the page shows (the table shows a fault only before the first snapshot).
-          console.error('Bot-vs-bot fold failed', error, message.payload);
-
-          // Step must not stay locked behind an answer that will not come.
-          deps.onStepSettled();
-
-          // The authoritative state replaces what could not be folded.
-          requestSnapshot();
-        }
-        break;
-      }
-      case 'stepRejected': {
-        // The server played nothing for this step; the player is told, and may
-        // step again.
-        deps.onStepSettled();
-        deps.onStepRejected(message.payload);
-        break;
-      }
-      case 'streamFault': {
-        // The server sent something unreadable; no step is answered by it.
-        deps.onStepSettled();
-        deps.onStreamFault(message.payload.reason);
-        break;
-      }
-      default: {
-        // A frame this watch has no use for is ignored.
-        break;
-      }
-    }
-  };
-
-  // The page left the game: stop every callback first, so nothing the socket
-  // says afterwards reaches signals the next game owns.
-  const dispose = (): void => {
-    disposed = true;
-    unsubStatus();
-    unsubMessages();
-    unsubStatus = nothing;
-    unsubMessages = nothing;
-    connection?.close();
-    connection = undefined;
-
-    // No step can be sent on a closed socket.
-    deps.onSendReady();
-  };
-
-  const start = async (): Promise<void> => {
-    // The header says Connecting and Step is off until the socket opens.
-    deps.onStatus('connecting');
-    deps.onSendReady();
-    try {
-      const connected = await deps.connect({
-        gameId: deps.gameId,
-        getAccessToken: deps.getAccessToken,
+    },
+    onCardFlights: deps.onCardFlights,
+    onMovePlayback: deps.onMovePlayback,
+    onStreamFault: deps.onStreamFault,
+    onSettled: deps.onStepSettled,
+    // The fold failed and no snapshot can come: the watcher is told the board
+    // may be wrong.
+    onFoldLost: () => {
+      deps.onStepRejected({
+        errorReason:
+          'Failed to apply a server event locally. Reload the page if the board looks wrong.',
+        result: false,
       });
-      // The page left while the socket was opening; close it rather than leak
-      // it.
-      if (disposed) {
-        connected.close();
+    },
+    // Step asks the open socket for one bot choice; there is none to ask on
+    // no socket.
+    onConnection: (connection) => {
+      if (connection === undefined) {
+        deps.onSendReady();
         return;
       }
-      connection = connected;
-
-      // Step may be pressed now.
-      deps.onSendReady(() => connected.step());
-
-      // TODO(composition): a watch whose socket closes or fails stays closed; nothing reconnects. Settle whether a dropped watch reconnects and asks for a snapshot, or the viewer reloads.
-      unsubStatus = connected.subscribeStatus((status) => {
-        if (disposed) {
-          return;
-        }
-
-        // A socket that has closed or failed cannot carry the answer to a
-        // step in flight, so the step ends; the header shows why.
-        if (status === 'closed' || status === 'error') {
-          deps.onStepSettled();
-        }
-        deps.onStatus(status);
-      });
-      // Messages are folded as they arrive.
-      unsubMessages = connected.subscribe(handleMessage);
-
-      // Reconcile after subscribe, so the first state does not depend on the
-      // open-time push alone.
-      requestSnapshot();
-    } catch (error) {
-      // TODO(composition): a failed connect keeps its reason only in the console; the page says "not available". Settle whether the reason reaches the player as a stream fault.
-      console.error(error);
-
-      // No socket opened, so no step can be answered; Step is not left
-      // waiting, and the header says the table is not available.
-      if (!disposed) {
-        deps.onStepSettled();
-        deps.onStatus('error');
-      }
-    }
-  };
-
-  // The table starts it when a game is chosen and disposes it when the game
-  // changes or the page leaves.
-  return { start, dispose };
+      deps.onSendReady(() => connection.step());
+    },
+    // The server played nothing for this step; the player is told, and may
+    // step again.
+    onOwnFrame: (message) => {
+      deps.onStepSettled();
+      deps.onStepRejected(message.payload);
+    },
+  });
+  return session;
 }
 
 export {

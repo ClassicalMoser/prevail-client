@@ -9,7 +9,7 @@ State owned here: the `GameState` signal in `useBotVsBotTable`, not the core sto
 How the table is driven
 
 - `useBotVsBotTable` — the hook the page calls; its result is `UseBotVsBotTableResult`
-- `createBotVsBotSession` — the socket, without Solid: connect, fold each event onto the state, ask for a snapshot when a fold cannot be made
+- `createBotVsBotSession` — the watch's side of `tableStreamSession` in `../session`, the socket every table runs: Step is its send, a bot's choice answers the step, and `stepRejected` is its refusal. Connecting, folding, snapshots and reconnecting a dropped watch are the shared session's
 
 What the page reads
 
@@ -23,6 +23,6 @@ What the page reads
 
 ## As it is now
 
-- A fold that throws is only logged with `console.error`, then the step settles and a snapshot is requested. The page shows no fault. A TODO in `botVsBotSession.ts` says so.
+- A fold that throws is only logged with `console.error`, then the step settles and a snapshot is requested. The page shows no fault. A TODO in `tableStreamSession.ts` says so, for every table.
 - A failed connect keeps its reason only in the console; the page says the game is not available.
-- The state is its own signal here and does not go through `GameStateStore.ingest`.
+- The state is its own signal here and does not go through `GameStateStore.ingest`; the views over it are the same `GameStateProjections` a seat reads.
