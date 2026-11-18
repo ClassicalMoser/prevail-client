@@ -147,7 +147,7 @@ Done: live (one polite live region on each table, built from a pure `tableAnnoun
 
 None of it was seen in a browser or with a screen reader; the table sits behind Auth0.
 
-Visible changes to check: Done issuing now shows disabled rather than hidden; cells carry a small corner mark (circle legal, square selected, diamond preview).
+Visible changes to check: Done issuing now shows disabled rather than hidden; cells carry a small corner mark (circle legal, square selected, diamond preview); since removed, as the wash already tells the states apart.
 
 Open: cardText, inPlayKeyboard, fieldErrors, the opponent's move in the announcement, focus on route change, the hover-only unit card.
 
