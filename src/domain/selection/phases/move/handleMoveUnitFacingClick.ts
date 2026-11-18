@@ -1,34 +1,15 @@
-import { PLAYER_CHOICE_EVENT_TYPE } from '@classicalmoser/prevail-rules/domain';
+import {
+  getSmallestMovePerEnding,
+  isSamePlacement,
+  PLAYER_CHOICE_EVENT_TYPE,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
   LegalPlayerChoiceOptions,
-  MoveResult,
   UnitFacing,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
-
-/** The cheapest of the moves that end on the placement, by turns then steps. */
-function cheapestMoveTo(
-  moves: readonly MoveResult[],
-  coordinate: Coordinate,
-  facing: UnitFacing,
-): MoveResult | undefined {
-  // Several paths can reach one placement; the player chose the ending, not the
-  // path.
-  const reaching = moves.filter(
-    (move) =>
-      move.placement.coordinate === coordinate &&
-      move.placement.facing === facing,
-  );
-  // The path sent is the one that turns least, then steps least (§5.1, §5.2),
-  // as a retreat is chosen (§9.1.3); no rule asks for it here.
-  // TODO(composition): choosing which path stands for an ending is a rule-shaped decision made here. The rules list every path as a `MoveResult`; settle by asking whether prevail-rules should list one move per ending, or whether any path to the ending is acceptable and so none need be chosen.
-  return reaching.toSorted(
-    (a, b) =>
-      a.flexibilityUsed - b.flexibilityUsed || a.speedUsed - b.speedUsed,
-  )[0];
-}
 
 /**
  * Submit a move by choosing a facing on a legal ending. The event carries the
@@ -43,7 +24,11 @@ export function handleMoveUnitFacingClick(args: {
   selection: SeatSelection;
 }): CellClickResult {
   const { coordinate, facing, options, selection } = args;
-  const move = cheapestMoveTo(options.moves, coordinate, facing);
+  // Several paths may reach one ending. The player chose the ending, not the
+  // path, so the move sent is the rules' smallest way there, as a bot sends.
+  const move = getSmallestMovePerEnding(options.moves).find(({ placement }) =>
+    isSamePlacement(placement, { coordinate, facing }),
+  );
 
   // The arrow must name an ending the rules listed, and there must be a unit
   // moving; otherwise the click does nothing.

@@ -120,7 +120,7 @@ describe('applyMoveUnitHighlights and handleMoveUnitFacingClick functions', () =
     expect(draft.facingPickerFacings[origin]).toStrictEqual(['northEast']);
   }, 1000);
 
-  it('submits the cheapest path that reaches the chosen facing', () => {
+  it("submits the rules' smallest path to the chosen ending", () => {
     expect.hasAssertions();
     const result = handleMoveUnitFacingClick({
       coordinate: 'E-4',
