@@ -1,12 +1,14 @@
-import { playerSideLabel } from '@application';
+import { logSliderMarks, playerSideLabel } from '@application';
 import type { GameLogEntry, TableTimeline } from '@application';
-import { Button } from '@interface/components';
+import { Button, VerticalSlider } from '@interface/components';
 import {
   createEffect,
+  createMemo,
   createSignal,
   createUniqueId,
   For,
   on,
+  onCleanup,
   Show,
 } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -104,6 +106,44 @@ function TableLogDrawer(props: {
     props.timeline.view(entry === undefined || newest ? undefined : entry.at);
   };
 
+  // The slider's badges and ticks: a tick per line while each has five
+  // pixels of slot, else per phase. The slot is as tall as the row it sits in.
+  let rowElement: HTMLDivElement | undefined;
+  const [slotHeight, setSlotHeight] = createSignal(0);
+  createEffect(() => {
+    // The row exists only while the drawer is open and has lines, so the
+    // effect runs again whenever either changes.
+    const showing = props.log.open() && entries().length > 0;
+    const row = rowElement;
+    if (!showing || row === undefined) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      setSlotHeight(entry?.contentRect.height ?? 0);
+    });
+    observer.observe(row);
+    onCleanup(() => {
+      observer.disconnect();
+    });
+  });
+  const marks = createMemo(() =>
+    logSliderMarks(entries(), Math.floor(slotHeight() / 5)),
+  );
+
+  // An effect, not a memo: it scrolls the list, which lives outside Solid. The
+  // line shown is kept in view as the slider moves it.
+  createEffect(
+    on(shownEntry, (index) => {
+      // At the present the newest line follows the reader's own scrolling.
+      if (live()) {
+        return;
+      }
+      listElement
+        ?.querySelector(`[data-log-line="${index}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
+    }),
+  );
+
   // An effect, not a memo: it scrolls the list, which lives outside Solid. A
   // new line is brought into view only for a reader at the present and
   // already at the end.
@@ -137,73 +177,84 @@ function TableLogDrawer(props: {
             </p>
           }
         >
-          {/* The slider moves through the lines: the newest is the present. */}
-          <div class="flex flex-col gap-1 px-3 pb-2">
-            <input
-              type="range"
-              aria-label="Show the game at"
-              class="w-full"
-              min={0}
-              max={Math.max(0, entries().length - 1)}
-              value={shownEntry()}
-              aria-valuetext={entries()[shownEntry()]?.text}
-              onInput={(event) => {
-                showEntry(event.currentTarget.valueAsNumber);
-              }}
-            />
-            {/* Looking back is said in words, with the way back beside it. */}
-            <Show when={!live()}>
-              <div class="flex items-center justify-between gap-2 font-body text-xs">
-                <span>Showing the past</span>
-                <Button
-                  type="button"
-                  variant="bronze"
-                  size="xs"
-                  onClick={() => {
-                    props.timeline.view(undefined);
-                  }}
-                >
-                  Back to the present
-                </Button>
-              </div>
-            </Show>
-          </div>
-          <ol
+          {/* Looking back is said in words, with the way back beside it. */}
+          <Show when={!live()}>
+            <div class="flex items-center justify-between gap-2 px-3 pb-2 font-body text-xs">
+              <span>Showing the past</span>
+              <Button
+                type="button"
+                variant="bronze"
+                size="xs"
+                onClick={() => {
+                  props.timeline.view(undefined);
+                }}
+              >
+                Back to the present
+              </Button>
+            </div>
+          </Show>
+          {/* The slider runs beside the lines, oldest at the top, the */}
+          {/* present at the foot: a badge where each round begins, a tick */}
+          {/* per line, or per phase where lines would crowd. */}
+          <div
             ref={(element) => {
-              listElement = element;
+              rowElement = element;
             }}
-            aria-labelledby={headingId}
-            class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 font-body text-sm"
-            onScroll={(event) => {
-              const list = event.currentTarget;
-              following =
-                list.scrollHeight - list.scrollTop - list.clientHeight < 8;
-            }}
+            class="flex min-h-0 flex-1 flex-row"
           >
-            <For each={entries()}>
-              {(entry, index) => (
-                <li class="groove-bottom">
-                  {/* A line is a row the reader picks; the shown one is */}
-                  {/* dyed weld and marked as the current step. */}
-                  <button
-                    type="button"
-                    class={`w-full py-1 text-left ${index() === shownEntry() && !live() ? 'bg-weld' : ''}`}
-                    aria-current={index() === shownEntry() ? 'step' : undefined}
-                    onClick={() => {
-                      showEntry(index());
-                    }}
-                  >
-                    <Show when={entry.side}>
-                      {(side) => (
-                        <span class="heading">{playerSideLabel(side())} </span>
-                      )}
-                    </Show>
-                    {entry.text}
-                  </button>
-                </li>
-              )}
-            </For>
-          </ol>
+            <VerticalSlider
+              label="Show the game at"
+              value={shownEntry()}
+              max={Math.max(0, entries().length - 1)}
+              onChange={showEntry}
+              valueText={(index) => entries()[index]?.text ?? ''}
+              ticks={marks().ticks}
+              tags={marks().rounds.map(({ index, round }) => ({
+                at: index,
+                label: String(round),
+              }))}
+            />
+            <ol
+              ref={(element) => {
+                listElement = element;
+              }}
+              aria-labelledby={headingId}
+              class="min-h-0 flex-1 overflow-y-auto pr-3 pb-3 pl-1 font-body text-sm"
+              onScroll={(event) => {
+                const list = event.currentTarget;
+                following =
+                  list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+              }}
+            >
+              <For each={entries()}>
+                {(entry, index) => (
+                  <li class="groove-bottom" data-log-line={index()}>
+                    {/* A line is a row the reader picks; the shown one is */}
+                    {/* dyed weld and marked as the current step. */}
+                    <button
+                      type="button"
+                      class={`w-full py-1 text-left ${index() === shownEntry() && !live() ? 'bg-weld' : ''}`}
+                      aria-current={
+                        index() === shownEntry() ? 'step' : undefined
+                      }
+                      onClick={() => {
+                        showEntry(index());
+                      }}
+                    >
+                      <Show when={entry.side}>
+                        {(side) => (
+                          <span class="heading">
+                            {playerSideLabel(side())}{' '}
+                          </span>
+                        )}
+                      </Show>
+                      {entry.text}
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ol>
+          </div>
         </Show>
       </aside>
     </Show>

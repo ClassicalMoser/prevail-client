@@ -25,6 +25,7 @@ import { Notice, NoticeList } from './notice';
 import { BackLink, Page, PageHeader, TableTop, TitlePlate } from './page';
 import type { InputProps } from './input';
 import { Select } from './select';
+import { VerticalSlider } from './vertical-slider';
 import type { SelectChoice, SelectProps } from './select';
 import {
   AppNav,
@@ -40,6 +41,7 @@ import {
 import type { PublishedCardFaceSize } from './authoring';
 
 export {
+  VerticalSlider,
   Button,
   CardInspectLayer,
   buttonVariants,
