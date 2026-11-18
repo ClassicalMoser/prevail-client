@@ -34,9 +34,12 @@ const VerticalSlider = (props: {
   /** Extra classes for the slider. */
   class?: string;
 }): JSX.Element => {
+  // With a single value there is nowhere to move: it sits at the far end,
+  // where the greatest value would, and the slider is still.
+  const single = (): boolean => props.max === 0;
   // How far down the plate a value sits, as a share of its length.
   const along = (value: number): string =>
-    `${props.max === 0 ? 0 : (value / props.max) * 100}%`;
+    `${single() ? 100 : (value / props.max) * 100}%`;
   const tagged = (value: number): boolean =>
     props.tags.some((tag) => tag.at === value);
 
@@ -45,9 +48,10 @@ const VerticalSlider = (props: {
       orientation="vertical"
       inverted
       minValue={0}
-      maxValue={props.max}
+      maxValue={single() ? 1 : props.max}
       step={1}
-      value={[props.value]}
+      value={[single() ? 1 : props.value]}
+      disabled={single()}
       onChange={([value]) => {
         if (value !== undefined) {
           props.onChange(value);
