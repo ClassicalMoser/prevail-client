@@ -5,18 +5,21 @@ import {
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
+  CommandSize,
+  CommandType,
   Event,
   GameState,
   IssueCommandEvent,
   OrderSelection,
+  PlayerSide,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
 import { commandedUnitsFromState } from './commandedUnitsFromState';
 
 function command(
-  type: Command['type'],
-  size: Command['size'],
+  type: CommandType,
+  size: CommandSize,
   number: number,
 ): Command {
   const value: Command = {
@@ -33,7 +36,7 @@ function command(
 }
 
 function issue(
-  player: IssueCommandEvent['player'],
+  player: PlayerSide,
   commandValue: Command,
   selection: OrderSelection,
 ): IssueCommandEvent {

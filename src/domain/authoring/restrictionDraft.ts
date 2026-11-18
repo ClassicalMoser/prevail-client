@@ -1,4 +1,8 @@
-import type { Restrictions, Trait } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Restrictions,
+  RestrictionType,
+  Trait,
+} from '@classicalmoser/prevail-rules/domain';
 
 /**
  * True when a select value is one of the restriction filters.
@@ -6,9 +10,7 @@ import type { Restrictions, Trait } from '@classicalmoser/prevail-rules/domain';
  */
 // Called by the restrictions editor on a select's string value, so the control
 // can hand the rules a `restrictionType` without a cast.
-function isRestrictionType(
-  value: string,
-): value is Restrictions['restrictionType'] {
+function isRestrictionType(value: string): value is RestrictionType {
   // The three filters the rules package knows; anything else is not one.
   if (value === 'none' || value === 'trait' || value === 'unitType') {
     return true;
@@ -47,7 +49,7 @@ function restrictionsWithInspirationRange(
  */
 function restrictionsWithFilter(
   restrictions: Restrictions,
-  restrictionType: Restrictions['restrictionType'],
+  restrictionType: RestrictionType,
 ): Restrictions {
   // The reach survives a change of filter.
   const inspirationRangeRestriction = restrictions.inspirationRangeRestriction;

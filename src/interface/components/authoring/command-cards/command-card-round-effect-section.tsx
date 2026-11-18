@@ -1,5 +1,6 @@
 import type {
   CommandCard,
+  RoundEffect,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
@@ -24,12 +25,10 @@ export const CommandCardRoundEffectSection = (props: {
   unitCatalog: Accessor<UnitType[] | undefined>;
 }): JSX.Element => {
   // Cards may omit roundEffect until the author edits this section.
-  const withRoundEffect = (): NonNullable<CommandCard['roundEffect']> =>
+  const withRoundEffect = (): RoundEffect =>
     props.card().roundEffect ?? emptyRoundEffect();
 
-  const updateRoundEffect = (
-    patch: Partial<NonNullable<CommandCard['roundEffect']>>,
-  ): void => {
+  const updateRoundEffect = (patch: Partial<RoundEffect>): void => {
     props.onChange({
       ...props.card(),
       roundEffect: { ...withRoundEffect(), ...patch },

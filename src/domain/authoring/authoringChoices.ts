@@ -6,12 +6,13 @@ import {
   unitStatNames,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
-  Command,
-  Restrictions,
+  CommandSize,
+  CommandType,
+  RestrictionType,
   StatModifier,
   Trait,
   UnitStatName,
-  UnitSupport,
+  UnitSupportType,
 } from '@classicalmoser/prevail-rules/domain';
 
 /** One option an authoring control offers: the rules value, and what the author reads. */
@@ -65,11 +66,11 @@ function choicesFor<TValue extends string>(
 }
 
 /** The sizes a card's command can name (units or lines). */
-const commandSizeChoices: readonly AuthoringChoice<Command['size']>[] =
+const commandSizeChoices: readonly AuthoringChoice<CommandSize>[] =
   choicesFor(commandSizes);
 
 /** The kinds of order a card's command can give. */
-const commandTypeChoices: readonly AuthoringChoice<Command['type']>[] =
+const commandTypeChoices: readonly AuthoringChoice<CommandType>[] =
   choicesFor(commandTypes);
 
 /** The traits a unit can carry, and a restriction or support can name. */
@@ -86,18 +87,14 @@ const unitStatChoices: readonly AuthoringChoice<UnitStatName>[] =
 // The labels here are written by hand, not spaced from the key, because the
 // plural ("Traits") says what the filter holds.
 /** What a card's restriction filters on. A card uses one or neither. */
-const restrictionFilterChoices: readonly AuthoringChoice<
-  Restrictions['restrictionType']
->[] = [
+const restrictionFilterChoices: readonly AuthoringChoice<RestrictionType>[] = [
   { value: 'none', label: 'None' },
   { value: 'trait', label: 'Traits' },
   { value: 'unitType', label: 'Unit types' },
 ];
 
 /** What a card's unit support counts: any unit, a trait, or one unit type. */
-const supportTypeChoices: readonly AuthoringChoice<
-  UnitSupport['supportType']
->[] = [
+const supportTypeChoices: readonly AuthoringChoice<UnitSupportType>[] = [
   { value: 'generic', label: 'Generic' },
   { value: 'trait', label: 'Trait' },
   { value: 'unitType', label: 'Unit type' },

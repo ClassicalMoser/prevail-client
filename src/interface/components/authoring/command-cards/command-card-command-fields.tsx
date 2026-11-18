@@ -1,5 +1,5 @@
 import { commandSizeChoices, commandTypeChoices } from '@application';
-import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
+import type { Command } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
 // TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
 import { NumberField } from '@interface/number-field';
@@ -8,14 +8,14 @@ import { Select } from '@interface/select';
 /** Size, type, and number on one line: the command as the card states it. */
 export const CommandCardCommandFields = (props: {
   /** The command as the draft holds it. */
-  command: Accessor<CommandCard['command']>;
+  command: Accessor<Command>;
   /**
    * Hands back the whole new command. Mounted by `CommandCardCommandSection`.
    */
-  onChange: (command: CommandCard['command']) => void;
+  onChange: (command: Command) => void;
 }): JSX.Element => {
   // One field changes; the rest of the command is copied as it was.
-  const update = (patch: Partial<CommandCard['command']>): void => {
+  const update = (patch: Partial<Command>): void => {
     props.onChange({ ...props.command(), ...patch });
   };
 

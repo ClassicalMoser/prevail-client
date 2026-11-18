@@ -1,12 +1,16 @@
-import type { Command } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Command,
+  CommandSize,
+  CommandType,
+} from '@classicalmoser/prevail-rules/domain';
 
 import { waitHint } from './waitHint';
 
 // -1 is the rules' "no inspiration range" (§4.2.7); the hint words only the
 // command's type, number and size, so no restriction is needed.
 function command(
-  type: Command['type'],
-  size: Command['size'],
+  type: CommandType,
+  size: CommandSize,
   number: number,
 ): Command {
   const value: Command = {

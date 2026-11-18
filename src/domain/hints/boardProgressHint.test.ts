@@ -1,8 +1,11 @@
-import type { Command } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Command,
+  Restrictions,
+} from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '@selection';
 import { boardProgressHint } from './boardProgressHint';
 
-function command(restrictions: Command['restrictions']): Command {
+function command(restrictions: Restrictions): Command {
   const value: Command = {
     type: 'movement',
     size: 'units',
@@ -15,7 +18,7 @@ function command(restrictions: Command['restrictions']): Command {
 
 // A draft with no eligible unit is the case the restriction text explains, so
 // `legalUnitCoordinates` is empty and nothing is selected.
-function blockedIssue(restrictions: Command['restrictions']): SeatSelection {
+function blockedIssue(restrictions: Restrictions): SeatSelection {
   const selection: SeatSelection = {
     kind: 'issueCommand',
     command: command(restrictions),

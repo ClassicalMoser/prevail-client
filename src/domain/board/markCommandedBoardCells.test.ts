@@ -12,6 +12,8 @@ import {
 import type {
   Board,
   Command,
+  CommandSize,
+  CommandType,
   Coordinate,
   GameState,
   IssueCommandEvent,
@@ -21,8 +23,8 @@ import { commandedUnitsFromState } from './commandedUnitsFromState';
 import { markCommandedBoardCells } from './markCommandedBoardCells';
 
 function command(
-  type: Command['type'],
-  size: Command['size'],
+  type: CommandType,
+  size: CommandSize,
   number: number,
 ): Command {
   const value: Command = {

@@ -1,4 +1,5 @@
 import type {
+  Command,
   CommandCard,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
@@ -22,7 +23,7 @@ export const CommandCardCommandSection = (props: {
 }): JSX.Element => {
   // The command is one part of the card, so a change to it rebuilds the card
   // around it.
-  const updateCommand = (command: CommandCard['command']): void => {
+  const updateCommand = (command: Command): void => {
     props.onChange({ ...props.card(), command });
   };
 

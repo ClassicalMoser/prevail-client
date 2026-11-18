@@ -1,7 +1,9 @@
 import { traitChoices, unitTypeChoices } from '@application';
 import type {
+  TraitUnitSupport,
   UnitSupport,
   UnitType,
+  UnitTypeUnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -26,16 +28,12 @@ export const UnitSupportVariantFields = (props: {
   isUnitCatalogLoading: Accessor<boolean>;
 }): JSX.Element => {
   // Narrow per-variant once so reads stay type-safe across accessor calls.
-  const traitSupport = ():
-    | Extract<UnitSupport, { supportType: 'trait' }>
-    | undefined => {
+  const traitSupport = (): TraitUnitSupport | undefined => {
     const support = props.unitSupport();
     return support.supportType === 'trait' ? support : undefined;
   };
 
-  const unitTypeSupport = ():
-    | Extract<UnitSupport, { supportType: 'unitType' }>
-    | undefined => {
+  const unitTypeSupport = (): UnitTypeUnitSupport | undefined => {
     const support = props.unitSupport();
     return support.supportType === 'unitType' ? support : undefined;
   };

@@ -1,10 +1,14 @@
-import type { Command } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Command,
+  CommandSize,
+  CommandType,
+} from '@classicalmoser/prevail-rules/domain';
 
 import { formatCommandLabel } from './formatCommandLabel';
 
 function command(
-  type: Command['type'],
-  size: Command['size'],
+  type: CommandType,
+  size: CommandSize,
   number: number,
 ): Command {
   const value: Command = {
