@@ -1,7 +1,4 @@
-import {
-  findPositionOfUnit,
-  getPlayerUnitsWithPlacementOnBoard,
-} from '@classicalmoser/prevail-rules/domain';
+import { findPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
@@ -10,6 +7,7 @@ import { unitKey } from '@gameState';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import type { HighlightDraft } from '../../core/highlightDraft';
 import { supportKind } from './supportKind';
+import { unitsWithoutSupport } from './unitsWithoutSupport';
 
 /**
  * Lights the unit support assignment (§10.4.4): units already given a place
@@ -76,13 +74,8 @@ export function applySupportHighlights(
 
   // Every unit of the rallying player without a place is exposed, so the
   // player sees the whole shortfall whatever category is active.
-  for (const { unit, placement } of getPlayerUnitsWithPlacementOnBoard(
-    state,
-    support.player,
-  )) {
-    if (!covered.has(unitKey(unit))) {
-      cells[placement.coordinate] = 'exposed';
-    }
+  for (const { placement } of unitsWithoutSupport(options, selection, state)) {
+    cells[placement.coordinate] = 'exposed';
   }
 
   // The category being filled is the one the rail's buttons made active.

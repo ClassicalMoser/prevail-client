@@ -4,7 +4,11 @@ import type { Accessor } from 'solid-js';
 import type { CombatContextView } from '@stateViews';
 import { commitSubjectFromState } from '@stateViews';
 import { presentPlayChoice } from '../presentChoice';
-import { commanderWithMovingUnit, issueCommandLabels } from '@selection';
+import {
+  commanderWithMovingUnit,
+  issueCommandLabels,
+  unsupportedUnitCount,
+} from '@selection';
 import type { ChoiceListItem } from '@selection';
 import type { ChoiceGatesMemo } from './choiceGatesMemo';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
@@ -40,6 +44,11 @@ function createChoicePresentationMemo(args: {
       canDoneIssuing: args.gates.canDoneIssuing(),
       canConfirmPerformRanged: args.gates.canConfirmPerformRanged(),
       canConfirmAssignUnitSupport: args.gates.canConfirmAssignUnitSupport(),
+      unsupportedUnits: unsupportedUnitCount(
+        args.seat.legalOptions(),
+        args.seat.selection(),
+        args.seat.gameState(),
+      ),
       choiceItems: args.choiceItems(),
       issueCommands: issueCommands(),
       combatContext: args.combatContext(),

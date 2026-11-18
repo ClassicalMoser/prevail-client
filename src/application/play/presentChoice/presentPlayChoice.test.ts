@@ -42,6 +42,7 @@ function baseArgs(
     canDoneIssuing: false,
     canConfirmPerformRanged: false,
     canConfirmAssignUnitSupport: false,
+    unsupportedUnits: 0,
     choiceItems: [],
     issueCommands: [],
     combatContext: undefined,

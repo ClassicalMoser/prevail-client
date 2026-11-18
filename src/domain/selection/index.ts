@@ -82,3 +82,4 @@ export { applySupportHighlights } from './phases/support/applySupportHighlights'
 export { handleSupportCellClick } from './phases/support/handleSupportCellClick';
 export { initialSupportSelection } from './phases/support/initialSelection';
 export { supportKind } from './phases/support/supportKind';
+export { unsupportedUnitCount } from './phases/support/unitsWithoutSupport';

@@ -5,6 +5,10 @@ import { handleSupportCellClick } from './handleSupportCellClick';
 import { initialSupportSelection } from './initialSelection';
 import { selectAssignUnitSupportCard } from './selectAssignUnitSupportCard';
 import { undoSupport } from './undoSupport';
+import {
+  unitsWithoutSupport,
+  unsupportedUnitCount,
+} from './unitsWithoutSupport';
 
 export {
   applySupportHighlights,
@@ -14,4 +18,6 @@ export {
   initialSupportSelection,
   selectAssignUnitSupportCard,
   undoSupport,
+  unitsWithoutSupport,
+  unsupportedUnitCount,
 };

@@ -14,10 +14,9 @@ function presentSupportChoice(
   base: PlayChoicePresentation,
   args: PresentPlayChoiceArgs,
 ): PlayChoicePresentation {
-  // The hint says how many places are filled and whether units still must be
-  // placed (§10.4.5).
+  // The hint says how many units still have no place (§10.4.4).
   const detail = textOrEmpty(
-    assignUnitSupportHint(base.options, args.selection),
+    assignUnitSupportHint(base.options, args.unsupportedUnits),
   );
   const selection = args.selection;
   const staged = selection.kind === 'assignUnitSupport' ? selection : undefined;

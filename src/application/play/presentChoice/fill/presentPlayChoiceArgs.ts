@@ -32,6 +32,8 @@ interface PresentPlayChoiceArgs {
   canConfirmPerformRanged: boolean;
   /** The staged unit support assignment may be sent (§10.4.5). */
   canConfirmAssignUnitSupport: boolean;
+  /** How many units the support draft has not yet given a place (§10.4.4). */
+  unsupportedUnits: number;
   /** The buttons of a list-style choice, from `choiceListItems`. */
   choiceItems: readonly ChoiceListItem[];
   /** The offered commands, worded, from `issueCommandLabels`. */
