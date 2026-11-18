@@ -9,8 +9,8 @@ import {
 /**
  * Parse a watch-socket text frame into a typed outbound message.
  * Every frame becomes a message: one this client cannot read becomes a
- * `streamFault` with the reason spelled out, never a silent drop, and an
- * unreadable `stepRejected` becomes a synthetic one.
+ * `streamFault` with the reason spelled out, never a silent drop; an
+ * unreadable `stepRejected` is a fault too, not a made-up refusal.
  *
  * Boundary: the socket's frame text becomes a typed `GameBotVsBotOutbound`,
  * read by `botVsBotInGameWsContract`'s outbound schemas. Total: does not throw.
@@ -91,19 +91,24 @@ function parseGameBotVsBotOutbound(raw: string): GameBotVsBotOutbound {
     }
     // The server had no choice to play for a step the watcher asked for.
     case 'stepRejected': {
-      // TODO(wrong): an unreadable `stepRejected` is turned into a made-up refusal, as `parseGameSeatOutbound` does for `choiceRejected`, and unlike the other cases it is not even logged. A server fault is shown as "the step was refused", which ends useful stepping. What would settle it: return `unreadableFrameFault('a step refusal', ...)`.
       const parsed = outbound.stepRejected.safeParse(payload);
+      if (!parsed.success) {
+        console.error('Bot-vs-bot WS: invalid stepRejected', parsed.error);
+        const fault = unreadableFrameFault(
+          'a step refusal',
+          schemaIssuesDetail(parsed.error.issues),
+        );
+
+        // The caller gets a fault, not a made-up refusal: the server's answer
+        // could not be read, so nothing says the step played nothing.
+        return fault;
+      }
       const message: GameBotVsBotOutbound = {
         type: 'stepRejected',
-        payload: parsed.success
-          ? parsed.data
-          : {
-              result: false,
-              errorReason: 'The step was refused (unreadable server payload).',
-            },
+        payload: parsed.data,
       };
 
-      // The caller gets the server's refusal, or the made-up one.
+      // The caller gets the server's own reason for the refusal.
       return message;
     }
     // A type the contract does not list is a fault, not an ignored frame.

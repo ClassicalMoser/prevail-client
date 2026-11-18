@@ -28,8 +28,8 @@ function contractForSide(side: PlayerSide): SideContract {
 /**
  * Parse a seat WebSocket text frame into a typed outbound message.
  * Every frame becomes a message: one this client cannot read becomes a
- * `streamFault` with the reason spelled out, never a silent drop, and an
- * unreadable choiceRejected becomes a synthetic `choiceRejected`.
+ * `streamFault` with the reason spelled out, never a silent drop; an
+ * unreadable `choiceRejected` is a fault too, not a made-up refusal.
  *
  * Boundary: the socket's frame text becomes a typed `GameSeatOutbound`. A frame
  * that fails the seat contract's outbound schema becomes a `streamFault` whose
