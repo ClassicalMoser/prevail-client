@@ -1,6 +1,7 @@
-import { emptySelection, selectionForOptions } from '@selection';
+import { emptySelection } from '../core/emptySelection';
+import { setupScenario } from '../testing/seatScenarios';
 import { realignSelection } from './realignSelection';
-import { setupScenario } from './testing/setupScenario';
+import { selectionForOptions } from './selectionForOptions';
 
 /** When a draft is kept and when the choice owed gives the seat a new one. */
 describe('realignSelection function', () => {

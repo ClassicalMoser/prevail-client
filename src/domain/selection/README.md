@@ -11,7 +11,7 @@ This layer imports `@utils`, `@gameState`, and `@stateViews`. Legality, validati
 ## Where to look
 
 - `core/` — the draft and its parts: `SeatSelection` (idle, setup, moveUnit, issueCommand, performRangedAttack, routDiscard, assignUnitSupport), `emptySelection`, `PlayHighlights`, `ChoiceListItem`, `CellClickResult`, and `rulesAccept`, which asks the rules whether a built choice would be accepted
-- `dispatch/` — one function per question the page asks, each switching on the choice type: `selectionForOptions`, `handleCellClick`, `handleFacingClick`, `computeHighlights`, `choiceListItems`, `undoStagedSelection`, `hasStagedUndo`, `resetStagedSelection`, `legalOptionsForSeat`
+- `dispatch/` — one function per question the page asks, each switching on the choice type: `selectionForOptions`, `handleCellClick`, `handleFacingClick`, `computeHighlights`, `choiceListItems`, `undoStagedSelection`, `hasStagedUndo`, `resetStagedSelection`, `realignSelection` (the draft that fits a changed choice, or the same one), `clickableUnitCoordinates`, `legalOptionsForSeat`
 - `phases/` — the work for each kind of choice, one folder each: `setup`, `issueCommand` (its own [README](./phases/issueCommand/README.md)), `move`, `ranged`, `support`, `rout`, `commit`, `resolve` (card, melee, retreat, rally lists)
 - `handCardsFromState` — the cards in a side's hand that this view can see
 

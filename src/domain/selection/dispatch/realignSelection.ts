@@ -2,8 +2,9 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
-import { resetStagedSelection, selectionForOptions } from '@selection';
-import type { SeatSelection } from '@selection';
+import type { SeatSelection } from '../core/types/seatSelection';
+import { resetStagedSelection } from './resetStagedSelection';
+import { selectionForOptions } from './selectionForOptions';
 
 /**
  * What the seat does with its draft when the choice owed may have changed: the

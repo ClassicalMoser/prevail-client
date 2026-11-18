@@ -4,9 +4,12 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { resetStagedSelection, undoStagedSelection } from '@selection';
+import {
+  realignSelection,
+  resetStagedSelection,
+  undoStagedSelection,
+} from '@selection';
 import type { SeatSelection } from '@selection';
-import { realignSelection } from './realignSelection';
 
 /**
  * The seat's staged draft: the picks the player has made toward the choice

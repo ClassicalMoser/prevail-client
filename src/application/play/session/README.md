@@ -14,7 +14,6 @@ Signals and the socket for one seat. `useSeatPlaySession` is the only Solid entr
 | `gameStateIngest`      | Write a snapshot or a folded state into the core store                                                                                                            |
 | `createSeatSend`       | Owns the socket's send function: `ready` when it opens, `lost` when it goes                                                                                       |
 | `createSeatDraft`      | Owns the staged draft: stage, undo, restart, realign; changed only through those transitions                                                                      |
-| `realignSelection`     | Pure: the draft that fits the choice owed, or keep                                                                                                                |
 | `seatSelectionSync`    | One effect: restart the draft when the choice changes, realign it otherwise                                                                                       |
 | `submitPlayerChoice`   | Have the rules check one choice, send it, and remember it for retry                                                                                               |
 | `activateHandCard`     | Turn a hand click into the selection action for this choice                                                                                                       |

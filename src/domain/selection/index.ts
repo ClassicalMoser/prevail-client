@@ -16,6 +16,7 @@ import { hasStagedUndo } from './dispatch/hasStagedUndo';
 import { legalOptionsForSeat } from './dispatch/legalOptionsForSeat';
 import { resetStagedSelection } from './dispatch/resetStagedSelection';
 import { selectionForOptions } from './dispatch/selectionForOptions';
+import { realignSelection } from './dispatch/realignSelection';
 import { clickableUnitCoordinates } from './dispatch/clickableUnitCoordinates';
 import { undoStagedSelection } from './dispatch/undoStagedSelection';
 import { handCardsFromState } from './handCardsFromState';
@@ -44,6 +45,7 @@ export {
   choiceListItems,
   clickableUnitCoordinates,
   computeHighlights,
+  realignSelection,
   handleCellClick,
   handleFacingClick,
   hasStagedUndo,
