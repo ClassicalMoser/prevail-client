@@ -1,10 +1,12 @@
-import { getLegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import {
+  getLegalPlayerChoiceOptions,
+  isSideAsked,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
-import { isHumanTurn } from '../core/isHumanTurn';
 
 /**
  * Read the engine's legal choice and drop its null.
@@ -40,8 +42,12 @@ function legalOptionsForSeat(
   }
   // Ask the rules what is owed; they answer for the whole table, not this seat.
   const engineOptions = legalOptionsFromEngine(state);
-  // No engine choice, or the choice belongs to the other seat.
-  if (engineOptions === undefined || !isHumanTurn(engineOptions, humanSide)) {
+  // No engine choice, or the choice is not asked of this seat. Choosing cards
+  // is asked of both sides at once (§4.1.1).
+  if (
+    engineOptions === undefined ||
+    !isSideAsked(engineOptions.playerSource, humanSide)
+  ) {
     return undefined;
   }
   // The seat is owed this choice, so it gets the options as the rules gave

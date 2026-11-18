@@ -3,7 +3,6 @@ import { defaultFacingForSide } from './defaultFacingForSide';
 import { emptySelection } from './emptySelection';
 import { emptyHighlightDraft, finalizeHighlights } from './highlightDraft';
 import type { HighlightDraft } from './highlightDraft';
-import { isHumanTurn } from './isHumanTurn';
 import {
   facingsForCoordinate,
   placementForCoordinate,
@@ -22,7 +21,6 @@ export {
   emptyHighlightDraft,
   finalizeHighlights,
   type HighlightDraft,
-  isHumanTurn,
   facingsForCoordinate,
   placementForCoordinate,
   placementForCoordinateAndFacing,
