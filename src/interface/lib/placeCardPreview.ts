@@ -53,8 +53,9 @@ function clamp(value: number, min: number, max: number): number {
 /**
  * `vertical` stacks the face above or below the anchor.
  * `beside` puts it to the right of a list row, then the left, then stacks.
+ * `over` centres it on the anchor, as if the card itself grew where it lies.
  */
-type CardPreviewPrefer = 'vertical' | 'beside';
+type CardPreviewPrefer = 'vertical' | 'beside' | 'over';
 
 /**
  * Put the card to the right of the anchor, else to its left, centred on the
@@ -121,6 +122,10 @@ function placeCardPreview(
     }
   }
 
+  // Over: the card grows from its own centre, so the top is centred too; the
+  // left is centred below for every mode.
+  const overTop = anchor.top + anchor.height / 2 - card.height / 2;
+
   // Stacked: above the anchor when it fits or has more room than below, so
   // the card does not cover what is under the pointer.
   const spaceAbove = anchor.top - PREVIEW_MARGIN_PX;
@@ -128,9 +133,10 @@ function placeCardPreview(
     viewport.height - (anchor.top + anchor.height) - PREVIEW_MARGIN_PX;
   const placeAbove =
     spaceAbove >= card.height + PREVIEW_GAP_PX || spaceAbove >= spaceBelow;
-  const unclampedTop = placeAbove
+  const stackedTop = placeAbove
     ? anchor.top - PREVIEW_GAP_PX - card.height
     : anchor.top + anchor.height + PREVIEW_GAP_PX;
+  const unclampedTop = prefer === 'over' ? overTop : stackedTop;
 
   // The card slides back inside the viewport rather than being cut off.
   const maxTop = Math.max(
@@ -153,6 +159,7 @@ function placeCardPreview(
 }
 
 export {
+  type CardPreviewPlacement,
   type CardPreviewPrefer,
   type PreviewRect,
   type PreviewSize,

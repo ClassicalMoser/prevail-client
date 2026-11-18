@@ -1,6 +1,14 @@
-import { inspectableCardAt } from '@interface/lib';
-import type { InspectableCard } from '@interface/lib';
-import { createSignal, onCleanup, onMount, Show } from 'solid-js';
+import { inspectTargetAt, placeCardPreview } from '@interface/lib';
+import type { CardPreviewPlacement, InspectTarget } from '@interface/lib';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  onMount,
+  Show,
+} from 'solid-js';
 import type { JSX } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { PublishedCardFace } from './authoring/published-card-face';
@@ -8,17 +16,22 @@ import { PublishedCardFace } from './authoring/published-card-face';
 /** How long a finger rests on a card before it is held up. */
 const longPressMs = 500;
 
+/** First-paint size of one inspect face (28rem × 7/5) before it is measured. */
+const estimatedCard = { width: 448, height: 627 };
+
 /**
- * Hold Alt (Option on a Mac) to see the card under the pointer, or in focus,
- * large in the middle of the window; let go and it is gone. A long press does
- * the same on a touch screen. Any element marked with `inspectAttributes` is
- * a card to inspect: every published card face, and a board cell with a unit.
- * Escape, another key, or leaving the window puts the card down.
+ * Hold Alt (Option on a Mac) and the card under the pointer, or in focus,
+ * grows where it lies; let go and it is gone. A long press does the same on a
+ * touch screen. Nothing opens by hover or focus alone. A card is an element
+ * marked with `inspectAttributes`; a group (`inspectGroup`: a space, a hand
+ * card, a mat) holds up every card in it side by side, so both units of an
+ * engaged space are seen. Escape, another key, or leaving the window puts the
+ * cards down.
  */
 // Mounted once by `RootLayout`, so the gesture is the same on every page; it
 // listens on the document and reads only the marks, never the game.
 function CardInspectLayer(): JSX.Element {
-  const [held, setHeld] = createSignal<InspectableCard | undefined>();
+  const [held, setHeld] = createSignal<InspectTarget | undefined>();
   // The element the player last pointed at or moved focus to; the card is
   // read from it, so the most recent of pointer and keyboard wins.
   let recent: Element | null = null;
@@ -38,7 +51,7 @@ function CardInspectLayer(): JSX.Element {
     recent = event.target instanceof Element ? event.target : null;
     // While Alt is held, pointing at another card holds that one up.
     if (altDown) {
-      setHeld(inspectableCardAt(recent));
+      setHeld(inspectTargetAt(recent));
     }
   };
   const onFocusIn = (event: FocusEvent): void => {
@@ -48,7 +61,7 @@ function CardInspectLayer(): JSX.Element {
     if (event.key === 'Alt') {
       if (!event.repeat) {
         altDown = true;
-        setHeld(inspectableCardAt(recent));
+        setHeld(inspectTargetAt(recent));
       }
       return;
     }
@@ -78,13 +91,13 @@ function CardInspectLayer(): JSX.Element {
       return;
     }
     const target = event.target instanceof Element ? event.target : null;
-    const card = inspectableCardAt(target);
-    if (card === undefined) {
+    const found = inspectTargetAt(target);
+    if (found === undefined) {
       return;
     }
     pressTimer = setTimeout(() => {
       pressTimer = undefined;
-      setHeld(card);
+      setHeld(found);
     }, longPressMs);
   };
   // A finger lifted or taken by a scroll ends a long press; a mouse button
@@ -126,26 +139,79 @@ function CardInspectLayer(): JSX.Element {
     });
   });
 
+  // The cards are placed before their size is known, so the first paint
+  // uses an estimate and the measured size replaces it.
+  const [measured, setMeasured] = createSignal(estimatedCard);
+  let layerElement: HTMLDivElement | undefined;
+  // An effect, not a memo: it reads the drawn node's size, which exists only
+  // after it is drawn. It measures again for each new set of cards.
+  createEffect(() => {
+    held();
+    const node = layerElement;
+    if (node === undefined || node.offsetWidth === 0) {
+      return;
+    }
+    const size = { width: node.offsetWidth, height: node.offsetHeight };
+    const current = measured();
+    if (current.width !== size.width || current.height !== size.height) {
+      setMeasured(size);
+    }
+  });
+  // Where the cards go: centred on what they lie on, slid back inside the
+  // window so none of them is cut off.
+  const placement = createMemo((): CardPreviewPlacement | undefined => {
+    const target = held();
+    if (target === undefined) {
+      // Nothing is held, so nothing is placed.
+      return;
+    }
+    const rect = target.anchor.getBoundingClientRect();
+    const next = placeCardPreview(
+      {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      },
+      measured(),
+      { width: window.innerWidth, height: window.innerHeight },
+      'over',
+    );
+    return next;
+  });
+
   return (
     <Show when={held()}>
-      {(card) => (
+      {(target) => (
         <Portal>
-          {/* The card is an enlargement of one the page already names and */}
-          {/* describes, so it is hidden from assistive tech, and it ignores */}
-          {/* the pointer so it never steals what is under it. */}
+          {/* The cards enlarge ones the page already names and describes, */}
+          {/* so they are hidden from assistive tech, and they ignore the */}
+          {/* pointer so they never steal what is under it. */}
           <div
-            class="pointer-events-none fixed inset-0 z-9999 grid place-items-center"
+            ref={(element) => {
+              layerElement = element;
+            }}
+            class="pointer-events-none fixed z-9999 flex gap-2"
+            style={{
+              left: `${placement()?.left ?? 0}px`,
+              top: `${placement()?.top ?? 0}px`,
+            }}
             aria-hidden="true"
           >
-            <PublishedCardFace
-              kind={card().kind}
-              id={card().id}
-              version={card().version}
-              name={card().name}
-              size="inspect"
-              // `lifted`: it floats over the page (MATERIALS, Light and edges).
-              class="lifted"
-            />
+            <For each={target().cards}>
+              {(card) => (
+                <PublishedCardFace
+                  kind={card.kind}
+                  id={card.id}
+                  version={card.version}
+                  name={card.name}
+                  size={target().cards.length > 1 ? 'inspectPair' : 'inspect'}
+                  // `lifted`: it floats over the page (MATERIALS, Light and
+                  // edges).
+                  class="lifted"
+                />
+              )}
+            </For>
           </div>
         </Portal>
       )}

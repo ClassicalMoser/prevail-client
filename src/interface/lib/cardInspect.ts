@@ -16,6 +16,21 @@ interface InspectableCard {
 const inspectSelector = '[data-inspect-id]';
 
 /**
+ * The attribute of an element that holds cards for one place: a hand card
+ * (whose control is laid beside its face, not around it), a board space (one
+ * card per unit), a mat in play. Spread `inspectGroup` on it.
+ */
+const inspectGroup = { 'data-inspect-group': '' } as const;
+
+/** What the inspect layer holds up: the cards, and the element they lie on. */
+interface InspectTarget {
+  /** The cards, one or more, in the order the page shows them. */
+  cards: InspectableCard[];
+  /** The element the cards grow from. */
+  anchor: Element;
+}
+
+/**
  * The data attributes that mark an element as showing `card`, so the inspect
  * layer can find it under the pointer or in focus. Spread on the element.
  */
@@ -58,27 +73,36 @@ function inspectableCardFromData(
 }
 
 /**
- * The card shown by `element`: the element itself or the nearest one around
- * it that is marked, else the first marked one inside it (a focused button
- * holding a card face).
+ * What `element` shows to inspect: the card it is, or lies inside, alone;
+ * else every card of the group it is in (a space's units, a hand card beside
+ * its control). Nothing when neither is marked.
  */
-function inspectableCardAt(
-  element: Element | null,
-): InspectableCard | undefined {
-  const marked =
-    element?.closest<HTMLElement>(inspectSelector) ??
-    element?.querySelector<HTMLElement>(inspectSelector) ??
-    undefined;
+function inspectTargetAt(element: Element | null): InspectTarget | undefined {
+  const single = element?.closest<HTMLElement>(inspectSelector) ?? undefined;
+  const singleCard =
+    single === undefined ? undefined : inspectableCardFromData(single.dataset);
+  if (single !== undefined && singleCard !== undefined) {
+    // The pointer is on one card, so that card is the one held up.
+    return { cards: [singleCard], anchor: single };
+  }
+  const group =
+    element?.closest<HTMLElement>('[data-inspect-group]') ?? undefined;
+  if (group === undefined) {
+    return undefined;
+  }
+  const cards = [...group.querySelectorAll<HTMLElement>(inspectSelector)]
+    .map((marked) => inspectableCardFromData(marked.dataset))
+    .filter((card): card is InspectableCard => card !== undefined);
 
-  // Nothing marked is nothing to inspect.
-  return marked === undefined
-    ? undefined
-    : inspectableCardFromData(marked.dataset);
+  // A group with no card in it (an empty space) holds nothing up.
+  return cards.length === 0 ? undefined : { cards, anchor: group };
 }
 
 export {
   type InspectableCard,
+  type InspectTarget,
   inspectAttributes,
-  inspectableCardAt,
+  inspectGroup,
+  inspectTargetAt,
   inspectableCardFromData,
 };

@@ -5,6 +5,7 @@ import type {
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { FacingArrowPad } from '@interface/facing-arrow-pad';
+import { inspectAttributes } from '@interface/lib';
 import { UnitComponent } from '@interface/unit';
 import { cellWashClass } from './boardCellClass';
 import { commanderIconSrc } from './commanderIcon';
@@ -45,14 +46,27 @@ function BoardCellBody(props: {
             {/* One token, or an engaged pair that share the cell (§2.2.1). */}
             <For each={view().units}>
               {(unit) => (
-                <UnitComponent
-                  facing={unit.facing}
-                  template={unit.template}
-                  imageUrl={unit.unit.unitType.imageUrl}
-                  engaged={unit.engaged}
-                  label={unit.label}
-                  pending={unit.pending}
-                />
+                <>
+                  <UnitComponent
+                    facing={unit.facing}
+                    template={unit.template}
+                    imageUrl={unit.unit.unitType.imageUrl}
+                    engaged={unit.engaged}
+                    label={unit.label}
+                    pending={unit.pending}
+                  />
+                  {/* The unit's card, for the inspect layer (hold Alt) to */}
+                  {/* find in this space; it draws nothing. */}
+                  <span
+                    hidden
+                    {...inspectAttributes({
+                      kind: 'unit',
+                      id: unit.unit.unitType.id,
+                      version: unit.unit.unitType.version,
+                      name: unit.unit.unitType.name,
+                    })}
+                  />
+                </>
               )}
             </For>
             {/* Commanders take no space (§2.2.2); they sit in a corner. */}

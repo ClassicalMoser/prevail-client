@@ -5,6 +5,7 @@ import type {
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
+import { inspectGroup } from '@interface/lib';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
@@ -65,6 +66,7 @@ function SlotView(props: {
       <figure
         class={`${sidePlate[props.side()]} aspect-5/7 w-[min(100%,calc(100cqh*5/7))] max-h-full`}
         data-in-play={props.side()}
+        {...inspectGroup}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focused only to be read and inspected (hold Alt); it does nothing on its own
         tabIndex={cardOf(props.slot()) === undefined ? undefined : 0}
       >

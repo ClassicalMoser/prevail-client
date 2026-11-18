@@ -5,6 +5,7 @@ import type {
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
+import { inspectGroup } from '@interface/lib';
 import { createMemo, createUniqueId, For, onCleanup, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { focusIfLost } from '../focusIfLost';
@@ -171,6 +172,9 @@ export function PlayHandStrip(props: {
                         cardElement = element;
                       }}
                       class={handCard}
+                      // The control lies beside the face, not around it, so
+                      // the card is a group for the inspect layer.
+                      {...inspectGroup}
                       data-hand-card={id}
                       data-lit={selected() || legal() ? '' : undefined}
                       data-chosen={selected() ? '' : undefined}

@@ -67,4 +67,28 @@ describe('placeCardPreview function', () => {
     expect(placement.left + card.width).toBeLessThanOrEqual(anchor.left);
     expect(placement.left).toBeGreaterThanOrEqual(8);
   }, 1000);
+
+  it('grows over the anchor, centred on it, when asked for over', () => {
+    expect.hasAssertions();
+    const placement = placeCardPreview(
+      { left: 600, top: 400, width: 60, height: 80 },
+      card,
+      viewport,
+      'over',
+    );
+
+    expect(placement).toStrictEqual({ left: 534, top: 305 });
+  }, 1000);
+
+  it('slides a card grown over an edge anchor back inside', () => {
+    expect.hasAssertions();
+    const placement = placeCardPreview(
+      { left: 0, top: 760, width: 40, height: 40 },
+      card,
+      viewport,
+      'over',
+    );
+
+    expect(placement).toStrictEqual({ left: 8, top: 522 });
+  }, 1000);
 });

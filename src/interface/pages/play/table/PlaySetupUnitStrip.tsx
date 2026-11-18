@@ -1,6 +1,7 @@
 import { unitCardDescription } from '@application';
 import type { SetupUnitTypeGroup } from '@application';
 import { PublishedCardThumb } from '@interface/components';
+import { inspectGroup } from '@interface/lib';
 import { createUniqueId, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import {
@@ -50,6 +51,9 @@ export function PlaySetupUnitStrip(props: {
               return (
                 <div
                   class={handCard}
+                  // The button lies beside the face, not around it, so the
+                  // card is a group for the inspect layer.
+                  {...inspectGroup}
                   // A type with none left is dimmed but kept, so the roster stays
                   // whole; this is an opacity, not a material tier (UI.md).
                   classList={{ 'opacity-[0.42]': group.remaining === 0 }}

@@ -18,6 +18,8 @@ const sizeClass = {
   full: 'w-72 max-w-full',
   /** Held up by the inspect layer: as large as the window allows */
   inspect: 'w-[min(28rem,90vw,calc(85dvh*5/7))]',
+  /** Two held up side by side, an engaged space's units */
+  inspectPair: 'w-[min(24rem,45vw,calc(85dvh*5/7))]',
 } as const;
 
 type PublishedCardFaceSize = keyof typeof sizeClass;

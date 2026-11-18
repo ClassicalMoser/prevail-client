@@ -4,13 +4,17 @@
 import { cva, cx } from './cva';
 import {
   inspectAttributes,
-  inspectableCardAt,
+  inspectGroup,
+  inspectTargetAt,
   inspectableCardFromData,
 } from './cardInspect';
-import type { InspectableCard } from './cardInspect';
+import type { InspectableCard, InspectTarget } from './cardInspect';
 import { cardSvgUrl } from './cardSvgUrl';
 import { placeCardPreview } from './placeCardPreview';
-import type { CardPreviewPrefer } from './placeCardPreview';
+import type {
+  CardPreviewPlacement,
+  CardPreviewPrefer,
+} from './placeCardPreview';
 import type { PublishedCardKind } from './cardSvgUrl';
 import { svgToDataUrl } from './svgToDataUrl';
 
@@ -19,10 +23,13 @@ export {
   cx,
   cardSvgUrl,
   inspectAttributes,
-  inspectableCardAt,
+  inspectGroup,
+  inspectTargetAt,
   inspectableCardFromData,
   type InspectableCard,
+  type InspectTarget,
   placeCardPreview,
+  type CardPreviewPlacement,
   type CardPreviewPrefer,
   type PublishedCardKind,
   svgToDataUrl,

@@ -5,7 +5,7 @@ import type {
 import { createEffect, createMemo, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { turnFacing } from '@application';
-import { inspectAttributes } from '@interface/lib';
+import { inspectGroup } from '@interface/lib';
 import type { BoardCellView, BoardUnitView, FacingTurn } from '@application';
 import { BoardCellBody } from './BoardCellBody';
 import { boardCellClass } from './boardCellClass';
@@ -75,23 +75,6 @@ function BoardCell(props: {
 
     // The string a screen reader speaks for the cell.
     return name;
-  };
-  // A cell with a unit shows that unit's card to the inspect layer (hold
-  // Alt), as a card face does.
-  const unitCard = (): Record<string, string> => {
-    const unitType = cellView()?.units[0]?.unit.unitType;
-    const marks =
-      unitType === undefined
-        ? {}
-        : inspectAttributes({
-            kind: 'unit',
-            id: unitType.id,
-            version: unitType.version,
-            name: unitType.name,
-          });
-
-    // The marks, or none for an empty cell.
-    return marks;
   };
   // Only the board's tab stop is tabbable; the others are focusable by script,
   // so the board's arrow keys can land on them.
@@ -181,7 +164,7 @@ function BoardCell(props: {
               cellElement = element;
             }}
             data-cell={props.coordinate}
-            {...unitCard()}
+            {...inspectGroup}
             tabIndex={tabIndex()}
             class={cellClass()}
             aria-label={cellName()}
@@ -215,7 +198,7 @@ function BoardCell(props: {
           cellElement = element;
         }}
         data-cell={props.coordinate}
-        {...unitCard()}
+        {...inspectGroup}
         tabIndex={tabIndex()}
         class={cellClass()}
         aria-label={cellName()}
