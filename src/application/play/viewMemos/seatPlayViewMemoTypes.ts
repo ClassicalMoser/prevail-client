@@ -15,10 +15,8 @@ import type {
 } from '@ports';
 import type { Accessor } from 'solid-js';
 import type {
-  CardEconomyView,
   CombatContextView,
   IssuedCommandView,
-  PlayCardSlotsView,
   SetupUnitTypeGroup,
 } from '@stateViews';
 import type { MovePlayback, PlayBoardCellView } from '@board';
@@ -101,12 +99,8 @@ interface SeatPlayViewMemos {
   canUndo: Accessor<boolean>;
   /** The last choice may be sent again. */
   canRetry: Accessor<boolean>;
-  /** The two cards in play this round (§4.1.2). */
-  playCardSlots: Accessor<PlayCardSlotsView>;
   /** The orders issued this round. */
   issuedCommands: Accessor<IssuedCommandView[]>;
-  /** Card counts in each place for each side (§10.1). */
-  cardEconomy: Accessor<CardEconomyView>;
   /** The melee in resolution; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
   /**

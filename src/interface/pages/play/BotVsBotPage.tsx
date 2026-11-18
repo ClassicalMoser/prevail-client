@@ -65,10 +65,10 @@ export function BotVsBotPage(): JSX.Element {
       {/* The watch's name, for a screen reader's heading list. */}
       <h1 class="sr-only">{botVsBotTableTitle()}</h1>
       <BotVsBotHeader
-        hasGame={table.hasGame}
-        roundNumber={table.roundNumber}
-        phaseLabel={table.phaseLabel}
-        outcome={table.outcome}
+        hasGame={table.game.hasGameState}
+        roundNumber={table.game.roundNumber}
+        phaseLabel={table.game.phaseLabel}
+        outcome={table.game.outcome}
         stepLabel={table.stepLabel}
         canStep={table.canStep}
         stepPending={table.stepPending}
@@ -85,20 +85,23 @@ export function BotVsBotPage(): JSX.Element {
               hands={() => true}
               farPiles={
                 <PlaySeatPiles
-                  economy={() => table.cardEconomy().white}
+                  economy={() => table.game.cardEconomy().white}
                   side="white"
                   align="start"
                 />
               }
               nearPiles={
                 <PlaySeatPiles
-                  economy={() => table.cardEconomy().black}
+                  economy={() => table.game.cardEconomy().black}
                   side="black"
                   align="start"
                 />
               }
               inPlay={
-                <PlayInPlayRow slots={table.playCardSlots} nearSide={black} />
+                <PlayInPlayRow
+                  slots={table.game.playCardSlots}
+                  nearSide={black}
+                />
               }
               // White's hand is face down, as the opponent's is at a seat, so
               // the two hands are told apart; both are real cards.
@@ -129,7 +132,7 @@ export function BotVsBotPage(): JSX.Element {
               // No click handlers are passed, so the board only shows the game.
               board={
                 <BoardComponent
-                  board={table.board}
+                  board={table.game.board}
                   cells={table.boardCells}
                   movePlayback={table.movePlayback}
                   onMovePlaybackDone={table.onMovePlaybackDone}
@@ -139,9 +142,9 @@ export function BotVsBotPage(): JSX.Element {
               initiative={
                 <PlayInitiativeMark
                   edge={() =>
-                    initiativeScreenEdge(table.initiative(), 'canonical')
+                    initiativeScreenEdge(table.game.initiative(), 'canonical')
                   }
-                  label={() => initiativeLabel(table.initiative())}
+                  label={() => initiativeLabel(table.game.initiative())}
                 />
               }
             />

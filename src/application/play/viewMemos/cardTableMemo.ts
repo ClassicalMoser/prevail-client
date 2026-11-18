@@ -4,33 +4,23 @@ import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import {
   combatContextFromState,
-  cardEconomyFromState,
   formatCommandLabel,
   issuedCommandsFromState,
-  playCardSlotsFromState,
   remainingCommandsBySide,
 } from '@stateViews';
-import type {
-  CombatContextView,
-  CardEconomyView,
-  IssuedCommandView,
-  PlayCardSlotsView,
-} from '@stateViews';
+import type { CombatContextView, IssuedCommandView } from '@stateViews';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**
  * Table readouts that do not depend on the staged selection.
- * Economy, combat, slots, and issued commands are projections of the game.
+ * Combat and issued commands are projections of the game; the card counts and
+ * the cards in play are `core.game`'s, which every table shares.
  * Remaining commands stay keyed by side.
  * `remainingBySide` stays internal so the wait hint can name whose commands are left.
  */
 interface CardTableMemo {
-  /** Card counts in each place for each side (§10.1). */
-  cardEconomy: Accessor<CardEconomyView>;
   /** The melee in resolution; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
-  /** The two cards in play this round (§4.1.2). */
-  playCardSlots: Accessor<PlayCardSlotsView>;
   /** The orders issued this round. */
   issuedCommands: Accessor<IssuedCommandView[]>;
   /**
@@ -45,17 +35,9 @@ interface CardTableMemo {
 function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
   // Each readout is a view of the game alone, so a pick in the draft never
   // changes them.
-  const cardEconomy = createMemo(() => {
-    const economy = cardEconomyFromState(args.gameState());
-    return economy;
-  });
   const combatContext = createMemo(() => {
     const context = combatContextFromState(args.gameState());
     return context;
-  });
-  const playCardSlots = createMemo(() => {
-    const slots = playCardSlotsFromState(args.gameState());
-    return slots;
   });
   const issuedCommands = createMemo(() => {
     const issued = issuedCommandsFromState(args.gameState());
@@ -97,9 +79,7 @@ function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
 
   // The wait hint takes `remainingBySide` from here.
   const memo: CardTableMemo = {
-    cardEconomy,
     combatContext,
-    playCardSlots,
     issuedCommands,
     remainingBySide,
     remainingCommandsView,

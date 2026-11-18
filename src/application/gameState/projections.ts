@@ -1,6 +1,5 @@
 import type {
   Board,
-  CardState,
   GameState,
   PlayerSide,
   UnitInstance,
@@ -11,18 +10,19 @@ import {
   projectBoardCells,
   gameOutcomeFromState,
   phaseLabel,
-  playerSideLabel,
 } from '@gameState';
 import type { BoardCellView, GameOutcome } from '@gameState';
-import type { GameStateStore } from './gameStateStore';
+import { cardEconomyFromState, playCardSlotsFromState } from '@stateViews';
+import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
 
 /**
- * What `core.game` offers a page: read-only views of the subscribed game. All
- * are `undefined` or empty before a snapshot arrives. Built by
+ * Read-only views of one game, whatever it comes from: the core store's
+ * subscribed game (`core.game`), a bot-vs-bot watch, and later a replay. All
+ * are `undefined` or empty before a state arrives. Built by
  * `createGameStateProjections`; nothing here writes.
  */
 interface GameStateProjections {
-  /** The authoritative state, as the store holds it. */
+  /** The state the views are read from, as given. */
   state: Accessor<GameState | undefined>;
   /** The board, for the rules readers that take one. */
   board: Accessor<Board | undefined>;
@@ -32,14 +32,12 @@ interface GameStateProjections {
   roundNumber: Accessor<number | undefined>;
   /** The side with initiative this round (§4.1.5). */
   initiative: Accessor<PlayerSide | undefined>;
-  /** Player-facing initiative. `undefined` until a game is loaded. */
-  initiativeLabel: Accessor<string | undefined>;
   /** Player-facing phase line, including the empty-state dash. */
   phaseLabel: Accessor<string>;
-  /** Every card's place: hand, in play, played, discard (§10.1). */
-  cardState: Accessor<CardState | undefined>;
-  /** Units held off the board. */
-  reservedUnits: Accessor<UnitInstance[] | undefined>;
+  /** Card counts in each place for each side (§10.1). */
+  cardEconomy: Accessor<CardEconomyView>;
+  /** The two cards in play this round (§4.1.2). */
+  playCardSlots: Accessor<PlayCardSlotsView>;
   /** Units removed from the battle for good (§9.3.1). */
   routedUnits: Accessor<UnitInstance[] | undefined>;
   /** Sides whose commander has been defeated (§4.2.8). */
@@ -51,17 +49,18 @@ interface GameStateProjections {
 }
 
 /**
- * Read-only accessors derived from the authoritative {@link GameStateStore}.
- * Display strings are computed here so a view renders them as given.
+ * Read-only accessors derived from one game's state. Display strings are
+ * computed here so a view renders them as given. Every table builds its views
+ * here, so a seat, a watch and a replay show a game the same way.
+ *
+ * @param state - The game's state; `undefined` before one arrives. Pass the
+ *   store's accessor as it is, not a memo over it, so a fold that keeps the
+ *   same proxy is still seen (see `createGameStateStore`).
+ * @returns The views, each a memo over `state`
  */
 const createGameStateProjections = (
-  store: GameStateStore,
+  state: Accessor<GameState | undefined>,
 ): GameStateProjections => {
-  // The store's accessor is passed on as it is, so every view below reads the
-  // game through one place. It is a plain read, not a memo, so a fold that
-  // keeps the same proxy is still seen (see `createGameStateStore`).
-  const state = store.state;
-
   // The board is cut from the game once, so the cell view and the rules readers
   // share it.
   const board: Accessor<Board | undefined> = createMemo(
@@ -76,23 +75,12 @@ const createGameStateProjections = (
 
   const initiative = createMemo(() => state()?.currentInitiative);
 
-  const initiativeLabel = createMemo(() => {
-    const side = initiative();
-    // No game loaded, so no side holds initiative to name.
-    if (side === undefined) {
-      return;
-    }
-    const label = playerSideLabel(side);
-    // The side's name as the player reads it.
-    return label;
-  });
-
   // The header's phase line, with a dash when no game is loaded.
   const labeledPhase = createMemo(() => phaseLabel(state()));
 
-  const cardState = createMemo(() => state()?.cardState);
+  const cardEconomy = createMemo(() => cardEconomyFromState(state()));
 
-  const reservedUnits = createMemo(() => state()?.reservedUnits);
+  const playCardSlots = createMemo(() => playCardSlotsFromState(state()));
 
   const routedUnits = createMemo(() => state()?.routedUnits);
 
@@ -110,10 +98,9 @@ const createGameStateProjections = (
     boardCells,
     roundNumber,
     initiative,
-    initiativeLabel,
     phaseLabel: labeledPhase,
-    cardState,
-    reservedUnits,
+    cardEconomy,
+    playCardSlots,
     routedUnits,
     lostCommanders,
     outcome,

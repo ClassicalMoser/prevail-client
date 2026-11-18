@@ -13,7 +13,7 @@ How the table is driven
 
 What the page reads
 
-- `useBotVsBotTable` returns board cells (with the commanded units marked), phase and round, outcome, card economy, both hands, `stepLabel`, `canStep`, `stepError`, and the replay accessors
+- `useBotVsBotTable` returns `game`, the same `GameStateProjections` a seat reads as `core.game` (board, round, phase, initiative, outcome, card counts, cards in play), built over the watch's own state; plus board cells (with the commanded units marked), both hands, `stepLabel`, `canStep`, `stepError`, and the replay accessors
 - `botVsBotStepLabel` and `canStepBotVsBot` come from `@botVsBot`
 
 ## What stays out

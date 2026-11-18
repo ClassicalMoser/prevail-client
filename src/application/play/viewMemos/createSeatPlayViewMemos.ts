@@ -59,9 +59,7 @@ function createSeatPlayViewMemos(
     canConfirmAssignUnitSupport: gates.canConfirmAssignUnitSupport,
     canUndo: gates.canUndo,
     canRetry: gates.canRetry,
-    playCardSlots: table.playCardSlots,
     issuedCommands: table.issuedCommands,
-    cardEconomy: table.cardEconomy,
     combatContext: table.combatContext,
     choiceRejectedMessage: status.choiceRejectedMessage,
   };

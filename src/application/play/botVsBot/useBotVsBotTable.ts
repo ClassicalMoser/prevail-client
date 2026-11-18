@@ -1,16 +1,16 @@
 import type { PlayHandCardView } from '@ports';
 import type {
-  Board,
   CommandCard,
   GameState,
-  PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
 import {
-  gameOutcomeFromState,
-  phaseLabel,
+  createGameStateProjections,
   projectBoardCells,
 } from '@application/gameState';
-import type { BoardCellView, GameOutcome } from '@application/gameState';
+import type {
+  BoardCellView,
+  GameStateProjections,
+} from '@application/gameState';
 import { useAuth } from '@application/authContext';
 import { useGameBotVsBot } from '@application/serverPortsContext';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
@@ -22,8 +22,6 @@ import {
   hideAnimatedUnit,
 } from '@board';
 import { handCardsFromState } from '@selection';
-import { cardEconomyFromState, playCardSlotsFromState } from '@stateViews';
-import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
 import type { CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
@@ -41,28 +39,15 @@ import type { BotVsBotStepStatus } from '@botVsBot';
  * A unit that was issued a command this round gets a stroke. The cell name says the command.
  */
 interface UseBotVsBotTableResult {
-  /** Set until the first snapshot lands. */
-  isPending: Accessor<boolean>;
   /** Loading, or the connection fault. Absent once a game is on the table. */
   placeholder: Accessor<string | undefined>;
-  /** A game is on the table. */
-  hasGame: Accessor<boolean>;
-  /** The board cut from the game. */
-  board: Accessor<Board | undefined>;
+  /**
+   * The watched game's views: board, round, phase, initiative, outcome, card
+   * counts and the cards in play, built as a seat's `core.game` is.
+   */
+  game: GameStateProjections;
   /** Every cell as drawn, with commanded units marked. */
   boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
-  /** The round in play (§4). */
-  roundNumber: Accessor<number | undefined>;
-  /** The header's phase line. */
-  phaseLabel: Accessor<string>;
-  /** The side with initiative (§4.1.5). */
-  initiative: Accessor<PlayerSide | undefined>;
-  /** Whether the game is on, won or lost. */
-  outcome: Accessor<GameOutcome>;
-  /** Card counts in each place for each side (§10.1). */
-  cardEconomy: Accessor<CardEconomyView>;
-  /** The two cards in play (§4.1.2). */
-  playCardSlots: Accessor<PlayCardSlotsView>;
   /** White's hand, shown with no marks. */
   whiteHand: Accessor<PlayHandCardView[]>;
   /** Black's hand, shown with no marks. */
@@ -117,7 +102,7 @@ function unmarkedHand(cards: CommandCard[]): PlayHandCardView[] {
  * them live as long as the page, and a new game id empties them (the effect
  * below). The page reads the accessors and calls `step`.
  */
-// TODO(composition): this keeps its own `GameState` signal and re-derives board cells, phase label, round, initiative, outcome and card economy that `createGameStateProjections` builds from the core store for a seat, and the commanded-unit marks and replay hiding that `boardCellsMemo` builds. Compared: the seat paints with `projectPlayBoardCells` (highlights) where this uses `projectBoardCells`; the phase label is `phaseLabel` of the round's phase state in both. Settle by ingesting into `GameStateStore` (the state would then be written through `ingest`) and reading `core.game`, or by `createGameStateProjections` taking a state accessor.
+// TODO(composition): the board's cells are still painted here, with `projectBoardCells` and the commanded, fighting and replay marks that `boardCellsMemo` repeats for a seat over `projectPlayBoardCells`. Settle by one cell view and one painter both tables call.
 function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // Ports come from context once, here, and are closed over below.
   const botVsBot = useGameBotVsBot();
@@ -203,9 +188,9 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     });
   });
 
-  // The page tells a loading table from a live one by whether a state has
-  // arrived.
-  const hasGame = createMemo((): boolean => state() !== undefined);
+  // The watched game's views, built over this watch's state as a seat's are
+  // over the core store's.
+  const game = createGameStateProjections(state);
 
   // What the player reads in place of the board until a game is on the table.
   const placeholder = createMemo((): string | undefined => {
@@ -233,53 +218,17 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     return loading;
   });
 
-  const isPending = createMemo((): boolean => state() === undefined);
-
-  const board = createMemo((): Board | undefined => state()?.boardState);
-
   // The board as drawn: no highlights, since nobody picks here; units that were
   // ordered this round are stroked, and a move being replayed travels as a
   // token while its resting cell waits.
   const boardCells = createMemo(() => {
-    const painted = projectBoardCells(board());
+    const painted = projectBoardCells(game.board());
     const commands = commandedUnitsFromState(state());
     const marked = markCommandedBoardCells(painted, commands);
     const fighting = markFightingCell(marked, state());
     const shown = hideAnimatedUnit(fighting, stream.movePlayback());
     return shown;
   });
-
-  const roundNumber = createMemo(
-    (): number | undefined => state()?.currentRoundState.roundNumber,
-  );
-
-  const initiative = createMemo(
-    (): PlayerSide | undefined => state()?.currentInitiative,
-  );
-
-  const phaseText = createMemo((): string => {
-    const current = state();
-
-    // No game yet: the header's dash, as for a seat.
-    if (current === undefined) {
-      const missing = phaseLabel();
-      return missing;
-    }
-    const label = phaseLabel(current);
-
-    // The phase the game is in, in the player's words.
-    return label;
-  });
-
-  const outcome = createMemo((): GameOutcome => gameOutcomeFromState(state()));
-
-  const cardEconomy = createMemo(
-    (): CardEconomyView => cardEconomyFromState(state()),
-  );
-
-  const playCardSlots = createMemo(
-    (): PlayCardSlotsView => playCardSlotsFromState(state()),
-  );
 
   // A watcher sees both hands (§10.1); a seat sees only its own.
   const whiteHand = createMemo((): PlayHandCardView[] =>
@@ -299,9 +248,9 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     const allowed =
       stream.status() === 'open' &&
       canStepBotVsBot({
-        hasGame: hasGame(),
+        hasGame: game.hasGameState(),
         pending: stepPendingNow(),
-        outcomeOngoing: outcome().status === 'ongoing',
+        outcomeOngoing: game.outcome().status === 'ongoing',
         stepStatus: stepStatus(),
       });
     return allowed;
@@ -312,10 +261,10 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // What a screen reader hears: the phase, the last step's result or why it
   // failed, the outcome. The step's own words are the turn sentence.
   const announcement = createTableAnnouncementMemo({
-    hasGame,
-    roundNumber,
-    phaseLabel: phaseText,
-    outcome,
+    hasGame: game.hasGameState,
+    roundNumber: game.roundNumber,
+    phaseLabel: game.phaseLabel,
+    outcome: game.outcome,
     fault: stream.fault,
     turn: () => {
       const failed = stepError();
@@ -353,17 +302,9 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
 
   // The page reads accessors and calls `step`; no setter leaves this hook.
   const table: UseBotVsBotTableResult = {
-    isPending,
     placeholder,
-    hasGame,
-    board,
+    game,
     boardCells,
-    roundNumber,
-    phaseLabel: phaseText,
-    initiative,
-    outcome,
-    cardEconomy,
-    playCardSlots,
     whiteHand,
     blackHand,
     stepLabel,

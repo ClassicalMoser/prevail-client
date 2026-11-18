@@ -83,7 +83,7 @@ const createCore = (
 
   // What the pages read of the game: board, cells, outcome, all derived from
   // the store, so a new snapshot redraws them without any copying here.
-  const game = createGameStateProjections(gameStateStore);
+  const game = createGameStateProjections(gameStateStore.state);
 
   const startNewGame = async (gameMode: GameModeName): Promise<void> => {
     // The store is told which game to expect before it starts, so the first

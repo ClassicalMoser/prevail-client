@@ -15,8 +15,8 @@ What is the current game, and who may change it
 
 What the page reads
 
-- `createGameStateProjections` — memos over the store: `board`, `boardCells`, `roundNumber`, `initiative`, `phaseLabel`, `outcome`, `hasGameState`, and the card and unit lists
-- `GameStateProjections` — the shape `core.game` has
+- `createGameStateProjections` — memos over any game state accessor: `board`, `boardCells`, `roundNumber`, `initiative`, `phaseLabel`, `outcome`, `hasGameState`, `cardEconomy`, `playCardSlots`, and the routed units and lost commanders. `core.game` is built over the store; a bot-vs-bot watch builds its own over its state
+- `GameStateProjections` — the shape `core.game` has, and every table's game views
 
 What `index.ts` re-exports
 
