@@ -598,6 +598,16 @@
   &:hover {
     --plate: color-mix(in oklab, var(--color-silver) 88%, var(--color-halo));
   }
+
+  /*
+   * A light metal tarnishes when disabled: the plate's dulling filter barely
+   * touches a colour this pale, so the face itself darkens, and its letters
+   * lose their lip. They may fall out of contrast; the plate does nothing.
+   */
+  &:is(:disabled, [aria-disabled='true']) {
+    --plate: color-mix(in oklab, var(--color-silver) 55%, var(--color-shade));
+    --metal-lip: none;
+  }
 }
 
 /* Reserved. One invitation on a page. */
@@ -609,6 +619,16 @@
 
   &:hover {
     --plate: color-mix(in oklab, var(--color-gold) 88%, var(--color-halo));
+  }
+
+  /*
+   * A light metal tarnishes when disabled: the plate's dulling filter barely
+   * touches a colour this pale, so the face itself darkens, and its letters
+   * lose their lip. They may fall out of contrast; the plate does nothing.
+   */
+  &:is(:disabled, [aria-disabled='true']) {
+    --plate: color-mix(in oklab, var(--color-gold) 55%, var(--color-shade));
+    --metal-lip: none;
   }
 }
 
