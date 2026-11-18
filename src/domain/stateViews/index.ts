@@ -18,6 +18,8 @@ export type {
 export { commitSubjectFromState } from './commitSubjectFromState';
 export { eventLogLine } from './log/eventLogLine';
 export { gameLogFromTimeline } from './log/gameLogFromTimeline';
+export { logSliderMarks } from './log/logSliderMarks';
+export type { LogSliderMarks } from './log/logSliderMarks';
 export type { GameLogEntry, TablePoint } from './log/gameLogFromTimeline';
 export type { EventLogLine } from './log/eventLogLine';
 export { formatCommandLabel } from './playVisibility/formatCommandLabel';

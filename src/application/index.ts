@@ -148,6 +148,7 @@ import {
   useBotVsBotTable,
   useSeatPlaySession,
   waitHint,
+  logSliderMarks,
 } from './play';
 import type {
   ArmyRowActionNames,
@@ -168,6 +169,7 @@ import type {
   ChoiceListItem,
   SetupUnitTypeGroup,
   GameLogEntry,
+  LogSliderMarks,
   TableTimeline,
 } from './play';
 import { createRouteResponseError, isRouteResponseError } from '@ports';
@@ -312,6 +314,8 @@ export {
   type ChoiceListItem,
   type SetupUnitTypeGroup,
   type GameLogEntry,
+  type LogSliderMarks,
+  logSliderMarks,
   type TableTimeline,
   type UseSeatPlaySessionResult,
   type RouteResponseError,

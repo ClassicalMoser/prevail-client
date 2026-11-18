@@ -1,5 +1,6 @@
 import type {
   GameState,
+  Phase,
   PlayerSide,
   ProjectedEvent,
 } from '@classicalmoser/prevail-rules/domain';
@@ -23,6 +24,10 @@ interface GameLogEntry {
   key: string;
   /** The point in the table's timeline this entry shows when chosen. */
   at: number;
+  /** The round the game stood in at this point. */
+  round: number;
+  /** The phase it stood in, or none between phases. */
+  phase: Phase | undefined;
   /** The side whose choice it was, or none for what the rules did. */
   side: PlayerSide | undefined;
   /** What happened, in words. */
@@ -45,19 +50,22 @@ function snapshotLine(at: number): string {
  */
 function gameLogFromTimeline(points: readonly TablePoint[]): GameLogEntry[] {
   const entries: GameLogEntry[] = [];
-  points.forEach(({ event }, at) => {
+  points.forEach(({ state, event }, at) => {
+    // Where the game stood at the point, for the slider's badges and ticks.
+    const phaseState = state.currentRoundState.currentPhaseState;
+    const where = {
+      key: String(at),
+      at,
+      round: state.currentRoundState.roundNumber,
+      phase: phaseState === 'none' ? undefined : phaseState.phase,
+    };
     if (event === undefined) {
-      entries.push({
-        key: String(at),
-        at,
-        side: undefined,
-        text: snapshotLine(at),
-      });
+      entries.push({ ...where, side: undefined, text: snapshotLine(at) });
       return;
     }
     const line = eventLogLine(event);
     if (line !== undefined) {
-      entries.push({ key: String(at), at, ...line });
+      entries.push({ ...where, ...line });
     }
   });
 

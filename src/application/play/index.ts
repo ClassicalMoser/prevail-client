@@ -62,6 +62,7 @@ import {
   formatCommitmentStatus,
   unitsAtCoordinate,
   setupUnitsByType,
+  logSliderMarks,
 } from '@stateViews';
 import type {
   CardEconomyView,
@@ -69,6 +70,7 @@ import type {
   CommitmentStatusView,
   PlayCardSlotView,
   GameLogEntry,
+  LogSliderMarks,
   SetupUnitTypeGroup,
   SideCardEconomy,
 } from '@stateViews';
@@ -172,6 +174,8 @@ export {
   setupUnitsByType,
   type SetupUnitTypeGroup,
   type GameLogEntry,
+  type LogSliderMarks,
+  logSliderMarks,
   type TableTimeline,
   ingestFoldedGameState,
   ingestSeatSnapshot,
