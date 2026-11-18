@@ -14,6 +14,8 @@ pnpm validate
 
 `pnpm test` runs the colocated suite (`vp test run`).
 
+`pnpm typecheck` checks everything with `tsconfig.json`, then the source alone with `tsconfig.source.json`, which adds `noUncheckedIndexedAccess`: an indexed read may be absent, so source says what it does then. Specs and test doubles are left out of that pass; a wrong index in a spec fails the spec.
+
 `pnpm lint` runs Oxlint. `pnpm lint:fix` applies Oxlint fixes, including import order. It cannot fix an import that is circular or that names a module which does not exist.
 
 `pnpm format` runs Oxfmt with `--check` and does not rewrite. `pnpm format:fix` runs Oxfmt and rewrites files.

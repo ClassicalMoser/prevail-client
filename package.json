@@ -14,7 +14,7 @@
     "lint:fix": "oxlint . --fix",
     "format": "oxfmt --check .",
     "format:fix": "oxfmt --write .",
-    "typecheck": "tsc --noEmit && tsc -p scripts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.source.json && tsc -p scripts",
     "test": "vp test run",
     "check:commentary": "tsx scripts/main.ts commentary",
     "validate": "pnpm run lint && pnpm run format && pnpm run typecheck",
