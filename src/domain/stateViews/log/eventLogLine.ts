@@ -204,7 +204,8 @@ function effectLine(event: GameEffectEvent): string | undefined {
       return `Engagement on the ${event.engagementType}: ${unitInstanceLabel(unit)} at ${placement.coordinate}`;
     }
     case 'resolveFlankEngagement': {
-      return `${unitInstanceLabel(event.defenderWithPlacement.unit)} turns to face ${unitFacingLabel(event.newFacing)}`;
+      // The event carries nothing: the flanked unit turns to face its attacker.
+      return 'The flanked unit turns to face its attacker';
     }
     case 'resolveMelee': {
       return `Melee: White ${attackResultLabel(event.whiteAttackResult)}, Black ${attackResultLabel(event.blackAttackResult)}`;
