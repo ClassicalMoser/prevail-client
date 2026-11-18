@@ -98,14 +98,13 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
           return (
             <button
               type="button"
-              // The target is at least 24px (UI.md Input), and the dart scales
-              // up on hover and when chosen, so the choice shows by size and
-              // by colour, not by colour alone.
+              // The target is at least 24px (UI.md Input). The dart turns gold
+              // on hover and when chosen: at this size a change of colour reads
+              // where a change of size does not.
               // TODO(wrong): `focus-visible:outline-bronze` loses to the global `:focus-visible !important` rule, so it is dead; MATERIALS says a control does not choose its own focus colour. What would settle it: drop it.
-              // TODO(wrong): hover and selected scaling does not respect reduced motion. What would settle it: add motion-reduce.
               class={cx(
-                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-halo transition duration-150 hover:scale-120 focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
-                isSelected() && 'scale-125 text-selected',
+                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-halo transition-colors duration-150 hover:text-gold focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
+                isSelected() && 'text-gold',
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
               disabled={props.disabled}

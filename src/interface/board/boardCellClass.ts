@@ -2,13 +2,12 @@ import type { CellHighlight } from '@application';
 import type { BoardCellViewProps } from './types';
 
 /** Shared wash used by legal, selected, and preview. Idle cells add nothing. */
-// The wash alone tells the states apart: it is there or not, and selected is
-// a deeper wash than legal or preview. In forced colours, where washes
-// vanish, each state is a system-colour outline instead, dotted, solid or
-// dashed.
-// TODO(composition): `--color-legal`, `--color-selected` and `--color-lit` are raw `rgb()` in the theme, where UI.md says no raw colour outside the theme.
+// A wash is a soft pool of light, feathered at its edge by a blur, never a
+// hard rim. The wash alone tells the states apart: legal is a pale glow,
+// selected a deeper gold. In forced colours, where washes vanish, each state
+// is a system-colour outline instead, dotted, solid or dashed, and unblurred.
 const cellWash =
-  "after:pointer-events-none after:absolute after:inset-[4%] after:z-120 after:rounded-[0.2rem] after:content-['']";
+  "after:pointer-events-none after:absolute after:inset-[12%] after:z-120 after:rounded-sm after:blur-sm after:content-[''] forced-colors:after:blur-none";
 
 /**
  * The grid fills the square frame. Column and row counts are CSS variables
@@ -27,7 +26,7 @@ function cellHighlightClass(
 ): string {
   // A legal cell is a place the staged choice may go.
   if (highlight === 'legal') {
-    const legal = `${cellWash} after:bg-legal/20 forced-colors:after:[outline:2px_dotted_Highlight]`;
+    const legal = `${cellWash} after:bg-halo/45 forced-colors:after:[outline:2px_dotted_Highlight]`;
 
     // The caller gets the legal wash.
     return legal;
@@ -35,7 +34,7 @@ function cellHighlightClass(
 
   // The cell the player has picked.
   if (highlight === 'selected') {
-    const selected = `${cellWash} after:bg-selected/35 forced-colors:after:[outline:2px_solid_Highlight]`;
+    const selected = `${cellWash} after:bg-gold/60 forced-colors:after:[outline:2px_solid_Highlight]`;
 
     // The caller gets the selected wash.
     return selected;
@@ -43,7 +42,7 @@ function cellHighlightClass(
 
   // A cell a ranged attack could reach, shown while the player looks at it.
   if (highlight === 'preview') {
-    const preview = `${cellWash} after:bg-ring/25 forced-colors:after:[outline:2px_dashed_Highlight]`;
+    const preview = `${cellWash} after:bg-ring/40 forced-colors:after:[outline:2px_dashed_Highlight]`;
 
     // The caller gets the in-range wash.
     return preview;
@@ -56,8 +55,9 @@ function cellHighlightClass(
 
 /**
  * Cell chrome: the tile image fills the button, and the wash sits on top.
- * A facing picker overflows so its darts are visible. Only a cell the player
- * can act on gets the pointing hand.
+ * A facing picker overflows so its darts are visible, and wears no wash: the
+ * darts already say the cell is in play. Only a cell the player can act on
+ * gets the pointing hand.
  */
 function boardCellClass(
   view: BoardCellViewProps | undefined,
@@ -65,7 +65,7 @@ function boardCellClass(
 ): string {
   // While a facing is chosen the darts overflow the cell, so it must not clip.
   const facing = view?.facingPicker === true;
-  const wash = cellHighlightClass(view?.highlight);
+  const wash = facing ? '' : cellHighlightClass(view?.highlight);
   const frame = facing ? 'z-2 overflow-visible' : 'overflow-hidden';
 
   const pointer = actionable ? 'cursor-pointer' : '';

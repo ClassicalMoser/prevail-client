@@ -752,7 +752,6 @@
     var(--color-ink)
   );
   --color-felt: #5c6b3f;
-  --color-legal: rgb(34 197 94);
   --color-selected: rgb(234 179 8);
   /* Hand card that can be played, or is already staged. */
   --color-lit: rgb(34 211 238);
