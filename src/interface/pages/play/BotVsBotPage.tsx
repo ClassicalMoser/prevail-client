@@ -100,7 +100,11 @@ export function BotVsBotPage(): JSX.Element {
           fallback={
             // The log opens on the right and narrows the table beside it.
             <div class="flex min-h-0 min-w-0 flex-1 flex-row">
-              <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+              {/* The table's own edges cut the hands sideways, so a spread hand */}
+              {/* stops at the table, which narrows when the log opens; upward and */}
+              {/* down it stays open, for a card rising over the board or tucked */}
+              {/* under the bar. */}
+              <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip overflow-y-visible bg-wood">
                 {/* Hands are always shown: a watch has no setup or end. */}
                 <PlayTableFrame
                   boardShape={() => boardGridLayout(table.game.board())}
