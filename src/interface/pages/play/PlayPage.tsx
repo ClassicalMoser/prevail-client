@@ -17,6 +17,7 @@ import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
 import { PlayLiveRegion } from './chrome/PlayLiveRegion';
 import { PlayActionBar } from './PlayActionBar';
+import { TableLogDrawer, useTableLog } from './chrome/TableLogDrawer';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlayOpponentHand } from './table/PlayOpponentHand';
@@ -72,6 +73,8 @@ export function PlayPage(): JSX.Element {
           // so an unreadable side connects no socket at all. It closes when
           // this branch does.
           const session = useSeatPlaySession(gameId, humanSide);
+          // The log beside the table, opened from the header or with `L`.
+          const log = useTableLog();
 
           // Cards fly between piles, hands and slots as events land, so the
           // player sees where a played card went. It is a side effect on the
@@ -127,7 +130,10 @@ export function PlayPage(): JSX.Element {
             <div
               class="contents"
               role="presentation"
-              onKeyDown={cancelOnEscape}
+              onKeyDown={(event) => {
+                cancelOnEscape(event);
+                log.onKeyDown(event);
+              }}
             >
               {/* One polite live region for the whole page, always mounted. */}
               <PlayLiveRegion text={session.announcement} />
@@ -135,6 +141,7 @@ export function PlayPage(): JSX.Element {
                   header and the board already show it to the eye. */}
               <h1 class="sr-only">{seatTableTitle(humanSide())}</h1>
               <PlayHeader
+                log={log}
                 humanSide={humanSide}
                 session={session}
                 hasGameState={core.game.hasGameState}
@@ -150,119 +157,128 @@ export function PlayPage(): JSX.Element {
                 fallback={
                   <>
                     {/* The table is oak (MATERIALS.md: wood is the play table). */}
-                    <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
-                      {/* A finished game drops the hands, keeps the rest. */}
-                      <PlayTableFrame
-                        boardShape={() => boardGridLayout(core.game.board())}
-                        hands={() => !gameFinished()}
-                        farPiles={
-                          <PlaySeatPiles
-                            economy={() => session.cardEconomy()[farSide()]}
-                            side={farSide()}
-                            align="start"
-                          />
-                        }
-                        nearPiles={
-                          <PlaySeatPiles
-                            economy={() => session.cardEconomy()[humanSide()]}
-                            side={humanSide()}
-                            align="start"
-                          />
-                        }
-                        inPlay={
-                          <PlayInPlayRow
-                            slots={session.playCardSlots}
-                            describe={(card) =>
-                              core.game.describeCommandCard()(card)
-                            }
-                            nearSide={humanSide}
-                          />
-                        }
-                        farHand={
-                          <PlayOpponentHand
-                            side={farSide}
-                            count={() => session.cardEconomy()[farSide()].hand}
-                          />
-                        }
-                        nearHand={
-                          // Setup shows the unit roster in place of the hand, since
-                          // no cards are played until the armies are placed (§3.3).
-                          <Show
-                            when={session.showSetupStrip()}
-                            fallback={
-                              <PlayHandStrip
-                                side={humanSide}
-                                handCards={session.handCards}
-                                describe={(card) =>
-                                  core.game.describeCommandCard()(card)
-                                }
-                                selectable={() => handControl() !== undefined}
-                                choicePending={() =>
-                                  handControl()?.choicePending ?? false
-                                }
-                                canRefuseCommit={() =>
-                                  handControl()?.canRefuseCommit ?? false
-                                }
-                                onHandCardActivate={session.onHandCardActivate}
-                                onRefuseCommit={session.onRefuseCommit}
-                              />
-                            }
-                          >
-                            <PlaySetupUnitStrip
-                              groups={session.setupUnitGroups}
-                              choicePending={session.choicePending}
-                              onSelectSetupUnitType={
-                                session.onSelectSetupUnitType
+                    <div class="flex min-h-0 min-w-0 flex-1 flex-row">
+                      <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+                        {/* A finished game drops the hands, keeps the rest. */}
+                        <PlayTableFrame
+                          boardShape={() => boardGridLayout(core.game.board())}
+                          hands={() => !gameFinished()}
+                          farPiles={
+                            <PlaySeatPiles
+                              economy={() => session.cardEconomy()[farSide()]}
+                              side={farSide()}
+                              align="start"
+                            />
+                          }
+                          nearPiles={
+                            <PlaySeatPiles
+                              economy={() => session.cardEconomy()[humanSide()]}
+                              side={humanSide()}
+                              align="start"
+                            />
+                          }
+                          inPlay={
+                            <PlayInPlayRow
+                              slots={session.playCardSlots}
+                              describe={(card) =>
+                                core.game.describeCommandCard()(card)
+                              }
+                              nearSide={humanSide}
+                            />
+                          }
+                          farHand={
+                            <PlayOpponentHand
+                              side={farSide}
+                              count={() =>
+                                session.cardEconomy()[farSide()].hand
                               }
                             />
-                          </Show>
-                        }
-                        board={
-                          <BoardComponent
-                            board={core.game.board}
-                            cells={session.boardCells}
-                            orientation={() =>
-                              boardOrientationForSeat(humanSide())
-                            }
-                            movePlayback={session.movePlayback}
-                            onMovePlaybackDone={session.onMovePlaybackDone}
-                            // A finished board takes no clicks, facings or previews;
-                            // the handlers are withdrawn, not the board hidden.
-                            // While a choice is on its way to the server the board
-                            // takes no clicks either, as the hand and the rail do,
-                            // so a second click cannot send the choice again.
-                            onCellClick={
-                              boardHeld() ? undefined : session.onCellClick
-                            }
-                            onFacingClick={
-                              boardHeld() ? undefined : session.onFacingClick
-                            }
-                            onMovePreview={
-                              gameFinished() ? undefined : session.onMovePreview
-                            }
-                            onMovePreviewEnd={
-                              gameFinished()
-                                ? undefined
-                                : session.onMovePreviewEnd
-                            }
-                          />
-                        }
-                        // The mark sits on the edge of the board that holds
-                        // initiative (§4.1), in this seat's frame.
-                        initiative={
-                          <PlayInitiativeMark
-                            edge={() =>
-                              initiativeScreenEdge(
-                                core.game.initiative(),
-                                boardOrientationForSeat(humanSide()),
-                              )
-                            }
-                            label={() =>
-                              initiativeLabel(core.game.initiative())
-                            }
-                          />
-                        }
-                      />
+                          }
+                          nearHand={
+                            // Setup shows the unit roster in place of the hand, since
+                            // no cards are played until the armies are placed (§3.3).
+                            <Show
+                              when={session.showSetupStrip()}
+                              fallback={
+                                <PlayHandStrip
+                                  side={humanSide}
+                                  handCards={session.handCards}
+                                  describe={(card) =>
+                                    core.game.describeCommandCard()(card)
+                                  }
+                                  selectable={() => handControl() !== undefined}
+                                  choicePending={() =>
+                                    handControl()?.choicePending ?? false
+                                  }
+                                  canRefuseCommit={() =>
+                                    handControl()?.canRefuseCommit ?? false
+                                  }
+                                  onHandCardActivate={
+                                    session.onHandCardActivate
+                                  }
+                                  onRefuseCommit={session.onRefuseCommit}
+                                />
+                              }
+                            >
+                              <PlaySetupUnitStrip
+                                groups={session.setupUnitGroups}
+                                choicePending={session.choicePending}
+                                onSelectSetupUnitType={
+                                  session.onSelectSetupUnitType
+                                }
+                              />
+                            </Show>
+                          }
+                          board={
+                            <BoardComponent
+                              board={core.game.board}
+                              cells={session.boardCells}
+                              orientation={() =>
+                                boardOrientationForSeat(humanSide())
+                              }
+                              movePlayback={session.movePlayback}
+                              onMovePlaybackDone={session.onMovePlaybackDone}
+                              // A finished board takes no clicks, facings or previews;
+                              // the handlers are withdrawn, not the board hidden.
+                              // While a choice is on its way to the server the board
+                              // takes no clicks either, as the hand and the rail do,
+                              // so a second click cannot send the choice again.
+                              onCellClick={
+                                boardHeld() ? undefined : session.onCellClick
+                              }
+                              onFacingClick={
+                                boardHeld() ? undefined : session.onFacingClick
+                              }
+                              onMovePreview={
+                                gameFinished()
+                                  ? undefined
+                                  : session.onMovePreview
+                              }
+                              onMovePreviewEnd={
+                                gameFinished()
+                                  ? undefined
+                                  : session.onMovePreviewEnd
+                              }
+                            />
+                          }
+                          // The mark sits on the edge of the board that holds
+                          // initiative (§4.1), in this seat's frame.
+                          initiative={
+                            <PlayInitiativeMark
+                              edge={() =>
+                                initiativeScreenEdge(
+                                  core.game.initiative(),
+                                  boardOrientationForSeat(humanSide()),
+                                )
+                              }
+                              label={() =>
+                                initiativeLabel(core.game.initiative())
+                              }
+                            />
+                          }
+                        />
+                      </div>
+                      <TableLogDrawer log={log} entries={core.game.log} />
                     </div>
 
                     {/* The rail is below, so acting need not cross the board. */}

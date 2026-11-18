@@ -4,6 +4,7 @@ import { Button } from '@interface/components';
 import type { TableConnectionStatus } from '@ports';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import type { TableLog } from './TableLogDrawer';
 import { TableHeader } from './TableHeader';
 
 /**
@@ -44,6 +45,8 @@ export function BotVsBotHeader(props: {
   streamFault: Accessor<string | undefined>;
   /** The watcher pressed Step. */
   onStep: () => void;
+  /** The table's log, opened and closed from the header. */
+  log: TableLog;
 }): JSX.Element {
   // The closing sentence appears once the match ends; with no action bar
   // here, the header's second row carries it.
@@ -52,6 +55,7 @@ export function BotVsBotHeader(props: {
 
   return (
     <TableHeader
+      log={props.log}
       hasGameState={props.hasGame}
       roundNumber={props.roundNumber}
       phaseLabel={props.phaseLabel}

@@ -3,6 +3,7 @@ import type { GameOutcome, UseSeatPlaySessionResult } from '@application';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import type { TableLog } from './chrome/TableLogDrawer';
 import { TableHeader } from './chrome/TableHeader';
 
 /**
@@ -31,9 +32,12 @@ export function PlayHeader(props: {
   phaseLabel: Accessor<string>;
   /** Whether the game is going, ending or over, for the headline. */
   outcome: Accessor<GameOutcome>;
+  /** The table's log, opened and closed from the header. */
+  log: TableLog;
 }): JSX.Element {
   return (
     <TableHeader
+      log={props.log}
       hasGameState={props.hasGameState}
       roundNumber={props.roundNumber}
       phaseLabel={props.phaseLabel}

@@ -13,6 +13,7 @@ import type { JSX } from 'solid-js';
 import { BotVsBotHeader } from './chrome/BotVsBotHeader';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
 import { PlayLiveRegion } from './chrome/PlayLiveRegion';
+import { TableLogDrawer, useTableLog } from './chrome/TableLogDrawer';
 import { useCardFlights } from './table/useCardFlights';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
@@ -59,110 +60,136 @@ export function BotVsBotPage(): JSX.Element {
   const table = useBotVsBotTable(gameId);
   // Cards fly between piles and hands as events land, as at a seat.
   useCardFlights(table.cardFlights);
+  // The log beside the table, opened from the header or with `L`.
+  const log = useTableLog();
 
   return (
     // `clip`, not `hidden`: the hand runs off the table under the bar, and
     // a hidden overflow would still scroll to show a card that takes focus.
     <main class="flex h-full min-h-0 flex-col overflow-clip">
-      {/* One polite live region for the whole page, always mounted. */}
-      <PlayLiveRegion text={table.announcement} />
-      {/* The watch's name, for a screen reader's heading list. */}
-      <h1 class="sr-only">{botVsBotTableTitle()}</h1>
-      <BotVsBotHeader
-        hasGame={table.game.hasGameState}
-        roundNumber={table.game.roundNumber}
-        phaseLabel={table.game.phaseLabel}
-        outcome={table.game.outcome}
-        connectionStatus={table.connectionStatus}
-        stepLabel={table.stepLabel}
-        canStep={table.canStep}
-        stepPending={table.stepPending}
-        stepError={table.stepError}
-        streamFault={table.streamFault}
-        onStep={table.step}
-      />
-      {/* Until the first snapshot the table shows why, not an empty board. */}
-      <Show
-        when={table.placeholder()}
-        fallback={
-          <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
-            {/* Hands are always shown: a watch has no setup or end. */}
-            <PlayTableFrame
-              boardShape={() => boardGridLayout(table.game.board())}
-              hands={() => true}
-              farPiles={
-                <PlaySeatPiles
-                  economy={() => table.game.cardEconomy().white}
-                  side="white"
-                  align="start"
-                />
-              }
-              nearPiles={
-                <PlaySeatPiles
-                  economy={() => table.game.cardEconomy().black}
-                  side="black"
-                  align="start"
-                />
-              }
-              inPlay={
-                <PlayInPlayRow
-                  slots={table.game.playCardSlots}
-                  describe={(card) => table.game.describeCommandCard()(card)}
-                  nearSide={black}
-                />
-              }
-              // White's hand is face down, as the opponent's is at a seat, so
-              // the two hands are told apart; both are real cards.
-              farHand={
-                <PlayHandStrip
-                  side={white}
-                  handCards={table.whiteHand}
-                  describe={(card) => table.game.describeCommandCard()(card)}
-                  // No card can be chosen: both seats are bots.
-                  selectable={() => false}
-                  choicePending={() => false}
-                  canRefuseCommit={() => false}
-                  open={() => 'down'}
-                  onHandCardActivate={ignoreCard}
-                  onRefuseCommit={ignoreCard}
-                />
-              }
-              nearHand={
-                <PlayHandStrip
-                  side={black}
-                  handCards={table.blackHand}
-                  describe={(card) => table.game.describeCommandCard()(card)}
-                  selectable={() => false}
-                  choicePending={() => false}
-                  canRefuseCommit={() => false}
-                  onHandCardActivate={ignoreCard}
-                  onRefuseCommit={ignoreCard}
-                />
-              }
-              // No click handlers are passed, so the board only shows the game.
-              board={
-                <BoardComponent
-                  board={table.game.board}
-                  cells={table.boardCells}
-                  movePlayback={table.movePlayback}
-                  onMovePlaybackDone={table.onMovePlaybackDone}
-                />
-              }
-              // The board stays canonical, so initiative is read on that frame.
-              initiative={
-                <PlayInitiativeMark
-                  edge={() =>
-                    initiativeScreenEdge(table.game.initiative(), 'canonical')
-                  }
-                  label={() => initiativeLabel(table.game.initiative())}
-                />
-              }
-            />
-          </div>
-        }
+      {/* `contents` adds no box: it gives the key listener a node holding */}
+      {/* the whole watch, so a key typed elsewhere never fires `L`. */}
+      <div
+        class="contents"
+        role="presentation"
+        onKeyDown={(event) => {
+          log.onKeyDown(event);
+        }}
       >
-        {(message) => <TablePlaceholder message={message} />}
-      </Show>
+        {/* One polite live region for the whole page, always mounted. */}
+        <PlayLiveRegion text={table.announcement} />
+        {/* The watch's name, for a screen reader's heading list. */}
+        <h1 class="sr-only">{botVsBotTableTitle()}</h1>
+        <BotVsBotHeader
+          log={log}
+          hasGame={table.game.hasGameState}
+          roundNumber={table.game.roundNumber}
+          phaseLabel={table.game.phaseLabel}
+          outcome={table.game.outcome}
+          connectionStatus={table.connectionStatus}
+          stepLabel={table.stepLabel}
+          canStep={table.canStep}
+          stepPending={table.stepPending}
+          stepError={table.stepError}
+          streamFault={table.streamFault}
+          onStep={table.step}
+        />
+        {/* Until the first snapshot the table shows why, not an empty board. */}
+        <Show
+          when={table.placeholder()}
+          fallback={
+            // The log opens on the right and narrows the table beside it.
+            <div class="flex min-h-0 min-w-0 flex-1 flex-row">
+              <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
+                {/* Hands are always shown: a watch has no setup or end. */}
+                <PlayTableFrame
+                  boardShape={() => boardGridLayout(table.game.board())}
+                  hands={() => true}
+                  farPiles={
+                    <PlaySeatPiles
+                      economy={() => table.game.cardEconomy().white}
+                      side="white"
+                      align="start"
+                    />
+                  }
+                  nearPiles={
+                    <PlaySeatPiles
+                      economy={() => table.game.cardEconomy().black}
+                      side="black"
+                      align="start"
+                    />
+                  }
+                  inPlay={
+                    <PlayInPlayRow
+                      slots={table.game.playCardSlots}
+                      describe={(card) =>
+                        table.game.describeCommandCard()(card)
+                      }
+                      nearSide={black}
+                    />
+                  }
+                  // White's hand is face down, as the opponent's is at a seat, so
+                  // the two hands are told apart; both are real cards.
+                  farHand={
+                    <PlayHandStrip
+                      side={white}
+                      handCards={table.whiteHand}
+                      describe={(card) =>
+                        table.game.describeCommandCard()(card)
+                      }
+                      // No card can be chosen: both seats are bots.
+                      selectable={() => false}
+                      choicePending={() => false}
+                      canRefuseCommit={() => false}
+                      open={() => 'down'}
+                      onHandCardActivate={ignoreCard}
+                      onRefuseCommit={ignoreCard}
+                    />
+                  }
+                  nearHand={
+                    <PlayHandStrip
+                      side={black}
+                      handCards={table.blackHand}
+                      describe={(card) =>
+                        table.game.describeCommandCard()(card)
+                      }
+                      selectable={() => false}
+                      choicePending={() => false}
+                      canRefuseCommit={() => false}
+                      onHandCardActivate={ignoreCard}
+                      onRefuseCommit={ignoreCard}
+                    />
+                  }
+                  // No click handlers are passed, so the board only shows the game.
+                  board={
+                    <BoardComponent
+                      board={table.game.board}
+                      cells={table.boardCells}
+                      movePlayback={table.movePlayback}
+                      onMovePlaybackDone={table.onMovePlaybackDone}
+                    />
+                  }
+                  // The board stays canonical, so initiative is read on that frame.
+                  initiative={
+                    <PlayInitiativeMark
+                      edge={() =>
+                        initiativeScreenEdge(
+                          table.game.initiative(),
+                          'canonical',
+                        )
+                      }
+                      label={() => initiativeLabel(table.game.initiative())}
+                    />
+                  }
+                />
+              </div>
+              <TableLogDrawer log={log} entries={table.game.log} />
+            </div>
+          }
+        >
+          {(message) => <TablePlaceholder message={message} />}
+        </Show>
+      </div>
     </main>
   );
 }
