@@ -243,6 +243,8 @@ const CardList = (props: {
             return (
               <CardListRow
                 name={card.name}
+                id={card.id}
+                version={card.version}
                 marks={card.marks}
                 kind={props.kind}
                 pinned={activeId() === card.id}

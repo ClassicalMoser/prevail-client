@@ -175,6 +175,8 @@ const ArmyCardList = (props: {
           return (
             <CardListRow
               name={card().name}
+              id={card().id}
+              version={card().version}
               marks={card().marks}
               kind={card().kind}
               pinned={pinned()}

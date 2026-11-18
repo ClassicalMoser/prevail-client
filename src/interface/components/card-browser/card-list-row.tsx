@@ -1,5 +1,6 @@
 import { cardListHeading, cardListStatName, cardListStats } from '@application';
 import type { CardListGroup, CardListMark } from '@application';
+import { inspectAttributes } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
 import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -224,6 +225,10 @@ const CardListRow = (props: {
   kind: PublishedCardKind;
   /** The card's name, lettered in minium. */
   name: string;
+  /** The card's id, so holding Alt over the row shows its face. */
+  id: string;
+  /** The card's published version, for the same face. */
+  version: string;
   /** The row's facts, as application built them. */
   marks: readonly CardListMark[];
   /** Whether this row's card is the one shown at full size. */
@@ -250,8 +255,11 @@ const CardListRow = (props: {
   return (
     // A row is a record of pale hide, dyed weld while pinned, so the chosen
     // card is shown by dye and by `aria-expanded`, not by hue alone.
+    // Holding Alt over the row, or on its pin, shows the card where the row
+    // lies, as it does at the table.
     <li
       ref={props.rowRef}
+      {...inspectAttributes(props)}
       class={`raised ground-light texture-leather-30 col-span-full grid grid-cols-subgrid items-center rounded-sm hover:brightness-105 ${props.pinned ? 'bg-weld' : 'bg-leather'}`}
     >
       {/* The pin is a button, not the whole row, so the row's own action */}
