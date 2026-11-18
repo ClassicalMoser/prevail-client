@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { PlayerChoiceType } from '@classicalmoser/prevail-rules/domain';
 import { isCommitChoiceType, isListChoiceType } from '@application';
 import type { PlayChoicePresentation, PlayViewIntents } from '@ports';
 import { createEffect, on, Show } from 'solid-js';
@@ -44,7 +44,7 @@ function PlayChoicePanel(
     <Show when={presentation()}>
       {(choice) => {
         const view = (): PlayChoicePresentation => choice();
-        const choiceType = (): LegalPlayerChoiceOptions['choiceType'] => {
+        const choiceType = (): PlayerChoiceType => {
           const kind = view().options.choiceType;
           return kind;
         };

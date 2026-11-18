@@ -1,6 +1,7 @@
 import type {
   LegalPlayerChoiceOptions,
   PlayerChoiceEvent,
+  PlayerChoiceType,
 } from '@classicalmoser/prevail-rules/domain';
 import { emptySelection } from '@selection';
 import type { ChoiceListItem } from '@selection';
@@ -77,7 +78,7 @@ const knownChoiceTypes = {
   moveUnit: true,
   performRangedAttack: true,
   setupUnits: true,
-} as const satisfies Record<LegalPlayerChoiceOptions['choiceType'], true>;
+} as const satisfies Record<PlayerChoiceType, true>;
 
 describe('presentPlayChoice function', () => {
   it('returns undefined when the seat has no legal options', () => {

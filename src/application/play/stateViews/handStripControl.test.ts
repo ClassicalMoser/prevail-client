@@ -1,9 +1,12 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type {
+  LegalPlayerChoiceOptions,
+  PlayerChoiceType,
+} from '@classicalmoser/prevail-rules/domain';
 import type { PlayChoicePresentation } from '@ports';
 import { handStripControl } from './handStripControl';
 
 function presentation(
-  choiceType: LegalPlayerChoiceOptions['choiceType'],
+  choiceType: PlayerChoiceType,
   overrides: Partial<PlayChoicePresentation> = {},
 ): PlayChoicePresentation {
   // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.

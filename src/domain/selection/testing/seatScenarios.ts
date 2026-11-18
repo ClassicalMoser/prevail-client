@@ -11,6 +11,7 @@ import type {
   GameState,
   LegalPlayerChoiceOptions,
   LegalPlayerChoiceOptionsFor,
+  PlayerChoiceType,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
@@ -35,7 +36,7 @@ import {
  */
 
 /** A scenario: the game where the choice is owed, and what is legal there. */
-interface Scenario<T extends LegalPlayerChoiceOptions['choiceType']> {
+interface Scenario<T extends PlayerChoiceType> {
   state: AuthoritativeGameState;
   options: LegalPlayerChoiceOptionsFor<T>;
 }
@@ -138,7 +139,7 @@ function blackIssuingGame(): AuthoritativeGameState {
 // card is the first the rules list; each commander stays where it stands.
 function playUntilOwed(
   start: AuthoritativeGameState,
-  wanted: LegalPlayerChoiceOptions['choiceType'],
+  wanted: PlayerChoiceType,
 ): { state: AuthoritativeGameState; options: LegalPlayerChoiceOptions } {
   let state = start;
   for (let step = 0; step < 8; step += 1) {
