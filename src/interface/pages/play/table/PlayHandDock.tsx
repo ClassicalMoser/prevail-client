@@ -22,6 +22,19 @@ const readableFace = 176;
 const readableSquares = 3.2;
 /** How far from the pointer cards still grow, in resting card widths. */
 const reachFaces = 2.2;
+/**
+ * How far a card at rest leans anticlockwise, in degrees. Each card shows 0.6
+ * of its width past the next, and the name band runs about 0.09 of a card's
+ * width down from its top edge: a lean whose tangent is 0.09 / 0.6 lifts the
+ * whole band clear of the next card, whatever the hand's size.
+ */
+const restingLean = 9;
+/** A grown card stands no taller than this share of the window. */
+const tallestShare = 0.55;
+/** How long the hand takes to settle as the pointer comes or goes, in ms. */
+const settleMs = 260;
+/** How closely it follows the pointer moving along it, in ms. */
+const trackMs = 90;
 
 /** Where one card of the dock goes: its place, its growth and its depth. */
 interface DockPlace {
@@ -57,7 +70,27 @@ function PlayHandDock(props: {
   const [width, setWidth] = createSignal(0);
   const [square, setSquare] = createSignal(0);
   // Where the pointer or focus is along the row; nothing when it is away.
-  const [focus, setFocus] = createSignal<number | undefined>();
+  const [focus, setFocusAt] = createSignal<number | undefined>();
+  // The window's height, which caps how tall a grown card stands.
+  const [windowHeight, setWindowHeight] = createSignal(window.innerHeight);
+  // True for a moment after the pointer comes or goes, so the hand leans back
+  // or stands up slowly, and then follows the pointer closely.
+  const [settling, setSettling] = createSignal(false);
+  let settleTimer: ReturnType<typeof setTimeout> | undefined = undefined;
+  const setFocus = (next: number | undefined): void => {
+    const arriving = (focus() === undefined) !== (next === undefined);
+    if (arriving) {
+      setSettling(true);
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        setSettling(false);
+      }, settleMs);
+    }
+    setFocusAt(next);
+  };
+  onCleanup(() => {
+    clearTimeout(settleTimer);
+  });
   let rowElement: HTMLDivElement | undefined;
 
   onMount(() => {
@@ -70,6 +103,7 @@ function PlayHandDock(props: {
         return;
       }
       setWidth(entry.contentRect.width);
+      setWindowHeight(window.innerHeight);
       // The square is set on the table by `PlayTableFrame` as `--u`.
       const u = Number.parseFloat(
         getComputedStyle(element).getPropertyValue('--u'),
@@ -92,10 +126,12 @@ function PlayHandDock(props: {
   });
   // The band shows the top of each card, its name and figures.
   const peek = (): number => Math.max(36, (face() * 7) / 12);
-  // A grown card is wide enough to read.
+  // A grown card is wide enough to read, however small the hand at rest, but
+  // no taller than a share of the window.
   const magnify = (): number => {
-    const target = Math.max(readableFace, square() * readableSquares);
-    const scale = Math.min(3, Math.max(1.35, target / face()));
+    const readable = Math.max(readableFace, square() * readableSquares);
+    const tallest = (windowHeight() * tallestShare * 5) / 7;
+    const scale = Math.max(1.35, Math.min(readable, tallest) / face());
     return scale;
   };
   const layout = createMemo((): DockCard[] => {
@@ -118,8 +154,13 @@ function PlayHandDock(props: {
     const rise = card.reach * (height * magnify() - peek());
     const lift = props.open === 'up' ? -rise : rise;
     const depth = card.reach > 0 ? 100 + Math.round(card.reach * 100) : index;
+    // A card leans while it rests, so its name shows past the next, and
+    // stands up as it is reached. Only the near hand leans: the far one shows
+    // its foot, not its name.
+    const lean = props.open === 'up' ? -restingLean * (1 - card.reach) : 0;
     const style: JSX.CSSProperties = {
-      transform: `translate(${card.left}px, ${lift}px) scale(${card.scale})`,
+      transform: `translate(${card.left}px, ${lift}px) rotate(${lean}deg) scale(${card.scale})`,
+      'transition-duration': `${settling() ? settleMs : trackMs}ms`,
       'transform-origin': props.open === 'up' ? 'top center' : 'bottom center',
       'z-index': depth,
     };
@@ -200,7 +241,7 @@ function PlayHandDockCard(props: {
       data-dock-index={props.index}
       data-lit={props.lit === true ? '' : undefined}
       data-chosen={props.chosen === true ? '' : undefined}
-      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-transform duration-100 ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
+      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-transform ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
       style={style()}
     >
       {props.children}
