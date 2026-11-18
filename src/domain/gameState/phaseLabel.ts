@@ -1,8 +1,11 @@
+import { getSubstepsInProgress } from '@classicalmoser/prevail-rules/domain';
 import type {
+  EngagementType,
+  GameState,
   Phase,
-  PhaseState,
   PhaseStepRecord,
   PhaseStepsByPhase,
+  SubstepState,
 } from '@classicalmoser/prevail-rules/domain';
 
 // TODO(composition): `phaseLabel` and its two tables are player-facing labels
@@ -63,13 +66,66 @@ function stepLabel<P extends Phase>(at: {
   return label;
 }
 
+// The words for each kind of engagement (§6.1), by the side it strikes.
+const ENGAGEMENT_LABELS: Record<EngagementType, string> = {
+  front: 'Front engagement',
+  flank: 'Flank engagement',
+  rear: 'Rear engagement',
+};
+
+/**
+ * The words for one substep in progress, as the header shows it after the
+ * step. Every substep the rules have is named here, so one they add is a type
+ * error until it has words.
+ */
+function substepLabel(substep: SubstepState): string {
+  switch (substep.substepType) {
+    case 'commandResolution': {
+      // The order being carried out: a move (§4.3.10) or a shot (§4.3.11).
+      return substep.commandResolutionType === 'movement'
+        ? 'Movement'
+        : 'Ranged attack';
+    }
+    case 'meleeResolution': {
+      // The melee being fought, by its space (§4.4).
+      return `Melee at ${substep.location}`;
+    }
+    case 'rallyResolution': {
+      return 'Rally';
+    }
+    case 'engagementResolution': {
+      return ENGAGEMENT_LABELS[
+        substep.engagementResolutionState.engagementType
+      ];
+    }
+    case 'attackApply': {
+      // An attack's result being applied to the unit it struck (§7.5).
+      return 'Attack result';
+    }
+    case 'reverse': {
+      return 'Reverse';
+    }
+    case 'retreat': {
+      return 'Retreat';
+    }
+    case 'rout': {
+      return 'Rout';
+    }
+    default: {
+      const unreachable: never = substep;
+      return unreachable;
+    }
+  }
+}
+
 /**
  * Player-facing phase line, from the tables keyed by the rules' phases and
- * steps. Reads the round's phase state as the rules hold it.
+ * steps, then each substep the rules have in progress, outermost first, so
+ * the player can tell what the rail is asking about.
  */
-function phaseLabel(phaseState?: PhaseState | 'none'): string {
+function phaseLabel(state?: GameState): string {
   // No game state yet: the header shows a dash rather than a phase.
-  if (phaseState === undefined) {
+  if (state === undefined) {
     const missing = '—';
 
     // The caller gets a placeholder.
@@ -77,6 +133,7 @@ function phaseLabel(phaseState?: PhaseState | 'none'): string {
   }
 
   // The game exists but no phase has begun.
+  const phaseState = state.currentRoundState.currentPhaseState;
   if (phaseState === 'none') {
     const preparing = 'Preparing';
 
@@ -84,14 +141,18 @@ function phaseLabel(phaseState?: PhaseState | 'none'): string {
     return preparing;
   }
 
-  // The player reads the phase and the step within it, so they know what the
-  // table is waiting for.
-  const phase = PHASE_LABELS[phaseState.phase];
-  const step = stepLabel(phaseState);
-  const label = `${phase} · ${step}`;
+  // The player reads the phase, the step within it, and where play stands
+  // inside the step.
+  const parts = [
+    PHASE_LABELS[phaseState.phase],
+    stepLabel(phaseState),
+    ...getSubstepsInProgress(state).map(substepLabel),
+  ];
+  const label = parts.join(' · ');
 
-  // The caller gets the line the header shows, "Play cards · Choose cards".
+  // The caller gets the line the header shows, such as
+  // "Issue commands · First player resolves · Movement · Front engagement".
   return label;
 }
 
-export { phaseLabel };
+export { phaseLabel, substepLabel };

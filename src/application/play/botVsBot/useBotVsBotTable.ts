@@ -263,7 +263,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       const missing = phaseLabel();
       return missing;
     }
-    const label = phaseLabel(current.currentRoundState.currentPhaseState);
+    const label = phaseLabel(current);
 
     // The phase the game is in, in the player's words.
     return label;

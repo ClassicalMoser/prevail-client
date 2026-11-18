@@ -11,7 +11,7 @@ This layer imports `@utils` only. It reads the rules package for state and types
 ## Where to look
 
 - Sides and initiative — `playerSideLabel`, `initiativeLabel`, `commandersClusterLabel`
-- Phase — `phaseLabel`, from the rules' phase state (`none` before play starts)
+- Phase — `phaseLabel`, from the rules' phase state and `getSubstepsInProgress` (`none` before play starts); `substepLabel`
 - Outcome — `gameOutcomeFromState` (`ongoing`, `ending`, `finished`), `gameOutcomeHeadline`, `gameOutcomeDetail`
 - A unit — `unitKey` (side, type, instance), `unitInstanceLabel`, `unitMarkTemplate`
 - Facing — `unitFacingLabel`, `unitFacings` (the rules' list)
