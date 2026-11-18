@@ -1,7 +1,7 @@
 /**
  * Destination cells to wash while a unit is inspected and not the one being moved.
  * The selected unit already shows facing arrows, so it is not previewed.
- * Read by `boardCellsMemo`, which hands the answer to `projectPlayBoardCells`
+ * Read by `boardCellsMemo`, which hands the answer to `paintBoardCells`
  * so the cells wash while the player hovers a unit to see where it could go.
  */
 function movePreviewCoordinates(args: {

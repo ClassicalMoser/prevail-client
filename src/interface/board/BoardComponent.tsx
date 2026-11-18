@@ -1,5 +1,9 @@
 import { boardKeyMove } from '@application';
-import type { BoardOrientation, MovePlayback } from '@application';
+import type {
+  BoardCellView,
+  BoardOrientation,
+  MovePlayback,
+} from '@application';
 import type { Board, UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -9,7 +13,6 @@ import { BoardCell } from './BoardCell';
 import { BoardMoveToken } from './BoardMoveToken';
 import { boardGridClass } from './boardCellClass';
 import { boardGridLayout } from './boardGridLayout';
-import type { BoardCellViewProps } from './types';
 import { useUnitHover } from './useUnitHover';
 
 /**
@@ -30,10 +33,10 @@ function BoardComponent(props: {
   /** The board the cells are drawn for; nothing is drawn until it exists. */
   board: Accessor<Board | undefined>;
   /**
-   * Painted cells. Home passes `BoardCellView`. Play passes `PlayBoardCellView`.
-   * Both are chips, a name, and a highlight. This component does not read a space.
+   * Painted cells, the same `BoardCellView` at every table: chips, a name, and
+   * a highlight. This component does not read a space.
    */
-  cells: Accessor<Readonly<Partial<Record<string, BoardCellViewProps>>>>;
+  cells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
   /**
    * Seat frame. Omitted views stay on the canonical board (row A at the top).
    * Facing art stays in domain orientation; the frame turns the whole grid.

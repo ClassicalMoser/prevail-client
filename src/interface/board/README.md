@@ -1,6 +1,6 @@
 # Board
 
-The grid draws chips it is given. Application paints them (`BoardCellView` at home, `PlayBoardCellView` at the table). This folder does not read a `BoardSpace`.
+The grid draws chips it is given. Application paints them, one `BoardCellView` at every table. This folder does not read a `BoardSpace`.
 
 | File              | Job                                                                                    |
 | ----------------- | -------------------------------------------------------------------------------------- |

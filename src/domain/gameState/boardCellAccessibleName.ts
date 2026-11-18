@@ -10,8 +10,8 @@ import { commandersClusterLabel } from './commandersClusterLabel';
 import { unitFacingLabel } from './unitFacingLabel';
 
 /**
- * One occupant of a cell as the screen reader needs it. Written by
- * `boardSpaceToCellView` and `markCommandedBoardCells`, read here only.
+ * One occupant of a cell as the screen reader needs it. Written by `@board`'s
+ * `paintBoardCells`, read here only.
  */
 interface BoardCellNameUnit {
   /** The unit named as the board names it, side and type (`White Velites`). */
@@ -26,9 +26,9 @@ interface BoardCellNameUnit {
 }
 
 /**
- * What a cell's name is built from. Callers: `boardSpaceToCellView` for a
- * committed board, `markCommandedBoardCells` and the play-board projection
- * when a highlight or facing picker changes what the cell is for.
+ * What a cell's name is built from. Built once per cell by `@board`'s
+ * `paintBoardCells`, from the units with their orders, the commanders, and the
+ * highlight or facing picker that says what the cell is for.
  */
 interface BoardCellAccessibleNameArgs {
   /** The cell's address as the board keys it, with its hyphen. */

@@ -6,12 +6,10 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import {
-  projectBoardCells,
-  gameOutcomeFromState,
-  phaseLabel,
-} from '@gameState';
-import type { BoardCellView, GameOutcome } from '@gameState';
+import { paintBoardCells } from '@board';
+import type { BoardCellView } from '@board';
+import { gameOutcomeFromState, phaseLabel } from '@gameState';
+import type { GameOutcome } from '@gameState';
 import { cardEconomyFromState, playCardSlotsFromState } from '@stateViews';
 import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
 
@@ -69,7 +67,7 @@ const createGameStateProjections = (
 
   // Each cell is built for drawing here and not in the page, so a cell's chips
   // and accessible name are the same wherever it is shown.
-  const boardCells = createMemo(() => projectBoardCells(board()));
+  const boardCells = createMemo(() => paintBoardCells({ state: state() }));
 
   const roundNumber = createMemo(() => state()?.currentRoundState.roundNumber);
 

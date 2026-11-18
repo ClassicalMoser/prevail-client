@@ -4,12 +4,11 @@ export {
   boardCoordinateLabel,
 } from './boardCellAccessibleName';
 export {
-  boardSpaceToCellView,
+  boardSpaceUnits,
   boardUnitView,
-  projectBoardCells,
   unitInstanceLabel,
-} from './boardCellView';
-export type { BoardCellView, BoardUnitView } from './boardCellView';
+} from './boardUnitView';
+export type { BoardUnitView } from './boardUnitView';
 export { commandersClusterLabel } from './commandersClusterLabel';
 export {
   gameOutcomeDetail,

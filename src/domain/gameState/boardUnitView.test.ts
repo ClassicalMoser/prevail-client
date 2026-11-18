@@ -6,7 +6,8 @@ import {
 } from '@classicalmoser/prevail-rules/domain';
 import type { Board, Coordinate } from '@classicalmoser/prevail-rules/domain';
 
-import { projectBoardCells } from './boardCellView';
+import { boardSpaceUnits } from './boardUnitView';
+import type { BoardUnitView } from './boardUnitView';
 
 function firstCoordinate(board: Board): Coordinate {
   const key = Object.keys(board.board)[0];
@@ -17,7 +18,16 @@ function firstCoordinate(board: Board): Coordinate {
   return key as Coordinate;
 }
 
-describe('projectBoardCells function', () => {
+/** The tokens on one space of the board. */
+function spaceUnits(board: Board, coordinate: Coordinate): BoardUnitView[] {
+  const space = board.board[coordinate];
+  if (space === undefined) {
+    throw new Error('no such space');
+  }
+  return boardSpaceUnits(space);
+}
+
+describe('boardSpaceUnits function', () => {
   it('names a unit by its side and type', () => {
     expect.hasAssertions();
     const empty = createEmptyStandardBoard();
@@ -29,17 +39,17 @@ describe('projectBoardCells function', () => {
       unit,
       placement: { coordinate, facing: 'north' },
     });
-    const cells = projectBoardCells(board);
-    const view = cells[coordinate]?.units[0];
+    const view = spaceUnits(board, coordinate)[0];
 
-    const spoken = coordinate.replaceAll('-', '');
-    expect(view?.label).toBe(`White ${unit.unitType.name}`);
-    expect(cells[coordinate]?.accessibleName).toBe(
-      `${spoken}, White ${unit.unitType.name} facing north`,
-    );
-    expect(view?.template).toStrictEqual({ ink: 'white', nameLines: 'one' });
-    expect(view?.unit).toStrictEqual(unit);
-    expect(view?.engaged).toBe(false);
+    expect(view).toStrictEqual({
+      unit,
+      facing: 'north',
+      label: `White ${unit.unitType.name}`,
+      template: { ink: 'white', nameLines: 'one' },
+      commanded: false,
+      engaged: false,
+      pending: false,
+    });
   }, 1000);
 
   it('marks an engaged pair as two halves with opposite facings', () => {
@@ -57,7 +67,7 @@ describe('projectBoardCells function', () => {
       unit: black,
       placement: { coordinate, facing: 'south' },
     });
-    const units = projectBoardCells(board)[coordinate]?.units;
+    const units = spaceUnits(board, coordinate);
 
     expect(units).toHaveLength(2);
     expect(units?.[0]?.engaged).toBe(true);

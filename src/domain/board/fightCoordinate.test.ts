@@ -3,7 +3,7 @@ import type {
   GameState,
   PhaseState,
 } from '@classicalmoser/prevail-rules/domain';
-import { fightCoordinate, markFightingCell } from './markFightingCell';
+import { fightCoordinate } from './fightCoordinate';
 
 /** An empty game at this phase state. */
 function atPhase(phaseState: PhaseState): GameState {
@@ -44,17 +44,5 @@ describe('fightCoordinate function', () => {
     expect.hasAssertions();
 
     expect(fightCoordinate(createEmptyGameState('mini'))).toBeUndefined();
-  }, 1000);
-});
-
-describe('markFightingCell function', () => {
-  it('marks only the fight’s cell', () => {
-    expect.hasAssertions();
-    const cells = { 'E-5': { name: 'here' }, 'E-6': { name: 'there' } };
-
-    expect(markFightingCell(cells, fightingOnE5)).toStrictEqual({
-      'E-5': { name: 'here', fighting: true },
-      'E-6': { name: 'there' },
-    });
   }, 1000);
 });

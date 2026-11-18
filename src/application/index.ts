@@ -103,12 +103,7 @@ import {
   unitFacingLabel,
   unitFacings,
 } from './gameState';
-import type {
-  BoardCellView,
-  BoardUnitView,
-  UnitMarkTemplate,
-  GameOutcome,
-} from './gameState';
+import type { BoardUnitView, UnitMarkTemplate, GameOutcome } from './gameState';
 import {
   useAllCommandCardsQuery,
   useAllUnitCardsQuery,
@@ -164,7 +159,7 @@ import type {
   IssuedCommandView,
   CardFlight,
   MovePlayback,
-  PlayBoardCellView,
+  BoardCellView,
   PlayCardSlotView,
   SideCardEconomy,
   UseSeatPlaySessionResult,
@@ -244,7 +239,6 @@ export {
   type ArmyLensMode,
   CoreProvider,
   useCore,
-  type BoardCellView,
   type BoardUnitView,
   type UnitMarkTemplate,
   type GameOutcome,
@@ -306,7 +300,7 @@ export {
   type IssuedCommandView,
   type CardFlight,
   type MovePlayback,
-  type PlayBoardCellView,
+  type BoardCellView,
   type PlayCardSlotView,
   type SideCardEconomy,
   type ChoiceListItem,

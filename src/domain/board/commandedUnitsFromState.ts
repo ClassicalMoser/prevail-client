@@ -8,8 +8,7 @@ import { unitKey } from '@gameState';
  * The first order wins if a unit is named twice. A missing game is an empty map.
  * White and black are separate keys, because the key starts with the side.
  * Never throws and has no absent answer; no game is an empty map.
- * Read by `boardCellsMemo` and `useBotVsBotTable`, which hand it to
- * `markCommandedBoardCells` so the board shows who has been ordered.
+ * Read by `paintBoardCells`, so the board shows who has been ordered.
  */
 function commandedUnitsFromState(
   state?: GameState,

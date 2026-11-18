@@ -1,5 +1,4 @@
-import type { CellHighlight } from '@application';
-import type { BoardCellViewProps } from './types';
+import type { BoardCellView, CellHighlight } from '@application';
 
 /**
  * The wash's shape, shared by every state: a soft pool of light on the tile,
@@ -83,9 +82,7 @@ const fightingWash = `${washShape} bg-exposed/85 forced-colors:hidden`;
  * its darts already say the cell is in play. A choice on the cell outranks
  * the fight being resolved, which outranks a unit having been commanded.
  */
-function cellWashClass(
-  view: BoardCellViewProps | undefined,
-): string | undefined {
+function cellWashClass(view: BoardCellView | undefined): string | undefined {
   // The darts are the cell's mark while a facing is chosen.
   if (view?.facingPicker === true) {
     return undefined;
@@ -113,7 +110,7 @@ function cellWashClass(
  * gets the pointing hand.
  */
 function boardCellClass(
-  view: BoardCellViewProps | undefined,
+  view: BoardCellView | undefined,
   actionable: boolean,
 ): string {
   // While a facing is chosen the darts overflow the cell, so it must not clip.

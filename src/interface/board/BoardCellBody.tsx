@@ -6,7 +6,7 @@ import { UnitComponent } from '@interface/unit';
 import { cellWashClass } from './boardCellClass';
 import { commanderIconSrc } from './commanderIcon';
 import singleTile from '../../assets/singleTile.png';
-import type { BoardCellViewProps } from './types';
+import type { BoardCellView } from '@application';
 
 /**
  * What sits on one cell, built in the order it stacks, bottom to top: the
@@ -24,7 +24,7 @@ function BoardCellBody(props: {
   /** The cell's address, handed back with a chosen facing. */
   cell: string;
   /** This cell's painted view; undefined before the first projection. */
-  view: Accessor<BoardCellViewProps | undefined>;
+  view: Accessor<BoardCellView | undefined>;
   /** The player chose a facing for the unit in this cell. */
   onFacingClick?: (coordinate: string, facing: UnitFacing) => void;
 }): JSX.Element {
@@ -70,7 +70,7 @@ function BoardCellBody(props: {
             <Show when={view().facingPicker === true}>
               <FacingArrowPad
                 // Fail closed: missing list → no darts (never invent all eight).
-                enabledFacings={view().enabledFacings ?? []}
+                enabledFacings={view().enabledFacings}
                 onSelectFacing={(facing) => {
                   props.onFacingClick?.(props.cell, facing);
                 }}

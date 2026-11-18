@@ -3,26 +3,15 @@ import type {
   CommandCard,
   GameState,
 } from '@classicalmoser/prevail-rules/domain';
-import {
-  createGameStateProjections,
-  projectBoardCells,
-} from '@application/gameState';
-import type {
-  BoardCellView,
-  GameStateProjections,
-} from '@application/gameState';
+import { createGameStateProjections } from '@application/gameState';
+import type { GameStateProjections } from '@application/gameState';
 import { useAuth } from '@application/authContext';
 import { useGameBotVsBot } from '@application/serverPortsContext';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import {
-  commandedUnitsFromState,
-  markCommandedBoardCells,
-  markFightingCell,
-  hideAnimatedUnit,
-} from '@board';
+import { paintBoardCells } from '@board';
 import { handCardsFromState } from '@selection';
-import type { CardFlight, MovePlayback } from '@board';
+import type { BoardCellView, CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { createBotVsBotSession } from './botVsBotSession';
@@ -102,7 +91,6 @@ function unmarkedHand(cards: CommandCard[]): PlayHandCardView[] {
  * them live as long as the page, and a new game id empties them (the effect
  * below). The page reads the accessors and calls `step`.
  */
-// TODO(composition): the board's cells are still painted here, with `projectBoardCells` and the commanded, fighting and replay marks that `boardCellsMemo` repeats for a seat over `projectPlayBoardCells`. Settle by one cell view and one painter both tables call.
 function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // Ports come from context once, here, and are closed over below.
   const botVsBot = useGameBotVsBot();
@@ -221,14 +209,9 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // The board as drawn: no highlights, since nobody picks here; units that were
   // ordered this round are stroked, and a move being replayed travels as a
   // token while its resting cell waits.
-  const boardCells = createMemo(() => {
-    const painted = projectBoardCells(game.board());
-    const commands = commandedUnitsFromState(state());
-    const marked = markCommandedBoardCells(painted, commands);
-    const fighting = markFightingCell(marked, state());
-    const shown = hideAnimatedUnit(fighting, stream.movePlayback());
-    return shown;
-  });
+  const boardCells = createMemo(() =>
+    paintBoardCells({ state: state(), movePlayback: stream.movePlayback() }),
+  );
 
   // A watcher sees both hands (§10.1); a seat sees only its own.
   const whiteHand = createMemo((): PlayHandCardView[] =>

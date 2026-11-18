@@ -1,14 +1,7 @@
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import {
-  commandedUnitsFromState,
-  hideAnimatedUnit,
-  markCommandedBoardCells,
-  markFightingCell,
-  movePreviewCoordinates,
-  projectPlayBoardCells,
-} from '@board';
-import type { PlayBoardCellView } from '@board';
+import { movePreviewCoordinates, paintBoardCells } from '@board';
+import type { BoardCellView } from '@board';
 import { legalDestinationsForUnit, computeHighlights } from '@selection';
 import type { PlayHighlights } from '@selection';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
@@ -19,7 +12,7 @@ interface BoardCellsMemo {
   /**
    * Every cell as drawn: marks, hover range, commanded units, replayed move.
    */
-  boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
 }
 
 /** A hover range with no cells, for when there is nothing to preview. */
@@ -85,22 +78,22 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
   // The painted board is rebuilt from the game, the marks and the preview, so
   // the page draws cells and decides nothing.
   const boardCells = createMemo(() => {
-    const painted = projectPlayBoardCells({
-      board: args.board(),
-      highlights: highlights(),
-      selection: args.selection(),
-      previewCoordinates: movePreview(),
+    // The one painter every table uses, with this seat's marks laid on. It
+    // keeps both sides' issued units marked after the choice rail has moved
+    // on, wears red where a fight is being resolved, and lifts a replayed
+    // move's token from its resting cell.
+    const painted = paintBoardCells({
+      state: args.gameState(),
+      marks: {
+        highlights: highlights(),
+        selection: args.selection(),
+        previewCoordinates: movePreview(),
+      },
+      movePlayback: args.movePlayback(),
     });
-    // Both sides' issued units stay marked after the choice rail has moved on.
-    const commands = commandedUnitsFromState(args.gameState());
-    const marked = markCommandedBoardCells(painted, commands);
-    // The space of a melee or engagement being resolved wears red.
-    const fighting = markFightingCell(marked, args.gameState());
-    // A move being replayed travels as a token; its resting cell waits.
-    const shown = hideAnimatedUnit(fighting, args.movePlayback());
 
     // The cells the board draws now.
-    return shown;
+    return painted;
   });
 
   // The hand takes the highlights; the page takes the cells.

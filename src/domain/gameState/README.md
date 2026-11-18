@@ -15,7 +15,7 @@ This layer imports `@utils` only. It reads the rules package for state and types
 - Outcome — `gameOutcomeFromState` (`ongoing`, `ending`, `finished`), `gameOutcomeHeadline`, `gameOutcomeDetail`
 - A unit — `unitKey` (side, type, instance), `unitInstanceLabel`, `unitMarkTemplate`
 - Facing — `unitFacingLabel`, `unitFacings` (the rules' list)
-- A board cell — `projectBoardCells`, `boardSpaceToCellView`, `boardUnitView`, `boardCellAccessibleName`, `boardCoordinateLabel`
+- A board token — `boardUnitView`, `boardSpaceUnits` (a space's tokens), `boardCellAccessibleName`, `boardCoordinateLabel`. The cell is `@board`'s
 
 ## Conventions
 

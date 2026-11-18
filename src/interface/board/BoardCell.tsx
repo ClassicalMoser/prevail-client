@@ -3,7 +3,7 @@ import { createEffect, createMemo, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { BoardCellBody } from './BoardCellBody';
 import { boardCellClass } from './boardCellClass';
-import type { BoardCellViewProps, BoardUnitViewProps } from './types';
+import type { BoardCellView, BoardUnitView } from '@application';
 
 /**
  * One grid cell, a `gridcell` of the board's grid. A facing picker is a div,
@@ -23,7 +23,7 @@ function BoardCell(props: {
   /** The cell's address as the board keys it, such as `C-4`. */
   coordinate: string;
   /** All painted cells; this one reads its own entry. */
-  cells: Accessor<Readonly<Partial<Record<string, BoardCellViewProps>>>>;
+  cells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
   /** The one cell that is in the Tab order; the rest are reached by arrow keys. */
   tabStop: Accessor<string | undefined>;
   /** Whether focus was last in this cell, so it can be given back to it. */
@@ -37,13 +37,13 @@ function BoardCell(props: {
   /** The pointer or focus left, so the preview ends. */
   onMovePreviewEnd?: () => void;
   /** Open the unit's card after the hover delay. */
-  showUnitHover: (unit: BoardUnitViewProps, el: HTMLElement) => void;
+  showUnitHover: (unit: BoardUnitView, el: HTMLElement) => void;
   /** Close or cancel the unit's card. */
   clearUnitHover: () => void;
 }): JSX.Element {
   // Read through the accessor, so only this cell repaints when its view
   // changes.
-  const cellView = (): BoardCellViewProps | undefined => {
+  const cellView = (): BoardCellView | undefined => {
     const view = props.cells()[props.coordinate];
 
     // The cell's painted view, or nothing before the first projection.

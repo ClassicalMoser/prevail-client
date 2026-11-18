@@ -1,8 +1,4 @@
 import {
-  boardSpaceToCellView,
-  boardUnitView,
-  projectBoardCells,
-  unitInstanceLabel,
   gameOutcomeDetail,
   gameOutcomeFromState,
   gameOutcomeHeadline,
@@ -16,25 +12,15 @@ import {
   boardCoordinateLabel,
   unitFacings,
 } from '@gameState';
-import type {
-  BoardCellView,
-  BoardUnitView,
-  GameOutcome,
-  UnitMarkTemplate,
-} from '@gameState';
+import type { BoardUnitView, GameOutcome, UnitMarkTemplate } from '@gameState';
 import { createGameStateStore, plainGameState } from './gameStateStore';
 import type { GameStateIngest, GameStateStore } from './gameStateStore';
 import { createGameStateProjections } from './projections';
 import type { GameStateProjections } from './projections';
 
 export {
-  type BoardCellView,
   type BoardUnitView,
   type UnitMarkTemplate,
-  boardSpaceToCellView,
-  boardUnitView,
-  projectBoardCells,
-  unitInstanceLabel,
   unitMarkTemplate,
   type GameOutcome,
   gameOutcomeDetail,

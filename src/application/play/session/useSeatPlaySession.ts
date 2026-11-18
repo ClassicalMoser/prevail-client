@@ -14,7 +14,7 @@ import type {
   PlayRemainingCommandsView,
   PlayViewIntents,
 } from '@ports';
-import type { PlayBoardCellView, CardFlight, MovePlayback } from '@board';
+import type { BoardCellView, CardFlight, MovePlayback } from '@board';
 import { createMemo, createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type {
@@ -67,7 +67,7 @@ type UseSeatPlaySessionResult = {
   /** The rail for the choice owed; `undefined` when none is. */
   choicePresentation: Accessor<PlayChoicePresentation | undefined>;
   /** Every board cell as drawn, with this seat's highlights. */
-  boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
   /** The setup strip's unit-type groups. */
   setupUnitGroups: Accessor<SetupUnitTypeGroup[]>;
   /** Whether deployment is on, so the strip is shown. */
@@ -320,7 +320,7 @@ function useSeatPlaySession(
 }
 
 export {
-  type PlayBoardCellView,
+  type BoardCellView,
   type UseSeatPlaySessionResult,
   useSeatPlaySession,
 };

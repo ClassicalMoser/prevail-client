@@ -1,5 +1,6 @@
 import { createSignal, onCleanup } from 'solid-js';
-import type { BoardUnitViewProps, UnitHoverPreview } from './types';
+import type { BoardUnitView } from '@application';
+import type { UnitHoverPreview } from './types';
 
 /** How long the pointer must rest before the unit card opens. */
 const hoverDelayMs = 420;
@@ -14,7 +15,7 @@ const hoverDelayMs = 420;
 // TODO(wrong): the card opens by pointer hover only; focus and an explicit action do not (UI.md Input: card previews open on hover, on focus, and on an explicit action).
 function useUnitHover(): {
   /** Schedule the unit's card to open beside `el` after the hover delay. */
-  showUnitHover: (unit: BoardUnitViewProps, el: HTMLElement) => void;
+  showUnitHover: (unit: BoardUnitView, el: HTMLElement) => void;
   /** Cancel a pending card or close the open one. */
   clearUnitHover: () => void;
   /** The card to show now, or nothing. */
@@ -41,7 +42,7 @@ function useUnitHover(): {
     dismissHoverListeners = undefined;
   };
 
-  const showUnitHover = (unit: BoardUnitViewProps, el: HTMLElement): void => {
+  const showUnitHover = (unit: BoardUnitView, el: HTMLElement): void => {
     // The card to show is the unit's own type, as the rules hold it.
     const { id, version, name } = unit.unit.unitType;
     // A new hover replaces the old, so two cards never overlap.

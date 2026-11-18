@@ -20,11 +20,11 @@ What the page reads
 
 What `index.ts` re-exports
 
-- Board cells and labels from `@gameState`: `projectBoardCells`, `phaseLabel`, `playerSideLabel`, `gameOutcomeFromState`, `boardCellAccessibleName`, and the rest of that list. They are domain functions. This folder does not define them.
+- Board cells and labels from `@gameState`: `phaseLabel`, `playerSideLabel`, `gameOutcomeFromState`, `boardCellAccessibleName`, and the rest of that list. They are domain functions. This folder does not define them.
 
 ## What stays out
 
-- Rules. Phase, outcome, and cell views are computed in `@gameState`; the projections only call them.
+- Rules. Phase and outcome are computed in `@gameState` and the cells in `@board`; the projections only call them.
 - Sockets and HTTP. A snapshot arrives already read; this folder never sees the wire.
 - Display strings are computed here so a view renders them as given. A view does not rebuild them.
 

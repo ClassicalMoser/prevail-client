@@ -19,7 +19,7 @@ import type {
   IssuedCommandView,
   SetupUnitTypeGroup,
 } from '@stateViews';
-import type { MovePlayback, PlayBoardCellView } from '@board';
+import type { MovePlayback, BoardCellView } from '@board';
 import type { ChoiceListItem, SeatSelection } from '@selection';
 
 /**
@@ -66,7 +66,7 @@ interface SeatPlayViewMemos {
   /**
    * Every board cell as drawn: marks, preview, commanded units, replayed move.
    */
-  boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
   /** The rail for the choice owed. */
   choicePresentation: Accessor<PlayChoicePresentation | undefined>;
   /** Internal list items with domain events for intent lookup. */
