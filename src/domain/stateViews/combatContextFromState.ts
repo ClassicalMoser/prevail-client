@@ -1,5 +1,6 @@
 import {
   getBoardSpace,
+  getMeleeCommitmentForPlayer,
   findMeleeResolutionState,
   hasEngagedUnits,
   hasSingleUnit,
@@ -163,16 +164,10 @@ function combatContextFromState(
   if (melee === undefined) {
     return undefined;
   }
-  // Slots are named for initiative order, not colour.
-  // The first player acts first in every phase (§4.1.5), so the panel needs
-  // them re-keyed by side.
-  const whiteFirst = state.currentInitiative === 'white';
-  const whiteCommitment = whiteFirst
-    ? melee.firstPlayerCommitment
-    : melee.secondPlayerCommitment;
-  const blackCommitment = whiteFirst
-    ? melee.secondPlayerCommitment
-    : melee.firstPlayerCommitment;
+  // The melee holds its commitments in initiative order; the panel shows them
+  // by side, and the rules say which is whose.
+  const whiteCommitment = getMeleeCommitmentForPlayer(state, melee, 'white');
+  const blackCommitment = getMeleeCommitmentForPlayer(state, melee, 'black');
   const context: CombatContextView = {
     kind: 'melee',
     location: melee.location,
