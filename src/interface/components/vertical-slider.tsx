@@ -1,6 +1,6 @@
 import { Slider as SliderPrimitive } from '@kobalte/core/slider';
 import { cx } from '@interface/lib';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /**
@@ -10,6 +10,8 @@ import type { JSX } from 'solid-js';
  * matter most. The plate is the host's (`metal-plate` and a face), so the
  * slider can sit in an instrument that also holds other fittings. Its marks
  * are kept a knob's breadth from the plate's ends, so nothing runs off them.
+ * A fitting may cap either end of the channel, such as a stop that jumps
+ * there.
  * The knob is the control, the main one where it is used, so silver
  * (MATERIALS.md Controls). Kobalte gives it its behaviour and its voice: a
  * slider for assistive technology, moved by dragging, a click on the plate,
@@ -31,6 +33,14 @@ const VerticalSlider = (props: {
   ticks: readonly number[];
   /** Values that get a number engraved on the plate, with its figures. */
   tags: readonly { at: number; label: string }[];
+  /**
+   * A fitting at the channel's top end, such as a stop that jumps there. It
+   * sits in line with the channel, outside the track, so a click on it does
+   * not move the knob.
+   */
+  atStart?: JSX.Element;
+  /** A fitting at the channel's bottom end, as `atStart` is at its top. */
+  atEnd?: JSX.Element;
   /** Extra classes for the slider. */
   class?: string;
 }): JSX.Element => {
@@ -58,16 +68,23 @@ const VerticalSlider = (props: {
         }
       }}
       aria-label={props.label}
-      class={cx('flex min-h-0 w-full flex-1 flex-col py-3', props.class)}
+      class={cx('flex min-h-0 w-full flex-1 flex-col', props.class)}
     >
+      {/* The fittings sit at the channel's ends, centred on it as the */}
+      {/* knob is. */}
+      <Show when={props.atStart}>
+        {(fitting) => (
+          <div class="flex w-5 self-end justify-center">{fitting()}</div>
+        )}
+      </Show>
       {/* The track is the plate's face, inset from its ends by more than */}
       {/* the knob's radius; a click anywhere on it moves the knob. */}
-      <SliderPrimitive.Track class="relative min-h-0 w-full flex-1">
-        {/* The channel, cut down the plate's right side, running a little */}
-        {/* past the track's ends as a cut does. */}
+      <SliderPrimitive.Track class="relative my-4 min-h-0 w-full flex-1">
+        {/* The channel, cut down the plate's right side, running past the */}
+        {/* track's ends to the fittings that cap it. */}
         <span
           aria-hidden="true"
-          class="metal-slot metal-bronze-face pointer-events-none absolute -inset-y-2 right-1.5 w-2 rounded-full"
+          class="metal-slot metal-bronze-face pointer-events-none absolute -inset-y-4 right-1.5 w-2 rounded-full"
         />
         {/* A graduation is a line engraved on the plate, left of the */}
         {/* channel: a cut in shade with a lit lip below it, longer where a */}
@@ -107,6 +124,11 @@ const VerticalSlider = (props: {
           <SliderPrimitive.Input />
         </SliderPrimitive.Thumb>
       </SliderPrimitive.Track>
+      <Show when={props.atEnd}>
+        {(fitting) => (
+          <div class="flex w-5 self-end justify-center">{fitting()}</div>
+        )}
+      </Show>
     </SliderPrimitive>
   );
 };

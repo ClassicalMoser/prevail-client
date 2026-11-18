@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsDown,
+  ChevronsUp,
   ChevronUp,
 } from 'lucide-solid';
 import {
@@ -129,17 +130,18 @@ function timelineStops(timeline: TableTimeline): TimelineStops {
 // control is (MATERIALS.md Controls). Silver, as the knob is: they are the
 // gauge's own actions, and bronze on the bronze gauge would not read.
 const gaugeControl =
-  'metal-plate metal-silver mx-auto grid size-7 shrink-0 place-items-center rounded-sm';
+  'metal-plate metal-silver grid shrink-0 place-items-center rounded-sm';
 
 /**
  * The table's gauge: a bronze instrument the full height of the table's right
  * edge, always there, and the inner edge of the log when it opens. Its
  * slider moves the table through the game, oldest at the top, the present at
  * the foot: a number engraved where each round begins, a graduation per line,
- * phase or round as the game runs long. Small silver plates are its
- * controls: at its head one opens and closes the log (`L` does too) and one
- * steps back a line; at its foot one steps forward a line and one returns to
- * the present.
+ * phase or round as the game runs long. Its silver controls are few and each
+ * sits where it acts: the log's chevron at its head (`L` does too); a stop
+ * capping each end of the channel, which jumps to that end, the beginning
+ * above and the present below; and at its foot a rocker, one plate in two
+ * halves, that steps a line back or forward.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` between the table and its log.
 function TableGauge(props: {
@@ -153,14 +155,15 @@ function TableGauge(props: {
   // The slider's marks: a graduation per line, phase or round, by how much
   // the game has run.
   const marks = createMemo(() => logSliderMarks(place.stops()));
+  const atStart = (): boolean => place.shownStop() <= 0;
 
   return (
-    <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-stretch py-2">
+    <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-center gap-2 px-1.5 py-2">
       {/* The log's control: its chevron points the way the gauge moves, */}
       {/* left to open the log, right to close it. */}
       <button
         type="button"
-        class={gaugeControl}
+        class={`${gaugeControl} size-7`}
         aria-label="Log"
         aria-expanded={props.log.open()}
         aria-controls={props.log.id}
@@ -176,19 +179,7 @@ function TableGauge(props: {
           <ChevronRight aria-hidden="true" class="size-4" />
         </Show>
       </button>
-      {/* A step back, toward the older end above. */}
-      <button
-        type="button"
-        class={`${gaugeControl} mt-1`}
-        aria-label="Step back"
-        disabled={place.shownStop() <= 0}
-        onClick={() => {
-          place.showStop(place.shownStop() - 1);
-        }}
-      >
-        <ChevronUp aria-hidden="true" class="size-4" />
-      </button>
-      <div class="flex min-h-0 flex-1 flex-col">
+      <div class="flex min-h-0 w-full flex-1 flex-col">
         <VerticalSlider
           label="Show the game at"
           value={place.shownStop()}
@@ -200,32 +191,62 @@ function TableGauge(props: {
             at: index,
             label: String(round),
           }))}
+          atStart={
+            // The stop at the oldest end: the beginning.
+            <button
+              type="button"
+              class={`${gaugeControl} h-4 w-5`}
+              aria-label="To the beginning"
+              disabled={atStart()}
+              onClick={() => {
+                place.showStop(0);
+              }}
+            >
+              <ChevronsUp aria-hidden="true" class="size-3.5" />
+            </button>
+          }
+          atEnd={
+            // The stop at the newest end: the present.
+            <button
+              type="button"
+              class={`${gaugeControl} h-4 w-5`}
+              aria-label="Back to the present"
+              disabled={place.live()}
+              onClick={() => {
+                props.timeline.view(undefined);
+              }}
+            >
+              <ChevronsDown aria-hidden="true" class="size-3.5" />
+            </button>
+          }
         />
       </div>
-      {/* A step forward, toward the present below. */}
-      <button
-        type="button"
-        class={`${gaugeControl} mb-1`}
-        aria-label="Step forward"
-        disabled={place.live()}
-        onClick={() => {
-          place.showStop(place.shownStop() + 1);
-        }}
-      >
-        <ChevronDown aria-hidden="true" class="size-4" />
-      </button>
-      {/* The way back to the present, at the present's end. */}
-      <button
-        type="button"
-        class={gaugeControl}
-        aria-label="Back to the present"
-        disabled={place.live()}
-        onClick={() => {
-          props.timeline.view(undefined);
-        }}
-      >
-        <ChevronsDown aria-hidden="true" class="size-4" />
-      </button>
+      {/* The rocker: two halves of one plate, back above and forward */}
+      {/* below, as the slider runs. */}
+      <fieldset aria-label="Step" class="flex flex-col">
+        <button
+          type="button"
+          class={`${gaugeControl} h-5 w-7 rounded-b-none`}
+          aria-label="Step back"
+          disabled={atStart()}
+          onClick={() => {
+            place.showStop(place.shownStop() - 1);
+          }}
+        >
+          <ChevronUp aria-hidden="true" class="size-4" />
+        </button>
+        <button
+          type="button"
+          class={`${gaugeControl} h-5 w-7 rounded-t-none`}
+          aria-label="Step forward"
+          disabled={place.live()}
+          onClick={() => {
+            place.showStop(place.shownStop() + 1);
+          }}
+        >
+          <ChevronDown aria-hidden="true" class="size-4" />
+        </button>
+      </fieldset>
     </div>
   );
 }
