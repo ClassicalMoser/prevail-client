@@ -38,7 +38,7 @@ interface BoardCellAccessibleNameArgs {
   /** Sides whose commander shares the cell; commanders take no space (§2.2.2). */
   commanders?: readonly PlayerSide[];
   /** What the cell is for right now in the player's selection, if anything. */
-  highlight?: 'legal' | 'selected' | 'preview' | 'none';
+  highlight?: 'legal' | 'selected' | 'exposed' | 'preview' | 'none';
   /** The cell is where the player is choosing a facing, so it says so. */
   facingPicker?: boolean;
 }
@@ -57,7 +57,7 @@ function boardCoordinateLabel(coordinate: string): string {
  * plain. Only `boardCellAccessibleName` calls it.
  */
 function highlightPhrase(
-  highlight: 'legal' | 'selected' | 'preview' | 'none' | undefined,
+  highlight: 'legal' | 'selected' | 'exposed' | 'preview' | 'none' | undefined,
 ): string | undefined {
   // A legal cell tells the player it is somewhere the selection may go.
   if (highlight === 'legal') {
@@ -67,6 +67,11 @@ function highlightPhrase(
   // The cell the player has picked says so, since colour alone is not heard.
   if (highlight === 'selected') {
     return 'selected';
+  }
+
+  // An exposed unit has no place in the support check, and routs without one.
+  if (highlight === 'exposed') {
+    return 'unsupported';
   }
 
   // A previewed cell is one a ranged attack could reach.

@@ -28,6 +28,18 @@ describe('boardCellAccessibleName function', () => {
     expect(name).toBe('C4, White Velites facing north, legal move');
   }, 1000);
 
+  it('names a unit the support check has not yet placed as unsupported', () => {
+    expect.hasAssertions();
+    const facing: UnitFacing = 'south';
+    const name = boardCellAccessibleName({
+      coordinate: 'E-7',
+      units: [{ label: 'White Velites', facing }],
+      highlight: 'exposed',
+    });
+
+    expect(name).toBe('E7, White Velites facing south, unsupported');
+  }, 1000);
+
   it('names a compound facing without the camelCase key', () => {
     expect.hasAssertions();
     // A compound facing is the case where the key and the spoken word differ.

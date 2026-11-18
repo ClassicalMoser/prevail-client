@@ -23,7 +23,7 @@ describe('applySupportHighlights function', () => {
     });
   }, 1000);
 
-  it('shows units that hold a place as picked and the unit still without one as legal', () => {
+  it('shows units that hold a place as picked, and the unit left without one, now the places are full, as exposed', () => {
     expect.hasAssertions();
     const { state, options, selection } = supportFilledScenario();
     const draft = emptyHighlightDraft();
@@ -33,7 +33,7 @@ describe('applySupportHighlights function', () => {
     expect(draft.cells).toStrictEqual({
       'E-5': 'selected',
       'E-6': 'selected',
-      'E-7': 'legal',
+      'E-7': 'exposed',
     });
   }, 1000);
 
@@ -49,5 +49,23 @@ describe('applySupportHighlights function', () => {
     });
 
     expect(draft.cells).toStrictEqual({});
+  }, 1000);
+
+  it('shows every unit without a place as exposed when no category is active', () => {
+    expect.hasAssertions();
+    const { state, options } = assignUnitSupportScenario();
+    const selection = {
+      ...initialSupportSelection(options),
+      activeSupport: undefined,
+    };
+    const draft = emptyHighlightDraft();
+
+    applySupportHighlights(draft, { options, selection, state });
+
+    expect(draft.cells).toStrictEqual({
+      'E-5': 'exposed',
+      'E-6': 'exposed',
+      'E-7': 'exposed',
+    });
   }, 1000);
 });

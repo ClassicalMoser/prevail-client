@@ -765,6 +765,8 @@
   --color-legal: var(--color-gold);
   --color-hovered: var(--color-halo);
   --color-chosen: var(--color-woad);
+  /* A unit the support check has not yet given a place; it routs without one. */
+  --color-exposed: var(--color-madder);
   --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

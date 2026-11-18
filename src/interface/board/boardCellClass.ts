@@ -5,8 +5,8 @@ import type { BoardCellViewProps } from './types';
  * The wash's shape, shared by every state: a soft pool of light on the tile,
  * feathered at its edge by a blur, never a hard rim. It is blended soft light,
  * so it tints the tile and its grain shows through. In forced colours, where
- * washes vanish, each state is a system-colour outline instead, dotted, solid
- * or dashed, and unblurred.
+ * washes vanish, each state is a system-colour outline instead, dotted, solid,
+ * double or dashed, and unblurred.
  */
 const washShape =
   'pointer-events-none absolute inset-[12%] rounded-sm mix-blend-soft-light blur-sm forced-colors:blur-none';
@@ -41,6 +41,14 @@ function highlightWash(
 
     // The caller gets the selected wash.
     return selected;
+  }
+
+  // A unit with no place yet in the support check, which routs without one.
+  if (highlight === 'exposed') {
+    const exposed = `${washShape} bg-exposed/85 forced-colors:[outline:3px_double_Highlight]`;
+
+    // The caller gets the exposed wash.
+    return exposed;
   }
 
   // A cell a ranged attack could reach, shown while the player looks at it.

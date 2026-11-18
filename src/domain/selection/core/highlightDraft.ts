@@ -1,5 +1,9 @@
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
-import type { CellHighlight, PlayHighlights } from './types/playHighlights';
+import type {
+  CardHighlight,
+  CellHighlight,
+  PlayHighlights,
+} from './types/playHighlights';
 
 /**
  * The highlights one phase handler writes into on the way to a
@@ -9,11 +13,12 @@ import type { CellHighlight, PlayHighlights } from './types/playHighlights';
  */
 interface HighlightDraft {
   /**
-   * Board cells to light, by coordinate: a legal pick, or one already staged.
+   * Board cells to light, by coordinate: a legal pick, one already staged, or
+   * an exposed unit.
    */
   cells: Partial<Record<string, CellHighlight>>;
   /** Command cards to light, by card id. */
-  cardIds: Partial<Record<string, CellHighlight>>;
+  cardIds: Partial<Record<string, CardHighlight>>;
   /**
    * Cells that show the facing arrows, so the player chooses a facing there.
    */

@@ -1,4 +1,7 @@
-import { findPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
+import {
+  findPositionOfUnit,
+  getPlayerUnitsWithPlacementOnBoard,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
@@ -10,8 +13,10 @@ import { supportKind } from './supportKind';
 
 /**
  * Lights the unit support assignment (§10.4.4): units already given a place
- * show as picked, and units that could still fill the active category show as
- * legal. Called by `computeHighlights`.
+ * show as picked; every unit still without one shows as exposed, whichever
+ * category is active, since it routs if it gets none; and of those, the ones
+ * the active category still has room for show as legal. Called by
+ * `computeHighlights`.
  */
 export function applySupportHighlights(
   draft: HighlightDraft,
@@ -69,12 +74,31 @@ export function applySupportHighlights(
     }
   }
 
+  // Every unit of the rallying player without a place is exposed, so the
+  // player sees the whole shortfall whatever category is active.
+  for (const { unit, placement } of getPlayerUnitsWithPlacementOnBoard(
+    state,
+    support.player,
+  )) {
+    if (!covered.has(unitKey(unit))) {
+      cells[placement.coordinate] = 'exposed';
+    }
+  }
+
   // The category being filled is the one the rail's buttons made active.
   const activeCategory = support.categories.find(
     (category) => supportKind(category.unitSupport) === activeKind,
   );
   if (activeCategory === undefined) {
     // No category is active, so no unit is offered.
+    return;
+  }
+
+  // A category whose places are all filled offers nobody more.
+  const filled = selection.assignments
+    .filter((assignment) => supportKind(assignment.unitSupport) === activeKind)
+    .reduce((sum, assignment) => sum + assignment.units.length, 0);
+  if (filled >= activeCategory.unitSupport.count) {
     return;
   }
 

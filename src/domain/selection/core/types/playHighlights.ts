@@ -1,10 +1,13 @@
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 
+/** How a card is lit: a pick the rules allow, or a pick already in the draft. */
+type CardHighlight = 'legal' | 'selected';
+
 /**
- * How a cell or card is lit: a pick the rules allow, or a pick already in the
- * draft.
+ * How a cell is lit: as a card is, or as a unit left exposed: one the support
+ * check has not yet given a place, which routs if it gets none (§10.4.4).
  */
-type CellHighlight = 'legal' | 'selected';
+type CellHighlight = CardHighlight | 'exposed';
 
 /**
  * Everything the table lights for the current choice and draft. Built by
@@ -18,7 +21,7 @@ interface PlayHighlights {
   /** Allowed facings per picker cell (omit / empty = all eight). */
   facingPickerFacings: Readonly<Partial<Record<string, readonly UnitFacing[]>>>;
   /** Command card ids highlighted as legal / selected. */
-  cardIds: Readonly<Partial<Record<string, CellHighlight>>>;
+  cardIds: Readonly<Partial<Record<string, CardHighlight>>>;
 }
 
-export type { CellHighlight, PlayHighlights };
+export type { CardHighlight, CellHighlight, PlayHighlights };
