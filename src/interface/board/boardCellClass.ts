@@ -71,10 +71,18 @@ function highlightWash(
 const commandedWash = `${washShape} bg-chosen/55 forced-colors:hidden`;
 
 /**
+ * Two units engaged in one space (§6.1.1), whose melee is still to be fought:
+ * the red of an exposed unit, so the fights on the board read at a glance. The
+ * cell's name already names both units of the pair, so forced colours draw
+ * nothing more for it.
+ */
+const engagedWash = `${washShape} bg-exposed/85 forced-colors:hidden`;
+
+/**
  * The classes of a cell's wash, its own layer between the tile and the
  * tokens, or nothing when the cell wears none. A facing picker wears none:
  * its darts already say the cell is in play. A choice on the cell outranks
- * its having been commanded.
+ * an engagement, which outranks a unit having been commanded.
  */
 function cellWashClass(
   view: BoardCellViewProps | undefined,
@@ -84,10 +92,18 @@ function cellWashClass(
     return undefined;
   }
   const choice = highlightWash(view?.highlight);
-  const commanded = view?.units.some((unit) => unit.commanded === true);
+  if (choice !== undefined) {
+    return choice;
+  }
 
-  // The choice's wash, else the commanded one, else none.
-  return choice ?? (commanded === true ? commandedWash : undefined);
+  // An engaged pair is the board's fight; it shows red.
+  if (view?.units.some((unit) => unit.engaged) === true) {
+    return engagedWash;
+  }
+
+  // A commanded unit's faint woad, else the bare tile.
+  const commanded = view?.units.some((unit) => unit.commanded === true);
+  return commanded === true ? commandedWash : undefined;
 }
 
 /**
