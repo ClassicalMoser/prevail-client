@@ -30,8 +30,7 @@ function presentPlayChoice(
   }
 
   // Title and instruction follow the rules choice type, before any staged draft.
-  const titled = playerChoiceTitle(options.choiceType);
-  const title = titled === undefined ? 'Choice' : titled;
+  const title = playerChoiceTitle(options.choiceType);
   const instruction = choiceInstruction(options);
   const pending = args.choicePending;
 
