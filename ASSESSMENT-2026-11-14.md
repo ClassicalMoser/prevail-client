@@ -132,7 +132,9 @@ Open:
 
 - **unwrap** — deferred to the Solid 2 migration, which waits on Kobalte. Solid 2 reworks stores (`unwrap` gives way to `snapshot`, and setters take drafts), so the one place a value leaves the store is better built once, there. Until then the per-call clones stand. The proposal, for that migration: `GameStateStore` exposes one plain snapshot, a memo over `plainGameState(store.gameState)` that reads the whole tree and so recomputes on any change; every rules call (legal options, folds, clicks) reads that, and the per-call `cloneDraft`s in `@selection` and the editor go. Measure the cost of one clone per change against today's several per click.
 - **logNotHandle** — the engine subscriber's `onError` still only logs; nothing on the home page could show it.
-- **pureInApplication**, **passThrough**, **byKind** — not started, but for passThrough's two socket adapters, which share `openTableSocket` (2026-11-17).
+- **byKind** — done 2026-11-17: unit and command cards are one card catalogue from port to query (`CardCatalog`, one resource set over each kind's typed routes, one adapter, one query set taking `unitCardQueries` or `commandCardQueries`).
+- **pureInApplication** — `realignSelection` moved into `@selection` (2026-11-17). The card-list helpers (`cardsAbsentFromCurrent`, `cardEditorLoad`, `findCardListItem`) stay: they read the contracts' listing shape, which belongs at the edge, not in domain. The labels in `@gameState` stay: its own tokens use them, and `@labels` already depends on `@gameState`.
+- **passThrough** — the socket adapters share `openTableSocket`; the HTTP stack's one-line hops are not started.
 - Some own-layer imports must stay aliased: the boundary plugin demands an alias for a target at a layer's root or one folder below, and no option turns that off.
 
 ### 3. State
@@ -141,7 +143,7 @@ Done: selectionWriters (`createSeatDraft` owns the draft with `stage`, `undo`, `
 
 Done 2026-11-17, twoContainers in the author's terms ("everything that can be shared should be"): a seat and a bot-vs-bot watch share the game's views (`createGameStateProjections` over any state accessor, which a replay can use too), one board painter and cell view (`paintBoardCells`, `BoardCellView`), one socket session (`tableStreamSession`) over one socket (`openTableSocket`) and one port shape (`TableConnection`), the hand views, the header (`TableHeader`) and the placeholder. Each keeps only what it alone has: a seat its side, choices, marks and refusals; a watch Step and `stepRejected`. Changes a player would see: a dropped watch reconnects and its header names the connection; a refused watch says so; a seat shows Loading or why there is no game in place of an empty table; the home page's board shows commanded and fighting washes. None was seen in a browser.
 
-Open: the watch keeps its own state signal rather than the core store (the views over it are shared); the two effects that open and close a table's socket are alike but carry different state; pinEffects; the silent guards (each marked `TODO(wrong)` where it stands). `realignSelection` is pure but sits in application; it belongs in `@selection`.
+Open: the watch keeps its own state signal rather than the core store (the views over it are shared); the two effects that open and close a table's socket are alike but carry different state; pinEffects (settling it means lifting the browser's filter state into the editor form, so the form can see which rows are listed); the silent guards (each marked `TODO(wrong)` where it stands). `realignSelection` is pure but sits in application; it belongs in `@selection`.
 
 ### 4. Accessibility
 
@@ -151,7 +153,9 @@ None of it was seen in a browser or with a screen reader; the table sits behind 
 
 Visible changes to check: Done issuing now shows disabled rather than hidden; cells carry a small corner mark (circle legal, square selected, diamond preview); since removed, as the wash already tells the states apart.
 
-Open: cardText, inPlayKeyboard, fieldErrors, the opponent's move in the announcement, focus on route change, the hover-only unit card.
+Done 2026-11-17: cardText — a card face on the table is described in words after its name (hand, cards in play, setup strip), from the marks its list row shows (`commandCardDescription`, `unitCardDescription`), naming restricted unit types from the units in the game.
+
+Open: inPlayKeyboard, fieldErrors (each validation message must carry its field, so every editor field can mark itself), the save and action errors and successes announced (waits on the page-level live region in `RootLayout`), the opponent's move in the announcement, focus on route change, the hover-only unit card.
 
 ### 5. Look and feel
 
@@ -163,7 +167,9 @@ Open, the author's to decide: the board felt (green earth), metal rank for toggl
 
 Done: specs for `@selection` — 59 cases over dispatch, setup, support, commit, rout and retreat, each reaching a real choice through the rules package's scenario fixtures. They found one bug, marked: `applyMoveCommanderHighlights` overwrites the commander's own selected cell as legal.
 
-Open: specs for melee resolution and rally; dead code with an unused-export check in `validate`; `noUncheckedIndexedAccess` (8 errors outside specs, from 9); largeModules.
+Done 2026-11-17: specs for choosing the next melee and whether to rally; dead code removed (four unmounted components that repeated live words, the army query options, `gameKeys`, an unused query, two placement helpers, `CardAction`); `typecheck` holds source to `noUncheckedIndexedAccess` through `tsconfig.source.json` (specs keep the main config).
+
+Open: a standing unused-export check (knip relies on the TypeScript JS API, which TypeScript 7 does not ship); the unused devDependencies `@antfu/eslint-config`, `eslint-config-prettier` and `prettier` (pnpm refused to remove them here: the installed modules came from another pnpm store, and a reinstall rebuilds the linked rules); `PlayTableStrip` is unmounted but shows what nothing else does (the commands remaining and issued) — mount it or not is the author's; largeModules.
 
 ### 7. Rules duplication
 
@@ -195,7 +201,8 @@ Open: **pick caps** — `toggleUnitOnActiveCategory` and `clickIssueUnits` refus
 - [ ] 3 State (half)
 - [ ] 4 Accessibility (the blocking half)
 - [ ] 5 Look and feel (the clear half)
-- [ ] 6 Rigor (selection specs)
+- [ ] 6 Rigor (specs, dead code, strict indexing done; largeModules and a standing unused check open)
 - [x] 7 Rules duplication (pick caps the author's to decide)
 - [x] Rules update, 2026-11-15: the client follows the rules package's issuing rework (stopping is an `issueCommand` with no order; a line order lists every unit). `prevail-contracts` was rebuilt against it. The game servers still use `doneIssuingCommands` and `defaultRandom`, so live play needs them brought up too.
 - Measure, 2026-11-17: `pnpm test` 110 files and 460 tests; in-body commentary 20% of 23,516 source body lines, specs 2% of 6,449; marks 83 `TODO(wrong)`, 13 `TODO(misleading)`, 168 `TODO(composition)`.
+- Measure, 2026-11-17 (later): `pnpm test` 115 files and 484 tests.
