@@ -153,7 +153,8 @@ function BoardCell(props: {
   };
   // The token is rotated and must not be the click target.
   // A transformed child of the cell button drops the click.
-  // Pointer enters: the unit's card is scheduled and the move is previewed.
+  // Pointer or focus enters: the unit's card is scheduled and the move is
+  // previewed.
   const enterCell = (el: HTMLElement): void => {
     const unit = cellView()?.units[0];
     if (unit !== undefined) {
@@ -161,7 +162,8 @@ function BoardCell(props: {
     }
     props.onMovePreview?.(props.coordinate);
   };
-  // Pointer leaves: any card and preview are dropped, so none outlives it.
+  // Pointer or focus leaves: any card and preview are dropped, so none
+  // outlives it.
   const leaveCell = (): void => {
     props.clearUnitHover();
     props.onMovePreviewEnd?.();
@@ -189,10 +191,11 @@ function BoardCell(props: {
             }}
             onMouseLeave={leaveCell}
             // Focus previews a move as hover does, so the keyboard sees what the
-            // pointer sees. The unit's card is not opened on focus.
-            // TODO(wrong): the unit preview is hover-only (UI.md Input: nothing reachable only by hover); focus shows the move preview but not the card.
-            onFocus={() => props.onMovePreview?.(props.coordinate)}
-            onBlur={() => props.onMovePreviewEnd?.()}
+            // pointer sees, the unit's card included.
+            onFocus={(event) => {
+              enterCell(event.currentTarget);
+            }}
+            onBlur={leaveCell}
           >
             <BoardCellBody
               cell={props.coordinate}
@@ -221,8 +224,10 @@ function BoardCell(props: {
           enterCell(event.currentTarget);
         }}
         onMouseLeave={leaveCell}
-        onFocus={() => props.onMovePreview?.(props.coordinate)}
-        onBlur={() => props.onMovePreviewEnd?.()}
+        onFocus={(event) => {
+          enterCell(event.currentTarget);
+        }}
+        onBlur={leaveCell}
       >
         <BoardCellBody
           cell={props.coordinate}
