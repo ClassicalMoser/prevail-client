@@ -66,14 +66,16 @@ function PlayChoicePanel(
           // so exactly one control set is in the rail; the swap is where focus
           // is lost (UI.md Input); the heading takes focus then.
           <div class="flex flex-nowrap items-center gap-x-2 gap-y-1">
-            {/* Named for a screen reader and hidden until focused, so the
-                focus ring shows where the player has been put. */}
+            {/* The choice's name leads the rail, always shown, so the
+                controls after it read as answers to it. It takes focus when a
+                new choice replaces the last, and its ring shows where the
+                player has been put. */}
             <h2
               ref={(element) => {
                 heading = element;
               }}
               tabindex="-1"
-              class="sr-only text-xs heading tracking-wide whitespace-nowrap focus:not-sr-only"
+              class="shrink-0 text-xs heading tracking-wide whitespace-nowrap focus-visible:focus-ring"
             >
               {view().title}
             </h2>
