@@ -19,8 +19,7 @@ import type {
   GameBotVsBotOutbound,
 } from './gameBotVsBot';
 import type { Games } from './games';
-import type { CommandCards } from './commandCards';
-import type { UnitCards } from './unitCards';
+import type { CardCatalog, CommandCards, UnitCards } from './cardCatalog';
 import type { ServerPorts } from './serverPorts';
 import {
   createRouteResponseError,
@@ -44,6 +43,7 @@ export {
   type TableStreamFault,
   type TableStreamFrame,
   type Games,
+  type CardCatalog,
   type CommandCards,
   type UnitCards,
   type ServerPorts,

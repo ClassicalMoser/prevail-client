@@ -7,8 +7,7 @@ One adapter per server port. Each takes what it needs and returns the port's own
 HTTP ports (take a resource set, unwrap each response)
 
 - `createArmiesAdapter` — `Armies`
-- `createCommandCardsAdapter` — `CommandCards`
-- `createUnitCardsAdapter` — `UnitCards`
+- `createCardCatalogAdapter` — `UnitCards` and `CommandCards`, one adapter over either kind's resources
 - `createGamesAdapter` — `Games`; both creates return the game id
 
 Socket ports (take the WebSocket base URL)

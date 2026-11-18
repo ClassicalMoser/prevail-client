@@ -24,6 +24,7 @@ export type {
 export { createRouteResponseError, isRouteResponseError } from './server';
 export type {
   Armies,
+  CardCatalog,
   CommandCards,
   GameBotVsBot,
   GameBotVsBotConnectArgs,

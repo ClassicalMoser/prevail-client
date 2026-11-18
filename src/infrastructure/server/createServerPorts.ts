@@ -1,19 +1,19 @@
 import type { AccessTokenGetter, ServerPorts } from '@ports';
 import {
   createArmiesAdapter,
-  createCommandCardsAdapter,
+  createCardCatalogAdapter,
   createGameBotVsBotAdapter,
   createGameSeatAdapter,
   createGamesAdapter,
-  createUnitCardsAdapter,
 } from './adapters';
 import { createCallers } from './callers';
 import { createRouteFetch } from './http';
 import {
+  commandCardRoutes,
   createArmyResources,
-  createCommandCardResources,
+  createCardResources,
   createGameResources,
-  createUnitCardResources,
+  unitCardRoutes,
 } from './resources';
 
 // The server's address for HTTP, from the Vite environment; the local dev
@@ -47,8 +47,9 @@ export function createServerPorts(
   // Resources map each contract route to a call; one set per area.
   const armyResources = createArmyResources(callers);
   const gameResources = createGameResources(callers);
-  const commandCardResources = createCommandCardResources(callers);
-  const unitCardResources = createUnitCardResources(callers);
+  // The two kinds of card are one set of calls over each kind's routes.
+  const commandCardResources = createCardResources(commandCardRoutes, callers);
+  const unitCardResources = createCardResources(unitCardRoutes, callers);
 
   // The caller (composition) gets the six ports. The two socket ports take the
   // WebSocket address and ask `getAccessToken` through the seat's connect.
@@ -57,7 +58,7 @@ export function createServerPorts(
     games: createGamesAdapter(gameResources),
     gameSeat: createGameSeatAdapter(WS_URL),
     gameBotVsBot: createGameBotVsBotAdapter(WS_URL),
-    commandCards: createCommandCardsAdapter(commandCardResources),
-    unitCards: createUnitCardsAdapter(unitCardResources),
+    commandCards: createCardCatalogAdapter(commandCardResources),
+    unitCards: createCardCatalogAdapter(unitCardResources),
   };
 }

@@ -10,7 +10,7 @@ The stack, outside in: adapters, resources, callers, `RouteFetch`. Each layer ha
 
 - `createServerPorts` — builds every port
 - `adapters/` — one per port; strips the envelope and hands back plain values. Has its own README.
-- `resources/` — one function per contract route: `createArmyResources`, `createCommandCardResources`, `createUnitCardResources`, `createGameResources`
+- `resources/` — one function per contract route: `createArmyResources`, `createCardResources` (over `unitCardRoutes` or `commandCardRoutes`), `createGameResources`
 - `callers/` — one per HTTP verb: `createCallers` builds the URL from a route and its arguments
 - `http/` — `createRouteFetch` (the only `fetch`, the bearer header, the 401 retry, response validation), `buildRequestUrl`, `unwrapRouteResponsePromise` and its two siblings
 

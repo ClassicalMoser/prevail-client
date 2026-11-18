@@ -1,19 +1,22 @@
 import { createArmyResources } from './armies';
 import type { ArmyResources } from './armies';
-import { createCommandCardResources } from './commandCards';
-import type { CommandCardResources } from './commandCards';
+import {
+  commandCardRoutes,
+  createCardResources,
+  unitCardRoutes,
+} from './cardResources';
+import type { CardResources, CardRoutes } from './cardResources';
 import { createGameResources } from './games';
 import type { GameResources } from './games';
-import { createUnitCardResources } from './unitCards';
-import type { UnitCardResources } from './unitCards';
 
 export {
   createArmyResources,
   type ArmyResources,
-  createCommandCardResources,
-  type CommandCardResources,
+  type CardResources,
+  type CardRoutes,
+  commandCardRoutes,
+  createCardResources,
   createGameResources,
   type GameResources,
-  createUnitCardResources,
-  type UnitCardResources,
+  unitCardRoutes,
 };
