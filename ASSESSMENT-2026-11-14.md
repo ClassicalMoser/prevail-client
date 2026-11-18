@@ -132,14 +132,16 @@ Open:
 
 - **unwrap** — deferred to the Solid 2 migration, which waits on Kobalte. Solid 2 reworks stores (`unwrap` gives way to `snapshot`, and setters take drafts), so the one place a value leaves the store is better built once, there. Until then the per-call clones stand. The proposal, for that migration: `GameStateStore` exposes one plain snapshot, a memo over `plainGameState(store.gameState)` that reads the whole tree and so recomputes on any change; every rules call (legal options, folds, clicks) reads that, and the per-call `cloneDraft`s in `@selection` and the editor go. Measure the cost of one clone per change against today's several per click.
 - **logNotHandle** — the engine subscriber's `onError` still only logs; nothing on the home page could show it.
-- **pureInApplication**, **passThrough**, **byKind** — not started.
+- **pureInApplication**, **passThrough**, **byKind** — not started, but for passThrough's two socket adapters, which share `openTableSocket` (2026-11-17).
 - Some own-layer imports must stay aliased: the boundary plugin demands an alias for a target at a layer's root or one folder below, and no option turns that off.
 
 ### 3. State
 
 Done: selectionWriters (`createSeatDraft` owns the draft with `stage`, `undo`, `restart`, `realign`; `bindSeatSelection` is one effect over the pure `realignSelection`; `createSeatSend` owns the socket's send function), useAuth (subscribes at setup, so no change is missed).
 
-Open: twoContainers, pinEffects, the silent guards (each marked `TODO(wrong)` where it stands). `realignSelection` is pure but sits in application; it belongs in `@selection`.
+Done 2026-11-17, twoContainers in the author's terms ("everything that can be shared should be"): a seat and a bot-vs-bot watch share the game's views (`createGameStateProjections` over any state accessor, which a replay can use too), one board painter and cell view (`paintBoardCells`, `BoardCellView`), one socket session (`tableStreamSession`) over one socket (`openTableSocket`) and one port shape (`TableConnection`), the hand views, the header (`TableHeader`) and the placeholder. Each keeps only what it alone has: a seat its side, choices, marks and refusals; a watch Step and `stepRejected`. Changes a player would see: a dropped watch reconnects and its header names the connection; a refused watch says so; a seat shows Loading or why there is no game in place of an empty table; the home page's board shows commanded and fighting washes. None was seen in a browser.
+
+Open: the watch keeps its own state signal rather than the core store (the views over it are shared); the two effects that open and close a table's socket are alike but carry different state; pinEffects; the silent guards (each marked `TODO(wrong)` where it stands). `realignSelection` is pure but sits in application; it belongs in `@selection`.
 
 ### 4. Accessibility
 
