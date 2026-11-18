@@ -109,7 +109,6 @@ import type {
   BoardUnitView,
   UnitMarkTemplate,
   GameOutcome,
-  PhaseSummary,
 } from './gameState';
 import {
   useAllCommandCardsQuery,
@@ -249,7 +248,6 @@ export {
   type BoardUnitView,
   type UnitMarkTemplate,
   type GameOutcome,
-  type PhaseSummary,
   gameOutcomeDetail,
   gameOutcomeHeadline,
   phaseLabel,

@@ -22,7 +22,7 @@ function remainingCommandsBySide(
   }
 
   // Only the issue-commands phase holds unissued commands; any other phase has none to show.
-  // TODO(composition): the rules package has getIssueCommandsPhaseState but no find twin, so this reads the phase slot itself, as phaseSummaryFromState does. A findIssueCommandsPhaseState in the rules package would answer it.
+  // TODO(composition): the rules package has getIssueCommandsPhaseState but no find twin, so this reads the phase slot itself, as `phaseLabel`'s callers do. A findIssueCommandsPhaseState in the rules package would answer it.
   const phase = state.currentRoundState.currentPhaseState;
   if (phase === 'none' || phase.phase !== 'issueCommands') {
     // Outside Phase 3 (§4.3) there is nothing to show, and the table says so by absence.

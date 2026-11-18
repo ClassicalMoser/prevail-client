@@ -1,4 +1,4 @@
-import { phaseLabel } from './phaseSummary';
+import { phaseLabel } from './phaseLabel';
 
 describe('phaseLabel function', () => {
   it('uses a dash when there is no game', () => {

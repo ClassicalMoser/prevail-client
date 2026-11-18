@@ -7,7 +7,7 @@ import type {
   PlayerSide,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
-import type { GameOutcome, PhaseSummary } from '@application/gameState';
+import type { GameOutcome } from '@application/gameState';
 import type {
   PlayChoicePresentation,
   PlayHandCardView,
@@ -49,8 +49,6 @@ interface SeatPlayViewMemoArgs {
   gameState: Accessor<GameState | undefined>;
   /** The board cut from that game. */
   board: Accessor<Board | undefined>;
-  /** Where the game is in the round. */
-  phaseSummary: Accessor<PhaseSummary | undefined>;
   /** Whether the game is on, won or lost. */
   outcome: Accessor<GameOutcome>;
   /** Units routed so far (§9.3), for the pressure chip. */

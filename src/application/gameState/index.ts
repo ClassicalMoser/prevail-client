@@ -20,7 +20,6 @@ import type {
   BoardCellView,
   BoardUnitView,
   GameOutcome,
-  PhaseSummary,
   UnitMarkTemplate,
 } from '@gameState';
 import { createGameStateStore, plainGameState } from './gameStateStore';
@@ -46,7 +45,6 @@ export {
   createGameStateStore,
   plainGameState,
   type GameStateProjections,
-  type PhaseSummary,
   createGameStateProjections,
   phaseLabel,
   initiativeLabel,

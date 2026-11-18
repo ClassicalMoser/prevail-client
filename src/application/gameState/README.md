@@ -15,7 +15,7 @@ What is the current game, and who may change it
 
 What the page reads
 
-- `createGameStateProjections` — memos over the store: `board`, `boardCells`, `roundNumber`, `initiative`, `phaseSummary`, `phaseLabel`, `outcome`, `hasGameState`, and the card and unit lists
+- `createGameStateProjections` — memos over the store: `board`, `boardCells`, `roundNumber`, `initiative`, `phaseLabel`, `outcome`, `hasGameState`, and the card and unit lists
 - `GameStateProjections` — the shape `core.game` has
 
 What `index.ts` re-exports

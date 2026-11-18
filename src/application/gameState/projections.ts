@@ -11,10 +11,9 @@ import {
   projectBoardCells,
   gameOutcomeFromState,
   phaseLabel,
-  phaseSummaryFromState,
   playerSideLabel,
 } from '@gameState';
-import type { BoardCellView, GameOutcome, PhaseSummary } from '@gameState';
+import type { BoardCellView, GameOutcome } from '@gameState';
 import type { GameStateStore } from './gameStateStore';
 
 /**
@@ -35,8 +34,6 @@ interface GameStateProjections {
   initiative: Accessor<PlayerSide | undefined>;
   /** Player-facing initiative. `undefined` until a game is loaded. */
   initiativeLabel: Accessor<string | undefined>;
-  /** Which phase and step the game is in. */
-  phaseSummary: Accessor<PhaseSummary | undefined>;
   /** Player-facing phase line, including the empty-state dash. */
   phaseLabel: Accessor<string>;
   /** Every card's place: hand, in play, played, discard (§10.1). */
@@ -90,17 +87,6 @@ const createGameStateProjections = (
     return label;
   });
 
-  const phaseSummary = createMemo(() => {
-    const current = state();
-    // No game loaded, so there is no phase.
-    if (current === undefined) {
-      return;
-    }
-    const summary = phaseSummaryFromState(current);
-    // Where the game is in the round (§4), for the header and the rail.
-    return summary;
-  });
-
   // The header's phase line, with a dash when no game is loaded.
   const labeledPhase = createMemo(() =>
     phaseLabel(state()?.currentRoundState.currentPhaseState),
@@ -127,7 +113,6 @@ const createGameStateProjections = (
     roundNumber,
     initiative,
     initiativeLabel,
-    phaseSummary,
     phaseLabel: labeledPhase,
     cardState,
     reservedUnits,

@@ -18,8 +18,7 @@ export {
 } from './gameOutcome';
 export type { GameOutcome } from './gameOutcome';
 export { initiativeLabel } from './initiativeLabel';
-export { phaseLabel, phaseSummaryFromState } from './phaseSummary';
-export type { PhaseSummary } from './phaseSummary';
+export { phaseLabel } from './phaseLabel';
 export { playerSideLabel } from './playerSideLabel';
 export { unitFacingLabel } from './unitFacingLabel';
 export { unitKey } from './unitKey';

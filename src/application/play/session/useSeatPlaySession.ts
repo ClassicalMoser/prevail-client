@@ -201,7 +201,6 @@ function useSeatPlaySession(
     movePlayback: stream.movePlayback,
     gameState: core.game.state,
     board: core.game.board,
-    phaseSummary: core.game.phaseSummary,
     outcome: core.game.outcome,
     routedCount: () => core.game.routedUnits()?.length ?? 0,
     lostCommanders: () => core.game.lostCommanders() ?? [],

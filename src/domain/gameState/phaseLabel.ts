@@ -1,19 +1,12 @@
 import type {
-  GameState,
   Phase,
   PhaseState,
-  PhaseStep,
   PhaseStepRecord,
   PhaseStepsByPhase,
 } from '@classicalmoser/prevail-rules/domain';
 
 // TODO(composition): `phaseLabel` and its two tables are player-facing labels
 // living in `gameState`; `@labels` exists for these.
-/** Safe phase readout; never calls `getExpectedEvent` (throws when phase is `'none'`). */
-type PhaseSummary =
-  | { kind: 'none' }
-  | { kind: 'phase'; phase: Phase; step: PhaseStep };
-
 // The names the table gives are the rulebook's phase names (§4.1–§4.5).
 const PHASE_LABELS: Record<Phase, string> = {
   playCards: 'Play cards',
@@ -71,35 +64,6 @@ function stepLabel<P extends Phase>(at: {
 }
 
 /**
- * The phase and step of the round now in play, as plain strings. Total:
- * before play starts the round has no phase and the answer is `none`.
- * Callers: `application/gameState/projections` and `useBotVsBotTable`, which
- * hand it to `phaseLabel`.
- */
-function phaseSummaryFromState(state: GameState): PhaseSummary {
-  // Before the first phase begins there is nothing to show, and asking the
-  // rules for an expected event here would throw.
-  const phaseState = state.currentRoundState.currentPhaseState;
-  if (phaseState === 'none') {
-    const summary: PhaseSummary = { kind: 'none' };
-
-    // The caller gets "not started".
-    return summary;
-  }
-
-  // A round runs five phases in order (§4); the player is told which, and
-  // which step of it.
-  const summary: PhaseSummary = {
-    kind: 'phase',
-    phase: phaseState.phase,
-    step: phaseState.step,
-  };
-
-  // The caller gets the phase and step to label.
-  return summary;
-}
-
-/**
  * Player-facing phase line, from the tables keyed by the rules' phases and
  * steps. Reads the round's phase state as the rules hold it.
  */
@@ -130,4 +94,4 @@ function phaseLabel(phaseState?: PhaseState | 'none'): string {
   return label;
 }
 
-export { type PhaseSummary, phaseSummaryFromState, phaseLabel };
+export { phaseLabel };
