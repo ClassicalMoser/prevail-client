@@ -522,6 +522,36 @@
   }
 }
 
+/*
+ * A channel cut into a metal fitting, such as a slider's slot: the metal's own
+ * colour and grain, its walls shaded as a recess's are, shade on the top and
+ * left and light on the bottom and right. The grain is the top layer, so it
+ * lies over the shading and carves it (MATERIALS.md Light and edges). The
+ * metal comes from a face utility beside it, such as `metal-bronze-face`.
+ */
+@utility metal-slot {
+  @apply surface;
+  --texture: var(--plate-grain, url('../assets/textures/metal-100.webp'));
+  --texture-size: 8rem;
+  --slot-shade:
+    color-mix(in oklab, var(--color-shade) 70%, transparent) 0,
+    color-mix(in oklab, var(--color-shade) 30%, transparent) 0.1rem,
+    transparent 0.25rem;
+  --slot-lit:
+    color-mix(in oklab, var(--color-halo) 55%, transparent) 0,
+    transparent 0.12rem;
+  --edge-top: linear-gradient(to bottom, var(--slot-shade));
+  --edge-left: linear-gradient(to right, var(--slot-shade));
+  --edge-bottom: linear-gradient(to top, var(--slot-lit));
+  --edge-right: linear-gradient(to left, var(--slot-lit));
+  /* The floor of the cut, a step darker than the face around it. */
+  --surface-face: linear-gradient(
+    color-mix(in oklab, var(--color-shade) 30%, var(--plate)),
+    color-mix(in oklab, var(--color-shade) 30%, var(--plate))
+  );
+  background-color: var(--plate);
+}
+
 /* Iron is Mars: the plate for a control that destroys something. */
 @utility metal-iron {
   --plate: var(--color-iron);

@@ -4,12 +4,15 @@ import { For } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 /**
- * A vertical slider: a slot sunk into its ground, a round bronze knob riding
- * in it, ticks across the slot, and small tags beside it for the marks that
- * matter most. Kobalte gives it its behaviour and its voice: a slider for
- * assistive technology, moved by dragging, a click on the slot, or the arrow
- * keys, Page Up and Down, Home and End. The least value is at the top, so it
- * reads in the order of a list beside it.
+ * A vertical slider made as a gauge: a bronze plate with a channel cut down
+ * it, graduations engraved beside the channel, a silver knob riding in it,
+ * and tags of dyed hide off the plate's other side for the marks that matter
+ * most. The plate is a fitting, so plain bronze; the knob is the control, the
+ * main one where it is used, so silver (MATERIALS.md Controls). Kobalte gives
+ * it its behaviour and its voice: a slider for assistive technology, moved by
+ * dragging, a click on the plate, or the arrow keys, Page Up and Down, Home
+ * and End. The least value is at the top, so it reads in the order of a list
+ * beside it.
  */
 const VerticalSlider = (props: {
   /** What the slider moves through, for assistive technology. */
@@ -22,16 +25,18 @@ const VerticalSlider = (props: {
   onChange: (value: number) => void;
   /** The value in words, said for it instead of the number. */
   valueText: (value: number) => string;
-  /** Values that get a tick across the slot. */
+  /** Values that get a graduation beside the channel. */
   ticks: readonly number[];
-  /** Values that get a tag beside the slot, with the tag's words. */
+  /** Values that get a tag off the plate, with the tag's words. */
   tags: readonly { at: number; label: string }[];
   /** Extra classes for the slider. */
   class?: string;
 }): JSX.Element => {
-  // How far down the slot a value sits, as a share of its length.
+  // How far down the plate a value sits, as a share of its length.
   const along = (value: number): string =>
     `${props.max === 0 ? 0 : (value / props.max) * 100}%`;
+  const tagged = (value: number): boolean =>
+    props.tags.some((tag) => tag.at === value);
 
   return (
     <SliderPrimitive
@@ -46,41 +51,47 @@ const VerticalSlider = (props: {
           props.onChange(value);
         }
       }}
-      getValueLabel={({ values }) => props.valueText(values[0] ?? 0)}
       aria-label={props.label}
-      class={cx('relative flex h-full w-12 justify-end py-3', props.class)}
+      class={cx('relative flex h-full w-14 justify-end py-3', props.class)}
     >
-      {/* The slot, sunk into the hide it is cut in: its own hide, so the */}
-      {/* grain lies over the slot's shading and carves it (MATERIALS.md */}
-      {/* Light and edges). A click anywhere on it moves the knob there. */}
-      <SliderPrimitive.Track class="sunk texture-leather-30 relative mr-2 h-full w-2 rounded-full bg-leather">
-        {/* A tick is a scored line across the slot. */}
+      {/* The plate is the track: a click anywhere on it moves the knob. */}
+      <SliderPrimitive.Track class="metal-plate metal-bronze-face relative mr-2 h-full w-7 rounded-sm">
+        {/* The channel, cut down the plate's middle. */}
+        <span
+          aria-hidden="true"
+          class="metal-slot metal-bronze-face pointer-events-none absolute inset-y-0 left-[calc(50%-0.25rem)] w-2 rounded-full"
+        />
+        {/* A graduation is a line engraved on the plate beside the channel: */}
+        {/* a cut in shade with a lit lip below it, longer where a tag is. */}
         <For each={props.ticks}>
           {(tick) => (
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute left-1/2 h-px w-4 -translate-x-1/2 bg-muted-foreground"
+              class={cx(
+                'pointer-events-none absolute right-0.5 h-px bg-[color-mix(in_oklab,var(--color-shade)_75%,transparent)] shadow-[0_1px_0_color-mix(in_oklab,var(--color-halo)_55%,transparent)]',
+                tagged(tick) ? 'w-2.5' : 'w-1.5',
+              )}
               style={{ top: along(tick) }}
             />
           )}
         </For>
-        {/* A tag is a small strip of dyed hide beside the slot, lettered in */}
+        {/* A tag is a small strip of dyed hide off the plate, lettered in */}
         {/* Ysabeau at medium, as a count is (MATERIALS.md Lettering). */}
         <For each={props.tags}>
           {(tag) => (
             <span
               aria-hidden="true"
-              class="raised ground-dark texture-leather-30 pointer-events-none absolute right-full mr-2 -translate-y-1/2 rounded-xs bg-woad px-1 font-body text-[0.6rem] leading-tight font-medium text-paper"
+              class="raised ground-dark texture-leather-30 pointer-events-none absolute right-full mr-1 -translate-y-1/2 rounded-xs bg-woad px-1 font-body text-[0.6rem] leading-tight font-medium text-paper"
               style={{ top: along(tag.at) }}
             >
               {tag.label}
             </span>
           )}
         </For>
-        {/* The knob: a round bronze stud, the one part that answers. */}
-        {/* Kobalte says the knob's number; the value's words are said instead. */}
+        {/* The knob, a round silver stud riding in the channel. Kobalte says */}
+        {/* its number; the value's words are said instead. */}
         <SliderPrimitive.Thumb
-          class="metal-round block size-5 rounded-full [--plate:var(--color-bronze)] left-[calc(50%-0.625rem)]"
+          class="metal-round block size-5 rounded-full left-[calc(50%-0.625rem)]"
           aria-valuetext={props.valueText(props.value)}
         >
           <SliderPrimitive.Input />
