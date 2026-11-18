@@ -17,7 +17,11 @@ import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
 import { PlayLiveRegion } from './chrome/PlayLiveRegion';
 import { PlayActionBar } from './PlayActionBar';
-import { TableLogDrawer, useTableLog } from './chrome/TableLogDrawer';
+import {
+  TableGauge,
+  TableLogDrawer,
+  useTableLog,
+} from './chrome/TableLogDrawer';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlayOpponentHand } from './table/PlayOpponentHand';
@@ -144,7 +148,6 @@ export function PlayPage(): JSX.Element {
                   header and the board already show it to the eye. */}
               <h1 class="sr-only">{seatTableTitle(humanSide())}</h1>
               <PlayHeader
-                log={log}
                 humanSide={humanSide}
                 session={session}
                 hasGameState={session.table.hasGameState}
@@ -287,6 +290,7 @@ export function PlayPage(): JSX.Element {
                           }
                         />
                       </div>
+                      <TableGauge log={log} timeline={session.timeline} />
                       <TableLogDrawer log={log} timeline={session.timeline} />
                     </div>
 

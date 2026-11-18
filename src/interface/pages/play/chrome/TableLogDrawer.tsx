@@ -1,6 +1,7 @@
 import { logSliderMarks, playerSideLabel } from '@application';
 import type { GameLogEntry, TableTimeline } from '@application';
-import { Button, VerticalSlider } from '@interface/components';
+import { VerticalSlider } from '@interface/components';
+import { ArrowDownToLine, PanelRightClose, PanelRightOpen } from 'lucide-solid';
 import {
   createEffect,
   createMemo,
@@ -9,6 +10,7 @@ import {
   For,
   on,
   onCleanup,
+  onMount,
   Show,
 } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -76,17 +78,152 @@ function LineWords(props: { entry: GameLogEntry }): JSX.Element {
   );
 }
 
+/** Where a table stands in its timeline, as the gauge and the log read it. */
+interface TimelineStops {
+  /** Every log line, oldest first. */
+  entries: Accessor<GameLogEntry[]>;
+  /** The lines the table can show, which the slider steps through. */
+  stops: Accessor<GameLogEntry[]>;
+  /** The table shows the present. */
+  live: Accessor<boolean>;
+  /** The point shown: the one looked back to, or the newest showable. */
+  shownAt: Accessor<number | undefined>;
+  /** The slider's place: the stop shown. */
+  shownStop: Accessor<number>;
+  /** Show the table at a stop; the newest stop is the present. */
+  showStop: (index: number) => void;
+}
+
+// The arithmetic of a table's timeline, shared by its gauge and its log: a
+// line from before the table opened is listed but cannot be shown, so the
+// slider steps through the showable lines alone.
+function timelineStops(timeline: TableTimeline): TimelineStops {
+  const entries = (): GameLogEntry[] => timeline.log();
+  const stops = (): GameLogEntry[] =>
+    entries().filter((entry) => entry.viewable);
+  const live = (): boolean => timeline.viewing() === undefined;
+  const shownAt = (): number | undefined =>
+    timeline.viewing() ?? stops().at(-1)?.at;
+  const shownStop = (): number => {
+    const list = stops();
+    const index = list.findIndex((entry) => entry.at === shownAt());
+    return index === -1 ? list.length - 1 : index;
+  };
+  const showStop = (index: number): void => {
+    const list = stops();
+    const entry = list[index];
+    const newest = index >= list.length - 1;
+    timeline.view(entry === undefined || newest ? undefined : entry.at);
+  };
+
+  // The table's place in its timeline, and the way to move it.
+  return { entries, stops, live, shownAt, shownStop, showStop };
+}
+
 /**
- * The game log, a narrow drawer on the right of the table: what has happened,
- * oldest first, each line led by the side whose choice it was. Choosing a
- * line, or moving the slider, shows the table as it stood then; the present
- * is as far as it goes, and Back to the present returns there. It is read,
- * so it is pale hide (MATERIALS.md); opening it narrows the table rather than
- * covering it. The newest line stays in view as lines arrive, unless the
- * reader has scrolled back.
+ * The table's gauge: a bronze instrument the full height of the table's right
+ * edge, always there, and the inner edge of the log when it opens. Its
+ * slider moves the table through the game, oldest at the top, the present at
+ * the foot: a number engraved where each round begins, a graduation per line,
+ * or per phase where lines would crowd. A silver stud at its head opens and
+ * closes the log (`L` does too); one at its foot returns to the present.
  */
-// Mounted by `PlayPage` and `BotVsBotPage` beside the table; the timeline is
-// the table's own (`timeline`), so a seat and a watch read and move alike.
+// Mounted by `PlayPage` and `BotVsBotPage` between the table and its log.
+function TableGauge(props: {
+  /** The log's open state and id, from `useTableLog`. */
+  log: TableLog;
+  /** The table's log and the point it shows. */
+  timeline: TableTimeline;
+}): JSX.Element {
+  const place = timelineStops(props.timeline);
+
+  // The slider's marks: a graduation per line while each has five pixels of
+  // the slot, else per phase. The slot is the gauge's middle, always mounted,
+  // so the marks change only when the window does.
+  let slotElement: HTMLDivElement | undefined;
+  const [slotHeight, setSlotHeight] = createSignal(0);
+  onMount(() => {
+    const slot = slotElement;
+    if (slot === undefined) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      setSlotHeight(entry?.contentRect.height ?? 0);
+    });
+    observer.observe(slot);
+    onCleanup(() => {
+      observer.disconnect();
+    });
+  });
+  const marks = createMemo(() =>
+    logSliderMarks(place.stops(), Math.floor(slotHeight() / 5)),
+  );
+
+  return (
+    <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-stretch py-2">
+      {/* The log's badge: a silver stud that opens and closes it. */}
+      <button
+        type="button"
+        class="metal-round mx-auto grid size-7 shrink-0 place-items-center rounded-full"
+        aria-label="Log"
+        aria-expanded={props.log.open()}
+        aria-controls={props.log.id}
+        aria-keyshortcuts="L"
+        onClick={() => {
+          props.log.toggle();
+        }}
+      >
+        <Show
+          when={props.log.open()}
+          fallback={<PanelRightOpen aria-hidden="true" class="size-4" />}
+        >
+          <PanelRightClose aria-hidden="true" class="size-4" />
+        </Show>
+      </button>
+      <div
+        ref={(element) => {
+          slotElement = element;
+        }}
+        class="flex min-h-0 flex-1 flex-col"
+      >
+        <VerticalSlider
+          label="Show the game at"
+          value={place.shownStop()}
+          max={Math.max(0, place.stops().length - 1)}
+          onChange={place.showStop}
+          valueText={(index) => place.stops()[index]?.text ?? ''}
+          ticks={marks().ticks}
+          tags={marks().rounds.map(({ index, round }) => ({
+            at: index,
+            label: String(round),
+          }))}
+        />
+      </div>
+      {/* The way back: a silver stud at the present's end of the gauge. */}
+      <button
+        type="button"
+        class="metal-round mx-auto grid size-7 shrink-0 place-items-center rounded-full disabled:[filter:saturate(0.3)_brightness(0.8)]"
+        aria-label="Back to the present"
+        disabled={place.live()}
+        onClick={() => {
+          props.timeline.view(undefined);
+        }}
+      >
+        <ArrowDownToLine aria-hidden="true" class="size-4" />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The game log, a narrow panel opening right of the table's gauge: what has
+ * happened, oldest first, each line led by the side whose choice it was.
+ * Choosing a line shows the table as it stood then, as the gauge does. It is
+ * read, so it is pale hide (MATERIALS.md); opening it narrows the table rather
+ * than covering it. The newest line stays in view as lines arrive, unless
+ * the reader has scrolled back.
+ */
+// Mounted by `PlayPage` and `BotVsBotPage` right of the gauge.
 function TableLogDrawer(props: {
   /** The log's open state and id, from `useTableLog`. */
   log: TableLog;
@@ -94,64 +231,17 @@ function TableLogDrawer(props: {
   timeline: TableTimeline;
 }): JSX.Element {
   const headingId = createUniqueId();
+  const place = timelineStops(props.timeline);
   let listElement: HTMLOListElement | undefined;
   // Whether the reader was at the newest line before the list grew.
   let following = true;
 
-  const entries = (): GameLogEntry[] => props.timeline.log();
-  const live = (): boolean => props.timeline.viewing() === undefined;
-  // The entry shown: the one at the point viewed, or the newest at the present.
-  // The lines the table can show, which the slider steps through; a line
-  // from before the table opened is listed but cannot be shown.
-  const stops = (): GameLogEntry[] =>
-    entries().filter((entry) => entry.viewable);
-  // The point shown: the one looked back to, or the newest that can be shown.
-  const shownAt = (): number | undefined =>
-    props.timeline.viewing() ?? stops().at(-1)?.at;
-  // The slider's place: the stop shown.
-  const shownStop = (): number => {
-    const list = stops();
-    const index = list.findIndex((entry) => entry.at === shownAt());
-    return index === -1 ? list.length - 1 : index;
-  };
-  // Show the table at a stop; the newest stop is the present.
-  const showStop = (index: number): void => {
-    const list = stops();
-    const entry = list[index];
-    const newest = index >= list.length - 1;
-    props.timeline.view(entry === undefined || newest ? undefined : entry.at);
-  };
-
-  // The slider's badges and ticks: a tick per line while each has five
-  // pixels of slot, else per phase. The slot is as tall as the row it sits in.
-  let rowElement: HTMLDivElement | undefined;
-  const [slotHeight, setSlotHeight] = createSignal(0);
-  createEffect(() => {
-    // The row exists only while the drawer is open and has lines, so the
-    // effect runs again whenever either changes.
-    const showing = props.log.open() && entries().length > 0;
-    const row = rowElement;
-    if (!showing || row === undefined) {
-      return;
-    }
-    const observer = new ResizeObserver(([entry]) => {
-      setSlotHeight(entry?.contentRect.height ?? 0);
-    });
-    observer.observe(row);
-    onCleanup(() => {
-      observer.disconnect();
-    });
-  });
-  const marks = createMemo(() =>
-    logSliderMarks(stops(), Math.floor(slotHeight() / 5)),
-  );
-
   // An effect, not a memo: it scrolls the list, which lives outside Solid. The
-  // line shown is kept in view as the slider moves it.
+  // line shown is kept in view as the gauge moves it.
   createEffect(
-    on(shownAt, (at) => {
+    on(place.shownAt, (at) => {
       // At the present the newest line follows the reader's own scrolling.
-      if (live()) {
+      if (place.live()) {
         return;
       }
       listElement
@@ -165,10 +255,10 @@ function TableLogDrawer(props: {
   // already at the end.
   createEffect(
     on(
-      () => entries().length,
+      () => place.entries().length,
       () => {
         const list = listElement;
-        if (list !== undefined && following && live()) {
+        if (list !== undefined && following && place.live()) {
           list.scrollTop = list.scrollHeight;
         }
       },
@@ -182,105 +272,76 @@ function TableLogDrawer(props: {
         aria-labelledby={headingId}
         class="raised ground-light texture-leather-30 flex min-h-0 w-[clamp(14rem,18vw,22rem)] shrink-0 flex-col bg-leather"
       >
-        <h2 id={headingId} class="heading px-3 pt-2 pb-1 text-sm">
-          Log
+        {/* The heading says where the table stands, so the panel never */}
+        {/* changes shape as the gauge moves. */}
+        <h2
+          id={headingId}
+          class="flex items-baseline justify-between gap-2 px-3 pt-2 pb-1"
+        >
+          <span class="heading text-sm">Log</span>
+          <span class="font-body text-xs text-muted-foreground">
+            {place.live() ? 'At the present' : 'Showing the past'}
+          </span>
         </h2>
         <Show
-          when={entries().length > 0}
+          when={place.entries().length > 0}
           fallback={
             <p class="px-3 pb-3 font-body text-sm text-muted-foreground">
               Nothing has happened yet.
             </p>
           }
         >
-          {/* Where the table stands is always said here, with the way back */}
-          {/* beside it, so the row never comes or goes: the slot below keeps */}
-          {/* its length while the knob is dragged to the present and back. */}
-          <div class="flex items-center justify-between gap-2 px-3 pb-2 font-body text-xs">
-            <span>{live() ? 'At the present' : 'Showing the past'}</span>
-            <Button
-              type="button"
-              variant="bronze"
-              size="xs"
-              disabled={live()}
-              onClick={() => {
-                props.timeline.view(undefined);
-              }}
-            >
-              Back to the present
-            </Button>
-          </div>
-          {/* The slider runs beside the lines, oldest at the top, the */}
-          {/* present at the foot: a badge where each round begins, a tick */}
-          {/* per line, or per phase where lines would crowd. */}
-          <div
+          <ol
             ref={(element) => {
-              rowElement = element;
+              listElement = element;
             }}
-            class="flex min-h-0 flex-1 flex-row"
+            aria-labelledby={headingId}
+            class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 font-body text-sm"
+            onScroll={(event) => {
+              const list = event.currentTarget;
+              following =
+                list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+            }}
           >
-            <VerticalSlider
-              label="Show the game at"
-              value={shownStop()}
-              max={Math.max(0, stops().length - 1)}
-              onChange={showStop}
-              valueText={(index) => stops()[index]?.text ?? ''}
-              ticks={marks().ticks}
-              tags={marks().rounds.map(({ index, round }) => ({
-                at: index,
-                label: String(round),
-              }))}
-            />
-            <ol
-              ref={(element) => {
-                listElement = element;
-              }}
-              aria-labelledby={headingId}
-              class="min-h-0 flex-1 overflow-y-auto pr-3 pb-3 pl-1 font-body text-sm"
-              onScroll={(event) => {
-                const list = event.currentTarget;
-                following =
-                  list.scrollHeight - list.scrollTop - list.clientHeight < 8;
-              }}
-            >
-              <For each={entries()}>
-                {(entry) => (
-                  <li class="groove-bottom" data-log-line={entry.at}>
-                    {/* A line the table can show is a row the reader picks; */}
-                    {/* the shown one is dyed weld and marked as the current */}
-                    {/* step. One from before the table opened is only read. */}
-                    <Show
-                      when={entry.viewable}
-                      fallback={
-                        <p class="py-1 text-muted-foreground">
-                          <LineWords entry={entry} />
-                        </p>
-                      }
-                    >
-                      <button
-                        type="button"
-                        class={`w-full py-1 text-left ${entry.at === shownAt() && !live() ? 'bg-weld' : ''}`}
-                        aria-current={
-                          entry.at === shownAt() ? 'step' : undefined
-                        }
-                        onClick={() => {
-                          showStop(
-                            stops().findIndex((stop) => stop.at === entry.at),
-                          );
-                        }}
-                      >
+            <For each={place.entries()}>
+              {(entry) => (
+                <li class="groove-bottom" data-log-line={entry.at}>
+                  {/* A line the table can show is a row the reader picks; */}
+                  {/* the shown one is dyed weld and marked as the current */}
+                  {/* step. One from before the table opened is only read. */}
+                  <Show
+                    when={entry.viewable}
+                    fallback={
+                      <p class="py-1 text-muted-foreground">
                         <LineWords entry={entry} />
-                      </button>
-                    </Show>
-                  </li>
-                )}
-              </For>
-            </ol>
-          </div>
+                      </p>
+                    }
+                  >
+                    <button
+                      type="button"
+                      class={`w-full py-1 text-left ${entry.at === place.shownAt() && !place.live() ? 'bg-weld' : ''}`}
+                      aria-current={
+                        entry.at === place.shownAt() ? 'step' : undefined
+                      }
+                      onClick={() => {
+                        place.showStop(
+                          place
+                            .stops()
+                            .findIndex((stop) => stop.at === entry.at),
+                        );
+                      }}
+                    >
+                      <LineWords entry={entry} />
+                    </button>
+                  </Show>
+                </li>
+              )}
+            </For>
+          </ol>
         </Show>
       </aside>
     </Show>
   );
 }
 
-export { type TableLog, TableLogDrawer, useTableLog };
+export { type TableLog, TableGauge, TableLogDrawer, useTableLog };

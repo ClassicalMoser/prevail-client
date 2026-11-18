@@ -13,7 +13,11 @@ import type { JSX } from 'solid-js';
 import { BotVsBotHeader } from './chrome/BotVsBotHeader';
 import { PlayInitiativeMark } from './chrome/PlayInitiativeMark';
 import { PlayLiveRegion } from './chrome/PlayLiveRegion';
-import { TableLogDrawer, useTableLog } from './chrome/TableLogDrawer';
+import {
+  TableGauge,
+  TableLogDrawer,
+  useTableLog,
+} from './chrome/TableLogDrawer';
 import { useCardFlights } from './table/useCardFlights';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
@@ -81,7 +85,6 @@ export function BotVsBotPage(): JSX.Element {
         {/* The watch's name, for a screen reader's heading list. */}
         <h1 class="sr-only">{botVsBotTableTitle()}</h1>
         <BotVsBotHeader
-          log={log}
           hasGame={table.game.hasGameState}
           roundNumber={table.game.roundNumber}
           phaseLabel={table.game.phaseLabel}
@@ -187,6 +190,7 @@ export function BotVsBotPage(): JSX.Element {
                   }
                 />
               </div>
+              <TableGauge log={log} timeline={table.timeline} />
               <TableLogDrawer log={log} timeline={table.timeline} />
             </div>
           }

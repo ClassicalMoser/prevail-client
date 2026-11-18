@@ -7,10 +7,8 @@ import type { GameOutcome } from '@application';
 import type { TableConnectionStatus } from '@ports';
 import { Link } from '@tanstack/solid-router';
 import { X } from 'lucide-solid';
-import { Button } from '@interface/components';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import type { TableLog } from './TableLogDrawer';
 
 /**
  * Status line for any table, a seat's or a watch's: round and phase, who sits
@@ -44,8 +42,6 @@ export function TableHeader(props: {
   actions?: JSX.Element;
   /** A second row only this table has; it shows itself when it has words. */
   below?: JSX.Element;
-  /** The table's log, which the header's Log plate opens and closes. */
-  log: TableLog;
 }): JSX.Element {
   // The winner's headline appears only once the game has an outcome.
   const outcomeLabel = (): string | undefined =>
@@ -77,20 +73,6 @@ export function TableHeader(props: {
         {props.children}
         <div class="ml-auto flex shrink-0 items-center gap-2">
           {props.actions}
-          {/* Opens the log beside the table; `L` does the same. */}
-          <Button
-            type="button"
-            variant="bronze"
-            size="xs"
-            aria-expanded={props.log.open()}
-            aria-controls={props.log.id}
-            aria-keyshortcuts="L"
-            onClick={() => {
-              props.log.toggle();
-            }}
-          >
-            Log
-          </Button>
           {/* The name is on the link because the icon has no text. */}
           <Link
             to="/play"
