@@ -32,6 +32,7 @@ import { useUnitHover } from './useUnitHover';
 // A grid, not a group, because the cells are laid out in rows and columns and
 // the arrow keys are the way across them; the facing picker lives inside one
 // cell, and its arrows are reached by Tab from that cell.
+// Q and E turn among those arrows anticlockwise and clockwise (`BoardCell`).
 function BoardComponent(props: {
   /** The board the cells are drawn for; nothing is drawn until it exists. */
   board: Accessor<Board | undefined>;

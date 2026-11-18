@@ -108,6 +108,8 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
                 isSelected() && 'text-chosen',
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
+              // The cell's Q and E keys find the next dart by its facing.
+              data-facing={facing}
               disabled={props.disabled}
               // TODO(composition): this name is built here from a facing label; UI.md says names come from application. What would settle it: application words the control's name ("Face north").
               aria-label={`Face ${unitFacingLabel(facing)}`}

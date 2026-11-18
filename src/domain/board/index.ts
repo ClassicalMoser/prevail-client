@@ -7,6 +7,8 @@ export type { BoardOrientation, InitiativeEdge } from './boardOrientation';
 export { boardGridLayout } from './boardGridLayout';
 export type { BoardGridLayout } from './boardGridLayout';
 export { boardKeyMove } from './boardKeyMove';
+export { turnFacing } from './turnFacing';
+export type { FacingTurn } from './turnFacing';
 export type { GridPosition } from './boardKeyMove';
 export { cardFlightsFromEvent } from './cardFlight';
 export type { CardFlight } from './cardFlight';

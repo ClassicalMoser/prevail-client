@@ -4,9 +4,10 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createMemo, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { turnFacing } from '@application';
+import type { BoardCellView, BoardUnitView, FacingTurn } from '@application';
 import { BoardCellBody } from './BoardCellBody';
 import { boardCellClass } from './boardCellClass';
-import type { BoardCellView, BoardUnitView } from '@application';
 
 /**
  * One grid cell, a `gridcell` of the board's grid. A facing picker is a div,
@@ -100,6 +101,38 @@ function BoardCell(props: {
       { defer: true },
     ),
   );
+  // Q and E turn the facing picker: focus goes to the next legal dart
+  // anticlockwise or clockwise, from the dart that has it, or from north when
+  // the cell itself has it. Enter on the dart chooses it, as a click does.
+  const turnPicker = (event: KeyboardEvent): void => {
+    const keys: Partial<Record<string, FacingTurn>> = {
+      q: 'anticlockwise',
+      e: 'clockwise',
+    };
+    const way = keys[event.key.toLowerCase()];
+    const view = cellView();
+    if (
+      way === undefined ||
+      view?.facingPicker !== true ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+    const legal = view.enabledFacings;
+    const from = legal.find(
+      (facing) =>
+        event.target instanceof HTMLElement &&
+        event.target.dataset.facing === facing,
+    );
+    const next = turnFacing(from, way, legal);
+    if (next === undefined) {
+      return;
+    }
+    event.preventDefault();
+    cellElement?.querySelector<HTMLElement>(`[data-facing="${next}"]`)?.focus();
+  };
   // The token is rotated and must not be the click target.
   // A transformed child of the cell button drops the click.
   // Pointer enters: the unit's card is scheduled and the move is previewed.
@@ -163,6 +196,7 @@ function BoardCell(props: {
         tabIndex={tabIndex()}
         class={cellClass()}
         aria-label={cellName()}
+        onKeyDown={turnPicker}
         onMouseEnter={(event) => {
           enterCell(event.currentTarget);
         }}
