@@ -1,7 +1,7 @@
 import { logSliderMarks, playerSideLabel } from '@application';
 import type { GameLogEntry, TableTimeline } from '@application';
 import { VerticalSlider } from '@interface/components';
-import { ArrowDownToLine, PanelRightClose, PanelRightOpen } from 'lucide-solid';
+import { ChevronLeft, ChevronRight, ChevronsDown } from 'lucide-solid';
 import {
   createEffect,
   createMemo,
@@ -120,13 +120,20 @@ function timelineStops(timeline: TableTimeline): TimelineStops {
   return { entries, stops, live, shownAt, shownStop, showStop };
 }
 
+// A glyph cut into the gauge's plate: the plate's own ink, with the lip an
+// engraved letter has on the side of the cut that meets the light.
+const glyph =
+  'bg-transparent [filter:drop-shadow(0_-1px_0_color-mix(in_oklab,var(--color-shade)_55%,transparent))]';
+
 /**
  * The table's gauge: a bronze instrument the full height of the table's right
  * edge, always there, and the inner edge of the log when it opens. Its
  * slider moves the table through the game, oldest at the top, the present at
  * the foot: a number engraved where each round begins, a graduation per line,
- * or per phase where lines would crowd. A silver stud at its head opens and
- * closes the log (`L` does too); one at its foot returns to the present.
+ * or per phase where lines would crowd. A chevron engraved at its head opens
+ * and closes the log (`L` does too); a double chevron at its foot returns to
+ * the present. The knob is the only raised metal on it; the rest is cut into
+ * the plate.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` between the table and its log.
 function TableGauge(props: {
@@ -161,10 +168,11 @@ function TableGauge(props: {
 
   return (
     <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-stretch py-2">
-      {/* The log's badge: a silver stud that opens and closes it. */}
+      {/* The log's chevron, cut into the plate: it points the way the gauge */}
+      {/* moves, left to open the log, right to close it. */}
       <button
         type="button"
-        class="metal-round mx-auto grid size-7 shrink-0 place-items-center rounded-full"
+        class={`${glyph} mx-auto grid size-7 shrink-0 place-items-center`}
         aria-label="Log"
         aria-expanded={props.log.open()}
         aria-controls={props.log.id}
@@ -175,9 +183,9 @@ function TableGauge(props: {
       >
         <Show
           when={props.log.open()}
-          fallback={<PanelRightOpen aria-hidden="true" class="size-4" />}
+          fallback={<ChevronLeft aria-hidden="true" class="size-5" />}
         >
-          <PanelRightClose aria-hidden="true" class="size-4" />
+          <ChevronRight aria-hidden="true" class="size-5" />
         </Show>
       </button>
       <div
@@ -199,17 +207,17 @@ function TableGauge(props: {
           }))}
         />
       </div>
-      {/* The way back: a silver stud at the present's end of the gauge. */}
+      {/* The way back: a double chevron cut at the present's end. */}
       <button
         type="button"
-        class="metal-round mx-auto grid size-7 shrink-0 place-items-center rounded-full disabled:[filter:saturate(0.3)_brightness(0.8)]"
+        class={`${glyph} mx-auto grid size-7 shrink-0 place-items-center disabled:[filter:none] disabled:text-[color-mix(in_oklab,currentColor_45%,transparent)]`}
         aria-label="Back to the present"
         disabled={place.live()}
         onClick={() => {
           props.timeline.view(undefined);
         }}
       >
-        <ArrowDownToLine aria-hidden="true" class="size-4" />
+        <ChevronsDown aria-hidden="true" class="size-5" />
       </button>
     </div>
   );
