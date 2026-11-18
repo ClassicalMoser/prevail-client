@@ -146,6 +146,19 @@ function PlayHandDock(props: {
     });
     return cards;
   });
+  // The card nearest the pointer, the one brought to the front; none while
+  // the pointer is away.
+  const active = createMemo((): number | undefined => {
+    let nearest: number | undefined;
+    let best = 0;
+    layout().forEach((card, index) => {
+      if (card.reach > best) {
+        best = card.reach;
+        nearest = index;
+      }
+    });
+    return nearest;
+  });
   // A grown card rises until, under the pointer, all of it stands clear of
   // the edge.
   const place = (index: number): DockPlace => {
@@ -153,7 +166,9 @@ function PlayHandDock(props: {
     const height = (face() * 7) / 5;
     const rise = card.reach * (height * magnify() - peek());
     const lift = props.open === 'up' ? -rise : rise;
-    const depth = card.reach > 0 ? 100 + Math.round(card.reach * 100) : index;
+    // Every card keeps the overlap it rests in, each over the one to its
+    // left; only the active card comes to the front.
+    const depth = index === active() ? props.count() + 1 : index;
     // A card leans while it rests, so its name shows past the next, and
     // stands up as it is reached. Only the near hand leans: the far one shows
     // its foot, not its name.
