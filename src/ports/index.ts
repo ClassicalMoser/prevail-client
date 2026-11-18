@@ -35,6 +35,7 @@ export type {
   GameSeatOutbound,
   TableConnection,
   TableConnectionStatus,
+  TableStreamEventFrame,
   TableStreamFault,
   TableStreamFrame,
   Games,

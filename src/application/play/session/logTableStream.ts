@@ -1,7 +1,10 @@
-/* Seat traffic debug aid — intentional console output. */
+/* Table socket traffic debug aid — intentional console output. */
 /* eslint-disable no-console -- stream logger */
 import type { GameState } from '@classicalmoser/prevail-rules/domain';
-import type { GameSeatOutbound } from '@ports';
+import type { TableStreamFrame } from '@ports';
+
+/** Which table's socket a line is about: a seat's or a bot-vs-bot watch's. */
+type StreamTable = 'seat' | 'watch';
 
 /**
  * The stream log is a development aid: it runs in the dev server and nowhere
@@ -42,9 +45,10 @@ function eventHead(payload: unknown): string {
   return parts.length > 0 ? parts.join(' ') : 'event';
 }
 
-/** Dev aid: print seat WS traffic and fold outcomes to the browser console. */
-function logSeatStreamInbound(
-  message: GameSeatOutbound,
+/** Dev aid: print a table's WS traffic and fold outcomes to the browser console. */
+function logTableStreamInbound(
+  table: StreamTable,
+  message: TableStreamFrame,
   fold?: { before: GameState | undefined; after?: GameState; error?: unknown },
 ): void {
   if (!STREAM_LOG_ON) {
@@ -53,7 +57,7 @@ function logSeatStreamInbound(
   switch (message.type) {
     case 'gameSnapshot': {
       const state = message.payload;
-      console.log('[seat stream] ← snapshot', {
+      console.log(`[${table} stream] ← snapshot`, {
         phase: phaseStepLabel(state),
         events: state.currentRoundState.events.length,
         initiative: state.currentInitiative,
@@ -63,7 +67,7 @@ function logSeatStreamInbound(
     case 'playerChoice':
     case 'gameEffect': {
       console.log(
-        `[seat stream] ← ${message.type}`,
+        `[${table} stream] ← ${message.type}`,
         eventHead(message.payload),
         {
           payload: message.payload,
@@ -76,18 +80,28 @@ function logSeatStreamInbound(
       );
       break;
     }
-    case 'choiceRejected': {
-      console.warn('[seat stream] ← choiceRejected', message.payload);
-      break;
-    }
     case 'streamFault': {
-      console.error('[seat stream] ← streamFault', message.payload.reason);
+      console.error(`[${table} stream] ← streamFault`, message.payload.reason);
       break;
     }
     default: {
-      console.log('[seat stream] ←', message);
+      break;
     }
   }
+}
+
+/**
+ * Dev aid: print a frame only one table gets, a seat's or a watch's refusal,
+ * as a warning.
+ */
+function logTableStreamOwnFrame(
+  table: StreamTable,
+  message: { type: string; payload: unknown },
+): void {
+  if (!STREAM_LOG_ON) {
+    return;
+  }
+  console.warn(`[${table} stream] ← ${message.type}`, message.payload);
 }
 
 /** Dev aid: print a choice the seat sends. */
@@ -98,31 +112,33 @@ function logSeatStreamOutbound(choice: unknown): void {
   console.log('[seat stream] → playerChoice', eventHead(choice), choice);
 }
 
-/** Dev aid: print that the seat asked for a fresh snapshot. */
-function logSeatStreamSnapshotRequest(): void {
+/** Dev aid: print that a table asked for a fresh snapshot. */
+function logTableStreamSnapshotRequest(table: StreamTable): void {
   if (!STREAM_LOG_ON) {
     return;
   }
-  console.log('[seat stream] → requestGameSnapshot');
+  console.log(`[${table} stream] → requestGameSnapshot`);
 }
 
 /** Dev aid: whether a move event produced a replay, and how long it is. */
-function logMovePlayback(frames: number | undefined): void {
+function logMovePlayback(table: StreamTable, frames: number | undefined): void {
   if (!STREAM_LOG_ON) {
     return;
   }
   if (frames === undefined) {
     console.log(
-      '[seat stream] move replay: none (no movement in progress, empty path, or off-board)',
+      `[${table} stream] move replay: none (no movement in progress, empty path, or off-board)`,
     );
     return;
   }
-  console.log(`[seat stream] move replay: ${frames} frames`);
+  console.log(`[${table} stream] move replay: ${frames} frames`);
 }
 
 export {
+  type StreamTable,
   logMovePlayback,
-  logSeatStreamInbound,
   logSeatStreamOutbound,
-  logSeatStreamSnapshotRequest,
+  logTableStreamInbound,
+  logTableStreamOwnFrame,
+  logTableStreamSnapshotRequest,
 };

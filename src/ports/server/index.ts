@@ -8,6 +8,7 @@ import type {
 import type {
   TableConnection,
   TableConnectionStatus,
+  TableStreamEventFrame,
   TableStreamFault,
   TableStreamFrame,
 } from './tableConnection';
@@ -39,6 +40,7 @@ export {
   type GameSeatOutbound,
   type TableConnection,
   type TableConnectionStatus,
+  type TableStreamEventFrame,
   type TableStreamFault,
   type TableStreamFrame,
   type Games,

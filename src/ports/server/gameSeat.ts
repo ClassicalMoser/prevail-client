@@ -26,7 +26,7 @@ type GameSeatOutbound = GameSeatWireMessage | TableStreamFault;
 
 /**
  * One open seat socket. Implemented by the adapter in
- * `@infrastructure/server/adapters/gameSeat`; driven by `seatStreamSession`.
+ * `@infrastructure/server/adapters/gameSeat`; driven by `seatStreamSession` over `tableStreamSession`.
  */
 interface GameSeatConnection extends TableConnection<GameSeatOutbound> {
   /** Returns false when the socket cannot send (caller should unlock pending). */

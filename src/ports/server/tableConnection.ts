@@ -17,17 +17,23 @@ interface TableStreamFault {
 }
 
 /**
- * The frames every table's socket sends, whoever sits at it: the state, each
- * event the server applied, and a fault. A seat's events are projected for its
- * side; a watch's arrive whole. Each socket adds its own refusal frame.
+ * An event the server applied, as a table's socket delivers it. A seat's
+ * choices are projected for its side; a watch's arrive whole.
  */
-type TableStreamFrame =
-  | { type: 'gameSnapshot'; payload: GameState }
+type TableStreamEventFrame =
   | {
       type: 'playerChoice';
       payload: PlayerChoiceEvent | ProjectedPlayerChoiceEvent;
     }
-  | { type: 'gameEffect'; payload: GameEffectEvent }
+  | { type: 'gameEffect'; payload: GameEffectEvent };
+
+/**
+ * The frames every table's socket sends, whoever sits at it: the state, each
+ * event the server applied, and a fault. Each socket adds its own refusal frame.
+ */
+type TableStreamFrame =
+  | { type: 'gameSnapshot'; payload: GameState }
+  | TableStreamEventFrame
   | TableStreamFault;
 
 /**
@@ -63,6 +69,7 @@ interface TableConnection<TOutbound> {
 export type {
   TableConnection,
   TableConnectionStatus,
+  TableStreamEventFrame,
   TableStreamFault,
   TableStreamFrame,
 };
