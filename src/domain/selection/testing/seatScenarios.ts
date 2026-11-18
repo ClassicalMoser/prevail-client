@@ -19,6 +19,7 @@ import {
   applyEffectsUntilChoice,
   createCleanupPhaseState,
   createPlayableGame,
+  createResolveMeleePhaseState,
   createRallyResolutionState,
   createTestCard,
   createTestUnit,
@@ -427,6 +428,55 @@ function assignUnitSupportScenario(): Scenario<'assignUnitSupport'> {
   return { state: owed.state, options: owed.options };
 }
 
+// White holds initiative with two melees to fight, on E-5 and G-5, each a
+// white unit facing a black one. White chooses which is fought first (§4.4.1).
+function meleeResolutionScenario(): Scenario<'chooseMeleeResolution'> {
+  const game = createPlayableGame(
+    [
+      { coord: 'E-5', facing: 'north', player: 'white' },
+      { coord: 'E-5', facing: 'south', player: 'black' },
+      { coord: 'G-5', facing: 'north', player: 'white' },
+      { coord: 'G-5', facing: 'south', player: 'black' },
+    ],
+    { initiative: 'white' },
+  );
+  const fighting = updatePhaseState(
+    game,
+    createResolveMeleePhaseState(game, {
+      step: 'resolveMelee',
+      currentMeleeResolutionState: 'pending',
+      remainingEngagements: ['E-5', 'G-5'],
+    }),
+  );
+  const owed = owedOptions(fighting);
+  if (owed.options.choiceType !== 'chooseMeleeResolution') {
+    throw new Error(
+      `Expected chooseMeleeResolution, got ${owed.options.choiceType}`,
+    );
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+// Cleanup, with the first player to choose whether to rally (§4.5.2).
+function rallyScenario(): Scenario<'chooseRally'> {
+  const game = createPlayableGame(
+    [
+      { coord: 'E-5', facing: 'south', player: 'white' },
+      { coord: 'A-1', facing: 'north', player: 'black' },
+    ],
+    { initiative: 'white', hands: { white: 3, black: 3 } },
+  );
+  const cleanup = updatePhaseState(
+    game,
+    createCleanupPhaseState({ step: 'firstPlayerChooseRally' }),
+  );
+  const owed = owedOptions(cleanup);
+  if (owed.options.choiceType !== 'chooseRally') {
+    throw new Error(`Expected chooseRally, got ${owed.options.choiceType}`);
+  }
+  return { state: owed.state, options: owed.options };
+}
+
 /** The first two cards white may discard for the rout, as the rules listed them. */
 function routDiscardCardIds(
   options: LegalPlayerChoiceOptionsFor<'chooseRoutDiscard'>,
@@ -494,9 +544,11 @@ export {
   chooseWhetherToRetreatScenario,
   commitToMovementScenario,
   issueCommandScenario,
+  meleeResolutionScenario,
   moveCommanderScenario,
   moveUnitScenario,
   performRangedAttackScenario,
+  rallyScenario,
   routDiscardCardIds,
   routDiscardScenario,
   setupScenario,
