@@ -111,26 +111,6 @@ const CardDescription = (props: CardDescriptionProps): JSX.Element => {
   );
 };
 
-type CardActionProps = ComponentProps<'div'>;
-
-/**
- * A control set at the header's far corner, beside the title and description.
- */
-const CardAction = (props: CardActionProps): JSX.Element => {
-  const [local, others] = splitProps(props, ['class']);
-
-  return (
-    <div
-      data-slot="card-action"
-      class={cx(
-        'col-start-2 row-span-2 row-start-1 self-start justify-self-end',
-        local.class,
-      )}
-      {...others}
-    />
-  );
-};
-
 type CardContentProps = ComponentProps<'div'>;
 
 /** A card's body, padded to line up with its header. */
@@ -168,8 +148,6 @@ export {
   CardTitle,
   type CardDescriptionProps,
   CardDescription,
-  type CardActionProps,
-  CardAction,
   type CardContentProps,
   CardContent,
   type CardFooterProps,

@@ -82,32 +82,4 @@ function useStoredCardQuery<TCard, TRecovered>(
   });
 }
 
-/**
- * The cards with these ids, with no caller yet. Key:
- * `keys.byIds(ids)`, under `lists`. Held while the list is empty.
- */
-function useCardsByIdsQuery<TCard, TRecovered>(
-  kind: CardQueryKind<TCard, TRecovered>,
-  ids: Accessor<readonly string[]>,
-): UseQueryResult<TCard[], Error> {
-  const catalog = kind.useCatalog();
-
-  return useQuery(
-    (): {
-      queryKey: readonly unknown[];
-      queryFn: () => Promise<TCard[]>;
-      enabled: boolean;
-    } => ({
-      queryKey: kind.keys.byIds(ids()),
-      queryFn: (): Promise<TCard[]> => catalog.getByIds(ids()),
-      enabled: ids().length > 0,
-    }),
-  );
-}
-
-export {
-  useAllCardsQuery,
-  useCurrentCardsQuery,
-  useStoredCardQuery,
-  useCardsByIdsQuery,
-};
+export { useAllCardsQuery, useCurrentCardsQuery, useStoredCardQuery };

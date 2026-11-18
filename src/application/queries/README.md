@@ -8,7 +8,7 @@ State owned: none of its own. The query client holds the cache; a mutation inval
 
 Keys
 
-- `armyKeys`, `commandCardKeys`, `unitCardKeys`, `gameKeys` — hierarchical keys, with `lists` for invalidating every list at once; the two card key sets are one `cardKeys` factory under each kind's root
+- `armyKeys`, `commandCardKeys`, `unitCardKeys` — hierarchical keys, with `lists` for invalidating every list at once; the two card key sets are one `cardKeys` factory under each kind's root
 
 Armies
 
@@ -17,7 +17,7 @@ Armies
 
 Cards (`cards/`: one set, each hook taking the kind, `unitCardQueries` or `commandCardQueries`)
 
-- `useCurrentCardsQuery`, `useAllCardsQuery`, `useCardsByIdsQuery`
+- `useCurrentCardsQuery`, `useAllCardsQuery`
 - `useStoredCardQuery` — the stored body, recovered for editing by the kind's `recover`
 - `useCreateCardVersionMutation`, `usePreviewCardMutation`, `useCreateEmptyCardMutation`, `useCertifyLatestCardVersionsMutation`, `useDeleteEmptyCardsMutation`
 
@@ -32,6 +32,3 @@ Games
 - Deciding what to show. Pages and editors read `data`, `isError`, and `error`.
 
 ## As it is now
-
-- The army `*QueryOptions` functions (`ownedArmiesQueryOptions`, `ownedArmyByIdQueryOptions`) are not called outside this folder; the hooks repeat the same keys and functions inline. The card ones are gone.
-- `gameKeys` is exported and used by no hook.

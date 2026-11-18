@@ -9,7 +9,6 @@ import {
 } from './mutations';
 import {
   useAllCardsQuery,
-  useCardsByIdsQuery,
   useCurrentCardsQuery,
   useStoredCardQuery,
 } from './queries';
@@ -19,7 +18,6 @@ export {
   commandCardQueries,
   unitCardQueries,
   useAllCardsQuery,
-  useCardsByIdsQuery,
   useCertifyLatestCardVersionsMutation,
   useCreateCardVersionMutation,
   useCreateEmptyCardMutation,

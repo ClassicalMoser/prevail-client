@@ -3,11 +3,7 @@ import { defaultFacingForSide } from './defaultFacingForSide';
 import { emptySelection } from './emptySelection';
 import { emptyHighlightDraft, finalizeHighlights } from './highlightDraft';
 import type { HighlightDraft } from './highlightDraft';
-import {
-  facingsForCoordinate,
-  placementForCoordinate,
-  placementForCoordinateAndFacing,
-} from './placementHelpers';
+import { facingsForCoordinate } from './placementHelpers';
 import type { CellClickResult } from './types/cellClickResult';
 import type { CellHighlight, PlayHighlights } from './types/playHighlights';
 import type { ChoiceListItem } from './types/choiceListItem';
@@ -20,8 +16,6 @@ export {
   finalizeHighlights,
   type HighlightDraft,
   facingsForCoordinate,
-  placementForCoordinate,
-  placementForCoordinateAndFacing,
   type CellClickResult,
   type CellHighlight,
   type ChoiceListItem,

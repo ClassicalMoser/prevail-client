@@ -1,4 +1,3 @@
-import { ownedArmiesQueryOptions, ownedArmyByIdQueryOptions } from './options';
 import {
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
@@ -7,8 +6,6 @@ import {
 import { useOwnedArmiesQuery, useOwnedArmyByIdQuery } from './queries';
 
 export {
-  ownedArmiesQueryOptions,
-  ownedArmyByIdQueryOptions,
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
   useUpdateOwnedArmyMutation,

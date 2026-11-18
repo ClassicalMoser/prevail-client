@@ -6,7 +6,6 @@ import { Button, buttonVariants } from './button';
 import type { ButtonProps } from './button';
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -45,7 +44,6 @@ export {
   buttonVariants,
   type ButtonProps,
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,

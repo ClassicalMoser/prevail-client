@@ -1,7 +1,5 @@
-import { armyKeys, commandCardKeys, gameKeys, unitCardKeys } from './keys';
+import { armyKeys, commandCardKeys, unitCardKeys } from './keys';
 import {
-  ownedArmiesQueryOptions,
-  ownedArmyByIdQueryOptions,
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
   useOwnedArmiesQuery,
@@ -16,7 +14,6 @@ import {
   commandCardQueries,
   unitCardQueries,
   useAllCardsQuery,
-  useCardsByIdsQuery,
   useCertifyLatestCardVersionsMutation,
   useCreateCardVersionMutation,
   useCreateEmptyCardMutation,
@@ -30,13 +27,11 @@ import type { CardQueryKind } from './cards';
 export {
   armyKeys,
   commandCardKeys,
-  gameKeys,
   unitCardKeys,
   type CardQueryKind,
   commandCardQueries,
   unitCardQueries,
   useAllCardsQuery,
-  useCardsByIdsQuery,
   useCertifyLatestCardVersionsMutation,
   useCreateCardVersionMutation,
   useCreateEmptyCardMutation,
@@ -44,8 +39,6 @@ export {
   useDeleteEmptyCardsMutation,
   usePreviewCardMutation,
   useStoredCardQuery,
-  ownedArmiesQueryOptions,
-  ownedArmyByIdQueryOptions,
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
   useOwnedArmiesQuery,
