@@ -59,7 +59,6 @@ function logTableStreamInbound(
       const state = message.payload;
       console.log(`[${table} stream] ← snapshot`, {
         phase: phaseStepLabel(state),
-        events: state.currentRoundState.events.length,
         initiative: state.currentInitiative,
       });
       break;
