@@ -1,4 +1,4 @@
-import type { PlaySetupUnitGroup } from '@ports';
+import type { SetupUnitTypeGroup } from '@application';
 import { PublishedCardThumb } from '@interface/components';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -21,7 +21,7 @@ import {
 // TODO(composition): the `handCard`/`handLift`/`handHit` trio is repeated from `PlayHandStrip`.
 export function PlaySetupUnitStrip(props: {
   /** The unit types, each with how many remain and whether it is picked. */
-  groups: Accessor<PlaySetupUnitGroup[]>;
+  groups: Accessor<SetupUnitTypeGroup[]>;
   /** A choice is with the server; a pick would race it. */
   choicePending: Accessor<boolean>;
   /** The player picked this unit type to place next. */

@@ -1,4 +1,7 @@
-import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
+import type {
+  UnitInstance,
+  UnitType,
+} from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
 
 /**
@@ -6,12 +9,8 @@ import { unitKey } from '@gameState';
  * placed (§3.5). Written by `setupUnitsByType`, read by the setup strip.
  */
 interface SetupUnitTypeGroup {
-  /** The unit type's id, which groups the instances. */
-  typeId: string;
-  /** The unit type's version, with the id the type's identity. */
-  version: string;
-  /** The unit type's printed name. */
-  name: string;
+  /** The rules' unit type the row stands for. */
+  unitType: UnitType;
   /** How many of this type are not yet on the board. */
   remaining: number;
   /** How many of this type the army holds. */
@@ -22,6 +21,8 @@ interface SetupUnitTypeGroup {
   selectLabel: string;
   /** Next instance to select: first unplaced, else first of type (reposition). */
   pick: UnitInstance;
+  /** Whether the unit in hand is of this type, so the row shows pressed. */
+  selected: boolean;
 }
 
 /**
@@ -71,7 +72,11 @@ function recordAnotherUnitOfType(
   }
 
   // The accessible names follow the new counts so a screen reader hears them.
-  const labels = setupGroupLabels(group.name, group.remaining, group.total);
+  const labels = setupGroupLabels(
+    group.unitType.name,
+    group.remaining,
+    group.total,
+  );
   group.countLabel = labels.countLabel;
   group.selectLabel = labels.selectLabel;
 }
@@ -79,10 +84,12 @@ function recordAnotherUnitOfType(
 /**
  * The setup roster, one row per unit type, in the order types first appear.
  * Read by `setupStripMemo` for the setup strip. Empty input gives no rows.
+ * The row of the unit in hand, if any, is the selected one.
  */
 function setupUnitsByType(
   units: readonly UnitInstance[],
   placed: readonly UnitInstance[],
+  inHand?: UnitInstance,
 ): SetupUnitTypeGroup[] {
   // Placement is told by unit instance, since two units of one type look alike.
   const placedKeys = new Set(placed.map((unit) => unitKey(unit)));
@@ -99,14 +106,13 @@ function setupUnitsByType(
       const remaining = placedKeys.has(unitKey(unit)) ? 0 : 1;
       const labels = setupGroupLabels(unit.unitType.name, remaining, 1);
       groups.push({
-        typeId,
-        version: unit.unitType.version,
-        name: unit.unitType.name,
+        unitType: unit.unitType,
         remaining,
         total: 1,
         countLabel: labels.countLabel,
         selectLabel: labels.selectLabel,
         pick: unit,
+        selected: inHand?.unitType.id === typeId,
       });
     } else {
       const group = groups[existing];

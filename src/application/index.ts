@@ -169,6 +169,7 @@ import type {
   SideCardEconomy,
   UseSeatPlaySessionResult,
   ChoiceListItem,
+  SetupUnitTypeGroup,
 } from './play';
 import { createRouteResponseError, isRouteResponseError } from '@ports';
 import type { RouteResponseError } from '@ports';
@@ -309,6 +310,7 @@ export {
   type PlayCardSlotView,
   type SideCardEconomy,
   type ChoiceListItem,
+  type SetupUnitTypeGroup,
   type UseSeatPlaySessionResult,
   type RouteResponseError,
   createRouteResponseError,

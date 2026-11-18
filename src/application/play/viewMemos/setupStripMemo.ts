@@ -1,5 +1,4 @@
 import type { UnitInstance } from '@classicalmoser/prevail-rules/domain';
-import type { PlaySetupUnitGroup } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { setupUnitsByType } from '@stateViews';
@@ -17,7 +16,7 @@ interface SetupStripMemo {
    */
   setupUnits: Accessor<UnitInstance[]>;
   /** One group per unit type, with counts. */
-  setupUnitGroups: Accessor<PlaySetupUnitGroup[]>;
+  setupUnitGroups: Accessor<SetupUnitTypeGroup[]>;
   /** For each type, the next unit of it to place. */
   setupUnitPicks: Accessor<ReadonlyMap<string, UnitInstance>>;
   /** Whether deployment is on. */
@@ -59,40 +58,23 @@ function createSetupStripMemo(args: SeatPlayViewMemoArgs): SetupStripMemo {
     return placed;
   });
 
-  const setupGroupsInternal = createMemo((): SetupUnitTypeGroup[] => {
+  const setupUnitGroups = createMemo((): SetupUnitTypeGroup[] => {
     // Units are grouped by type so the strip is short; each group knows the
-    // next unit to place.
-    const groups = setupUnitsByType(setupUnits(), placedSetupUnits());
+    // next unit to place, and the group whose unit is in hand shows pressed.
+    const selection = args.selection();
+    const inHand =
+      selection.kind === 'setup' ? selection.selectedUnit : undefined;
+    const groups = setupUnitsByType(setupUnits(), placedSetupUnits(), inHand);
     return groups;
   });
 
   const setupUnitPicks = createMemo(() => {
     // A click on a type names the unit to place, by type id.
     const picks = new Map<string, UnitInstance>();
-    for (const group of setupGroupsInternal()) {
-      picks.set(group.typeId, group.pick);
+    for (const group of setupUnitGroups()) {
+      picks.set(group.unitType.id, group.pick);
     }
     return picks;
-  });
-
-  const setupUnitGroups = createMemo((): PlaySetupUnitGroup[] => {
-    const selection = args.selection();
-    const groups = setupGroupsInternal().map((group) => {
-      // The group whose unit is in hand shows as pressed.
-      const selected =
-        selection.kind === 'setup' &&
-        selection.selectedUnit?.unitType.id === group.typeId;
-      const view: PlaySetupUnitGroup = {
-        unitType: group.pick.unitType,
-        remaining: group.remaining,
-        total: group.total,
-        countLabel: group.countLabel,
-        selectLabel: group.selectLabel,
-        selected,
-      };
-      return view;
-    });
-    return groups;
   });
 
   const showSetupStrip = createMemo(() => {

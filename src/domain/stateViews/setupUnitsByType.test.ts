@@ -17,7 +17,7 @@ describe('setupUnitsByType function', () => {
     const units = [equites(1), equites(2), velites(1), equites(3)];
     const groups = setupUnitsByType(units, []);
 
-    expect(groups.map((g) => g.typeId)).toStrictEqual([
+    expect(groups.map((g) => g.unitType.id)).toStrictEqual([
       equites(1).unitType.id,
       velites(1).unitType.id,
     ]);
@@ -59,5 +59,13 @@ describe('setupUnitsByType function', () => {
       velites(1),
     ]);
     expect(allPlaced[0]?.pick.instanceNumber).toBe(1);
+  }, 1000);
+
+  it('presses the row of the unit in hand', () => {
+    expect.hasAssertions();
+    const units = [equites(1), velites(1)];
+    const groups = setupUnitsByType(units, [], velites(1));
+
+    expect(groups.map((g) => g.selected)).toStrictEqual([false, true]);
   }, 1000);
 });

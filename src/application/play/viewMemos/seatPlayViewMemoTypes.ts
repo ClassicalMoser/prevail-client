@@ -12,7 +12,6 @@ import type {
   PlayChoicePresentation,
   PlayHandCardView,
   PlayRemainingCommandsView,
-  PlaySetupUnitGroup,
 } from '@ports';
 import type { Accessor } from 'solid-js';
 import type {
@@ -20,6 +19,7 @@ import type {
   CombatContextView,
   IssuedCommandView,
   PlayCardSlotsView,
+  SetupUnitTypeGroup,
 } from '@stateViews';
 import type { MovePlayback, PlayBoardCellView } from '@board';
 import type { ChoiceListItem, SeatSelection } from '@selection';
@@ -74,7 +74,7 @@ interface SeatPlayViewMemos {
   /** Internal list items with domain events for intent lookup. */
   choiceItemsInternal: Accessor<ChoiceListItem[]>;
   /** The setup strip's groups. */
-  setupUnitGroups: Accessor<PlaySetupUnitGroup[]>;
+  setupUnitGroups: Accessor<SetupUnitTypeGroup[]>;
   /** Application-only: next UnitInstance pick per type id. */
   setupUnitPicks: Accessor<ReadonlyMap<string, UnitInstance>>;
   /** The seat's hand with what each card may do now. */

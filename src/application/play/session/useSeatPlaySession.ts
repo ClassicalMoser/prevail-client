@@ -12,7 +12,6 @@ import type {
   PlayChoicePresentation,
   PlayHandCardView,
   PlayRemainingCommandsView,
-  PlaySetupUnitGroup,
   PlayViewIntents,
 } from '@ports';
 import type { PlayBoardCellView, CardFlight, MovePlayback } from '@board';
@@ -23,6 +22,7 @@ import type {
   CombatContextView,
   IssuedCommandView,
   PlayCardSlotsView,
+  SetupUnitTypeGroup,
 } from '@stateViews';
 import { createSeatPlayActions } from '../seatPlayActions';
 import { bindSeatSelection } from './seatSelectionSync';
@@ -69,7 +69,7 @@ type UseSeatPlaySessionResult = {
   /** Every board cell as drawn, with this seat's highlights. */
   boardCells: Accessor<Readonly<Partial<Record<string, PlayBoardCellView>>>>;
   /** The setup strip's unit-type groups. */
-  setupUnitGroups: Accessor<PlaySetupUnitGroup[]>;
+  setupUnitGroups: Accessor<SetupUnitTypeGroup[]>;
   /** Whether deployment is on, so the strip is shown. */
   showSetupStrip: Accessor<boolean>;
   /** This seat's hand, lit for what the choice owed may pick. */

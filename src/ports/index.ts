@@ -18,7 +18,6 @@ export type {
   PlayLabeledCommand,
   PlayRemainingCommandsView,
   PlaySessionChrome,
-  PlaySetupUnitGroup,
   PlaySupportCategory,
   PlayViewIntents,
 } from './play';
