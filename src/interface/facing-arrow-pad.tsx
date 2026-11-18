@@ -1,4 +1,4 @@
-import { everyUnitFacing, unitFacingLabel } from '@application';
+import { unitFacings, unitFacingLabel } from '@application';
 import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
 import { cx } from './lib';
 import { createMemo, For, mergeProps } from 'solid-js';
@@ -72,7 +72,7 @@ interface FacingArrowPadProps {
  */
 const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
   const props = mergeProps(
-    { disabled: false, enabledFacings: everyUnitFacing },
+    { disabled: false, enabledFacings: unitFacings },
     rawProps,
   );
 

@@ -14,7 +14,7 @@ import {
   commandersClusterLabel,
   boardCellAccessibleName,
   boardCoordinateLabel,
-  everyUnitFacing,
+  unitFacings,
 } from '@gameState';
 import type {
   BoardCellView,
@@ -55,5 +55,5 @@ export {
   commandersClusterLabel,
   boardCellAccessibleName,
   boardCoordinateLabel,
-  everyUnitFacing,
+  unitFacings,
 };

@@ -102,7 +102,7 @@ import {
   initiativeLabel,
   playerSideLabel,
   unitFacingLabel,
-  everyUnitFacing,
+  unitFacings,
 } from './gameState';
 import type {
   BoardCellView,
@@ -326,5 +326,5 @@ export {
   removeChoiceName,
   unitTypeChoices,
   maxCardModifiers,
-  everyUnitFacing,
+  unitFacings,
 };
