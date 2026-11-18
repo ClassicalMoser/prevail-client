@@ -87,6 +87,19 @@ describe('computeHighlights function', () => {
     expect(highlights.cells['A-1']).toBeUndefined();
   }, 1000);
 
+  it('keeps the commander’s own space picked, though staying is a listed ending', () => {
+    expect.hasAssertions();
+    const { state, options } = moveCommanderScenario();
+    const start = options.startingCoordinate;
+
+    const highlights = computeHighlights(options, { kind: 'idle' }, state);
+
+    expect([
+      options.destinations.includes(start),
+      highlights.cells[start],
+    ]).toStrictEqual([true, 'selected']);
+  }, 1000);
+
   it('lights the ordered units that may move', () => {
     expect.hasAssertions();
     const { state, options } = chooseMovingUnitScenario();
