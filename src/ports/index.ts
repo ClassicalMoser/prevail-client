@@ -2,14 +2,12 @@ export type { AccessTokenGetter, AuthPort, AuthState, AuthUser } from './auth';
 export type {
   EnginePorts,
   EngineStorage,
-  EventStreamStorage,
   GameStateChange,
   GameStateSubscriber,
   GameStorage,
   LocalGameArmies,
   LocalGameSupplies,
   PortResponse,
-  RoundSnapshotStorage,
 } from './engine';
 export type {
   PlayChoicePresentation,

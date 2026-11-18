@@ -1,9 +1,5 @@
 import { QueryClient } from '@tanstack/solid-query';
-import {
-  createInMemoryEventStreamStorage,
-  createInMemoryGameStorage,
-  createInMemoryRoundSnapshotStorage,
-} from '@classicalmoser/prevail-rules/application';
+import { createInMemoryGameStorage } from '@classicalmoser/prevail-rules/application';
 import type {
   AuthPort,
   EngineStorage,
@@ -49,8 +45,6 @@ async function initializeAppDependencies(): Promise<AppDependencies> {
   // needs, and it needs no session.
   const engineStorage: EngineStorage = {
     gameStorage: createInMemoryGameStorage(),
-    eventStreamStorage: createInMemoryEventStreamStorage(),
-    roundSnapshotStorage: createInMemoryRoundSnapshotStorage(),
   };
 
   // Which random source and which armies the local game uses is chosen here,

@@ -1,8 +1,4 @@
-import {
-  createInMemoryEventStreamStorage,
-  createInMemoryGameStorage,
-  createInMemoryRoundSnapshotStorage,
-} from '@classicalmoser/prevail-rules/application';
+import { createInMemoryGameStorage } from '@classicalmoser/prevail-rules/application';
 import type { EngineStorage } from '@ports';
 
 /**
@@ -15,8 +11,6 @@ function createFakeEngineStorage(): EngineStorage {
   // The rules' storage is already in memory, so it needs no faking.
   const storage: EngineStorage = {
     gameStorage: createInMemoryGameStorage(),
-    eventStreamStorage: createInMemoryEventStreamStorage(),
-    roundSnapshotStorage: createInMemoryRoundSnapshotStorage(),
   };
   // The caller gets fresh, empty storage for one test.
   return storage;
