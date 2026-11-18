@@ -3,6 +3,7 @@ import { router } from '@interface';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { SolidQueryDevtools } from '@tanstack/solid-query-devtools';
 import { RouterProvider } from '@tanstack/solid-router';
+import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import type { AppDependencies } from './dependencies';
 
@@ -32,8 +33,11 @@ export function AppShell(props: {
           <CoreProvider engineStorage={engineStorage} localGame={localGame}>
             <RouterProvider router={router} />
           </CoreProvider>
-          {/* The cache inspector starts shut so it does not cover the page. */}
-          <SolidQueryDevtools initialIsOpen={false} />
+          {/* The cache inspector is left out unless asked for */}
+          {/* (`VITE_QUERY_DEVTOOLS=true`), and starts shut when it is. */}
+          <Show when={import.meta.env.VITE_QUERY_DEVTOOLS === 'true'}>
+            <SolidQueryDevtools initialIsOpen={false} />
+          </Show>
         </ServerPortsContext.Provider>
       </QueryClientProvider>
     </AuthContext.Provider>

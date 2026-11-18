@@ -8,4 +8,6 @@ interface ImportMetaEnv {
   readonly VITE_AUTH0_CLIENT_ID?: string;
   readonly VITE_AUTH0_AUDIENCE?: string;
   readonly VITE_AUTH0_REDIRECT_URI?: string;
+  /** `true` shows TanStack Query's devtools; anything else leaves them out. */
+  readonly VITE_QUERY_DEVTOOLS?: string;
 }

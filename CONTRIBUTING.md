@@ -28,6 +28,10 @@ Lint config is [`oxlint.config.ts`](./oxlint.config.ts), built from `classicalmo
 
 In an editor that type-checks as you type and applies fixes on save, a lot of this happens before you notice it. Agents and other setups do not share those defaults. Run `pnpm lint:fix`, `pnpm test`, and `pnpm validate` yourself.
 
+## Settings
+
+- `VITE_QUERY_DEVTOOLS=true` in `.env` shows TanStack Query's devtools in development. Without it they are left out.
+
 ## Standards
 
 - [`STYLE.md`](./STYLE.md) — functions, files, commentary, Solid
