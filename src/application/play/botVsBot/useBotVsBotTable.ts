@@ -11,6 +11,7 @@ import { handCardsFromState } from '@selection';
 import type { BoardCellView, CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
 import { handCardViews } from '../stateViews/handCardViews';
+import { tablePlaceholder } from '../stateViews/tablePlaceholder';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { createBotVsBotSession } from './botVsBotSession';
 import { botVsBotStepLabel, canStepBotVsBot } from '@botVsBot';
@@ -164,31 +165,15 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // over the core store's.
   const game = createGameStateProjections(state);
 
-  // What the player reads in place of the board until a game is on the table.
-  const placeholder = createMemo((): string | undefined => {
-    // A game is on the table, so there is no placeholder.
-    if (state() !== undefined) {
-      return undefined;
-    }
-
-    // The server sent something unreadable: its own words, so the player knows
-    // why there is no board.
-    const reason = stream.fault();
-    if (reason !== undefined) {
-      return reason;
-    }
-
-    // The socket failed or shut before a game arrived (the creator-only watch
-    // refuses others, so this is also what a stranger sees).
-    if (stream.status() === 'error' || stream.status() === 'closed') {
-      const unavailable = 'This game is not available.';
-      return unavailable;
-    }
-
-    // Still connecting, so the player is told the game is coming.
-    const loading = 'Loading game…';
-    return loading;
-  });
+  // What the player reads in place of the board until a game is on the table,
+  // as a seat does.
+  const placeholder = createMemo((): string | undefined =>
+    tablePlaceholder({
+      hasGame: game.hasGameState(),
+      fault: stream.fault(),
+      status: stream.status(),
+    }),
+  );
 
   // The board as drawn: no highlights, since nobody picks here; units that were
   // ordered this round are stroked, and a move being replayed travels as a

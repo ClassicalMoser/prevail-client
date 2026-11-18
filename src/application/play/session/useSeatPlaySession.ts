@@ -38,6 +38,7 @@ import { createTableStream } from './createTableStream';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { seatTurnLine } from '@hints';
+import { tablePlaceholder } from '../stateViews/tablePlaceholder';
 
 /**
  * What the play page reads and calls for one seat: the accessors that draw the
@@ -46,6 +47,8 @@ import { seatTurnLine } from '@hints';
 type UseSeatPlaySessionResult = {
   /** The socket's state, for the header. */
   connectionStatus: Accessor<TableConnectionStatus>;
+  /** Loading, or why there is no game. Absent once a game is on the table. */
+  placeholder: Accessor<string | undefined>;
   /**
    * The finished notice that the server refused the player's last choice, with
    * its reason; `undefined` when there is no notice.
@@ -228,6 +231,16 @@ function useSeatPlaySession(
   });
 
   // List buttons carry an id. The event they submit stays on the internal item.
+  // What the player reads in place of the table until a game is on it, as a
+  // watch does.
+  const placeholder = createMemo((): string | undefined =>
+    tablePlaceholder({
+      hasGame: core.game.hasGameState(),
+      fault: stream.fault(),
+      status: stream.status(),
+    }),
+  );
+
   const onChoiceItem = (id: string): void => {
     const item = view.choiceItemsInternal().find((entry) => entry.id === id);
 
@@ -273,6 +286,7 @@ function useSeatPlaySession(
   // The page reads accessors and calls intents; no setter leaves this hook.
   return {
     connectionStatus: stream.status,
+    placeholder,
     announcement,
     choiceRejectedMessage: view.choiceRejectedMessage,
     streamFaultMessage: stream.fault,

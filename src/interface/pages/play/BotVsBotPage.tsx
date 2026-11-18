@@ -17,6 +17,7 @@ import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlaySeatPiles } from './table/PlaySeatPiles';
 import { PlayTableFrame } from './table/PlayTableFrame';
+import { TablePlaceholder } from './table/TablePlaceholder';
 
 // The two fixed seats of a watch, as accessors because the table components
 // take accessors.
@@ -152,13 +153,7 @@ export function BotVsBotPage(): JSX.Element {
           </div>
         }
       >
-        {(message) => (
-          // A message laid on pale hide, since it is read (MATERIALS.md:
-          // anything read goes on a record).
-          <p class="ground-light texture-leather-30 min-h-0 flex-1 bg-leather p-4 text-sm text-muted-foreground">
-            {message()}
-          </p>
-        )}
+        {(message) => <TablePlaceholder message={message} />}
       </Show>
     </main>
   );
