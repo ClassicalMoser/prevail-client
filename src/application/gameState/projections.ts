@@ -102,7 +102,9 @@ const createGameStateProjections = (
   });
 
   // The header's phase line, with a dash when no game is loaded.
-  const labeledPhase = createMemo(() => phaseLabel(phaseSummary()));
+  const labeledPhase = createMemo(() =>
+    phaseLabel(state()?.currentRoundState.currentPhaseState),
+  );
 
   const cardState = createMemo(() => state()?.cardState);
 

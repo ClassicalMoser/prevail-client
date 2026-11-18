@@ -11,7 +11,6 @@ import {
   projectBoardCells,
 } from '@application/gameState';
 import type { BoardCellView, GameOutcome } from '@application/gameState';
-import { phaseSummaryFromState } from '@gameState';
 import { useAuth } from '@application/authContext';
 import { useGameBotVsBot } from '@application/serverPortsContext';
 import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
@@ -117,7 +116,7 @@ function unmarkedHand(cards: CommandCard[]): PlayHandCardView[] {
  * them live as long as the page, and a new game id empties them (the effect
  * below). The page reads the accessors and calls `step`.
  */
-// TODO(composition): this keeps its own `GameState` signal and re-derives board cells, phase label, round, initiative, outcome and card economy that `createGameStateProjections` builds from the core store for a seat, and the commanded-unit marks and replay hiding that `boardCellsMemo` builds. Compared: the seat paints with `projectPlayBoardCells` (highlights) where this uses `projectBoardCells`; the phase label is `phaseLabel(phaseSummaryFromState(state))` in both. Settle by ingesting into `GameStateStore` (the state would then be written through `ingest`) and reading `core.game`, or by `createGameStateProjections` taking a state accessor.
+// TODO(composition): this keeps its own `GameState` signal and re-derives board cells, phase label, round, initiative, outcome and card economy that `createGameStateProjections` builds from the core store for a seat, and the commanded-unit marks and replay hiding that `boardCellsMemo` builds. Compared: the seat paints with `projectPlayBoardCells` (highlights) where this uses `projectBoardCells`; the phase label is `phaseLabel` of the round's phase state in both. Settle by ingesting into `GameStateStore` (the state would then be written through `ingest`) and reading `core.game`, or by `createGameStateProjections` taking a state accessor.
 function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // Ports come from context once, here, and are closed over below.
   const botVsBot = useGameBotVsBot();
@@ -264,7 +263,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       const missing = phaseLabel();
       return missing;
     }
-    const label = phaseLabel(phaseSummaryFromState(current));
+    const label = phaseLabel(current.currentRoundState.currentPhaseState);
 
     // The phase the game is in, in the player's words.
     return label;

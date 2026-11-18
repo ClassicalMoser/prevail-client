@@ -1,8 +1,7 @@
 import { phaseLabel } from './phaseSummary';
-import type { PhaseSummary } from './phaseSummary';
 
 describe('phaseLabel function', () => {
-  it('uses a dash when there is no summary', () => {
+  it('uses a dash when there is no game', () => {
     expect.hasAssertions();
     const label = phaseLabel();
 
@@ -11,23 +10,18 @@ describe('phaseLabel function', () => {
 
   it('calls the pre-phase Preparing', () => {
     expect.hasAssertions();
-    const summary: PhaseSummary = { kind: 'none' };
-    const label = phaseLabel(summary);
+    const label = phaseLabel('none');
 
     expect(label).toBe('Preparing');
   }, 1000);
 
-  it('names a known phase and step in words', () => {
+  it('names a phase and its step in words', () => {
     expect.hasAssertions();
-    // TODO(wrong): `chooseCard` is not a step of the rules package (it is
-    // `chooseCards`), so this case checks a table entry that no state reaches.
-    const summary: PhaseSummary = {
-      kind: 'phase',
+    const label = phaseLabel({
       phase: 'playCards',
-      step: 'chooseCard',
-    };
-    const label = phaseLabel(summary);
+      step: 'chooseCards',
+    });
 
-    expect(label).toBe('Play cards · Choose card');
+    expect(label).toBe('Play cards · Choose cards');
   }, 1000);
 });

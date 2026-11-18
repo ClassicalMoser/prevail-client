@@ -35,7 +35,7 @@ describe('waitHint function', () => {
       phaseSummary: {
         kind: 'phase',
         phase: 'issueCommands',
-        step: 'Resolve commands',
+        step: 'firstPlayerResolveCommands',
       },
       remaining: {
         white: [command('movement', 'units', 2)],

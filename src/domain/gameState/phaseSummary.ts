@@ -1,47 +1,74 @@
-import type { GameState } from '@classicalmoser/prevail-rules/domain';
+import type {
+  GameState,
+  Phase,
+  PhaseState,
+  PhaseStep,
+  PhaseStepRecord,
+  PhaseStepsByPhase,
+} from '@classicalmoser/prevail-rules/domain';
 
 // TODO(composition): `phaseLabel` and its two tables are player-facing labels
 // living in `gameState`; `@labels` exists for these.
 /** Safe phase readout; never calls `getExpectedEvent` (throws when phase is `'none'`). */
 type PhaseSummary =
   | { kind: 'none' }
-  | { kind: 'phase'; phase: string; step: string };
+  | { kind: 'phase'; phase: Phase; step: PhaseStep };
 
-// TODO(wrong): these keys are `string`, not the rules' `Phase`, and two are not
-// phases there: `resolveRanged` and `setup` (prevail-rules `phases` are
-// playCards, moveCommanders, issueCommands, resolveMelee, cleanup; ranged
-// attacks resolve inside issueCommands, §4.3). What would settle it: type the
-// table as `Record<Phase, string>` and drop what is not a phase.
 // The names the table gives are the rulebook's phase names (§4.1–§4.5).
-const PHASE_LABELS: Record<string, string> = {
+const PHASE_LABELS: Record<Phase, string> = {
   playCards: 'Play cards',
+  moveCommanders: 'Commanders',
   issueCommands: 'Issue commands',
   resolveMelee: 'Melee',
-  resolveRanged: 'Ranged',
-  moveCommanders: 'Commanders',
   cleanup: 'Cleanup',
-  setup: 'Setup',
 };
 
-// TODO(wrong): almost none of these keys is a step the rules package has.
-// The real steps are `chooseCards`, `revealCards`, `assignInitiative`,
-// `moveFirstCommander`, `firstPlayerIssueCommands`, `firstPlayerResolveRally`
-// and the like; only `resolveMelee` and `complete` match. Every other step
-// falls through to `titleCaseCamel`, so this table is mostly dead. What would
-// settle it: key it by each phase's step type and label every step.
-const STEP_LABELS: Record<string, string> = {
-  chooseCard: 'Choose card',
-  reveal: 'Reveal',
-  commit: 'Commit',
-  resolveMelee: 'Resolve',
-  complete: 'Complete',
-  issue: 'Issue',
-  move: 'Move',
-  ranged: 'Attack',
-  rout: 'Rout',
-  rally: 'Rally',
-  retreat: 'Retreat',
+// Every step of every phase, keyed by the rules' own steps, so a step the
+// rules add or drop is a type error here. The words say what the table is
+// doing in that step; the first player holds initiative (§4.1.5).
+const STEP_LABELS: PhaseStepRecord<string> = {
+  playCards: {
+    chooseCards: 'Choose cards',
+    assignInitiative: 'Initiative',
+    complete: 'Complete',
+  },
+  moveCommanders: {
+    moveFirstCommander: 'First player moves',
+    moveSecondCommander: 'Second player moves',
+    complete: 'Complete',
+  },
+  issueCommands: {
+    firstPlayerIssueCommands: 'First player issues',
+    firstPlayerResolveCommands: 'First player resolves',
+    secondPlayerIssueCommands: 'Second player issues',
+    secondPlayerResolveCommands: 'Second player resolves',
+    complete: 'Complete',
+  },
+  resolveMelee: {
+    resolveMelee: 'Resolve',
+    complete: 'Complete',
+  },
+  cleanup: {
+    discardPlayedCards: 'Discard played cards',
+    firstPlayerChooseRally: 'First player rallies',
+    firstPlayerResolveRally: 'First player rallies',
+    secondPlayerChooseRally: 'Second player rallies',
+    secondPlayerResolveRally: 'Second player rallies',
+    complete: 'Complete',
+  },
 };
+
+/**
+ * The words for one step of one phase, read from the table. Takes the rules'
+ * phase state whole, since it keeps each phase with its own steps.
+ */
+function stepLabel<P extends Phase>(at: {
+  phase: P;
+  step: PhaseStepsByPhase[P];
+}): string {
+  const label = STEP_LABELS[at.phase][at.step];
+  return label;
+}
 
 /**
  * The phase and step of the round now in play, as plain strings. Total:
@@ -72,29 +99,13 @@ function phaseSummaryFromState(state: GameState): PhaseSummary {
   return summary;
 }
 
-// TODO(wrong): a guess at words for a key the tables lack. DESIGN names "a
-// fallback that paints something plausible when the real value is missing" as
-// a fault hidden as a feature. With the tables keyed by the rules' types this
-// function is not needed. Only `phaseLabel` calls it.
-function titleCaseCamel(value: string): string {
-  // A camelCase key is split before each capital, so words come apart.
-  const spaced = value.replaceAll(/(?<capital>[A-Z])/gu, ' $<capital>');
-
-  // The first letter is capitalised so the result reads as a title.
-  const titled = spaced.replace(/^./u, (character) => character.toUpperCase());
-
-  // The caller gets spaced words, not a key.
-  return titled;
-}
-
 /**
- * Player-facing phase line.
- * Known phase and step keys use the table. An unknown key is spaced from camelCase
- * so a new rules step still reads as words.
+ * Player-facing phase line, from the tables keyed by the rules' phases and
+ * steps. Reads the round's phase state as the rules hold it.
  */
-function phaseLabel(summary?: PhaseSummary): string {
+function phaseLabel(phaseState?: PhaseState | 'none'): string {
   // No game state yet: the header shows a dash rather than a phase.
-  if (summary === undefined) {
+  if (phaseState === undefined) {
     const missing = '—';
 
     // The caller gets a placeholder.
@@ -102,7 +113,7 @@ function phaseLabel(summary?: PhaseSummary): string {
   }
 
   // The game exists but no phase has begun.
-  if (summary.kind === 'none') {
+  if (phaseState === 'none') {
     const preparing = 'Preparing';
 
     // The caller gets the word for "before the first phase".
@@ -111,11 +122,11 @@ function phaseLabel(summary?: PhaseSummary): string {
 
   // The player reads the phase and the step within it, so they know what the
   // table is waiting for.
-  const phase = PHASE_LABELS[summary.phase] ?? titleCaseCamel(summary.phase);
-  const step = STEP_LABELS[summary.step] ?? titleCaseCamel(summary.step);
+  const phase = PHASE_LABELS[phaseState.phase];
+  const step = stepLabel(phaseState);
   const label = `${phase} · ${step}`;
 
-  // The caller gets the line the header shows, "Play cards · Reveal".
+  // The caller gets the line the header shows, "Play cards · Choose cards".
   return label;
 }
 
