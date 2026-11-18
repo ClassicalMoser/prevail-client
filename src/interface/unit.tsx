@@ -76,13 +76,6 @@ function inkColor(template: UnitMarkTemplate): string {
 }
 
 /**
- * Rim behind a commanded token. Gold on both sides.
- * A white rim turns a black token into a white one. The token ink stays the side.
- */
-// TODO(misleading): the header says gold, but this is `--color-selected`, a raw yellow outside the colour system, while `--color-gold` exists. What would settle it: use the gold token, or say why the rim is the selection colour.
-const commandRim = 'var(--color-selected)';
-
-/**
  * A unit's token on the board: the footprint turned to its facing, in its
  * side's ink, with its banner. The player reads where it stands and which way
  * it faces. Mounted by `BoardCellBody` for each unit in a cell, and by
@@ -103,8 +96,6 @@ export const UnitComponent = (props: {
   label: string;
   /** A setup placement staged and not yet sent. */
   pending?: boolean;
-  /** Issued a command this round. The cell name says which command. */
-  commanded?: boolean;
   /** Called with the token when the pointer enters it. */
   // TODO(wrong): nothing passes `onHoverStart` or `onHoverEnd` (searched src/interface), and the wrapper is `pointer-events-none`, so a mouse never enters it. UI.md lists unit previews as hover-only; these props cannot fire. What would settle it: remove them, or build the preview on the cell.
   onHoverStart?: (el: HTMLElement) => void;
@@ -138,15 +129,6 @@ export const UnitComponent = (props: {
             <path d={bannerPath} />
           </clipPath>
         </defs>
-        {/* The rim is drawn first so the ink outline lies over it. */}
-        <Show when={props.commanded === true}>
-          <path
-            d={bodyPath}
-            fill="none"
-            stroke={commandRim}
-            stroke-width="0.4"
-          />
-        </Show>
         <path
           d={bodyPath}
           fill="none"

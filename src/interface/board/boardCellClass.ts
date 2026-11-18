@@ -3,12 +3,13 @@ import type { BoardCellViewProps } from './types';
 
 /**
  * The wash's shape, shared by every state: a soft pool of light on the tile,
- * feathered at its edge by a blur, never a hard rim. In forced colours, where
+ * feathered at its edge by a blur, never a hard rim. It is blended soft light,
+ * so it tints the tile and its grain shows through. In forced colours, where
  * washes vanish, each state is a system-colour outline instead, dotted, solid
  * or dashed, and unblurred.
  */
 const washShape =
-  'pointer-events-none absolute inset-[12%] rounded-sm blur-sm forced-colors:blur-none';
+  'pointer-events-none absolute inset-[12%] rounded-sm mix-blend-soft-light blur-sm forced-colors:blur-none';
 
 /**
  * The grid fills the square frame. Column and row counts are CSS variables
@@ -28,7 +29,7 @@ function highlightWash(
 ): string | undefined {
   // A legal cell is a place the staged choice may go.
   if (highlight === 'legal') {
-    const legal = `${washShape} bg-legal/55 group-hover/cell:bg-hovered/55 forced-colors:[outline:2px_dotted_Highlight]`;
+    const legal = `${washShape} bg-legal/85 group-hover/cell:bg-hovered/85 forced-colors:[outline:2px_dotted_Highlight]`;
 
     // The caller gets the legal wash.
     return legal;
@@ -36,7 +37,7 @@ function highlightWash(
 
   // The cell the player has picked.
   if (highlight === 'selected') {
-    const selected = `${washShape} bg-chosen/70 forced-colors:[outline:2px_solid_Highlight]`;
+    const selected = `${washShape} bg-chosen/90 forced-colors:[outline:2px_solid_Highlight]`;
 
     // The caller gets the selected wash.
     return selected;
@@ -44,7 +45,7 @@ function highlightWash(
 
   // A cell a ranged attack could reach, shown while the player looks at it.
   if (highlight === 'preview') {
-    const preview = `${washShape} bg-ring/40 forced-colors:[outline:2px_dashed_Highlight]`;
+    const preview = `${washShape} bg-ring/60 forced-colors:[outline:2px_dashed_Highlight]`;
 
     // The caller gets the in-range wash.
     return preview;
@@ -55,18 +56,30 @@ function highlightWash(
 }
 
 /**
+ * A unit commanded this round: a faint woad, quieter than a chosen cell so a
+ * board of them stays calm. The cell's name already says which command, so
+ * forced colours draw nothing for it.
+ */
+const commandedWash = `${washShape} bg-chosen/45 forced-colors:hidden`;
+
+/**
  * The classes of a cell's wash, its own layer between the tile and the
  * tokens, or nothing when the cell wears none. A facing picker wears none:
- * its darts already say the cell is in play.
+ * its darts already say the cell is in play. A choice on the cell outranks
+ * its having been commanded.
  */
 function cellWashClass(
   view: BoardCellViewProps | undefined,
 ): string | undefined {
-  const wash =
-    view?.facingPicker === true ? undefined : highlightWash(view?.highlight);
+  // The darts are the cell's mark while a facing is chosen.
+  if (view?.facingPicker === true) {
+    return undefined;
+  }
+  const choice = highlightWash(view?.highlight);
+  const commanded = view?.units.some((unit) => unit.commanded === true);
 
-  // The wash's classes, or undefined for none.
-  return wash;
+  // The choice's wash, else the commanded one, else none.
+  return choice ?? (commanded === true ? commandedWash : undefined);
 }
 
 /**

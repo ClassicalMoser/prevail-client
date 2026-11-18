@@ -49,7 +49,6 @@ function BoardCellBody(props: {
                   engaged={unit.engaged}
                   label={unit.label}
                   pending={unit.pending}
-                  commanded={unit.commanded}
                 />
               )}
             </For>
