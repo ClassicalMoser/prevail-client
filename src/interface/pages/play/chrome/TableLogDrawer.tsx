@@ -1,7 +1,13 @@
 import { logSliderMarks, playerSideLabel } from '@application';
 import type { GameLogEntry, TableTimeline } from '@application';
 import { VerticalSlider } from '@interface/components';
-import { ChevronLeft, ChevronRight, ChevronsDown } from 'lucide-solid';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsDown,
+  ChevronUp,
+} from 'lucide-solid';
 import {
   createEffect,
   createMemo,
@@ -118,20 +124,22 @@ function timelineStops(timeline: TableTimeline): TimelineStops {
   return { entries, stops, live, shownAt, shownStop, showStop };
 }
 
-// A glyph cut into the gauge's plate: the plate's own ink, with the lip an
-// engraved letter has on the side of the cut that meets the light.
-const glyph =
-  'bg-transparent [filter:drop-shadow(0_-1px_0_color-mix(in_oklab,var(--color-shade)_55%,transparent))]';
+// A control on the gauge: a small silver plate, raised, catching the light
+// under the pointer and dulled when it has nothing to do, as every metal
+// control is (MATERIALS.md Controls). Silver, as the knob is: they are the
+// gauge's own actions, and bronze on the bronze gauge would not read.
+const gaugeControl =
+  'metal-plate metal-silver mx-auto grid size-7 shrink-0 place-items-center rounded-sm';
 
 /**
  * The table's gauge: a bronze instrument the full height of the table's right
  * edge, always there, and the inner edge of the log when it opens. Its
  * slider moves the table through the game, oldest at the top, the present at
  * the foot: a number engraved where each round begins, a graduation per line,
- * or per phase where lines would crowd. A chevron engraved at its head opens
- * and closes the log (`L` does too); a double chevron at its foot returns to
- * the present. The knob is the only raised metal on it; the rest is cut into
- * the plate.
+ * phase or round as the game runs long. Small silver plates are its
+ * controls: at its head one opens and closes the log (`L` does too) and one
+ * steps back a line; at its foot one steps forward a line and one returns to
+ * the present.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` between the table and its log.
 function TableGauge(props: {
@@ -148,11 +156,11 @@ function TableGauge(props: {
 
   return (
     <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-stretch py-2">
-      {/* The log's chevron, cut into the plate: it points the way the gauge */}
-      {/* moves, left to open the log, right to close it. */}
+      {/* The log's control: its chevron points the way the gauge moves, */}
+      {/* left to open the log, right to close it. */}
       <button
         type="button"
-        class={`${glyph} mx-auto grid size-7 shrink-0 place-items-center`}
+        class={gaugeControl}
         aria-label="Log"
         aria-expanded={props.log.open()}
         aria-controls={props.log.id}
@@ -163,10 +171,22 @@ function TableGauge(props: {
       >
         <Show
           when={props.log.open()}
-          fallback={<ChevronLeft aria-hidden="true" class="size-5" />}
+          fallback={<ChevronLeft aria-hidden="true" class="size-4" />}
         >
-          <ChevronRight aria-hidden="true" class="size-5" />
+          <ChevronRight aria-hidden="true" class="size-4" />
         </Show>
+      </button>
+      {/* A step back, toward the older end above. */}
+      <button
+        type="button"
+        class={`${gaugeControl} mt-1`}
+        aria-label="Step back"
+        disabled={place.shownStop() <= 0}
+        onClick={() => {
+          place.showStop(place.shownStop() - 1);
+        }}
+      >
+        <ChevronUp aria-hidden="true" class="size-4" />
       </button>
       <div class="flex min-h-0 flex-1 flex-col">
         <VerticalSlider
@@ -182,17 +202,29 @@ function TableGauge(props: {
           }))}
         />
       </div>
-      {/* The way back: a double chevron cut at the present's end. */}
+      {/* A step forward, toward the present below. */}
       <button
         type="button"
-        class={`${glyph} mx-auto grid size-7 shrink-0 place-items-center disabled:[filter:none] disabled:text-[color-mix(in_oklab,currentColor_45%,transparent)]`}
+        class={`${gaugeControl} mb-1`}
+        aria-label="Step forward"
+        disabled={place.live()}
+        onClick={() => {
+          place.showStop(place.shownStop() + 1);
+        }}
+      >
+        <ChevronDown aria-hidden="true" class="size-4" />
+      </button>
+      {/* The way back to the present, at the present's end. */}
+      <button
+        type="button"
+        class={gaugeControl}
         aria-label="Back to the present"
         disabled={place.live()}
         onClick={() => {
           props.timeline.view(undefined);
         }}
       >
-        <ChevronsDown aria-hidden="true" class="size-5" />
+        <ChevronsDown aria-hidden="true" class="size-4" />
       </button>
     </div>
   );
