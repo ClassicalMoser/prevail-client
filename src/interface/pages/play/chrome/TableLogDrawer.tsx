@@ -177,22 +177,23 @@ function TableLogDrawer(props: {
             </p>
           }
         >
-          {/* Looking back is said in words, with the way back beside it. */}
-          <Show when={!live()}>
-            <div class="flex items-center justify-between gap-2 px-3 pb-2 font-body text-xs">
-              <span>Showing the past</span>
-              <Button
-                type="button"
-                variant="bronze"
-                size="xs"
-                onClick={() => {
-                  props.timeline.view(undefined);
-                }}
-              >
-                Back to the present
-              </Button>
-            </div>
-          </Show>
+          {/* Where the table stands is always said here, with the way back */}
+          {/* beside it, so the row never comes or goes: the slot below keeps */}
+          {/* its length while the knob is dragged to the present and back. */}
+          <div class="flex items-center justify-between gap-2 px-3 pb-2 font-body text-xs">
+            <span>{live() ? 'At the present' : 'Showing the past'}</span>
+            <Button
+              type="button"
+              variant="bronze"
+              size="xs"
+              disabled={live()}
+              onClick={() => {
+                props.timeline.view(undefined);
+              }}
+            >
+              Back to the present
+            </Button>
+          </div>
           {/* The slider runs beside the lines, oldest at the top, the */}
           {/* present at the foot: a badge where each round begins, a tick */}
           {/* per line, or per phase where lines would crowd. */}
