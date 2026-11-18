@@ -4,7 +4,7 @@ import { cx } from './lib';
 import { createMemo, For, mergeProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 
-/** How far the chevron turns from north for each facing. */
+/** How far the dart turns from north for each facing. */
 const FACING_TURN: Record<UnitFacing, string> = {
   north: 'rotate-0',
   northEast: 'rotate-45',
@@ -17,20 +17,20 @@ const FACING_TURN: Record<UnitFacing, string> = {
 };
 
 /**
- * A small chevron pointing north, turned to its facing. Drawn as a filled
- * shape in the current colour, haloed so it reads on any ground. Decoration:
- * the button's name says it.
+ * A small dart pointing north, turned to its facing: a pointed triangle with
+ * its base notched in. Drawn light in the current colour, shaded so it reads
+ * on any ground. Decoration: the button's name says it.
  */
-const FacingChevron = (props: { facing: UnitFacing }): JSX.Element => (
+const FacingDart = (props: { facing: UnitFacing }): JSX.Element => (
   <svg
     aria-hidden="true"
     viewBox="0 0 24 24"
     class={cx(
-      'size-3.5 fill-current drop-shadow-[0_0_1.5px_color-mix(in_oklab,var(--color-halo)_80%,transparent)]',
+      'size-3.5 fill-current drop-shadow-[0_0_1.5px_color-mix(in_oklab,var(--color-shade)_85%,transparent)]',
       FACING_TURN[props.facing],
     )}
   >
-    <path d="M12 6 20 15.5 17 18 12 12 7 18 4 15.5Z" />
+    <path d="M12 3 19 21 12 16 5 21Z" />
   </svg>
 );
 
@@ -48,7 +48,7 @@ const FACING_GRID_AREA: Record<UnitFacing, string> = {
 
 interface FacingArrowPadProps {
   /**
-   * Facings that can be chosen. Only these chevrons are rendered.
+   * Facings that can be chosen. Only these darts are rendered.
    * Omit or pass all eight when every facing is legal (e.g. setup).
    * Pass `[]` to render nothing.
    */
@@ -65,7 +65,7 @@ interface FacingArrowPadProps {
 
 /**
  * Facing control laid out as a 3×3 pad (center empty).
- * Renders only the enabled facing chevrons — illegal directions are omitted.
+ * Renders only the enabled facing darts — illegal directions are omitted.
  * The player picks which way a unit will face on its cell. Mounted by
  * `BoardCellBody` over the cell while a facing is owed; it calls back with
  * the choice and owns no state.
@@ -79,7 +79,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
   const facings = createMemo((): UnitFacing[] => [...props.enabledFacings]);
 
   // The pad lies over the cell, so it takes no pointer events itself and only
-  // its chevrons do: a click beside a chevron still reaches the cell below.
+  // its darts do: a click beside a dart still reaches the cell below.
   return (
     <fieldset
       class={cx(
@@ -88,7 +88,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
       )}
     >
       {/* The group is named by its legend, hidden from the eye because the */}
-      {/* chevrons say what they are for. */}
+      {/* darts say what they are for. */}
       <legend class="sr-only">Choose facing</legend>
       {/* Illegal facings are omitted, not disabled: there is nothing to */}
       {/* explain. */}
@@ -98,14 +98,14 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
           return (
             <button
               type="button"
-              // The target is at least 24px (UI.md Input), and the chevron scales
+              // The target is at least 24px (UI.md Input), and the dart scales
               // up on hover and when chosen, so the choice shows by size and
               // by colour, not by colour alone.
               // TODO(wrong): `focus-visible:outline-bronze` loses to the global `:focus-visible !important` rule, so it is dead; MATERIALS says a control does not choose its own focus colour. What would settle it: drop it.
-              // TODO(wrong): the chevron colour `text-ink/60` may fall under 3:1 on some cells (UI.md Tokens), and hover and selected scaling does not respect reduced motion. What would settle it: measure on the board's grounds, use a solid ink, add motion-reduce.
+              // TODO(wrong): hover and selected scaling does not respect reduced motion. What would settle it: add motion-reduce.
               class={cx(
-                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-ink/60 transition duration-150 hover:scale-120 hover:text-ink focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
-                isSelected() && 'scale-125 text-bronze-ink',
+                'pointer-events-auto grid h-[85%] max-h-6 min-h-6 w-[85%] max-w-6 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-halo transition duration-150 hover:scale-120 focus-visible:rounded-xs focus-visible:outline focus-visible:outline-bronze disabled:cursor-default disabled:opacity-35',
+                isSelected() && 'scale-125 text-selected',
               )}
               style={{ 'grid-area': FACING_GRID_AREA[facing] }}
               disabled={props.disabled}
@@ -125,7 +125,7 @@ const FacingArrowPad = (rawProps: FacingArrowPadProps): JSX.Element => {
                 props.onSelectFacing(facing);
               }}
             >
-              <FacingChevron facing={facing} />
+              <FacingDart facing={facing} />
             </button>
           );
         }}
