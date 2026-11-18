@@ -1,3 +1,4 @@
+import { restrictionTypes } from '@classicalmoser/prevail-rules/domain';
 import type {
   Restrictions,
   RestrictionType,
@@ -11,13 +12,9 @@ import type {
 // Called by the restrictions editor on a select's string value, so the control
 // can hand the rules a `restrictionType` without a cast.
 function isRestrictionType(value: string): value is RestrictionType {
-  // The three filters the rules package knows; anything else is not one.
-  if (value === 'none' || value === 'trait' || value === 'unitType') {
-    return true;
-  }
-
-  // The select yielded something that is not a filter.
-  return false;
+  // A filter is one the rules package lists; anything else is not one.
+  const isFilter = restrictionTypes.some((filter) => filter === value);
+  return isFilter;
 }
 
 /**

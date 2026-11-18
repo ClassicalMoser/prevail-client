@@ -1,9 +1,11 @@
 import {
   commandSizes,
   commandTypes,
+  restrictionTypes,
   statModifiers,
   traits,
   unitStatNames,
+  unitSupportTypes,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   CommandSize,
@@ -16,7 +18,7 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 
 /** One option an authoring control offers: the rules value, and what the author reads. */
-// Written by `choicesFor` and the hand-written lists below; read by the card
+// Written by `choicesFor` and the labelled lists below; read by the card
 // editors' select and toggle controls, which yield `value` and show `label`.
 interface AuthoringChoice<TValue extends string> {
   /** The rules value the control yields, so nothing parses a string. */
@@ -85,20 +87,31 @@ const unitStatChoices: readonly AuthoringChoice<UnitStatName>[] =
   choicesFor(unitStatNames);
 
 // The labels here are written by hand, not spaced from the key, because the
-// plural ("Traits") says what the filter holds.
+// plural ("Traits") says what the filter holds. Keyed by the rules' type, so a
+// new filter in the rules is a type error here until it has a label.
+const restrictionFilterLabels: Record<RestrictionType, string> = {
+  none: 'None',
+  trait: 'Traits',
+  unitType: 'Unit types',
+};
+
 /** What a card's restriction filters on. A card uses one or neither. */
-const restrictionFilterChoices: readonly AuthoringChoice<RestrictionType>[] = [
-  { value: 'none', label: 'None' },
-  { value: 'trait', label: 'Traits' },
-  { value: 'unitType', label: 'Unit types' },
-];
+const restrictionFilterChoices: readonly AuthoringChoice<RestrictionType>[] =
+  restrictionTypes.map((value) => ({
+    value,
+    label: restrictionFilterLabels[value],
+  }));
+
+// Keyed by the rules' type, as the restriction labels are.
+const supportTypeLabels: Record<UnitSupportType, string> = {
+  generic: 'Generic',
+  trait: 'Trait',
+  unitType: 'Unit type',
+};
 
 /** What a card's unit support counts: any unit, a trait, or one unit type. */
-const supportTypeChoices: readonly AuthoringChoice<UnitSupportType>[] = [
-  { value: 'generic', label: 'Generic' },
-  { value: 'trait', label: 'Trait' },
-  { value: 'unitType', label: 'Unit type' },
-];
+const supportTypeChoices: readonly AuthoringChoice<UnitSupportType>[] =
+  unitSupportTypes.map((value) => ({ value, label: supportTypeLabels[value] }));
 
 export {
   commandSizeChoices,
