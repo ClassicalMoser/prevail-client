@@ -51,6 +51,8 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 - After an action, focus goes somewhere sensible. It is never lost to `<body>`
 - Escape cancels a staged selection or closes the top layer
 - Shortcuts are single keys, only while focus is in the game, and never override a browser shortcut
+- Hold Alt (Option) over a card, or on one in focus, to see it large; a long press does the same on touch. Alt pressed over no card is left to the browser
+- In a facing picker, Q and E turn to the next legal facing anticlockwise and clockwise
 - Pointer targets are at least 24×24 CSS px. Prefer 44 for primary actions
 
 ## Tokens

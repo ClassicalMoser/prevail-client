@@ -155,7 +155,7 @@ Visible changes to check: Done issuing now shows disabled rather than hidden; ce
 
 Done 2026-11-17: cardText — a card face on the table is described in words after its name (hand, cards in play, setup strip), from the marks its list row shows (`commandCardDescription`, `unitCardDescription`), naming restricted unit types from the units in the game.
 
-Open: inPlayKeyboard, fieldErrors (each validation message must carry its field, so every editor field can mark itself), the save and action errors and successes announced (waits on the page-level live region in `RootLayout`), the opponent's move in the announcement, focus on route change, the hover-only unit card.
+Open: fieldErrors (each validation message must carry its field, so every editor field can mark itself), the save and action errors and successes announced (waits on the page-level live region in `RootLayout`), the opponent's move in the announcement, focus on route change. Done since: inPlayKeyboard (a mat with a revealed card and every hand card, playable or not, is a keyboard stop), the unit card opening on focus as on hover, hold Alt to inspect any card (`CardInspectLayer`), Q and E in the facing picker. The hand and setup descriptions now sit on the controls, not on the hidden faces. Not yet seen in a browser; Alt's menu-bar suppression on Windows is untested.
 
 ### 5. Look and feel
 
