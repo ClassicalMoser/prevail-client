@@ -34,6 +34,8 @@ interface BoardCellViewProps {
   enabledFacings?: readonly UnitFacing[];
   /** Screen-reader name from application. */
   accessibleName?: string;
+  /** A melee or engagement is being resolved in this space now. */
+  fighting?: boolean;
 }
 
 /** Published unit card opened by hovering a token. Identity only, no rules object. */

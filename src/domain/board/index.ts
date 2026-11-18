@@ -11,6 +11,7 @@ export type { CardFlight } from './cardFlight';
 export { commandedUnitsFromState } from './commandedUnitsFromState';
 export { hideAnimatedUnit } from './hideAnimatedUnit';
 export { markCommandedBoardCells } from './markCommandedBoardCells';
+export { fightCoordinate, markFightingCell } from './markFightingCell';
 export { movePlaybackFromChoice } from './movePlayback';
 export type { MovePlayback, MovePlaybackFrame } from './movePlayback';
 export { movePreviewCoordinates } from './movePreviewCoordinates';

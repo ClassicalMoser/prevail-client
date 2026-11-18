@@ -4,6 +4,7 @@ import {
   commandedUnitsFromState,
   hideAnimatedUnit,
   markCommandedBoardCells,
+  markFightingCell,
   movePreviewCoordinates,
   projectPlayBoardCells,
 } from '@board';
@@ -93,8 +94,10 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
     // Both sides' issued units stay marked after the choice rail has moved on.
     const commands = commandedUnitsFromState(args.gameState());
     const marked = markCommandedBoardCells(painted, commands);
+    // The space of a melee or engagement being resolved wears red.
+    const fighting = markFightingCell(marked, args.gameState());
     // A move being replayed travels as a token; its resting cell waits.
-    const shown = hideAnimatedUnit(marked, args.movePlayback());
+    const shown = hideAnimatedUnit(fighting, args.movePlayback());
 
     // The cells the board draws now.
     return shown;

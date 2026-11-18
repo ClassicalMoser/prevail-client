@@ -18,6 +18,7 @@ import type { Accessor } from 'solid-js';
 import {
   commandedUnitsFromState,
   markCommandedBoardCells,
+  markFightingCell,
   hideAnimatedUnit,
 } from '@board';
 import { handCardsFromState } from '@selection';
@@ -243,7 +244,8 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     const painted = projectBoardCells(board());
     const commands = commandedUnitsFromState(state());
     const marked = markCommandedBoardCells(painted, commands);
-    const shown = hideAnimatedUnit(marked, stream.movePlayback());
+    const fighting = markFightingCell(marked, state());
+    const shown = hideAnimatedUnit(fighting, stream.movePlayback());
     return shown;
   });
 
