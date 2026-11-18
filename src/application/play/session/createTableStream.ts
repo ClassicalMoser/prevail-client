@@ -59,6 +59,12 @@ interface TableStream {
   playbackDone: () => void;
   /** The server sent the state whole: the table opened, or was reloaded. */
   snapshotted: (state: GameState) => void;
+  /**
+   * The server sent the game's every event so far, straight after a
+   * snapshot: the timeline becomes that record, its last point showing the
+   * snapshot. Points before it can be listed but not shown.
+   */
+  logged: (events: readonly ProjectedEvent[]) => void;
   /** One more event was folded onto the table's state; this is where it led. */
   folded: (event: ProjectedEvent, state: GameState) => void;
   /**
@@ -167,13 +173,33 @@ function createTableStream(): TableStream {
         return [...kept, { state, event: undefined }];
       });
     },
+    logged: (events) => {
+      setPoints((before) => {
+        // The snapshot just before the record is where its last event led.
+        const last = before.at(-1);
+        const present = last?.event === undefined ? last?.state : undefined;
+        if (events.length === 0) {
+          return before;
+        }
+        return events.map((event, index) => ({
+          event,
+          state: index === events.length - 1 ? present : undefined,
+        }));
+      });
+      // What was being looked at belonged to the timeline just replaced.
+      setViewing(undefined);
+    },
     folded: (event, state) => {
       // The timeline only grows while the game is open.
       setPoints((before) => [...before, { state, event }]);
     },
     view: (at) => {
-      // Never past the present: the last point is the present itself.
+      // Never past the present: the last point is the present itself. A
+      // point the table has no state for cannot be shown.
       const last = points().length - 1;
+      if (at !== undefined && at < last && points()[at]?.state === undefined) {
+        return;
+      }
       setViewing(at === undefined || at >= last ? undefined : Math.max(0, at));
     },
   };

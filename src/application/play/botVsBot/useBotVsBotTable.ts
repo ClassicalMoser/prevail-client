@@ -132,6 +132,8 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       gameState: state,
       onStatus: stream.statusChanged,
       // The authoritative state replaces the board.
+      // The game's record so far rebuilds the log, whole from its start.
+      onEventLog: stream.logged,
       onSnapshot: (snapshot) => {
         setState(snapshot);
         stream.snapshotted(snapshot);

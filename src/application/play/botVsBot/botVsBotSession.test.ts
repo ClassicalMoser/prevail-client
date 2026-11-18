@@ -35,6 +35,9 @@ async function watching(fake: FakeGameBotVsBot): Promise<{
     onStatus: () => {
       /* Status is the table stream's; these specs do not read it. */
     },
+    onEventLog: () => {
+      /* The record is not under test here. */
+    },
     onSnapshot: (state) => {
       reports.snapshots.push(state);
     },

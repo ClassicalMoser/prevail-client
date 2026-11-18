@@ -29,6 +29,8 @@ interface SeatStreamSessionCallbacks {
   onStatus: (status: TableConnectionStatus) => void;
   /** The seat-visible state the server sent on connect or on request. */
   onSnapshot: (gameState: GameState) => void;
+  /** The game's every event so far, sent straight after a snapshot. */
+  onEventLog: (events: readonly ProjectedEvent[]) => void;
   /**
    * The state after one more event was folded onto the seat's view, and the
    * event, as the seat received it.
@@ -116,6 +118,7 @@ function createSeatStreamSession(
     gameState: deps.gameState,
     onStatus: deps.onStatus,
     onSnapshot: deps.onSnapshot,
+    onEventLog: deps.onEventLog,
     // The store takes a fold with the game and mode it belongs to.
     onFolded: (gameState, frame) => {
       deps.onFoldedState(

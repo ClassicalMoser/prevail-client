@@ -82,6 +82,8 @@ function watchSeatStream(args: {
       onStatus: args.stream.statusChanged,
       // The seat-visible state is what the player trusts, so it replaces the
       // board.
+      // The game's record so far rebuilds the log, whole from its start.
+      onEventLog: args.stream.logged,
       onSnapshot: (gameState) => {
         ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
         args.stream.snapshotted(gameState);

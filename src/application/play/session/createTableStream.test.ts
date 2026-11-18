@@ -96,4 +96,18 @@ describe('createTableStream function', () => {
       undefined,
     ]);
   }, 1000);
+
+  it('takes the game’s record as its timeline, only its last point shown', () => {
+    expect.hasAssertions();
+    const stream = createTableStream();
+    const state = createEmptyGameState('mini');
+    stream.snapshotted(state);
+    stream.logged([roundEnd, roundEnd, roundEnd]);
+    stream.view(0);
+
+    expect([
+      stream.points().map((point) => point.state === undefined),
+      stream.viewing(),
+    ]).toStrictEqual([[true, true, false], undefined]);
+  }, 1000);
 });

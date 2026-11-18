@@ -49,6 +49,9 @@ function seatSession(
     onStatus: (status) => {
       reports.statuses.push(status);
     },
+    onEventLog: () => {
+      /* The record is not under test here. */
+    },
     onSnapshot: (state) => {
       reports.snapshots.push(state);
     },

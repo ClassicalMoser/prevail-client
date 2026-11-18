@@ -1,6 +1,9 @@
 import type { Accessor } from 'solid-js';
 import type { CardFlight, MovePlayback } from '@board';
-import type { GameState } from '@classicalmoser/prevail-rules/domain';
+import type {
+  GameState,
+  ProjectedEvent,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   TableConnection,
   TableConnectionStatus,
@@ -40,6 +43,8 @@ interface TableStreamSessionDeps<
   onStatus: (status: TableConnectionStatus) => void;
   /** The state the server sent on connect or on request. */
   onSnapshot: (state: GameState) => void;
+  /** The game's every event so far, sent straight after a snapshot. */
+  onEventLog: (events: readonly ProjectedEvent[]) => void;
   /** An event was applied: the state after it, and the event. */
   onFolded: (state: GameState, event: TableStreamEventFrame) => void;
   /** Cards are about to move: the table still shows where they are. */
@@ -105,6 +110,7 @@ function isTableStreamFrame<TOwn extends { type: string }>(
 ): message is TableStreamFrame {
   const shared =
     message.type === 'gameSnapshot' ||
+    message.type === 'eventLog' ||
     message.type === 'playerChoice' ||
     message.type === 'gameEffect' ||
     message.type === 'streamFault';
@@ -245,6 +251,13 @@ function createTableStreamSession<
           foldFailed = false;
           deps.onStreamFault(FOLD_FAILED_REASON);
         }
+        break;
+      }
+      case 'eventLog': {
+        // The game's record so far, for the table's log; the snapshot just
+        // before it is already the board.
+        logTableStreamInbound(deps.table, message);
+        deps.onEventLog(message.payload);
         break;
       }
       case 'playerChoice':
