@@ -9,7 +9,7 @@ Reads from application: `CardEditor` (for `CardEditorPage`), `ArmyBudgetProjecti
 A card editor page
 
 - `CardEditorPage` — header, errors, form, and preview for any `CardEditor`
-- `EditorToolbar`, `DraftErrorSummary`, `CardPreviewPanel` — its parts
+- `EditorActions`, `DraftErrorSummary`, `CardPreviewPanel` — its parts
 - `CommandCardForm` (`command-cards/`) and `UnitCardForm` (`unit-cards/`) — one section file per group of fields
 
 Shared field editors

@@ -86,7 +86,7 @@ function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
     return view;
   });
 
-  // The wait hint takes `remainingBySide` and `playCardSlots` from here.
+  // The wait hint takes `remainingBySide` from here.
   const memo: CardTableMemo = {
     cardEconomy,
     combatContext,

@@ -17,8 +17,8 @@ import {
   FolioTabs,
   Select,
   Page,
-  PageHeader,
   TableTop,
+  TitlePlate,
 } from '@interface/components';
 import type { FolioTab } from '@interface/components';
 import { useNavigate } from '@tanstack/solid-router';
@@ -234,11 +234,8 @@ export function PlayLobbyPage(): JSX.Element {
 
   return (
     <Page width="narrow">
-      {/* The page title is the lobby's h1. */}
-      <PageHeader title="Play" />
-
-      {/* The play table: oak, and on it a folio per kind of game, each holding its form on a record. */}
-      <TableTop>
+      {/* The play table: oak, its title plate the lobby's h1, and on it a folio per kind of game, each holding its form on a record. */}
+      <TableTop head={<TitlePlate>Play</TitlePlate>}>
         <FolioTabs
           label="Kind of game"
           tabs={lobbyTabs}

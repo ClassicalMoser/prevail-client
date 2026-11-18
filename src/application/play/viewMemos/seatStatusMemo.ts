@@ -1,3 +1,4 @@
+import { findExpectedEvent } from '@classicalmoser/prevail-rules/domain';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { formatPressureChip } from '@labels';
@@ -7,8 +8,8 @@ import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
 /**
  * Lines that explain waiting, pressure, and a rejected choice.
- * The wait hint needs the table's remaining commands and card slots, so this
- * memo is built after {@link createCardTableMemo}.
+ * The wait hint needs the table's remaining commands, so this memo is built
+ * after {@link createCardTableMemo}.
  */
 interface SeatStatusMemo {
   /** What the seat is waiting for; `undefined` when it is not waiting. */
@@ -28,17 +29,18 @@ interface SeatStatusMemo {
  */
 function createSeatStatusMemo(
   args: SeatPlayViewMemoArgs,
-  table: Pick<CardTableMemo, 'remainingBySide' | 'playCardSlots'>,
+  table: Pick<CardTableMemo, 'remainingBySide'>,
 ): SeatStatusMemo {
   // When no choice is owed to this seat, the hint says what it waits for and
   // whose move it is.
   const waitHintText = createMemo(() => {
+    const state = args.gameState();
     const hint = waitHint({
       options: args.legalOptions(),
       side: args.side(),
-      phaseSummary: args.phaseSummary(),
+      phaseState: state?.currentRoundState.currentPhaseState,
+      expected: state === undefined ? undefined : findExpectedEvent(state),
       remaining: table.remainingBySide(),
-      playCardSlots: table.playCardSlots(),
       outcome: args.outcome(),
     });
     return hint;

@@ -31,8 +31,9 @@ const Page = (props: {
 );
 
 /**
- * A page's h1, cut into the plaster as an inscription, and the page's
- * actions at its end. Anything read under the title, a lede or a version, is
+ * The h1 of a page with no work on it (a sign-in, an error), cut into the
+ * plaster as an inscription, and the page's actions at its end. A working
+ * page puts its title on its table top instead (`TableTop`, `TitlePlate`). Anything read under the title, a lede or a version, is
  * on a record: bare plaster takes inscriptions only (MATERIALS.md Lettering).
  * The actions move under the title when the header is narrow.
  */
@@ -79,28 +80,62 @@ const BackLink = (props: {
   </Link>
 );
 
+/** A working page's h1: a bronze plate at the head of its table top. */
+const TitlePlate = (props: {
+  /** The page's title. */
+  children: JSX.Element;
+}): JSX.Element => <h1 class="title-plate self-start">{props.children}</h1>;
+
 /**
- * A table top: a board of natural oak that work is laid out on, such as the
- * card browser's folio, the army builder's roster and catalog, or a card
- * editor's preview. Wood is furniture, so it is bounded, never the page
- * ground, and it carries no lettering itself: what lies on it does. Hide and
- * cloth lie on wood, the less lasting on the more.
+ * A table top: a board of natural oak that a working page's work is laid out
+ * on, the whole of it: the page's title and actions at its head, its pieces
+ * (a folio, a form's sheets, a preview) on it with oak showing between them,
+ * and any closing actions at its foot. Wood is furniture, so it is bounded,
+ * never the page ground, and it carries no lettering itself: the title is a
+ * plate on it, and what is read lies on hide or cloth, the less lasting on
+ * the more. A page with no work on it (a sign-in, an error) has no table and
+ * keeps its inscription on the stone (`PageHeader`).
  */
 const TableTop = (props: {
+  /** The head's left end: the title plate, after a back link if there is one. */
+  head?: JSX.Element;
+  /** The page's actions, at the head's right end. */
+  actions?: JSX.Element;
+  /** Closing actions, at the foot's right end. */
+  foot?: JSX.Element;
   /** Extra classes for the board, such as its height. */
   class?: string;
-  /** What lies on the table. */
+  /** The pieces that lie on the table. */
   children: JSX.Element;
 }): JSX.Element => (
   <div
     // `rounded-xl` is a soft corner; see the mark on `Card`.
     class={cx(
-      'raised texture-wood-15 rounded-xl bg-wood p-3 sm:p-4',
+      'raised texture-wood-15 flex min-w-0 flex-col gap-4 rounded-xl bg-wood p-4 sm:gap-5 sm:p-5',
       props.class,
     )}
   >
+    <Show when={props.head !== undefined || props.actions !== undefined}>
+      <div class="flex shrink-0 flex-wrap items-center gap-3">
+        <div class="flex min-w-0 flex-wrap items-center gap-3">
+          {props.head}
+        </div>
+        <Show when={props.actions !== undefined}>
+          {/* Right-aligned, and a row that wraps goes above the last, so the */}
+          {/* last action keeps the bottom right corner. */}
+          <div class="ml-auto flex flex-wrap-reverse items-center justify-end gap-2">
+            {props.actions}
+          </div>
+        </Show>
+      </div>
+    </Show>
     {props.children}
+    <Show when={props.foot !== undefined}>
+      <div class="flex shrink-0 flex-wrap-reverse justify-end gap-2">
+        {props.foot}
+      </div>
+    </Show>
   </div>
 );
 
-export { BackLink, Page, PageHeader, TableTop };
+export { BackLink, Page, PageHeader, TableTop, TitlePlate };

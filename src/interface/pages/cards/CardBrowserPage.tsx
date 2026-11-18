@@ -24,8 +24,8 @@ import {
   FolioTabs,
   buttonVariants,
   Page,
-  PageHeader,
   TableTop,
+  TitlePlate,
 } from '@interface/components';
 import type { CardListItem, FolioTab } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
@@ -272,11 +272,9 @@ export function CardBrowserPage(): JSX.Element {
   );
   return (
     <Page class="min-h-full">
-      <PageHeader title="Card Browser" />
-
       {/* The browser lies on a bounded oak table; the kind is a tab on the */}
       {/* folio, since it changes the whole panel. */}
-      <TableTop>
+      <TableTop head={<TitlePlate>Card Browser</TitlePlate>}>
         <FolioTabs
           label="Card kind"
           tabs={cardKindTabs}

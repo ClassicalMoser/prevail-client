@@ -22,7 +22,7 @@ import type { FolioDye, FolioTab } from './folio-tabs';
 import { FormField } from './form-field';
 import { Input } from './input';
 import { Notice, NoticeList } from './notice';
-import { BackLink, Page, PageHeader, TableTop } from './page';
+import { BackLink, Page, PageHeader, TableTop, TitlePlate } from './page';
 import type { InputProps } from './input';
 import { Select } from './select';
 import type { SelectChoice, SelectProps } from './select';
@@ -69,6 +69,7 @@ export {
   Page,
   PageHeader,
   TableTop,
+  TitlePlate,
   Select,
   type SelectChoice,
   type SelectProps,

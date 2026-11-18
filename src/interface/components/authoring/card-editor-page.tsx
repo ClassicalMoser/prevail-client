@@ -4,10 +4,10 @@ import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Card, CardContent, CardHeader, CardTitle } from '../card';
 import { Notice, NoticeList } from '../notice';
-import { BackLink, Page, TableTop } from '../page';
+import { BackLink, Page, TableTop, TitlePlate } from '../page';
 import { CardPreviewPanel } from './card-preview-panel';
 import { DraftErrorSummary, withDraftErrorFocus } from './draft-error-summary';
-import { EditorToolbar } from './editor-toolbar';
+import { EditorActions } from './editor-toolbar';
 import { PublishedCardFace } from './published-card-face';
 
 /** The words a card editor page uses, by kind. */
@@ -27,8 +27,9 @@ const EDITOR_WORDS = {
 } as const satisfies Record<PublishedCardKind, Record<string, string>>;
 
 /*
- * A card editor: the header with Preview and Publish, what stops a publish,
- * then the form in the main column and the preview beside it, so an edit and
+ * A card editor, all on one table top: the title with Preview and Publish at
+ * its head, what stops a publish, then the form in the main column and the
+ * preview beside it, so an edit and
  * its effect on the card are in view together. On a narrow screen the
  * preview follows the form.
  *
@@ -56,102 +57,118 @@ const CardEditorPage = <
 
   return (
     <Page>
-      <div>
-        <BackLink to="/cards" label="Cards" />
-      </div>
-
-      <Show
-        when={!props.editor.isLoading()}
-        // TODO(wrong): the wait is plain text with no live region. Settle with the live region decision in `RootLayout`.
-        fallback={<Notice>{words().loading}</Notice>}
+      {/* The whole editor lies on one table: the title and actions at its */}
+      {/* head, then what stops a publish, then the form's sheets and the */}
+      {/* preview side by side (MATERIALS, Wood). */}
+      <TableTop
+        head={
+          <>
+            <BackLink to="/cards" label="Cards" />
+            <Show when={props.editor.draft()}>
+              {(draft) => (
+                <>
+                  <TitlePlate>{draft().name || words().untitled}</TitlePlate>
+                  {/* The version is read, so it is on a tag on the table. */}
+                  <span class="record rounded-sm px-2 py-1 text-sm text-muted-foreground">
+                    {props.editor.isNewVersion()
+                      ? 'New version (unsaved)'
+                      : `Version ${draft().version}`}
+                  </span>
+                </>
+              )}
+            </Show>
+          </>
+        }
+        actions={
+          <Show when={props.editor.draft() !== undefined}>
+            <EditorActions
+              isSaving={() => props.editor.publish.isPending}
+              isPreviewing={() => props.editor.previewMutation.isPending}
+              onSave={withDraftErrorFocus(
+                props.editor.save,
+                props.editor.validationErrors,
+              )}
+              onPreview={withDraftErrorFocus(
+                props.editor.preview,
+                props.editor.validationErrors,
+              )}
+            />
+          </Show>
+        }
       >
         <Show
-          when={props.editor.draft()}
-          fallback={
-            <Notice tone="destructive">
-              {props.editor.loadErrorMessage() ?? words().notFound}
-            </Notice>
-          }
+          when={!props.editor.isLoading()}
+          // TODO(wrong): the wait is plain text with no live region. Settle with the live region decision in `RootLayout`.
+          fallback={<Notice>{words().loading}</Notice>}
         >
-          {(draft) => (
-            <>
-              <EditorToolbar
-                title={() => draft().name || words().untitled}
-                subtitle={() =>
-                  props.editor.isNewVersion()
-                    ? 'New version (unsaved)'
-                    : `Version ${draft().version}`
-                }
-                isSaving={() => props.editor.publish.isPending}
-                isPreviewing={() => props.editor.previewMutation.isPending}
-                onSave={withDraftErrorFocus(
-                  props.editor.save,
-                  props.editor.validationErrors,
-                )}
-                onPreview={withDraftErrorFocus(
-                  props.editor.preview,
-                  props.editor.validationErrors,
-                )}
-              />
+          <Show
+            when={props.editor.draft()}
+            fallback={
+              <Notice tone="destructive">
+                {props.editor.loadErrorMessage() ?? words().notFound}
+              </Notice>
+            }
+          >
+            {(draft) => (
+              <>
+                <Show when={notices().length > 0}>
+                  <Notice>
+                    <NoticeList
+                      class="text-muted-foreground"
+                      messages={notices()}
+                    />
+                  </Notice>
+                </Show>
 
-              <Show when={notices().length > 0}>
-                <Notice>
-                  <NoticeList
-                    class="text-muted-foreground"
-                    messages={notices()}
-                  />
-                </Notice>
-              </Show>
+                {/* TODO(wrong): no field gets aria-invalid or aria-describedby for its own error: the messages reach the interface without the field they belong to. Settle with each message carrying its field from application. */}
+                <DraftErrorSummary errors={props.editor.validationErrors} />
 
-              {/* TODO(wrong): no field gets aria-invalid or aria-describedby for its own error: the messages reach the interface without the field they belong to. Settle with each message carrying its field from application. */}
-              <DraftErrorSummary errors={props.editor.validationErrors} />
+                {/* TODO(wrong): a failed publish is plain text with no `role="alert"`, and a successful one is silent: the author is not told either happened. Settle by announcing both through the page's live region. */}
+                <Show when={props.editor.publish.error}>
+                  {(error) => (
+                    <Notice tone="destructive">{error().message}</Notice>
+                  )}
+                </Show>
 
-              {/* TODO(wrong): a failed publish is plain text with no `role="alert"`, and a successful one is silent: the author is not told either happened. Settle by announcing both through the page's live region. */}
-              <Show when={props.editor.publish.error}>
-                {(error) => (
-                  <Notice tone="destructive">{error().message}</Notice>
-                )}
-              </Show>
-
-              {/* The form and its preview sit side by side from the page's */}
-              {/* `lg` width, and the preview stays in view while the form */}
-              {/* scrolls. The preview lies on a bounded oak table */}
-              {/* (MATERIALS, Wood). */}
-              <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                {props.children(draft)}
-                <TableTop class="flex flex-col gap-4 lg:sticky lg:top-4">
-                  <CardPreviewPanel
-                    svg={props.editor.previewSvg}
-                    alt={words().preview}
-                    errorMessage={props.editor.previewError}
-                  />
-                  {/* The version already published is shown beside the */}
-                  {/* draft's preview so the author can compare them. */}
-                  <Show when={props.editor.publishedFace()}>
-                    {(face) => (
-                      <Card surface="leather">
-                        <CardHeader>
-                          <CardTitle>Published card</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <PublishedCardFace
-                            kind={props.kind}
-                            id={face().id}
-                            version={face().version}
-                            name={face().name}
-                            size="md"
-                            class="mx-auto"
-                          />
-                        </CardContent>
-                      </Card>
-                    )}
-                  </Show>
-                </TableTop>
-              </div>
-            </>
-          )}
+                {/* The form and its preview sit side by side from the page's */}
+                {/* `lg` width, and the preview stays in view while the form */}
+                {/* scrolls. */}
+                <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                  {props.children(draft)}
+                  <div class="flex flex-col gap-4 lg:sticky lg:top-4">
+                    <CardPreviewPanel
+                      svg={props.editor.previewSvg}
+                      alt={words().preview}
+                      errorMessage={props.editor.previewError}
+                    />
+                    {/* The version already published is shown beside the */}
+                    {/* draft's preview so the author can compare them. */}
+                    <Show when={props.editor.publishedFace()}>
+                      {(face) => (
+                        <Card surface="leather">
+                          <CardHeader>
+                            <CardTitle>Published card</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <PublishedCardFace
+                              kind={props.kind}
+                              id={face().id}
+                              version={face().version}
+                              name={face().name}
+                              size="md"
+                              class="mx-auto"
+                            />
+                          </CardContent>
+                        </Card>
+                      )}
+                    </Show>
+                  </div>
+                </div>
+              </>
+            )}
+          </Show>
         </Show>
-      </Show>
+      </TableTop>
     </Page>
   );
 };

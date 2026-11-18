@@ -94,88 +94,94 @@ export function ArmyEditorPage(): JSX.Element {
       {/* TODO(wrong): only failures are announced; a successful save is silent. Settle by announcing "Saved" here. */}
       <output class="sr-only">{announcement()}</output>
       {/*
-        The name stays on the left. Army type and save sit on the right. The
-        card kind is a tab on the browser's folio, since it changes only that panel.
-        The page itself does not scroll. The type only changes which rules the draft is checked against.
+        The whole builder lies on one table that takes the page's height; the
+        page itself does not scroll. At its head the name stays on the left,
+        and the army type and Save sit on the right. The card kind is a tab on
+        the browser's folio, since it changes only that panel. The type only
+        changes which rules the draft is checked against.
       */}
-      <div class="groove-bottom flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 py-2">
-        <BackLink to="/armies" label="Armies" />
-        <Show when={editor.draft()}>
-          {(army) => <ArmyNameControl army={army} onSetName={editor.setName} />}
-        </Show>
-        <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-          {/* The type changes which rules the draft is checked against, so a */}
-          {/* choice equal to the current one is not written. */}
-          <Select
-            size="sm"
-            class="w-36"
-            aria-label="Army type"
-            choices={armyTypeChoices}
-            value={editor.gameMode()}
-            onChange={(next) => {
-              if (next !== editor.gameMode()) {
-                editor.setGameMode(next);
-              }
-            }}
-          />
-          {/* Save appears with the draft. `aria-disabled` rather than */}
-          {/* `disabled` while saving: the button keeps focus, so pressing it */}
-          {/* does not drop the author to the page body, and the guard below */}
-          {/* refuses a second save. */}
-          <Show when={editor.draft() !== undefined}>
-            <Button
-              type="button"
-              variant="silver"
-              aria-disabled={editor.update.isPending}
-              onClick={() => {
-                if (!editor.update.isPending) {
-                  editor.save();
+      <TableTop
+        class="min-h-0 flex-1"
+        head={
+          <>
+            <BackLink to="/armies" label="Armies" />
+            <Show when={editor.draft()}>
+              {(army) => (
+                <ArmyNameControl army={army} onSetName={editor.setName} />
+              )}
+            </Show>
+          </>
+        }
+        actions={
+          <>
+            {/* The type changes which rules the draft is checked against, so */}
+            {/* a choice equal to the current one is not written. */}
+            <Select
+              size="sm"
+              class="w-36"
+              aria-label="Army type"
+              choices={armyTypeChoices}
+              value={editor.gameMode()}
+              onChange={(next) => {
+                if (next !== editor.gameMode()) {
+                  editor.setGameMode(next);
                 }
               }}
-            >
-              {editor.update.isPending ? 'Saving…' : 'Save'}
-            </Button>
-          </Show>
-        </div>
-      </div>
-
-      <Show
-        when={!editor.isLoading()}
-        // TODO(wrong): plain text with no live region (the `<output>` above is the only announcement). Settle with the live region decision in `RootLayout`.
-        fallback={<Notice>Loading army…</Notice>}
+            />
+            {/* Save appears with the draft. `aria-disabled` rather than */}
+            {/* `disabled` while saving: the button keeps focus, so pressing */}
+            {/* it does not drop the author to the page body, and the guard */}
+            {/* below refuses a second save. */}
+            <Show when={editor.draft() !== undefined}>
+              <Button
+                type="button"
+                variant="silver"
+                aria-disabled={editor.update.isPending}
+                onClick={() => {
+                  if (!editor.update.isPending) {
+                    editor.save();
+                  }
+                }}
+              >
+                {editor.update.isPending ? 'Saving…' : 'Save'}
+              </Button>
+            </Show>
+          </>
+        }
       >
         <Show
-          when={editor.draft()}
-          fallback={
-            <Notice tone="destructive">
-              <p>{editor.loadErrorMessage()}</p>
-              <Show when={editor.shapeErrors().length > 0}>
-                <NoticeList class="mt-2" messages={editor.shapeErrors()} />
-              </Show>
-            </Notice>
-          }
+          when={!editor.isLoading()}
+          // TODO(wrong): plain text with no live region (the `<output>` above is the only announcement). Settle with the live region decision in `RootLayout`.
+          fallback={<Notice>Loading army…</Notice>}
         >
-          {(army) => (
-            <>
-              <Show when={editor.shapeErrors().length > 0}>
-                <Notice tone="destructive" class="shrink-0">
-                  <NoticeList messages={editor.shapeErrors()} />
-                </Notice>
-              </Show>
-
-              {/* TODO(wrong): the save error is plain text with no `role="alert"`; the `<output>` region announces it, but a sighted author who has scrolled sees no change in focus. Settle with the live region decision. */}
-              <Show when={editor.saveErrorMessage()}>
-                {(message) => (
+          <Show
+            when={editor.draft()}
+            fallback={
+              <Notice tone="destructive">
+                <p>{editor.loadErrorMessage()}</p>
+                <Show when={editor.shapeErrors().length > 0}>
+                  <NoticeList class="mt-2" messages={editor.shapeErrors()} />
+                </Show>
+              </Notice>
+            }
+          >
+            {(army) => (
+              <>
+                <Show when={editor.shapeErrors().length > 0}>
                   <Notice tone="destructive" class="shrink-0">
-                    {message()}
+                    <NoticeList messages={editor.shapeErrors()} />
                   </Notice>
-                )}
-              </Show>
+                </Show>
 
-              {/* The builder lies on a bounded oak table (MATERIALS, Wood); */}
-              {/* it takes the rest of the page's height, and the page itself */}
-              {/* does not scroll. */}
-              <TableTop class="flex min-h-0 flex-1 flex-col">
+                {/* TODO(wrong): the save error is plain text with no `role="alert"`; the `<output>` region announces it, but a sighted author who has scrolled sees no change in focus. Settle with the live region decision. */}
+                <Show when={editor.saveErrorMessage()}>
+                  {(message) => (
+                    <Notice tone="destructive" class="shrink-0">
+                      {message()}
+                    </Notice>
+                  )}
+                </Show>
+
                 <ArmyEditorForm
                   army={army}
                   budget={editor.budget}
@@ -188,11 +194,11 @@ export function ArmyEditorPage(): JSX.Element {
                   onBrowserKind={setBrowserKind}
                   actions={rowActions}
                 />
-              </TableTop>
-            </>
-          )}
+              </>
+            )}
+          </Show>
         </Show>
-      </Show>
+      </TableTop>
     </main>
   );
 }

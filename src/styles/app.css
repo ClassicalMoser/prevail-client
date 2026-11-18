@@ -255,6 +255,16 @@
   background-color: var(--color-woad);
 }
 
+/*
+ * A working page's title: a bronze plate fixed at the head of its table top,
+ * since bare wood takes no lettering (MATERIALS.md Wood). Larger than a
+ * control's plate and without its answer to the pointer, so it does not read
+ * as a button.
+ */
+@utility title-plate {
+  @apply metal-plate metal-bronze-face rounded-sm px-4 py-1.5 font-display text-2xl leading-tight tracking-wide;
+}
+
 /* A page's title, cut into the plaster and filled with minium (MATERIALS.md Lettering). */
 @utility inscription {
   @apply font-display text-3xl tracking-wide text-minium;
@@ -525,12 +535,18 @@
   }
 }
 
-@utility metal-bronze {
+/* Bronze itself, for a plate that is not a control and so does not answer the pointer. */
+@utility metal-bronze-face {
   --plate: var(--color-bronze);
   --metal-ink: var(--color-side-white);
   /* The 60 tier keeps white letters at 4.5:1 or better over the grain. */
   --plate-grain: url('../assets/textures/metal-60.webp');
   --metal-lip: 0 -1px 0 color-mix(in oklab, var(--color-shade) 55%, transparent);
+}
+
+/* A bronze control: the face, brightening under the pointer. */
+@utility metal-bronze {
+  @apply metal-bronze-face;
 
   &:hover {
     --plate: color-mix(in oklab, var(--color-bronze) 88%, var(--color-halo));

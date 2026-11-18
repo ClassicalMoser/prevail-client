@@ -16,8 +16,8 @@ import {
   buttonVariants,
   FolioTabs,
   Page,
-  PageHeader,
   TableTop,
+  TitlePlate,
 } from '@interface/components';
 import type { FolioTab } from '@interface/components';
 import { Link } from '@tanstack/solid-router';
@@ -122,26 +122,23 @@ export function ArmiesPage(): JSX.Element {
 
   return (
     <Page>
-      <PageHeader title="Armies" />
-
       {/* TODO(wrong): the load and archive errors in this page are plain text with no `role="alert"`, so they are not announced. Settle with the live region decision in `RootLayout`. */}
       {/* Your armies on the table, a tab per mode an army is played in, and None for those that meet no mode, as a rules update can leave them. */}
-      <TableTop>
+      <TableTop
+        head={<TitlePlate>Armies</TitlePlate>}
+        // The one thing to do from a list of armies is to make another, so it
+        // is silver, at the head of the table.
+        actions={
+          <Link to="/armies/new" class={buttonVariants({ variant: 'silver' })}>
+            New army
+          </Link>
+        }
+      >
         <FolioTabs
           label="Armies by mode"
           tabs={armyTabs}
           value={tab()}
           onChange={setTab}
-          // The one thing to do from a list of armies is to make another, so it
-          // is silver and sits in the folio's own action slot.
-          actions={
-            <Link
-              to="/armies/new"
-              class={buttonVariants({ variant: 'silver' })}
-            >
-              New army
-            </Link>
-          }
         >
           <Show
             when={!armies.isLoading}
