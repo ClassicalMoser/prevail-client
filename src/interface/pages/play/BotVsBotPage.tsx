@@ -69,6 +69,7 @@ export function BotVsBotPage(): JSX.Element {
         roundNumber={table.game.roundNumber}
         phaseLabel={table.game.phaseLabel}
         outcome={table.game.outcome}
+        connectionStatus={table.connectionStatus}
         stepLabel={table.stepLabel}
         canStep={table.canStep}
         stepPending={table.stepPending}

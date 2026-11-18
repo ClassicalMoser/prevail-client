@@ -1,4 +1,4 @@
-import type { PlayHandCardView } from '@ports';
+import type { PlayHandCardView, TableConnectionStatus } from '@ports';
 import type { GameState } from '@classicalmoser/prevail-rules/domain';
 import { createGameStateProjections } from '@application/gameState';
 import type { GameStateProjections } from '@application/gameState';
@@ -33,6 +33,8 @@ interface UseBotVsBotTableResult {
    * counts and the cards in play, built as a seat's `core.game` is.
    */
   game: GameStateProjections;
+  /** The watch socket's state, for the header. */
+  connectionStatus: Accessor<TableConnectionStatus>;
   /** Every cell as drawn, with commanded units marked. */
   boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
   /** White's hand, shown with no marks. */
@@ -269,6 +271,7 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   const table: UseBotVsBotTableResult = {
     placeholder,
     game,
+    connectionStatus: stream.status,
     boardCells,
     whiteHand,
     blackHand,

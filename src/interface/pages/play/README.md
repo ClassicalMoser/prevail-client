@@ -15,7 +15,7 @@ Sit at a table
 
 - `focusIfLost` — returns focus to a named place when an action took the focused control away
 - `PlayPage` — header, the board, hands, piles, and the action bar for one seat
-- `PlayHeader` — connection status, round, phase, outcome
+- `PlayHeader` — `TableHeader` (connection status, round, phase, outcome, Leave) with the seat's losses, wait and hint
 - `PlayActionBar` — the choice controls, the stream fault, and the rejection with Retry
 - `playPageHelpers` — `parseSide`, which reads the route's side
 
