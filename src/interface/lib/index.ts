@@ -14,6 +14,8 @@ import { placeCardPreview } from './placeCardPreview';
 import type { CardPreviewPlacement } from './placeCardPreview';
 import type { PublishedCardKind } from './cardSvgUrl';
 import { svgToDataUrl } from './svgToDataUrl';
+import { tableMeasure, tableShares } from './tableMeasure';
+import type { TableSpace } from './tableMeasure';
 
 export {
   cva,
@@ -29,4 +31,7 @@ export {
   type CardPreviewPlacement,
   type PublishedCardKind,
   svgToDataUrl,
+  tableMeasure,
+  tableShares,
+  type TableSpace,
 };

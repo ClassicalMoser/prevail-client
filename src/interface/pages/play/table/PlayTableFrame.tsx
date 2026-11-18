@@ -1,12 +1,17 @@
-import { Show } from 'solid-js';
+import type { BoardGridLayout } from '@application';
+import { tableMeasure, tableShares } from '@interface/lib';
+import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
 /**
  * Two columns under the play header.
- * The rail is a quarter of the table: piles and both in-play slabs, always.
+ * The rail holds the piles and both in-play slabs, always.
  * The play column is the rest: a hand band, the board, a hand band.
  * Hands drop when the game is over. The rail does not.
  * The column is the hand's size container, so a long row shrinks to the width.
+ * Every part is sized in board squares: the frame measures itself and sets
+ * `--u`, one square in pixels (`tableMeasure`), so the rail, the bands, the
+ * coin and the cards shrink with the board and not after it.
  */
 // The player sees the table laid out the same way at every seat: piles and the
 // cards in play on the left, hands above and below the board on the right.
@@ -29,9 +34,69 @@ export function PlayTableFrame(props: {
   board: JSX.Element;
   /** The initiative coin, on the board's side rail. */
   initiative: JSX.Element;
+  /** The board's rows and columns, which the table is sized around. */
+  boardShape: Accessor<BoardGridLayout | undefined>;
 }): JSX.Element {
+  // The frame's own size, kept as the window or the page around it changes.
+  const [space, setSpace] = createSignal({ width: 0, height: 0 });
+  let frameElement: HTMLDivElement | undefined;
+  onMount(() => {
+    const element = frameElement;
+    if (element === undefined) {
+      return;
+    }
+    // The browser reports the new size before it paints, so the first frame
+    // is already sized.
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry !== undefined) {
+        setSpace({
+          width: entry.contentRect.width,
+          height: entry.contentRect.height,
+        });
+      }
+    });
+    observer.observe(element);
+    onCleanup(() => {
+      observer.disconnect();
+    });
+  });
+  // One board square, in pixels; nothing until the board is known.
+  const square = createMemo((): number | undefined => {
+    const shape = props.boardShape();
+    if (shape === undefined || shape.colCount === 0) {
+      // No board yet, so the shares are left at their defaults.
+      return;
+    }
+    const size = tableMeasure({
+      ...space(),
+      columns: shape.colCount,
+      rows: shape.rowCount,
+    });
+    return size;
+  });
+  // The square and the rail's width, for the parts inside to size from.
+  const frameStyle = (): JSX.CSSProperties => {
+    const u = square();
+    const style: JSX.CSSProperties =
+      u === undefined
+        ? {}
+        : {
+            '--u': `${u}px`,
+            'grid-template-columns': `${u * tableShares.rail}px minmax(0,1fr)`,
+          };
+
+    // The frame's style: empty before the board is known.
+    return style;
+  };
+
   return (
-    <div class="@container-size grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,3fr)] overflow-visible">
+    <div
+      ref={(element) => {
+        frameElement = element;
+      }}
+      class="@container-size grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,3fr)] overflow-visible"
+      style={frameStyle()}
+    >
       {/* The rail is a landmark beside the board: piles and cards in play. */}
       <aside class="flex min-h-0 min-w-0 flex-col gap-2 px-2 py-2">
         <div class="shrink-0">{props.farPiles}</div>

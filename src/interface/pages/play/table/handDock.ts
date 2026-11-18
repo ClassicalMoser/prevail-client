@@ -1,7 +1,7 @@
 /**
  * Peek dock shared by the hand and the setup strip.
  * The play column is the size container. `--face` fits the row to that
- * width: each card after the first overlaps by 0.4 of the face, and the
+ * width, up to 2.32 board squares (`--u`, set by `PlayTableFrame`): each card after the first overlaps by 0.4 of the face, and the
  * strip sets `--hand-count`. Inspection still magnifies toward a full face.
  * The near strip lifts up over the board. `handLiftDown` opens the far strip
  * down onto the board.
@@ -11,7 +11,7 @@
 // overlapping cards that rise and grow when pointed at or focused.
 // TODO(composition): the `handCard`, `handLift` and `handHit` trio is applied three times, in `PlayHandStrip` twice and in `PlaySetupUnitStrip`; a component holding the trio would replace the copies.
 const handFit =
-  '[--hand-count:1] [--face:min(9rem,max(1.75rem,calc((100cqi_-_1.5rem)/(0.4_+_0.6_*_var(--hand-count)))))] [--peek:max(2.25rem,min(calc(var(--face)_*_7_/_12),20cqh))] [--scale:min(2.4,max(1.35,calc(9rem_/_var(--face))))] [--full:calc(var(--face)*7/5)] [--lift-x:calc((var(--face)*(1_-_var(--scale)))/2)] [--halo:calc(0.95rem*var(--scale))]';
+  '[--hand-count:1] [--face:min(calc(var(--u,3.875rem)*2.32),max(1.75rem,calc((100cqi_-_1.5rem)/(0.4_+_0.6_*_var(--hand-count)))))] [--peek:max(2.25rem,min(calc(var(--face)_*_7_/_12),20cqh))] [--scale:min(2.4,max(1.35,calc(var(--u,3.875rem)*2.32_/_var(--face))))] [--full:calc(var(--face)*7/5)] [--lift-x:calc((var(--face)*(1_-_var(--scale)))/2)] [--halo:calc(0.95rem*var(--scale))]';
 
 /** Near strip. The resting peek stays; the face moves up onto the board. */
 const handLiftUp =

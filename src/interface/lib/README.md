@@ -8,6 +8,10 @@ Class names and styles
 
 - `cva`, `cx` — class variants, with Tailwind conflicts merged
 
+Inspecting a card
+
+- `inspectAttributes`, `inspectGroup`, `inspectTargetAt` — the marks the inspect layer (hold Alt) finds a card by
+
 Card images
 
 - `cardSvgUrl` — the CDN address of a published card's SVG
@@ -16,6 +20,10 @@ Card images
 Placing a preview
 
 - `placeCardPreview` — where a card held up (hold Alt) goes: over what it lies on, kept inside the viewport; has a spec
+
+Sizing the table
+
+- `tableMeasure` — the size of one board square for the table's space; every part of the table is a multiple of it; has a spec
 
 ## What stays out
 

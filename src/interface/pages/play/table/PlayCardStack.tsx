@@ -33,11 +33,11 @@ export function PlayCardStack(props: {
         props.name?.() ?? cardStackAriaLabel(props.label(), props.count())
       }
     >
-      <div class="w-2/3 max-w-24">
+      <div class="w-2/3 max-w-[calc(var(--u,3.875rem)*1.55)]">
         <CardBackPile count={props.count()} />
       </div>
       {/* The name is on a hide tag, since bare wood takes no lettering. */}
-      <span class="record rounded-sm px-1.5 py-0.5 indent-[0.1em] heading text-[0.65rem] tracking-widest text-foreground">
+      <span class="record rounded-sm px-1.5 py-0.5 indent-[0.1em] heading text-[calc(var(--u,3.875rem)*0.168)] tracking-widest text-foreground">
         {props.label()}
       </span>
     </section>

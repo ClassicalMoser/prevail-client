@@ -6,8 +6,8 @@ import type { JSX } from 'solid-js';
 const sizeClass = {
   /** Dense roster / catalog scan */
   xs: 'w-16 sm:w-18',
-  /** Seat hand / setup strip (must match the dock `--face` width) */
-  hand: 'w-36',
+  /** Seat hand / setup strip: the dock's `--face` width, 9rem outside it */
+  hand: 'w-[var(--face,9rem)]',
   /** Slightly larger catalog tiles */
   sm: 'w-20 sm:w-24',
   /** Fills the in-play slab. The slab owns the 5:7 box. */

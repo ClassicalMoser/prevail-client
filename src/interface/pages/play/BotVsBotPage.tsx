@@ -1,4 +1,5 @@
 import {
+  boardGridLayout,
   botVsBotTableTitle,
   initiativeLabel,
   initiativeScreenEdge,
@@ -85,6 +86,7 @@ export function BotVsBotPage(): JSX.Element {
           <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
             {/* Hands are always shown: a watch has no setup or end. */}
             <PlayTableFrame
+              boardShape={() => boardGridLayout(table.game.board())}
               hands={() => true}
               farPiles={
                 <PlaySeatPiles

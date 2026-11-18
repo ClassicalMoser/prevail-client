@@ -22,7 +22,7 @@ export function PlayOpponentHand(props: {
     <div
       // It is a readout, not a control, so it takes no pointer events. Card
       // flights find the hand by `data-hand`.
-      class="pointer-events-none relative z-2 flex w-[clamp(4.5rem,11.25cqw,9rem)] shrink-0 py-0.5"
+      class="pointer-events-none relative z-2 flex w-[calc(var(--u,3.875rem)*2.32)] shrink-0 py-0.5"
       data-hand={props.side()}
     >
       <PlayCardStack

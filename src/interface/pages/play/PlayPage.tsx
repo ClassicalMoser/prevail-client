@@ -1,4 +1,5 @@
 import {
+  boardGridLayout,
   boardOrientationForSeat,
   handStripControl,
   initiativeLabel,
@@ -150,6 +151,7 @@ export function PlayPage(): JSX.Element {
                     <div class="texture-wood-15 relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible bg-wood">
                       {/* A finished game drops the hands, keeps the rest. */}
                       <PlayTableFrame
+                        boardShape={() => boardGridLayout(core.game.board())}
                         hands={() => !gameFinished()}
                         farPiles={
                           <PlaySeatPiles
