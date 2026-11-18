@@ -2,13 +2,14 @@ import { cardStackAriaLabel } from '@application';
 import type { Accessor, JSX } from 'solid-js';
 import { CardBackPile } from './CardBackPile';
 
-/** Discard, burnt, or played: a card-back pile with its count and name.
+/** Discard, burnt, played, or a hidden hand: a card-back pile with its count and name.
  * The name is on a hide tag: bare table wood carries no lettering, and
  * nothing more lasting than wood rests on it.
  * The card takes two thirds of its share of the rail, and stops at 6rem.
  */
 // The player sees a pile of card backs with its name and size: the discard, the
-// burnt cards (§10.3) or the played pile (§10.1). Mounted by `PlaySeatPiles`.
+// burnt cards (§10.3), the played pile (§10.1), or the opponent's hand.
+// Mounted by `PlaySeatPiles` and `PlayOpponentHand`.
 // `pile` is also a hook for `useCardFlights`.
 export function PlayCardStack(props: {
   /** The pile's name, as lettered on its tag. */
@@ -17,13 +18,20 @@ export function PlayCardStack(props: {
   count: Accessor<number>;
   /** Names the pile for the card flights that land on it. */
   pile?: string;
+  /**
+   * The spoken name, where the tag alone does not say enough (whose hand it
+   * is). Defaults to the tag and the count.
+   */
+  name?: Accessor<string>;
 }): JSX.Element {
   return (
     <section
       class="flex min-w-0 flex-1 flex-col items-center gap-1"
       // Flights find a pile by this data attribute, as no other hook names it.
       data-pile={props.pile}
-      aria-label={cardStackAriaLabel(props.label(), props.count())}
+      aria-label={
+        props.name?.() ?? cardStackAriaLabel(props.label(), props.count())
+      }
     >
       <div class="w-2/3 max-w-24">
         <CardBackPile count={props.count()} />
