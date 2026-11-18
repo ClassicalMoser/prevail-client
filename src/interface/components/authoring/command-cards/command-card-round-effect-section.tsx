@@ -28,13 +28,6 @@ export const CommandCardRoundEffectSection = (props: {
   const withRoundEffect = (): RoundEffect =>
     props.card().roundEffect ?? emptyRoundEffect();
 
-  const updateRoundEffect = (patch: Partial<RoundEffect>): void => {
-    props.onChange({
-      ...props.card(),
-      roundEffect: { ...withRoundEffect(), ...patch },
-    });
-  };
-
   return (
     <FormSection
       title="Round effect"
@@ -50,7 +43,10 @@ export const CommandCardRoundEffectSection = (props: {
             emptyRoundEffectRestrictions()
           }
           onChange={(restrictions) => {
-            updateRoundEffect({ restrictions });
+            props.onChange({
+              ...props.card(),
+              roundEffect: { ...withRoundEffect(), restrictions },
+            });
           }}
           unitCatalog={props.unitCatalog}
         />
@@ -63,7 +59,10 @@ export const CommandCardRoundEffectSection = (props: {
           min={1}
           modifiers={() => props.card().roundEffect?.modifiers ?? []}
           onChange={(modifiers) => {
-            updateRoundEffect({ modifiers });
+            props.onChange({
+              ...props.card(),
+              roundEffect: { ...withRoundEffect(), modifiers },
+            });
           }}
         />
       </Fieldset>

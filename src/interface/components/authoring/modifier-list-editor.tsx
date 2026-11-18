@@ -40,18 +40,15 @@ export const ModifierListEditor = (props: {
    */
   onChange: (modifiers: Modifier[]) => void;
 }): JSX.Element => {
-  // One line changes; the others are copied as they were.
-  const updateModifier = (index: number, patch: Partial<Modifier>): void => {
+  // One line changes to its whole new modifier; the others are copied as they
+  // were.
+  const replaceModifier = (index: number, next: Modifier): void => {
     props.onChange(
-      props.modifiers().map((modifier, modifierIndex) => {
-        if (modifierIndex !== index) {
-          return modifier;
-        }
-        return {
-          type: patch.type === undefined ? modifier.type : patch.type,
-          value: patch.value === undefined ? modifier.value : patch.value,
-        };
-      }),
+      props
+        .modifiers()
+        .map((modifier, modifierIndex) =>
+          modifierIndex === index ? next : modifier,
+        ),
     );
   };
 
@@ -117,7 +114,7 @@ export const ModifierListEditor = (props: {
                     choices={statModifierChoices}
                     value={modifier().type}
                     onChange={(type) => {
-                      updateModifier(index, { type });
+                      replaceModifier(index, { ...modifier(), type });
                     }}
                   />
                   {/* The value's label is hidden from the eye (the stat */}
@@ -131,7 +128,7 @@ export const ModifierListEditor = (props: {
                     max={2}
                     value={modifier().value}
                     onChange={(value) => {
-                      updateModifier(index, { value });
+                      replaceModifier(index, { ...modifier(), value });
                     }}
                   />
                   <Button
