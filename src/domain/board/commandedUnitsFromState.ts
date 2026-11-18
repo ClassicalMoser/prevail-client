@@ -18,9 +18,13 @@ function commandedUnitsFromState(
 
   // Each order's command is shown on the units it commands (§4.3.8), so the
   // player can see which units have acted and by what order.
-  for (const { command, units } of issuedOrdersFromState(state)) {
-    const label = formatCommandLabel(command);
-    for (const unit of units) {
+  for (const { order } of issuedOrdersFromState(state)) {
+    // A stop gives no order and commands nobody (§4.3.3).
+    if (order === null) {
+      continue;
+    }
+    const label = formatCommandLabel(order.command);
+    for (const unit of order.selection.units) {
       const key = unitKey(unit);
 
       // A unit is commanded once per round (§4.3.6), so a second naming is

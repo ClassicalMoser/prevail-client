@@ -1,21 +1,8 @@
 import type {
-  Command,
   GameState,
   IssueCommandEvent,
-  PlayerSide,
   ProjectedEvent,
-  UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
-
-/** One order given this round, with every unit it commands. */
-interface IssuedOrder {
-  /** The player who gave it. */
-  player: PlayerSide;
-  /** The command on the card in play that the order used (§4.3.1). */
-  command: Command;
-  /** Every unit that order commands: the units named, or the whole line. */
-  units: UnitInstance[];
-}
 
 /**
  * True for a logged event that is an issue-command choice.
@@ -33,43 +20,29 @@ function isIssueCommandEvent(
 }
 
 /**
- * The orders given this round, in the order they were given, each with the
- * units it commands.
- *
- * An order lists every unit it commands, a line's included (§4.3.5), so each
- * is read straight from its event. A player stopping is an issueCommand with
- * no order (§4.3.3); it commands nobody and is not listed.
+ * The issue-command choices made this round, in the order they were made, as
+ * the rules logged them. A stop is one with no order (§4.3.3); an order lists
+ * every unit it commands, a line's included (§4.3.5).
  *
  * @param state - The game state, or undefined before one arrives
- * @returns The orders, empty when there is no state or none were given
+ * @returns The choices, empty when there is no state or none were made
  */
-function issuedOrdersFromState(state: GameState | undefined): IssuedOrder[] {
-  const orders: IssuedOrder[] = [];
-
+function issuedOrdersFromState(
+  state: GameState | undefined,
+): IssueCommandEvent[] {
   // No game has arrived, so no orders were given.
   if (state === undefined) {
-    return orders;
+    return [];
   }
+
+  // The caller gets every issue-command choice of the round, oldest first.
+  const issued: IssueCommandEvent[] = [];
   for (const event of state.currentRoundState.events) {
-    if (!isIssueCommandEvent(event)) {
-      continue;
+    if (isIssueCommandEvent(event)) {
+      issued.push(event);
     }
-    const { order } = event;
-
-    // A stop gives no order (§4.3.3).
-    if (order === null) {
-      continue;
-    }
-    orders.push({
-      player: event.player,
-      command: order.command,
-      units: order.selection.units,
-    });
   }
-
-  // The caller gets every order of the round, oldest first, with its units.
-  return orders;
+  return issued;
 }
 
 export { issuedOrdersFromState };
-export type { IssuedOrder };
