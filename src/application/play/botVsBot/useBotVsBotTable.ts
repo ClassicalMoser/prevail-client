@@ -1,8 +1,5 @@
 import type { PlayHandCardView } from '@ports';
-import type {
-  CommandCard,
-  GameState,
-} from '@classicalmoser/prevail-rules/domain';
+import type { GameState } from '@classicalmoser/prevail-rules/domain';
 import { createGameStateProjections } from '@application/gameState';
 import type { GameStateProjections } from '@application/gameState';
 import { useAuth } from '@application/authContext';
@@ -13,6 +10,7 @@ import { paintBoardCells } from '@board';
 import { handCardsFromState } from '@selection';
 import type { BoardCellView, CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
+import { handCardViews } from '../stateViews/handCardViews';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { createBotVsBotSession } from './botVsBotSession';
 import { botVsBotStepLabel, canStepBotVsBot } from '@botVsBot';
@@ -24,7 +22,7 @@ import type { BotVsBotStepStatus } from '@botVsBot';
  * socket as a seat does: a snapshot sets the state, and every event the server
  * applies is folded onto it, so a move can be replayed as it happened.
  * Step asks the server to play one bot choice. Nothing is polled.
- * Hands stay on the rules cards. Nobody here selects, so highlight stays idle.
+ * Hands are drawn by `handCardViews` as a seat's are. Nobody here selects, so highlight stays idle.
  * A unit that was issued a command this round gets a stroke. The cell name says the command.
  */
 interface UseBotVsBotTableResult {
@@ -65,22 +63,6 @@ interface UseBotVsBotTableResult {
   movePlayback: Accessor<MovePlayback | undefined>;
   /** The board finished (or gave up) the replay. */
   onMovePlaybackDone: () => void;
-}
-
-/**
- * Cards with no legal or selected mark.
- * The watch page shows both hands and does not activate them.
- */
-function unmarkedHand(cards: CommandCard[]): PlayHandCardView[] {
-  // Nobody picks here, so no card is legal or selected.
-  const views = cards.map((card) => {
-    const view: PlayHandCardView = {
-      card,
-      highlight: 'none',
-    };
-    return view;
-  });
-  return views;
 }
 
 /**
@@ -215,11 +197,11 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
 
   // A watcher sees both hands (§10.1); a seat sees only its own.
   const whiteHand = createMemo((): PlayHandCardView[] =>
-    unmarkedHand(handCardsFromState(state(), 'white')),
+    handCardViews(handCardsFromState(state(), 'white')),
   );
 
   const blackHand = createMemo((): PlayHandCardView[] =>
-    unmarkedHand(handCardsFromState(state(), 'black')),
+    handCardViews(handCardsFromState(state(), 'black')),
   );
 
   // The button's words follow what the last step did.

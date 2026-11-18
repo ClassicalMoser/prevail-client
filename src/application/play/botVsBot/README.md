@@ -19,7 +19,7 @@ What the page reads
 ## What stays out
 
 - Rules. The fold is `foldStreamEvent` in `../session`, which applies the rules package's `applyEvent`.
-- Choosing. Hands are shown on the rules cards; `unmarkedHand` gives them no mark.
+- Choosing. Hands are drawn by `handCardViews`, as a seat's are, with no highlights.
 
 ## As it is now
 
