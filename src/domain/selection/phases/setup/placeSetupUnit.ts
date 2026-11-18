@@ -10,7 +10,8 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
  * Sets the selected unit on a cell with a facing, and moves on to the next
- * unplaced unit, or, when none is left, to waiting for the commander's cell.
+ * unplaced unit of the same type, else the first unplaced unit, or, when none
+ * is left, to waiting for the commander's cell.
  * Called by `handleSetupCellClick` and `handleSetupFacingClick`. A click the
  * deployment cannot take (no unit selected, a cell outside the zone, a cell
  * already holding a unit) leaves the draft as it was.
@@ -65,11 +66,17 @@ export function placeSetupUnit(args: {
     };
   }
 
+  // The player keeps the type they chose: the next unit is another of the
+  // same type while one is left, and only then the first unit not yet down.
+  const placedType = selection.selectedUnit.unitType.id;
+  const next =
+    remaining.find((unit) => unit.unitType.id === placedType) ?? remaining[0];
+
   // Units remain: the draft with this one down and the next one selected.
   return {
     selection: {
       kind: 'setup',
-      selectedUnit: remaining[0],
+      selectedUnit: next,
       placements,
       awaitingCommander: false,
       commanderCoordinate: undefined,
