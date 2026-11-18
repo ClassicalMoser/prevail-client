@@ -1,9 +1,7 @@
 import {
-  getBoardSpace,
-  getMeleeCommitmentForPlayer,
   findMeleeResolutionState,
-  hasEngagedUnits,
-  hasSingleUnit,
+  findPlayerUnitWithPosition,
+  getMeleeCommitmentForPlayer,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Board,
@@ -60,9 +58,10 @@ const commitmentStatus = (commitment: Commitment): CommitmentStatusView => {
 };
 
 /**
- * Labels for units occupying a board space (single or engaged pair).
+ * The units standing in a board space, white's then black's, each asked of
+ * the rules (`findPlayerUnitWithPosition`): none, one, or an engaged pair.
  * An absent board answers an empty list. A coordinate off the board throws,
- * since callers pass a melee location or a placed unit's space.
+ * since callers pass a melee location.
  * Read by `combatContextFromState`, `commitSubjectFromState` and the melee
  * choice list, so one engagement is named the same way everywhere.
  */
@@ -74,24 +73,16 @@ function unitsAtCoordinate(
   if (board === undefined) {
     return [];
   }
-  // The coordinate is a melee location or a placed unit's space, so it is on
-  // the board; getBoardSpace throws for one that is not, and that is a fault.
-  const presence = getBoardSpace(board, coordinate).unitPresence;
 
-  // A lone unit: one name. The caller gets just that unit.
-  if (hasSingleUnit(presence)) {
-    return [presence.unit];
+  // Each side has at most one unit in a space (§2.2.1); the rules find it.
+  const units: UnitInstance[] = [];
+  for (const side of ['white', 'black'] as const) {
+    const found = findPlayerUnitWithPosition(board, coordinate, side);
+    if (found !== undefined) {
+      units.push(found.unit);
+    }
   }
-
-  // An engagement holds two units in one space (§6.1.1); the caller gets both,
-  // the engaging unit first and the defender second.
-  if (hasEngagedUnits(presence)) {
-    return [presence.primaryUnit, presence.secondaryUnit];
-  }
-  // An empty space: nobody stands there to name.
-  // (the caller gets an empty list)
-  const none: UnitInstance[] = [];
-  return none;
+  return units;
 }
 
 /**

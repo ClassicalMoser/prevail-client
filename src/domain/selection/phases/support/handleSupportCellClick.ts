@@ -1,4 +1,5 @@
 import {
+  findPlayerUnitWithPosition,
   isSameUnitInstance,
   isSameUnitSupportKind,
 } from '@classicalmoser/prevail-rules/domain';
@@ -10,7 +11,6 @@ import type {
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import { toggleUnitOnActiveCategory } from './toggleUnitOnActiveCategory';
-import { unitAtCoordinate } from './unitAtCoordinate';
 
 /**
  * A click on a board cell while assigning unit support (§10.4.4): a unit that
@@ -50,9 +50,13 @@ export function handleSupportCellClick(args: {
     return { selection };
   }
 
-  // Only one of this player's units can be placed, so an empty space, an
-  // engaged one or an enemy's does nothing.
-  const spaceUnit = unitAtCoordinate(state, coordinate, support.player);
+  // Only this player's unit in the space can be placed, so an empty space or
+  // an enemy's does nothing.
+  const spaceUnit = findPlayerUnitWithPosition(
+    state.boardState,
+    coordinate,
+    support.player,
+  )?.unit;
   if (spaceUnit === undefined) {
     return { selection };
   }
