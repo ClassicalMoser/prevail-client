@@ -146,6 +146,20 @@ function PlayHandDock(props: {
     });
     return cards;
   });
+  // How much of a card shows past the edge at a reach: the band at rest, all
+  // of the grown card under the pointer.
+  const shownOf = (reach: number): number => {
+    const height = (face() * 7) / 5;
+    return peek() + reach * (height * magnify() - peek());
+  };
+  // The far hand is cut along one straight line, as a slot in the table's
+  // edge would hide it: at the band's foot at rest, and as low as the most
+  // reached card needs to show whole. One line, not one cut per card, so the
+  // hand's foot is straight whatever each card leans or grows.
+  const cutLine = createMemo((): number =>
+    Math.max(peek(), ...layout().map((card) => shownOf(card.reach))),
+  );
+
   // The card nearest the pointer, the one brought to the front; none while
   // the pointer is away.
   const active = createMemo((): number | undefined => {
@@ -163,15 +177,10 @@ function PlayHandDock(props: {
   // the edge.
   const place = (index: number): DockPlace => {
     const card = layout()[index] ?? { left: 0, scale: 1, reach: 0 };
-    const height = (face() * 7) / 5;
-    // How much of the card shows past the edge: the band at rest, all of the
-    // grown card under the pointer.
-    const shown = peek() + card.reach * (height * magnify() - peek());
     // The near hand rises over the board, its foot tucked under the bar. The
-    // far hand keeps its top edge level and hangs down over the board instead,
-    // with nothing to tuck under, so its foot is cut where the bar would be.
-    const lift = props.open === 'up' ? peek() - shown : 0;
-    const foot = Math.max(0, height - shown / card.scale);
+    // far hand keeps its top edge level and hangs down over the board; the
+    // row cuts it along one straight line (`cutLine`).
+    const lift = props.open === 'up' ? peek() - shownOf(card.reach) : 0;
     // Every card keeps the overlap it rests in, each over the one to its
     // left; only the active card comes to the front.
     const depth = index === active() ? props.count() + 1 : index;
@@ -189,11 +198,7 @@ function PlayHandDock(props: {
       'transform-origin': 'top center',
       'z-index': depth,
     };
-    // The far hand's cut leaves room on the other three sides for a lit
-    // card's glow.
-    if (props.open === 'down') {
-      style['clip-path'] = `inset(-1rem -1rem ${foot}px -1rem)`;
-    }
+
     return { style, reach: card.reach };
   };
 
@@ -211,8 +216,18 @@ function PlayHandDock(props: {
       ref={(element) => {
         rowElement = element;
       }}
-      class="relative w-full"
-      style={{ height: `${peek()}px`, '--face': `${face()}px` }}
+      class="relative w-full transition-[clip-path] ease-out motion-reduce:transition-none"
+      style={{
+        height: `${peek()}px`,
+        '--face': `${face()}px`,
+        // The far hand's cut, below the row's own foot; open on every other
+        // side, so a card leans and glows freely there.
+        'clip-path':
+          props.open === 'down'
+            ? `inset(-100vh -100vw ${peek() - cutLine()}px -100vw)`
+            : undefined,
+        'transition-duration': `${settling() ? settleMs : trackMs}ms`,
+      }}
       onPointerMove={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         setFocus(event.clientX - box.left);
@@ -271,7 +286,7 @@ function PlayHandDockCard(props: {
       data-dock-index={props.index}
       data-lit={props.lit === true ? '' : undefined}
       data-chosen={props.chosen === true ? '' : undefined}
-      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-[transform,clip-path] ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
+      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-transform ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
       style={style()}
     >
       {props.children}
