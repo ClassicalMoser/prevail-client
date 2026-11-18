@@ -23,6 +23,6 @@ What the page reads
 
 ## As it is now
 
-- A fold that throws is only logged with `console.error`, then the step settles and a snapshot is requested. The page shows no fault. A TODO in `tableStreamSession.ts` says so, for every table.
+- A fold that throws is logged, the step settles and a snapshot is requested; once the snapshot lands, the header says the board was reloaded and the rules may differ (`tableStreamSession`, the same for a seat).
 - A failed connect keeps its reason only in the console; the page says the game is not available.
 - The state is its own signal here and does not go through `GameStateStore.ingest`; the views over it are the same `GameStateProjections` a seat reads.

@@ -24,6 +24,8 @@ function seatSession(
   seat: FakeGameSeat,
   getAccessToken: () => Promise<string | undefined> = () =>
     Promise.resolve('token'),
+  gameState: () => GameState | undefined = (): GameState | undefined =>
+    undefined,
 ): {
   session: SeatStreamSession;
   reports: Reports;
@@ -41,8 +43,8 @@ function seatSession(
     side: 'white',
     connect: seat.gameSeat.connect,
     getAccessToken,
-    // No state yet: these specs never fold an event.
-    gameState: (): GameState | undefined => undefined,
+    // No state unless a spec folds an event onto one.
+    gameState,
     gameMode: 'mini',
     onStatus: (status) => {
       reports.statuses.push(status);
@@ -214,6 +216,24 @@ describe('createSeatStreamSession function', () => {
     });
 
     expect([connection.closed(), reports.snapshots]).toStrictEqual([true, []]);
+  }, 1000);
+
+  it('says a fold failed once the snapshot has replaced the board, so the fault is not wiped by it', async () => {
+    expect.hasAssertions();
+    const seat = createFakeGameSeat();
+    // A game that has not begun: no choice can be applied to it.
+    const state = createEmptyGameState('mini');
+    const { session, reports } = seatSession(
+      seat,
+      () => Promise.resolve('token'),
+      () => state,
+    );
+    await session.start();
+    opened(seat).emit({ type: 'playerChoice', payload: choice });
+    const beforeSnapshot = reports.faults.length;
+    opened(seat).emit({ type: 'gameSnapshot', payload: state });
+
+    expect([beforeSnapshot, reports.faults.length]).toStrictEqual([0, 1]);
   }, 1000);
 });
 

@@ -86,6 +86,14 @@ const RECONNECT_DELAYS_MS: readonly number[] = [
   1000, 2000, 4000, 8000, 16_000, 30_000,
 ];
 
+/**
+ * What the player is told when an event could not be applied and the board was
+ * reloaded from the server: the board is right now, but the two sides' rules
+ * may differ, and it may happen again.
+ */
+const FOLD_FAILED_REASON =
+  'An update from the server could not be applied here, so the board was reloaded from the server. This client and the server may be running different rules.';
+
 /** Stands in for a subscription not yet made, or already ended. */
 function unsubscribeNothing(): void {
   /* No subscription is attached yet. */
@@ -131,6 +139,9 @@ function createTableStreamSession<
   // next one, if one is set.
   let reconnectAttempts = 0;
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined = undefined;
+  // A fold that failed and is waiting for the snapshot that replaces the
+  // board; the player is told once that snapshot has landed.
+  let foldFailed = false;
 
   // Ask the server for the state, which is what the player may trust when a
   // fold failed or the table is empty.
@@ -185,7 +196,9 @@ function createTableStreamSession<
         deps.onMovePlayback(playback);
       }
     } catch (error) {
-      // TODO(wrong): a fold that throws means client and server rules disagree (a watch gets every event whole; a seat's are projected for its side). Logging and resyncing hides that; settle whether it should raise a stream fault the page shows.
+      // A fold that throws means client and server rules disagree (a watch
+      // gets every event whole; a seat's are projected for its side). The
+      // board is resynced, and the player is told why once it has been.
       logTableStreamInbound(deps.table, message, { before: current, error });
       console.error(`${deps.table} stream fold failed`, error, payload);
 
@@ -193,6 +206,7 @@ function createTableStreamSession<
       deps.onSettled();
 
       // The authoritative state replaces what could not be folded.
+      foldFailed = true;
       const requested = requestSnapshot();
 
       // No snapshot can be asked for: the owner says the board may be wrong.
@@ -224,6 +238,13 @@ function createTableStreamSession<
 
         // The server has spoken, so nothing is in flight.
         deps.onSettled();
+
+        // The snapshot replaced a board an event could not be applied to. Said
+        // after it lands, since a snapshot clears the table's fault.
+        if (foldFailed) {
+          foldFailed = false;
+          deps.onStreamFault(FOLD_FAILED_REASON);
+        }
         break;
       }
       case 'playerChoice':
