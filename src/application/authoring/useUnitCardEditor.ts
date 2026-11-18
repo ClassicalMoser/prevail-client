@@ -2,10 +2,11 @@ import { unitTypeSchema } from '@classicalmoser/prevail-rules/domain';
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor } from 'solid-js';
 import {
-  useAllUnitCardsQuery,
-  useCreateUnitCardVersionMutation,
-  usePreviewUnitCardMutation,
-  useStoredUnitCardQuery,
+  unitCardQueries,
+  useAllCardsQuery,
+  useCreateCardVersionMutation,
+  usePreviewCardMutation,
+  useStoredCardQuery,
 } from '@application/queries';
 import { defaultUnitCardDraft } from '@authoring';
 import { createCardEditorSessions } from './cardEditorSession';
@@ -17,10 +18,10 @@ const unitCardKind: CardEditorKind<UnitType> = {
   sessions: createCardEditorSessions<UnitType>(),
   schema: unitTypeSchema,
   defaultDraft: defaultUnitCardDraft,
-  useCatalog: useAllUnitCardsQuery,
-  useStored: useStoredUnitCardQuery,
-  usePublish: useCreateUnitCardVersionMutation,
-  usePreview: usePreviewUnitCardMutation,
+  useCatalog: () => useAllCardsQuery(unitCardQueries),
+  useStored: (id, options) => useStoredCardQuery(unitCardQueries, id, options),
+  usePublish: () => useCreateCardVersionMutation(unitCardQueries),
+  usePreview: () => usePreviewCardMutation(unitCardQueries),
   words: {
     catalogMissing: 'Failed to load unit cards.',
     notFound: 'Unit card not found.',

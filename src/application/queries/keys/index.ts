@@ -1,6 +1,6 @@
 import { armyKeys } from './armyKeys';
-import { commandCardKeys } from './commandCardKeys';
+import { commandCardKeys, unitCardKeys } from './cardKeys';
+import type { CardKeys } from './cardKeys';
 import { gameKeys } from './gameKeys';
-import { unitCardKeys } from './unitCardKeys';
 
-export { armyKeys, commandCardKeys, gameKeys, unitCardKeys };
+export { armyKeys, type CardKeys, commandCardKeys, gameKeys, unitCardKeys };

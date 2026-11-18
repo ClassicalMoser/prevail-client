@@ -1,20 +1,21 @@
 import {
   browseCommandCards,
+  commandCardBrowseFiltersCleared,
   commandCardCommandFromInput,
   commandCardCommitFromInput,
   commandCardFaceDetail,
-  commandCardBrowseFiltersCleared,
-  commandCardListMarks,
   commandCardInitiativeFromInput,
+  commandCardListMarks,
+  commandCardQueries,
   commandCardSortFromInput,
   commandCardSupportFromInput,
   commandCardTraitFromInput,
   openCommandCardBrowse,
   unitCardFaceDetail,
   unitCardListMarks,
+  unitCardQueries,
   useAuth,
-  useCurrentCommandCardsQuery,
-  useCurrentUnitCardsQuery,
+  useCurrentCardsQuery,
 } from '@application';
 import type { CommandCardBrowseQuery } from '@application';
 import {
@@ -61,8 +62,8 @@ export function CardBrowserPage(): JSX.Element {
   const [browse, setBrowse] = createSignal<CommandCardBrowseQuery>(
     openCommandCardBrowse,
   );
-  const commandCards = useCurrentCommandCardsQuery();
-  const unitCards = useCurrentUnitCardsQuery();
+  const commandCards = useCurrentCardsQuery(commandCardQueries);
+  const unitCards = useCurrentCardsQuery(unitCardQueries);
 
   const sortedCommandCards = createMemo(() => {
     const cards = commandCards.data;

@@ -1,15 +1,13 @@
 import {
   cardListLabel,
   cardsAbsentFromCurrent,
-  useAllCommandCardsQuery,
-  useAllUnitCardsQuery,
+  commandCardQueries,
+  unitCardQueries,
+  useAllCardsQuery,
   useAuth,
-  useCertifyLatestCommandCardVersionsMutation,
-  useCertifyLatestUnitCardVersionsMutation,
-  useCreateEmptyCommandCardMutation,
-  useCreateEmptyUnitCardMutation,
-  useDeleteEmptyCommandCardsMutation,
-  useDeleteEmptyUnitCardsMutation,
+  useCertifyLatestCardVersionsMutation,
+  useCreateEmptyCardMutation,
+  useDeleteEmptyCardsMutation,
 } from '@application';
 import { Button, buttonVariants } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
@@ -30,10 +28,10 @@ function UnpublishedCardList(props: {
   // Called by `CardBrowserPage`. It reads `useAuth` and the author's full card
   // lists, which a visitor cannot see.
   const auth = useAuth();
-  const commandListed = useAllCommandCardsQuery({
+  const commandListed = useAllCardsQuery(commandCardQueries, {
     enabled: () => auth.isAuthenticated(),
   });
-  const unitListed = useAllUnitCardsQuery({
+  const unitListed = useAllCardsQuery(unitCardQueries, {
     enabled: () => auth.isAuthenticated(),
   });
 
@@ -102,18 +100,19 @@ function CardBrowserAuthoring(props: {
   // signed in.
   const auth = useAuth();
   const navigate = useNavigate();
-  const commandListed = useAllCommandCardsQuery({
+  const commandListed = useAllCardsQuery(commandCardQueries, {
     enabled: () => auth.isAuthenticated(),
   });
-  const unitListed = useAllUnitCardsQuery({
+  const unitListed = useAllCardsQuery(unitCardQueries, {
     enabled: () => auth.isAuthenticated(),
   });
-  const createCommand = useCreateEmptyCommandCardMutation();
-  const createUnit = useCreateEmptyUnitCardMutation();
-  const certifyCommand = useCertifyLatestCommandCardVersionsMutation();
-  const certifyUnit = useCertifyLatestUnitCardVersionsMutation();
-  const cleanupCommand = useDeleteEmptyCommandCardsMutation();
-  const cleanupUnit = useDeleteEmptyUnitCardsMutation();
+  const createCommand = useCreateEmptyCardMutation(commandCardQueries);
+  const createUnit = useCreateEmptyCardMutation(unitCardQueries);
+  const certifyCommand =
+    useCertifyLatestCardVersionsMutation(commandCardQueries);
+  const certifyUnit = useCertifyLatestCardVersionsMutation(unitCardQueries);
+  const cleanupCommand = useDeleteEmptyCardsMutation(commandCardQueries);
+  const cleanupUnit = useDeleteEmptyCardsMutation(unitCardQueries);
 
   // Cleanup is useful only when some draft was never given content.
   const hasEmpty = (): boolean => {

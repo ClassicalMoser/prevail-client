@@ -1,4 +1,8 @@
-import { useCommandCardEditor, useCurrentUnitCardsQuery } from '@application';
+import {
+  unitCardQueries,
+  useCommandCardEditor,
+  useCurrentCardsQuery,
+} from '@application';
 import { CardEditorPage, CommandCardForm } from '@interface/components';
 import { useParams } from '@tanstack/solid-router';
 import type { JSX } from 'solid-js';
@@ -12,7 +16,7 @@ import type { JSX } from 'solid-js';
 export function CommandCardEditorPage(): JSX.Element {
   const params = useParams({ from: '/admin/command-cards/$cardId' });
   const editor = useCommandCardEditor(() => params().cardId);
-  const unitCatalog = useCurrentUnitCardsQuery();
+  const unitCatalog = useCurrentCardsQuery(unitCardQueries);
 
   return (
     <CardEditorPage kind="command" editor={editor}>

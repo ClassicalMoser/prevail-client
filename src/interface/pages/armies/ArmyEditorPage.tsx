@@ -1,9 +1,10 @@
 import {
   armyLensModes,
+  commandCardQueries,
   gameModeLabel,
+  unitCardQueries,
   useArmyEditor,
-  useCurrentCommandCardsQuery,
-  useCurrentUnitCardsQuery,
+  useCurrentCardsQuery,
 } from '@application';
 import type { ArmyCardAction, ArmyCardCatalogs } from '@application';
 import {
@@ -38,8 +39,8 @@ const armyTypeChoices = armyLensModes.map((mode) => ({
  */
 export function ArmyEditorPage(): JSX.Element {
   const params = useParams({ from: '/admin/armies/$armyId' });
-  const unitCatalog = useCurrentUnitCardsQuery();
-  const commandCatalog = useCurrentCommandCardsQuery();
+  const unitCatalog = useCurrentCardsQuery(unitCardQueries);
+  const commandCatalog = useCurrentCardsQuery(commandCardQueries);
 
   const editor = useArmyEditor(() => params().armyId);
 
