@@ -1,4 +1,4 @@
-import type { Command } from '@classicalmoser/prevail-rules/domain';
+import type { Command, PlayerSide } from '@classicalmoser/prevail-rules/domain';
 
 /**
  * A remaining command with the label and selection state the rail shows.
@@ -31,12 +31,7 @@ interface PlayLabeledCommand {
  * Keyed by `PlayerSide`. A seat that may issue still picks from the choice
  * rail, not from this list.
  */
-interface PlayRemainingCommandsView {
-  /** The commands White may still issue (§4.3.3). */
-  white: PlayLabeledCommand[];
-  /** The commands Black may still issue (§4.3.3). */
-  black: PlayLabeledCommand[];
-}
+type PlayRemainingCommandsView = Record<PlayerSide, PlayLabeledCommand[]>;
 
 export type {
   PlayCommandOption,
