@@ -21,7 +21,6 @@ export { formatCommandLabel } from './playVisibility/formatCommandLabel';
 export { issuedCommandsFromState } from './playVisibility/issuedCommandsFromState';
 export type { IssuedCommandView } from './playVisibility/issuedCommandsFromState';
 export { issuedOrdersFromState } from './playVisibility/issuedOrdersFromState';
-export { oppositeSide } from './playVisibility/oppositeSide';
 export { playCardSlotsFromState } from './playVisibility/playCardSlotsFromState';
 export type {
   PlayCardSlotView,

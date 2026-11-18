@@ -1,3 +1,4 @@
+import { getOtherPlayer } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
   LegalPlayerChoiceOptions,
@@ -6,7 +7,7 @@ import type {
 import type { GameOutcome, PhaseSummary } from '@gameState';
 import { playerSideLabel } from '@gameState';
 import type { PlayCardSlotsView } from '@stateViews';
-import { formatCommandLabel, oppositeSide } from '@stateViews';
+import { formatCommandLabel } from '@stateViews';
 
 /**
  * What the rail says when no choice is owed to this seat: who the game is
@@ -48,7 +49,7 @@ function waitHint(args: {
     return undefined;
   }
   const seatedName = playerSideLabel(side);
-  const otherName = playerSideLabel(oppositeSide(side));
+  const otherName = playerSideLabel(getOtherPlayer(side));
 
   // In Phase 3 each side issues, then resolves, in turn (§4.3). The seat that
   // is not acting should know how long it waits.
@@ -86,7 +87,7 @@ function waitHint(args: {
   // Phase 1: both players choose a card secretly and at once (§4.1.1); the
   // slots say who has chosen.
   const seatedSlot = playCardSlots[side];
-  const otherSlot = playCardSlots[oppositeSide(side)];
+  const otherSlot = playCardSlots[getOtherPlayer(side)];
 
   // This seat has chosen and the other has not.
   if (seatedSlot.kind !== 'empty' && otherSlot.kind === 'empty') {

@@ -1,9 +1,9 @@
+import { getOtherPlayer } from '@classicalmoser/prevail-rules/domain';
 import type {
   Command,
   GameState,
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
-import { oppositeSide } from './oppositeSide';
 
 /**
  * Commands each seat has not yet issued, during the issue-commands phase.
@@ -33,7 +33,7 @@ function remainingCommandsBySide(
   // The first player is the one with initiative (§4.1.5); the phase stores
   // the lists by turn order, and the table is drawn by seat.
   const first = state.currentInitiative;
-  const second = oppositeSide(first);
+  const second = getOtherPlayer(first);
   const remaining: Partial<Record<PlayerSide, Command[]>> = {
     [first]: [...phase.remainingCommandsFirstPlayer],
     [second]: [...phase.remainingCommandsSecondPlayer],
