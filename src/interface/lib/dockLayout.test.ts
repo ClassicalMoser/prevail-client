@@ -51,4 +51,23 @@ describe('dockLayout function', () => {
 
     expect(grownGap).toBeGreaterThan(restGap);
   }, 1000);
+
+  it('parts the cards beside the focus, and only those', () => {
+    expect.hasAssertions();
+    const cards = dockLayout({ ...hand, count: 7, width: 1400, focus: 700 });
+    // How far each card's right edge runs past the next card's left edge.
+    const covered = cards.slice(0, -1).map((card, index) => {
+      const next = cards[index + 1];
+      return next === undefined ? 0 : card.left + 100 * card.scale - next.left;
+    });
+
+    expect(covered.map((amount) => amount > 0.001)).toStrictEqual([
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+    ]);
+  }, 1000);
 });

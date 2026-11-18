@@ -72,8 +72,9 @@ function mapAlong(
 
 /**
  * Where each card of a hand goes as the pointer moves along it. Cards near
- * the focus grow and push their neighbours apart, so the one under it shows
- * whole; the point under the focus stays put, so the row does not slide away
+ * the focus grow and push their neighbours apart, and the cards beside it
+ * part from it altogether, so the one under it shows whole and comes to the
+ * front without passing through a neighbour; the point under the focus stays put, so the row does not slide away
  * from the pointer. Distances are taken in the resting row, so a growing card
  * does not move the focus it grows from. Read by `PlayHandDock`.
  */
@@ -91,14 +92,35 @@ function dockLayout(space: DockSpace): DockCard[] {
   );
   const scales = reaches.map((reach) => 1 + (magnify - 1) * reach);
 
-  // Lay the grown cards out from zero: each step is the resting step, grown
-  // by the two cards it joins.
+  // How much of one card the next covers, by where the two meet. Within a
+  // card's step of the focus the two part entirely, so a card that comes to
+  // the front, or goes back, does it beside its neighbours and never through
+  // them: the order only changes between cards near the focus. Further off
+  // they close to the resting overlap over half a step.
+  const pairOverlap = (index: number): number => {
+    if (focus === undefined) {
+      return overlap;
+    }
+    const meeting =
+      ((restCentres[index - 1] ?? 0) + (restCentres[index] ?? 0)) / 2;
+    const away = Math.abs(focus - meeting);
+    const closing = Math.min(
+      1,
+      Math.max(0, (away - restStride) / (restStride / 2)),
+    );
+
+    // None near the focus, the resting overlap far from it.
+    return overlap * closing;
+  };
+
+  // Lay the grown cards out from zero: each step is the two cards' mean
+  // width, less what one covers of the other.
   const lefts: number[] = [];
   let left = 0;
   scales.forEach((scale, index) => {
     if (index > 0) {
       const before = scales[index - 1] ?? 1;
-      left += restStride * ((before + scale) / 2);
+      left += face * (1 - pairOverlap(index)) * ((before + scale) / 2);
     }
     lefts.push(left + (face - face * scale) / 2);
   });
