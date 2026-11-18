@@ -1,31 +1,19 @@
-import { gameModeNames } from '@classicalmoser/prevail-rules/domain';
 import type { GameModeName } from '@classicalmoser/prevail-rules/domain';
 
 /**
- * A mode the army editor can check a draft against.
- * Tutorial is a scripted game, not an army.
+ * The modes the armies list and the army editor offer as lenses on an army,
+ * in the rules' order. The client's own list: the tutorial is a scripted
+ * game, so it has no army to build (§3.1.3 lists its cost limit as none).
+ * Each name must be a rules mode.
  */
-type ArmyLensMode = Exclude<GameModeName, 'tutorial'>;
+const armyLensModes = [
+  'mini',
+  'standard',
+  'epic',
+] as const satisfies readonly GameModeName[];
 
-// The modes an army can be built for, in the rules' order. Only `armyLensModes`
-// calls it, once. The loop narrows each name so no cast is needed.
-function collectArmyLensModes(): readonly ArmyLensMode[] {
-  const modes: ArmyLensMode[] = [];
-  for (const name of gameModeNames) {
-    // The tutorial is a scripted game, so it has no army to build (§3.1.3 lists
-    // its cost limit as none).
-    if (name === 'tutorial') {
-      continue;
-    }
-    modes.push(name);
-  }
-
-  // The caller gets every mode but the tutorial.
-  return modes;
-}
-
-// The modes the armies list and the army editor offer as lenses on an army.
-const armyLensModes = collectArmyLensModes();
+/** A mode the army editor can check a draft against. */
+type ArmyLensMode = (typeof armyLensModes)[number];
 
 /** True when a select value is a mode the army editor displays. */
 // TODO(composition): exported through the barrel but nothing outside this
