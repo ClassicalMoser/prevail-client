@@ -31,13 +31,6 @@ interface AuthoringChoice<TValue extends string> {
  * A rules key as words: `rangedAttack` reads "Ranged attack". The rules name
  * these values in camelCase, and an author should not have to read a key.
  */
-// TODO(composition): a fourth camelCase-to-words helper (see
-// `gameState/phaseSummary`, `labels/playerChoiceTitle`,
-// `authoring/gameModeLabel`). Compared: this one splits lower-to-upper and
-// lowercases the rest ("Ranged attack"); the others split before every
-// capital and keep case ("Ranged Attack"). Unlike them it only ever sees
-// rules list values, so it is not a fallback for an unknown key; the
-// difference in case is the thing to settle.
 function keyWords(key: string): string {
   // Words come apart where a lowercase letter meets a capital.
   const spaced = key.replaceAll(
