@@ -12,63 +12,22 @@ import {
 import {
   createEffect,
   createMemo,
-  createSignal,
   createUniqueId,
   For,
   on,
   Show,
 } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-
-/** Whether the log is open, and how a table opens and closes it. */
-interface TableLog {
-  /** The log is open beside the table. */
-  open: Accessor<boolean>;
-  /** Open it if it is closed, close it if open. */
-  toggle: () => void;
-  /** The drawer's element id, which the toggle controls. */
-  id: string;
-  /**
-   * `L` opens and closes the log while focus is in the game (UI.md Input); a
-   * key typed into a field is the field's.
-   */
-  onKeyDown: (event: KeyboardEvent) => void;
-}
+import { useTableDrawer } from './useTableDrawer';
+import type { TableDrawer } from './useTableDrawer';
 
 /**
- * The log's open state for one table, shared by its header toggle, its key
- * and its drawer. Closed to begin with; a table remembers nothing between
- * visits.
+ * The log's open state for one table: closed to begin with, and `L` opens
+ * and closes it (UI.md Input).
  */
-function useTableLog(): TableLog {
-  const [open, setOpen] = createSignal(false);
-  const toggle = (): void => {
-    setOpen((was) => !was);
-  };
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (
-      event.key.toLowerCase() !== 'l' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.defaultPrevented
-    ) {
-      return;
-    }
-    const target = event.target;
-    const typing =
-      target instanceof HTMLElement &&
-      (target.isContentEditable ||
-        target.closest('input, textarea, select, [role="dialog"]') !== null);
-    if (typing) {
-      return;
-    }
-    event.preventDefault();
-    toggle();
-  };
-
-  // The log's state, its toggle and its key.
-  return { open, toggle, id: createUniqueId(), onKeyDown };
+function useTableLog(): TableDrawer {
+  // The log's drawer, on its key.
+  return useTableDrawer('l');
 }
 
 // One line's words, led by the side whose choice it was.
@@ -146,7 +105,7 @@ const gaugeControl =
 // Mounted by `PlayPage` and `BotVsBotPage` between the table and its log.
 function TableGauge(props: {
   /** The log's open state and id, from `useTableLog`. */
-  log: TableLog;
+  log: TableDrawer;
   /** The table's log and the point it shows. */
   timeline: TableTimeline;
 }): JSX.Element {
@@ -262,7 +221,7 @@ function TableGauge(props: {
 // Mounted by `PlayPage` and `BotVsBotPage` right of the gauge.
 function TableLogDrawer(props: {
   /** The log's open state and id, from `useTableLog`. */
-  log: TableLog;
+  log: TableDrawer;
   /** The table's log and the point it shows. */
   timeline: TableTimeline;
 }): JSX.Element {
@@ -380,4 +339,4 @@ function TableLogDrawer(props: {
   );
 }
 
-export { type TableLog, TableGauge, TableLogDrawer, useTableLog };
+export { TableGauge, TableLogDrawer, useTableLog };
