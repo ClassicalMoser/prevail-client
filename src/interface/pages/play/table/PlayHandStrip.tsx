@@ -1,6 +1,9 @@
 import { playerSideLabel } from '@application';
 import type { PlayHandCardView } from '@ports';
-import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
+import type {
+  CommandCard,
+  PlayerSide,
+} from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
 import { createMemo, For, onCleanup, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -32,6 +35,8 @@ export function PlayHandStrip(props: {
   side: Accessor<PlayerSide>;
   /** The cards held, each with a highlight for the open choice. */
   handCards: Accessor<PlayHandCardView[]>;
+  /** A command card's text in words, for a reader who cannot see its face. */
+  describe: (card: CommandCard) => string;
   /** True when this choice is resolved by activating a card. */
   selectable: Accessor<boolean>;
   /** A choice is with the server; cards cannot be played meanwhile. */
@@ -173,6 +178,7 @@ export function PlayHandStrip(props: {
                           id={view().card.id}
                           version={view().card.version}
                           name={view().card.name}
+                          description={props.describe(view().card)}
                           size="hand"
                           hideCaption
                           frame="bare"

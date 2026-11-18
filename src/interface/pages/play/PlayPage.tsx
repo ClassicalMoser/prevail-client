@@ -168,6 +168,9 @@ export function PlayPage(): JSX.Element {
                         inPlay={
                           <PlayInPlayRow
                             slots={session.playCardSlots}
+                            describe={(card) =>
+                              core.game.describeCommandCard()(card)
+                            }
                             nearSide={humanSide}
                           />
                         }
@@ -186,6 +189,9 @@ export function PlayPage(): JSX.Element {
                               <PlayHandStrip
                                 side={humanSide}
                                 handCards={session.handCards}
+                                describe={(card) =>
+                                  core.game.describeCommandCard()(card)
+                                }
                                 selectable={() => handControl() !== undefined}
                                 choicePending={() =>
                                   handControl()?.choicePending ?? false

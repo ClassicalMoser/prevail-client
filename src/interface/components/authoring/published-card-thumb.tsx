@@ -21,6 +21,8 @@ export const PublishedCardThumb = (props: {
   name: string;
   /** A second caption line, such as a cost. */
   meta?: string;
+  /** The card's text in words, for a reader who cannot see the face. */
+  description?: string;
   /** The face's size. Default `xs`. */
   size?: PublishedCardFaceSize;
   /** Where the name caption sits relative to the face (default below). */
@@ -101,6 +103,7 @@ export const PublishedCardThumb = (props: {
         id={props.id}
         version={props.version}
         name={props.name}
+        description={props.description}
         size={props.size ?? 'xs'}
         frame={props.frame}
       />

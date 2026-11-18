@@ -28,3 +28,4 @@ export type {
 export { remainingCommandsBySide } from './playVisibility/remainingCommandsBySide';
 export { setupUnitsByType } from './setupUnitsByType';
 export type { SetupUnitTypeGroup } from './setupUnitsByType';
+export { unitNamesInGame } from './unitNamesInGame';

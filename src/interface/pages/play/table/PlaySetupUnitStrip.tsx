@@ -1,3 +1,4 @@
+import { unitCardDescription } from '@application';
 import type { SetupUnitTypeGroup } from '@application';
 import { PublishedCardThumb } from '@interface/components';
 import { For, Show } from 'solid-js';
@@ -64,6 +65,7 @@ export function PlaySetupUnitStrip(props: {
                     id={group.unitType.id}
                     version={group.unitType.version}
                     name={group.unitType.name}
+                    description={unitCardDescription(group.unitType)}
                     size="hand"
                     hideCaption
                     frame="bare"

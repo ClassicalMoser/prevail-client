@@ -1,6 +1,9 @@
 import { playerSideLabel } from '@application';
 import type { PlayCardSlotView } from '@application';
-import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
+import type {
+  CommandCard,
+  PlayerSide,
+} from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -50,6 +53,8 @@ function SlotView(props: {
   slot: Accessor<PlayCardSlotView>;
   /** The seat the mat belongs to; sets its cloth. */
   side: Accessor<PlayerSide>;
+  /** A command card's text in words, for a reader who cannot see its face. */
+  describe: (card: CommandCard) => string;
 }): JSX.Element {
   return (
     <div class="@container-size flex min-h-0 flex-1 items-center justify-center">
@@ -72,6 +77,7 @@ function SlotView(props: {
                 id={revealed().card.id}
                 version={revealed().card.version}
                 name={revealed().card.name}
+                description={props.describe(revealed().card)}
                 size="inPlay"
                 hideCaption
                 frame="bare"
@@ -107,6 +113,8 @@ export function PlayInPlayRow(props: {
   slots: Accessor<Record<PlayerSide, PlayCardSlotView>>;
   /** The side at the bottom of this orientation. */
   nearSide: Accessor<PlayerSide>;
+  /** A command card's text in words, for a reader who cannot see its face. */
+  describe: (card: CommandCard) => string;
 }): JSX.Element {
   // The opponent is whoever is not near.
   const farSide = (): PlayerSide => {
@@ -126,10 +134,15 @@ export function PlayInPlayRow(props: {
       // state.
       aria-label="Cards in play"
     >
-      <SlotView slot={() => props.slots()[farSide()]} side={farSide} />
+      <SlotView
+        slot={() => props.slots()[farSide()]}
+        side={farSide}
+        describe={props.describe}
+      />
       <SlotView
         slot={() => props.slots()[props.nearSide()]}
         side={props.nearSide}
+        describe={props.describe}
       />
     </section>
   );

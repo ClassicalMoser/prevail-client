@@ -1,5 +1,6 @@
 import type {
   Board,
+  CommandCard,
   Coordinate,
   GameState,
   PlayerSide,
@@ -11,7 +12,12 @@ import { paintBoardCells } from '@board';
 import type { BoardCellView } from '@board';
 import { gameOutcomeFromState, phaseLabel } from '@gameState';
 import type { GameOutcome } from '@gameState';
-import { cardEconomyFromState, playCardSlotsFromState } from '@stateViews';
+import { commandCardDescription } from '@cards';
+import {
+  cardEconomyFromState,
+  playCardSlotsFromState,
+  unitNamesInGame,
+} from '@stateViews';
 import type { CardEconomyView, PlayCardSlotsView } from '@stateViews';
 
 /**
@@ -37,6 +43,11 @@ interface GameStateProjections {
   cardEconomy: Accessor<CardEconomyView>;
   /** The two cards in play this round (§4.1.2). */
   playCardSlots: Accessor<PlayCardSlotsView>;
+  /**
+   * A command card's text in words, naming the unit types it reaches from the
+   * units in this game; what a face says to a reader who cannot see it.
+   */
+  describeCommandCard: Accessor<(card: CommandCard) => string>;
   /** Units removed from the battle for good (§9.3.1). */
   routedUnits: Accessor<UnitInstance[] | undefined>;
   /** Sides whose commander has been defeated (§4.2.8). */
@@ -81,6 +92,13 @@ const createGameStateProjections = (
 
   const playCardSlots = createMemo(() => playCardSlotsFromState(state()));
 
+  // The game's unit names are read once per change, and every card is
+  // described with them.
+  const describeCommandCard = createMemo(() => {
+    const names = unitNamesInGame(state());
+    return (card: CommandCard): string => commandCardDescription(card, names);
+  });
+
   const routedUnits = createMemo(() => state()?.routedUnits);
 
   const lostCommanders = createMemo(() => state()?.lostCommanders);
@@ -100,6 +118,7 @@ const createGameStateProjections = (
     phaseLabel: labeledPhase,
     cardEconomy,
     playCardSlots,
+    describeCommandCard,
     routedUnits,
     lostCommanders,
     outcome,

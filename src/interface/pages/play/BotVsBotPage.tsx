@@ -103,6 +103,7 @@ export function BotVsBotPage(): JSX.Element {
               inPlay={
                 <PlayInPlayRow
                   slots={table.game.playCardSlots}
+                  describe={(card) => table.game.describeCommandCard()(card)}
                   nearSide={black}
                 />
               }
@@ -112,6 +113,7 @@ export function BotVsBotPage(): JSX.Element {
                 <PlayHandStrip
                   side={white}
                   handCards={table.whiteHand}
+                  describe={(card) => table.game.describeCommandCard()(card)}
                   // No card can be chosen: both seats are bots.
                   selectable={() => false}
                   choicePending={() => false}
@@ -125,6 +127,7 @@ export function BotVsBotPage(): JSX.Element {
                 <PlayHandStrip
                   side={black}
                   handCards={table.blackHand}
+                  describe={(card) => table.game.describeCommandCard()(card)}
                   selectable={() => false}
                   choicePending={() => false}
                   canRefuseCommit={() => false}

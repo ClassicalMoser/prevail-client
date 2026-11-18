@@ -1,6 +1,6 @@
 import { cardSvgUrl, cx } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
-import { mergeProps } from 'solid-js';
+import { createUniqueId, mergeProps, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
 const sizeClass = {
@@ -30,6 +30,11 @@ const PublishedCardFace = (rawProps: {
   version: string;
   /** The card's name; the image's text. */
   name: string;
+  /**
+   * The card's text in words, said after its name to a reader who cannot see
+   * the image; from application (`describeCommandCard`, `unitCardDescription`).
+   */
+  description?: string;
   /** How big the face is drawn; see `sizeClass`. Default `sm`. */
   size?: PublishedCardFaceSize;
   /**
@@ -44,6 +49,8 @@ const PublishedCardFace = (rawProps: {
     { size: 'sm' as const, frame: 'chrome' as const },
     rawProps,
   );
+  // The description's element, which the image names as its description.
+  const descriptionId = createUniqueId();
 
   return (
     <div
@@ -55,10 +62,14 @@ const PublishedCardFace = (rawProps: {
         props.class,
       )}
     >
-      {/* TODO(wrong): the alt is the card's name, but the card's rules text lives only in the SVG, so assistive tech never gets it (WCAG 1.1.1). Settle by the card's text equivalent from application (the row marks, as `ArmyCardFace` uses) beside or in place of the name. */}
+      {/* The card's rules text lives in the image, so the name is its alt and */}
+      {/* the text in words its description (WCAG 1.1.1). */}
       <img
         src={cardSvgUrl(props.kind, props.id, props.version)}
         alt={props.name}
+        aria-describedby={
+          props.description === undefined ? undefined : descriptionId
+        }
         // Faces are many in a list, and most are off screen, so they load as
         // they come into view.
         loading="lazy"
@@ -68,6 +79,13 @@ const PublishedCardFace = (rawProps: {
             : 'aspect-5/7 w-full object-contain'
         }
       />
+      <Show when={props.description}>
+        {(text) => (
+          <span id={descriptionId} class="sr-only">
+            {text()}
+          </span>
+        )}
+      </Show>
     </div>
   );
 };
