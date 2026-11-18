@@ -10,7 +10,7 @@ import {
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   UnitInstance,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
@@ -54,7 +54,7 @@ function supportOptions(
     unitSupport: UnitSupport;
     eligibleUnits: readonly UnitInstance[];
   }[],
-): Extract<LegalPlayerChoiceOptions, { choiceType: 'assignUnitSupport' }> {
+): LegalPlayerChoiceOptionsFor<'assignUnitSupport'> {
   return {
     assignUnitSupport: { categories, player: 'white' },
     choiceType: 'assignUnitSupport',

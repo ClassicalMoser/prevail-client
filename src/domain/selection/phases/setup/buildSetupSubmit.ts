@@ -1,7 +1,7 @@
 import { PLAYER_CHOICE_EVENT_TYPE } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   PlayerChoiceEvent,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
@@ -13,7 +13,7 @@ import { cloneDraft } from '@utils';
  * cell, which is what completes setup.
  */
 export function buildSetupSubmit(
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'setupUnits' }>,
+  options: LegalPlayerChoiceOptionsFor<'setupUnits'>,
   placements: UnitWithPlacement[],
   commanderCoordinate: Coordinate,
 ): PlayerChoiceEvent {

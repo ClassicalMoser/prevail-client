@@ -1,7 +1,7 @@
 import { findPositionOfUnit } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
 import type { SeatSelection } from '../../core/types/seatSelection';
@@ -19,10 +19,7 @@ import { unitsWithoutSupport } from './unitsWithoutSupport';
 export function applySupportHighlights(
   draft: HighlightDraft,
   source: {
-    options: Extract<
-      LegalPlayerChoiceOptions,
-      { choiceType: 'assignUnitSupport' }
-    >;
+    options: LegalPlayerChoiceOptionsFor<'assignUnitSupport'>;
     selection: SeatSelection;
     state: GameState | undefined;
   },

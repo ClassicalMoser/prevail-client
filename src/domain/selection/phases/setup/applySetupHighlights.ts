@@ -1,5 +1,5 @@
 import { unitFacings } from '@classicalmoser/prevail-rules/domain';
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
@@ -11,7 +11,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
  */
 export function applySetupHighlights(
   draft: HighlightDraft,
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'setupUnits' }>,
+  options: LegalPlayerChoiceOptionsFor<'setupUnits'>,
   selection: SeatSelection,
 ): void {
   const { cells, facingPickerCells, facingPickerFacings } = draft;

@@ -1,6 +1,6 @@
 import { isSameUnitInstance } from '@classicalmoser/prevail-rules/domain';
 import type {
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
@@ -8,10 +8,8 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 import { supportKind } from './supportKind';
 
 type SupportSelection = Extract<SeatSelection, { kind: 'assignUnitSupport' }>;
-type SupportCategory = Extract<
-  LegalPlayerChoiceOptions,
-  { choiceType: 'assignUnitSupport' }
->['assignUnitSupport']['categories'][number];
+type SupportCategory =
+  LegalPlayerChoiceOptionsFor<'assignUnitSupport'>['assignUnitSupport']['categories'][number];
 
 /**
  * Gives the unit a place in the active category, or takes it out if it held one

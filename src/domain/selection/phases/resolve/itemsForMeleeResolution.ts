@@ -1,6 +1,6 @@
 import type {
   Board,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '../../core/types/choiceListItem';
 import { engagementLabelAtCoordinate } from '@stateViews';
@@ -11,10 +11,7 @@ import { engagementLabelAtCoordinate } from '@stateViews';
  * `choiceListItems`. With no board the label has no names to give.
  */
 export function itemsForMeleeResolution(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseMeleeResolution' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseMeleeResolution'>,
   board?: Board,
 ): ChoiceListItem[] {
   // An engagement is keyed and named by its space, which is also the cell that

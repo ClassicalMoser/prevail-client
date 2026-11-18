@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
@@ -6,7 +6,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
  * the rules listed ready to place. Called by `selectionForOptions`.
  */
 export function initialSetupSelection(
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'setupUnits' }>,
+  options: LegalPlayerChoiceOptionsFor<'setupUnits'>,
 ): SeatSelection {
   // The player starts with the first listed unit in hand and no unit on the
   // board.

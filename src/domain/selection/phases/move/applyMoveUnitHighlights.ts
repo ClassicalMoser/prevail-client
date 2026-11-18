@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import { facingsForCoordinate } from '../../core/placementHelpers';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
@@ -8,7 +8,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
  */
 export function applyMoveUnitHighlights(
   draft: HighlightDraft,
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'moveUnit' }>,
+  options: LegalPlayerChoiceOptionsFor<'moveUnit'>,
 ): void {
   const { cells, facingPickerCells, facingPickerFacings } = draft;
   // The unit being moved shows as picked, so the player sees which piece the

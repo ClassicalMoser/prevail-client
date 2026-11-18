@@ -2,7 +2,7 @@ import { getLegalRangedAttackSupporters } from '@classicalmoser/prevail-rules/do
 import type {
   Coordinate,
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
@@ -14,10 +14,7 @@ type RangedSelection = Extract<SeatSelection, { kind: 'performRangedAttack' }>;
 // TODO(misleading): the header says "else undefined", but the branch for a missing shooter or target answers a result that leaves the draft; callers cannot tell that apart from a switch. That branch cannot be reached from `switchRangedTargetOrToggleSupporter`, which has already checked both.
 export function switchRangedTarget(args: {
   coordinate: Coordinate;
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'performRangedAttack' }
-  >;
+  options: LegalPlayerChoiceOptionsFor<'performRangedAttack'>;
   selection: RangedSelection;
   state: GameState;
 }): CellClickResult | undefined {

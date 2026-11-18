@@ -2,7 +2,7 @@ import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import { createUnitInstance } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
 
@@ -25,10 +25,7 @@ const target = placed('white', 'C-5');
 describe('handleChooseShooterCellClick and initialRangedSelection functions', () => {
   it('names the clicked unit as the one to fire', () => {
     expect.hasAssertions();
-    const options: Extract<
-      LegalPlayerChoiceOptions,
-      { choiceType: 'chooseShooter' }
-    > = {
+    const options: LegalPlayerChoiceOptionsFor<'chooseShooter'> = {
       choiceType: 'chooseShooter',
       playerSource: 'black',
       rangedAttackers: { player: 'black', attackers: [shooter] },

@@ -1,6 +1,6 @@
 import type {
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import { retreatDestination } from './retreatDestination';
 import type { HighlightDraft } from '../../core/highlightDraft';
@@ -11,10 +11,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
  */
 function applyMeleeResolutionHighlights(
   draft: HighlightDraft,
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseMeleeResolution' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseMeleeResolution'>,
 ): void {
   // The first player chooses the order of the fights (§4.4.2), so each listed
   // engagement is a legal pick.
@@ -29,10 +26,7 @@ function applyMeleeResolutionHighlights(
  */
 function applyRetreatOptionHighlights(
   draft: HighlightDraft,
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseRetreatOption' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseRetreatOption'>,
   state?: GameState,
 ): void {
   // A retreat event is its path alone, so its ending is read off the board;

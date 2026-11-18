@@ -1,6 +1,6 @@
 import type {
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import { retreatDestination } from './retreatDestination';
 import type { ChoiceListItem } from '../../core/types/choiceListItem';
@@ -11,10 +11,7 @@ import type { ChoiceListItem } from '../../core/types/choiceListItem';
  * and the button says only "Retreat".
  */
 function itemsForRetreatOption(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseRetreatOption' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseRetreatOption'>,
   state?: GameState,
 ): ChoiceListItem[] {
   return options.events.map((event) => {
@@ -36,10 +33,7 @@ function itemsForRetreatOption(
  * (§6.3.2): fall back, or stay and fight. Called by `choiceListItems`.
  */
 function itemsForWhetherToRetreat(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseWhetherToRetreat' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseWhetherToRetreat'>,
 ): ChoiceListItem[] {
   // Either answer is a legal event; the label says which, and the id includes
   // the answer so the two keys differ.

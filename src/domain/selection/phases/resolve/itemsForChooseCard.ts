@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
@@ -6,7 +6,7 @@ import type { ChoiceListItem } from '../../core/types/choiceListItem';
  * rules offered. Called by `choiceListItems`.
  */
 export function itemsForChooseCard(
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'chooseCard' }>,
+  options: LegalPlayerChoiceOptionsFor<'chooseCard'>,
 ): ChoiceListItem[] {
   // The card's name is the button, and its id keys the button and lights the
   // card in the hand.

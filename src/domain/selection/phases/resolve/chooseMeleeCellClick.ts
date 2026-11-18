@@ -1,6 +1,6 @@
 import type {
   Coordinate,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
@@ -11,10 +11,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
  */
 export function chooseMeleeCellClick(args: {
   coordinate: Coordinate;
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseMeleeResolution' }
-  >;
+  options: LegalPlayerChoiceOptionsFor<'chooseMeleeResolution'>;
   selection: SeatSelection;
 }): CellClickResult {
   const { coordinate, options, selection } = args;

@@ -1,7 +1,7 @@
 import { PLAYER_CHOICE_EVENT_TYPE } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import { cloneDraft } from '@utils';
 import type { CellClickResult } from '../../core/types/cellClickResult';
@@ -13,7 +13,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
  */
 export function handleChooseShooterCellClick(args: {
   coordinate: Coordinate;
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'chooseShooter' }>;
+  options: LegalPlayerChoiceOptionsFor<'chooseShooter'>;
   selection: SeatSelection;
 }): CellClickResult {
   const { coordinate, options, selection } = args;

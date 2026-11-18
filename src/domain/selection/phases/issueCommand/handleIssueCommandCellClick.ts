@@ -1,7 +1,7 @@
 import type {
   Coordinate,
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
@@ -16,7 +16,7 @@ import { ensureIssueSelection } from './ensureIssueSelection';
  */
 export function handleIssueCommandCellClick(args: {
   coordinate: Coordinate;
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'issueCommand' }>;
+  options: LegalPlayerChoiceOptionsFor<'issueCommand'>;
   selection: SeatSelection;
   state: GameState;
 }): CellClickResult {

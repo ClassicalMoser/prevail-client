@@ -10,6 +10,7 @@ import type {
   AuthoritativeGameState,
   GameState,
   LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
@@ -33,15 +34,10 @@ import {
  * never writes the options by hand. Imported only by specs.
  */
 
-type OptionsOf<T extends LegalPlayerChoiceOptions['choiceType']> = Extract<
-  LegalPlayerChoiceOptions,
-  { choiceType: T }
->;
-
 /** A scenario: the game where the choice is owed, and what is legal there. */
 interface Scenario<T extends LegalPlayerChoiceOptions['choiceType']> {
   state: AuthoritativeGameState;
-  options: OptionsOf<T>;
+  options: LegalPlayerChoiceOptionsFor<T>;
 }
 
 // Plays the game's own effects until a player must decide, then reads the
@@ -432,10 +428,7 @@ function assignUnitSupportScenario(): Scenario<'assignUnitSupport'> {
 
 /** The first two cards white may discard for the rout, as the rules listed them. */
 function routDiscardCardIds(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseRoutDiscard' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseRoutDiscard'>,
 ): { first: string; second: string } {
   const [first, second] = options.routDiscard.cardIds;
   if (first === undefined || second === undefined) {

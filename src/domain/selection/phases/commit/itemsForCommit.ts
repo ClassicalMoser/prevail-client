@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
@@ -6,15 +6,11 @@ import type { ChoiceListItem } from '../../core/types/choiceListItem';
  * decline, since commitment is optional (§8.3). Called by `choiceListItems`.
  */
 export function itemsForCommit(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    {
-      choiceType:
-        | 'commitToMelee'
-        | 'commitToMovement'
-        | 'commitToRangedAttack'
-        | 'commitToRangedDefense';
-    }
+  options: LegalPlayerChoiceOptionsFor<
+    | 'commitToMelee'
+    | 'commitToMovement'
+    | 'commitToRangedAttack'
+    | 'commitToRangedDefense'
   >,
 ): ChoiceListItem[] {
   return options.events.map((event) => {

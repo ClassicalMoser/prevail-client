@@ -1,6 +1,6 @@
 import type {
   Coordinate,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   UnitFacing,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
@@ -19,7 +19,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 export function placeSetupUnit(args: {
   coordinate: Coordinate;
   facing: UnitFacing;
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'setupUnits' }>;
+  options: LegalPlayerChoiceOptionsFor<'setupUnits'>;
   selection: Extract<SeatSelection, { kind: 'setup' }>;
 }): CellClickResult {
   const { coordinate, facing, options, selection } = args;

@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
@@ -6,10 +6,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
  * what is left to stage is the target and the supporters.
  */
 export function initialRangedSelection(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'performRangedAttack' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'performRangedAttack'>,
 ): SeatSelection {
   // The shooter is already named, the legal targets are lit, and the player has
   // aimed at nothing yet.

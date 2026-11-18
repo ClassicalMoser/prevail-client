@@ -1,14 +1,11 @@
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import { initialIssueCommandSelection } from './initialSelection';
 import { ensureIssueSelection } from './ensureIssueSelection';
 
-type IssueOptions = Extract<
-  LegalPlayerChoiceOptions,
-  { choiceType: 'issueCommand' }
->;
+type IssueOptions = LegalPlayerChoiceOptionsFor<'issueCommand'>;
 
 describe('ensureIssueSelection function', () => {
   it('takes the first remaining command when several slots are the same offer', () => {

@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
@@ -7,7 +7,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
  */
 export function applyMoveCommanderHighlights(
   draft: HighlightDraft,
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'moveCommander' }>,
+  options: LegalPlayerChoiceOptionsFor<'moveCommander'>,
 ): void {
   const { cells } = draft;
   // The commander's own space shows as picked, so the player sees which piece

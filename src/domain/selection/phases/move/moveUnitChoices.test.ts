@@ -6,7 +6,7 @@ import {
 import type {
   Coordinate,
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
   MoveResult,
   UnitWithPlacement,
 } from '@classicalmoser/prevail-rules/domain';
@@ -29,10 +29,7 @@ const blackEquites = (coordinate: Coordinate): UnitWithPlacement => ({
 const origin: Coordinate = 'E-5';
 const unit = blackEquites(origin);
 
-const chooseOptions: Extract<
-  LegalPlayerChoiceOptions,
-  { choiceType: 'chooseMovingUnit' }
-> = {
+const chooseOptions: LegalPlayerChoiceOptionsFor<'chooseMovingUnit'> = {
   choiceType: 'chooseMovingUnit',
   playerSource: 'black',
   moveUnits: { player: 'black', units: [unit] },
@@ -62,10 +59,7 @@ const moves: MoveResult[] = [
   },
 ];
 
-const moveOptions: Extract<
-  LegalPlayerChoiceOptions,
-  { choiceType: 'moveUnit' }
-> = {
+const moveOptions: LegalPlayerChoiceOptionsFor<'moveUnit'> = {
   choiceType: 'moveUnit',
   playerSource: 'black',
   movingUnit: unit,

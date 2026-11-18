@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
@@ -7,7 +7,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
  */
 export function applyChooseCardHighlights(
   draft: HighlightDraft,
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'chooseCard' }>,
+  options: LegalPlayerChoiceOptionsFor<'chooseCard'>,
 ): void {
   // Each card the rules offered to play is lit in the hand.
   for (const event of options.events) {

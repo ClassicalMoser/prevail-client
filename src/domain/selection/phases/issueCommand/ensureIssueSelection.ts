@@ -1,6 +1,6 @@
 import type {
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import { selectIssueCommand } from './selectIssueCommand';
@@ -12,7 +12,7 @@ type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
  * Remaining issue slots are the same offer, so an empty draft takes the first.
  */
 export function ensureIssueSelection(
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'issueCommand' }>,
+  options: LegalPlayerChoiceOptionsFor<'issueCommand'>,
   selection: SeatSelection,
   state: GameState,
 ): IssueSelection {

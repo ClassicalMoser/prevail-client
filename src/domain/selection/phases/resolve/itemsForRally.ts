@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
@@ -6,7 +6,7 @@ import type { ChoiceListItem } from '../../core/types/choiceListItem';
  * `choiceListItems`.
  */
 export function itemsForRally(
-  options: Extract<LegalPlayerChoiceOptions, { choiceType: 'chooseRally' }>,
+  options: LegalPlayerChoiceOptionsFor<'chooseRally'>,
 ): ChoiceListItem[] {
   // Rallying is optional (§10.3.4), so the player may skip it; the events are
   // told apart by position.

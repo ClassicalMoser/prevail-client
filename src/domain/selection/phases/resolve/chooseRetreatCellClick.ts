@@ -1,7 +1,7 @@
 import type {
   Coordinate,
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import { retreatDestination } from './retreatDestination';
 import type { CellClickResult } from '../../core/types/cellClickResult';
@@ -15,10 +15,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 // TODO(wrong): the cell does not tell the two apart, so the player cannot choose between equally small retreats to one space that end in different facings. Settle by offering the list buttons (`itemsForRetreatOption`) for those, or an arrow picker as for a move; check whether the rules ever list such a tie.
 export function chooseRetreatCellClick(args: {
   coordinate: Coordinate;
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseRetreatOption' }
-  >;
+  options: LegalPlayerChoiceOptionsFor<'chooseRetreatOption'>;
   selection: SeatSelection;
   state: GameState;
 }): CellClickResult {

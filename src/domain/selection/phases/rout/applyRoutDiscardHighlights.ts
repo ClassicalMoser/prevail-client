@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { HighlightDraft } from '../../core/highlightDraft';
 import type { SeatSelection } from '../../core/types/seatSelection';
 
@@ -9,10 +9,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
  */
 export function applyRoutDiscardHighlights(
   draft: HighlightDraft,
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'chooseRoutDiscard' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'chooseRoutDiscard'>,
   selection: SeatSelection,
 ): void {
   // The discard is chosen freely from the hand (§9.3.2), so each listed card is

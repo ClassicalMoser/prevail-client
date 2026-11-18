@@ -1,4 +1,4 @@
-import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
@@ -6,10 +6,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
  * category active. Called by `selectionForOptions`.
  */
 export function initialSupportSelection(
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'assignUnitSupport' }
-  >,
+  options: LegalPlayerChoiceOptionsFor<'assignUnitSupport'>,
 ): SeatSelection {
   // The player starts on the first category with no unit placed (§10.4.4).
   return {

@@ -2,7 +2,7 @@ import { getLegalRangedAttackSupporters } from '@classicalmoser/prevail-rules/do
 import type {
   Coordinate,
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
 import type { CellClickResult } from '../../core/types/cellClickResult';
@@ -18,10 +18,7 @@ type RangedSelection = Extract<SeatSelection, { kind: 'performRangedAttack' }>;
  */
 export function switchRangedTargetOrToggleSupporter(args: {
   coordinate: Coordinate;
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'performRangedAttack' }
-  >;
+  options: LegalPlayerChoiceOptionsFor<'performRangedAttack'>;
   selection: RangedSelection;
   state: GameState;
 }): CellClickResult {

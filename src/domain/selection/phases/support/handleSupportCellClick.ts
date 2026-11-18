@@ -2,7 +2,7 @@ import { isSameUnitInstance } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
   GameState,
-  LegalPlayerChoiceOptions,
+  LegalPlayerChoiceOptionsFor,
 } from '@classicalmoser/prevail-rules/domain';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
@@ -17,10 +17,7 @@ import { unitAtCoordinate } from './unitAtCoordinate';
  */
 export function handleSupportCellClick(args: {
   coordinate: Coordinate;
-  options: Extract<
-    LegalPlayerChoiceOptions,
-    { choiceType: 'assignUnitSupport' }
-  >;
+  options: LegalPlayerChoiceOptionsFor<'assignUnitSupport'>;
   selection: SeatSelection;
   state: GameState;
 }): CellClickResult {
