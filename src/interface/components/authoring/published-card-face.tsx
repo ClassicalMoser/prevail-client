@@ -1,4 +1,4 @@
-import { cardSvgUrl, cx } from '@interface/lib';
+import { cardSvgUrl, cx, inspectAttributes } from '@interface/lib';
 import type { PublishedCardKind } from '@interface/lib';
 import { createUniqueId, mergeProps, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -16,6 +16,8 @@ const sizeClass = {
   md: 'w-40 sm:w-48',
   /** Pinned face in the card browser and army lists */
   full: 'w-72 max-w-full',
+  /** Held up by the inspect layer: as large as the window allows */
+  inspect: 'w-[min(28rem,90vw,calc(85dvh*5/7))]',
 } as const;
 
 type PublishedCardFaceSize = keyof typeof sizeClass;
@@ -54,6 +56,8 @@ const PublishedCardFace = (rawProps: {
 
   return (
     <div
+      // Any face can be held up by the inspect layer (hold Alt).
+      {...inspectAttributes(props)}
       class={cx(
         props.frame === 'bare'
           ? 'bg-transparent'

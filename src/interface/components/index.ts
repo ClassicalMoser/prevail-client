@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from './card';
 import { CardList, CommandCardBrowseBar } from './card-browser';
+import { CardInspectLayer } from './card-inspect-layer';
 import type { CardListItem } from './card-browser';
 import { Checkbox } from './checkbox';
 import type { CheckboxProps } from './checkbox';
@@ -41,6 +42,7 @@ import type { PublishedCardFaceSize } from './authoring';
 
 export {
   Button,
+  CardInspectLayer,
   buttonVariants,
   type ButtonProps,
   Card,

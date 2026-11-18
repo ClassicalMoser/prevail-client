@@ -1,6 +1,6 @@
 import { routeDocumentTitle } from '@application';
 import { Outlet, useRouterState } from '@tanstack/solid-router';
-import { AppNav } from '@interface/components';
+import { AppNav, CardInspectLayer } from '@interface/components';
 import { createEffect, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 
@@ -59,6 +59,8 @@ export function RootLayout(): JSX.Element {
       <div class="min-h-0 flex-1">
         <Outlet />
       </div>
+      {/* Hold Alt over any card to see it large, on every page alike. */}
+      <CardInspectLayer />
     </div>
   );
 }
