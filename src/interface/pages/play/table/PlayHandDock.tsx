@@ -164,21 +164,36 @@ function PlayHandDock(props: {
   const place = (index: number): DockPlace => {
     const card = layout()[index] ?? { left: 0, scale: 1, reach: 0 };
     const height = (face() * 7) / 5;
-    const rise = card.reach * (height * magnify() - peek());
-    const lift = props.open === 'up' ? -rise : rise;
+    // How much of the card shows past the edge: the band at rest, all of the
+    // grown card under the pointer.
+    const shown = peek() + card.reach * (height * magnify() - peek());
+    // The near hand rises over the board, its foot tucked under the bar. The
+    // far hand keeps its top edge level and hangs down over the board instead,
+    // with nothing to tuck under, so its foot is cut where the bar would be.
+    const lift = props.open === 'up' ? peek() - shown : 0;
+    const foot = Math.max(0, height - shown / card.scale);
     // Every card keeps the overlap it rests in, each over the one to its
     // left; only the active card comes to the front.
     const depth = index === active() ? props.count() + 1 : index;
     // A card leans while it rests, so its name shows past the next, and
-    // stands up as it is reached. Only the near hand leans: the far one shows
-    // its foot, not its name.
-    const lean = props.open === 'up' ? -restingLean * (1 - card.reach) : 0;
+    // stands up as it is reached; both hands lean alike.
+    const lean = -restingLean * (1 - card.reach);
+    // The near hand leans about the top's middle. The far hand hangs from the
+    // table's far edge, so it leans about its top right corner: no part of
+    // its top rises past the edge to hide its name.
+    const pivot = props.open === 'up' ? 0 : face() / 2;
+    const leanAbout = `translate(${pivot}px, 0) rotate(${lean}deg) translate(${-pivot}px, 0)`;
     const style: JSX.CSSProperties = {
-      transform: `translate(${card.left}px, ${lift}px) rotate(${lean}deg) scale(${card.scale})`,
+      transform: `translate(${card.left}px, ${lift}px) ${leanAbout} scale(${card.scale})`,
       'transition-duration': `${settling() ? settleMs : trackMs}ms`,
-      'transform-origin': props.open === 'up' ? 'top center' : 'bottom center',
+      'transform-origin': 'top center',
       'z-index': depth,
     };
+    // The far hand's cut leaves room on the other three sides for a lit
+    // card's glow.
+    if (props.open === 'down') {
+      style['clip-path'] = `inset(-1rem -1rem ${foot}px -1rem)`;
+    }
     return { style, reach: card.reach };
   };
 
@@ -256,7 +271,7 @@ function PlayHandDockCard(props: {
       data-dock-index={props.index}
       data-lit={props.lit === true ? '' : undefined}
       data-chosen={props.chosen === true ? '' : undefined}
-      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-transform ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
+      class={`group/hand absolute top-0 left-0 w-(--face) [--glow:var(--color-legal)] transition-[transform,clip-path] ease-out will-change-transform hover:[--glow:var(--color-hovered)] data-chosen:[--glow:var(--color-chosen)] data-lit:[filter:drop-shadow(0_0_0.35rem_color-mix(in_oklab,var(--glow)_95%,transparent))_drop-shadow(0_0_0.9rem_color-mix(in_oklab,var(--glow)_55%,transparent))] motion-reduce:transition-none [&_[class*='aspect-5']]:w-(--face) [&_[class*='aspect-5']]:max-w-none [&_img]:block [&_img]:rounded-none [&_p]:hidden ${props.class ?? ''}`}
       style={style()}
     >
       {props.children}
