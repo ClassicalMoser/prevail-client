@@ -1,7 +1,7 @@
 import { unitCardDescription } from '@application';
 import type { SetupUnitTypeGroup } from '@application';
 import { PublishedCardThumb } from '@interface/components';
-import { For, Show } from 'solid-js';
+import { createUniqueId, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import {
   handCard,
@@ -43,50 +43,60 @@ export function PlaySetupUnitStrip(props: {
       >
         <div class={handRow}>
           <For each={props.groups()}>
-            {(group) => (
-              <div
-                class={handCard}
-                // A type with none left is dimmed but kept, so the roster stays
-                // whole; this is an opacity, not a material tier (UI.md).
-                classList={{ 'opacity-[0.42]': group.remaining === 0 }}
-                // Lit while it may be picked or is picked, so the strip marks
-                // a legal choice as the board and the hand do.
-                data-lit={
-                  group.selected ||
-                  (group.remaining > 0 && !props.choicePending())
-                    ? ''
-                    : undefined
-                }
-                data-chosen={group.selected ? '' : undefined}
-              >
-                <div class={handLift} aria-hidden="true">
-                  <PublishedCardThumb
-                    kind="unit"
-                    id={group.unitType.id}
-                    version={group.unitType.version}
-                    name={group.unitType.name}
-                    description={unitCardDescription(group.unitType)}
-                    size="hand"
-                    hideCaption
-                    frame="bare"
-                    disableHoverPreview
+            {(group) => {
+              // The type's card in words, which the button names as its
+              // description; the face itself is hidden.
+              const descriptionId = createUniqueId();
+              return (
+                <div
+                  class={handCard}
+                  // A type with none left is dimmed but kept, so the roster stays
+                  // whole; this is an opacity, not a material tier (UI.md).
+                  classList={{ 'opacity-[0.42]': group.remaining === 0 }}
+                  // Lit while it may be picked or is picked, so the strip marks
+                  // a legal choice as the board and the hand do.
+                  data-lit={
+                    group.selected ||
+                    (group.remaining > 0 && !props.choicePending())
+                      ? ''
+                      : undefined
+                  }
+                  data-chosen={group.selected ? '' : undefined}
+                >
+                  <div class={handLift} aria-hidden="true">
+                    <PublishedCardThumb
+                      kind="unit"
+                      id={group.unitType.id}
+                      version={group.unitType.version}
+                      name={group.unitType.name}
+                      size="hand"
+                      hideCaption
+                      frame="bare"
+                      disableHoverPreview
+                    />
+                    {/* A count only for more than one copy (§3.1.4). */}
+                    <Show when={group.total > 1}>
+                      <span class={handCount}>{group.remaining}</span>
+                    </Show>
+                  </div>
+                  <span id={descriptionId} class="sr-only">
+                    {unitCardDescription(group.unitType)}
+                  </span>
+                  <button
+                    type="button"
+                    class={handHit}
+                    aria-label={group.selectLabel}
+                    aria-describedby={descriptionId}
+                    // `aria-pressed` is right here: picking a type is on or off.
+                    aria-pressed={group.selected}
+                    disabled={props.choicePending()}
+                    onClick={() =>
+                      props.onSelectSetupUnitType(group.unitType.id)
+                    }
                   />
-                  {/* A count only for more than one copy (§3.1.4). */}
-                  <Show when={group.total > 1}>
-                    <span class={handCount}>{group.remaining}</span>
-                  </Show>
                 </div>
-                <button
-                  type="button"
-                  class={handHit}
-                  aria-label={group.selectLabel}
-                  // `aria-pressed` is right here: picking a type is on or off.
-                  aria-pressed={group.selected}
-                  disabled={props.choicePending()}
-                  onClick={() => props.onSelectSetupUnitType(group.unitType.id)}
-                />
-              </div>
-            )}
+              );
+            }}
           </For>
         </div>
       </section>

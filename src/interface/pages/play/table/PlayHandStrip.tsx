@@ -5,7 +5,7 @@ import type {
   PlayerSide,
 } from '@classicalmoser/prevail-rules/domain';
 import { FaceDownCardThumb, PublishedCardThumb } from '@interface/components';
-import { createMemo, For, onCleanup, Show } from 'solid-js';
+import { createMemo, createUniqueId, For, onCleanup, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { focusIfLost } from '../focusIfLost';
 import {
@@ -153,6 +153,9 @@ export function PlayHandStrip(props: {
               // gone. It runs before the DOM is cleared, so focus is still
               // readable here.
               let cardElement: HTMLDivElement | undefined;
+              // The card's text in words, which the card's control names as
+              // its description; the face itself is hidden.
+              const descriptionId = createUniqueId();
               onCleanup(() => {
                 const held = cardElement?.contains(document.activeElement);
                 if (held === true) {
@@ -178,13 +181,15 @@ export function PlayHandStrip(props: {
                           id={view().card.id}
                           version={view().card.version}
                           name={view().card.name}
-                          description={props.describe(view().card)}
                           size="hand"
                           hideCaption
                           frame="bare"
                           disableHoverPreview
                         />
                       </div>
+                      <span id={descriptionId} class="sr-only">
+                        {props.describe(view().card)}
+                      </span>
                       {/* A button only when a card can be chosen. */}
                       <Show
                         when={props.selectable()}
@@ -194,6 +199,7 @@ export function PlayHandStrip(props: {
                           type="button"
                           class={handHit}
                           aria-label={view().card.name}
+                          aria-describedby={descriptionId}
                           aria-pressed={selected() || legal()}
                           // Disabled, not hidden: a card that cannot be played
                           // stays on the belt, since the hand is the army
