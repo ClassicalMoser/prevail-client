@@ -1,5 +1,5 @@
 import type { PlayerChoiceType } from '@classicalmoser/prevail-rules/domain';
-import { isCommitChoiceType, isListChoiceType } from '@application';
+import { isCommitmentChoiceType, isListChoiceType } from '@application';
 import type { PlayChoicePresentation, PlayViewIntents } from '@ports';
 import { createEffect, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -84,7 +84,7 @@ function PlayChoicePanel(
               />
             </Show>
 
-            <Show when={isCommitChoiceType(choiceType())}>
+            <Show when={isCommitmentChoiceType(choiceType())}>
               <CommitChoice
                 hint={() => view().detail}
                 canRefuseCommit={() => view().canRefuseCommit}

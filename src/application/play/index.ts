@@ -16,7 +16,6 @@ import {
   handleFacingClick,
   handCardsFromState,
   hasStagedUndo,
-  isCommitChoiceType,
   isListChoiceType,
   issueCommandLabels,
   legalOptionsForSeat,
@@ -30,6 +29,7 @@ import {
   toggleRoutDiscardCard,
   undoStagedSelection,
 } from '@selection';
+import { isCommitmentChoiceType } from '@classicalmoser/prevail-rules/domain';
 import { unitKey } from '@gameState';
 import type {
   CellHighlight,
@@ -144,7 +144,7 @@ export {
   handleFacingClick,
   handCardsFromState,
   hasStagedUndo,
-  isCommitChoiceType,
+  isCommitmentChoiceType,
   isListChoiceType,
   issueCommandLabels,
   legalOptionsForSeat,

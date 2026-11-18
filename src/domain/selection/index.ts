@@ -35,7 +35,6 @@ import { buildAssignUnitSupportSubmit } from './phases/support/buildAssignUnitSu
 import { canConfirmAssignUnitSupport } from './phases/support/canConfirmAssignUnitSupport';
 import { selectAssignUnitSupportCard } from './phases/support/selectAssignUnitSupportCard';
 import { commitRefuseEvent } from './phases/commit/commitRefuseEvent';
-import { isCommitChoiceType } from './phases/commit/isCommitChoiceType';
 import { isListChoiceType } from './phases/resolve/isListChoiceType';
 
 export {
@@ -73,7 +72,6 @@ export {
   canConfirmAssignUnitSupport,
   selectAssignUnitSupportCard,
   commitRefuseEvent,
-  isCommitChoiceType,
   isListChoiceType,
 };
 export { emptyHighlightDraft } from './core/highlightDraft';

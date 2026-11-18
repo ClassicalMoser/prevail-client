@@ -1,5 +1,5 @@
+import { isCommitmentChoiceType } from '@classicalmoser/prevail-rules/domain';
 import type { PlayChoicePresentation } from '@ports';
-import { isCommitChoiceType } from '@selection';
 
 /**
  * Fields the hand strip needs when this choice is resolved on the cards.
@@ -47,7 +47,7 @@ function handStripControl(
 
   // A commitment is made from the hand (§8.1), and the strip also carries the
   // decline since it is optional (§8.3).
-  if (isCommitChoiceType(choiceType)) {
+  if (isCommitmentChoiceType(choiceType)) {
     const control: HandStripControl = {
       choicePending: presentation.choicePending,
       canRefuseCommit: presentation.canRefuseCommit,

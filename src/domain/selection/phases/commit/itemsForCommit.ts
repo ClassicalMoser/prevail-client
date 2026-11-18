@@ -1,4 +1,7 @@
-import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
+import type {
+  CommitmentChoiceType,
+  LegalPlayerChoiceOptionsFor,
+} from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '../../core/types/choiceListItem';
 
 /**
@@ -6,12 +9,7 @@ import type { ChoiceListItem } from '../../core/types/choiceListItem';
  * decline, since commitment is optional (§8.3). Called by `choiceListItems`.
  */
 export function itemsForCommit(
-  options: LegalPlayerChoiceOptionsFor<
-    | 'commitToMelee'
-    | 'commitToMovement'
-    | 'commitToRangedAttack'
-    | 'commitToRangedDefense'
-  >,
+  options: LegalPlayerChoiceOptionsFor<CommitmentChoiceType>,
 ): ChoiceListItem[] {
   return options.events.map((event) => {
     // The decline event has no card; its button says so, and its key names the

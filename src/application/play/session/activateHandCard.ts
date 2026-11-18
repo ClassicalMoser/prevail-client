@@ -1,10 +1,11 @@
+import { isCommitmentChoiceType } from '@classicalmoser/prevail-rules/domain';
 import type {
   GameState,
   LegalPlayerChoiceOptions,
   PlayerSide,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
-import { handCardsFromState, isCommitChoiceType } from '@selection';
+import { handCardsFromState } from '@selection';
 
 /**
  * Unit-support category printed on one hand card.
@@ -59,7 +60,7 @@ function activateHandCard(args: {
   }
   if (
     options.choiceType === 'chooseCard' ||
-    isCommitChoiceType(options.choiceType)
+    isCommitmentChoiceType(options.choiceType)
   ) {
     args.onChooseCardId(args.cardId);
   }

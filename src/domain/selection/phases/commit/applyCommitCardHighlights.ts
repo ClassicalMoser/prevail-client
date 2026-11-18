@@ -1,4 +1,7 @@
-import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
+import type {
+  CommitmentChoiceType,
+  LegalPlayerChoiceOptionsFor,
+} from '@classicalmoser/prevail-rules/domain';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
@@ -8,12 +11,7 @@ import type { HighlightDraft } from '../../core/highlightDraft';
  */
 export function applyCommitCardHighlights(
   draft: HighlightDraft,
-  options: LegalPlayerChoiceOptionsFor<
-    | 'commitToMelee'
-    | 'commitToMovement'
-    | 'commitToRangedAttack'
-    | 'commitToRangedDefense'
-  >,
+  options: LegalPlayerChoiceOptionsFor<CommitmentChoiceType>,
 ): void {
   // Every offered event names a card or declines; only a named card is on the
   // hand to light.

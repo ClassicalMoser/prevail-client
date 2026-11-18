@@ -1,6 +1,7 @@
+import { isCommitmentChoiceType } from '@classicalmoser/prevail-rules/domain';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import { choiceListItems, isCommitChoiceType } from '@selection';
+import { choiceListItems } from '@selection';
 import type { ChoiceListItem } from '@selection';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
@@ -25,7 +26,7 @@ function createChoiceItemsMemo(
       options !== undefined &&
       (options.choiceType === 'chooseCard' ||
         options.choiceType === 'chooseRoutDiscard' ||
-        isCommitChoiceType(options.choiceType))
+        isCommitmentChoiceType(options.choiceType))
     ) {
       const none: ChoiceListItem[] = [];
       return none;

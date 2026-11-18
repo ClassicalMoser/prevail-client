@@ -1,5 +1,5 @@
+import { isCommitmentChoiceType } from '@classicalmoser/prevail-rules/domain';
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
-import { isCommitChoiceType } from '@selection';
 
 /**
  * Copy for a commit choice, or undefined when the seat is not committing.
@@ -12,7 +12,7 @@ function commitHint(
   subject?: string,
 ): string | undefined {
   // Not a commitment (§8): another choice's hint speaks.
-  if (options === undefined || !isCommitChoiceType(options.choiceType)) {
+  if (options === undefined || !isCommitmentChoiceType(options.choiceType)) {
     return undefined;
   }
 
