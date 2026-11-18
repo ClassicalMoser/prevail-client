@@ -1,5 +1,13 @@
 import type { MovePlayback } from '@board';
+import { createEmptyGameState } from '@classicalmoser/prevail-rules/domain';
+import type { GameEffectEvent } from '@classicalmoser/prevail-rules/domain';
 import { createTableStream } from './createTableStream';
+
+/** An event with a line in the log. */
+const roundEnd: GameEffectEvent = {
+  eventType: 'gameEffect',
+  effectType: 'roundEnd',
+};
 
 /** A replay in progress. A commander with no frames is enough: the stream only holds it. */
 const playback: MovePlayback = {
@@ -37,21 +45,55 @@ describe('createTableStream function', () => {
     ]);
   }, 1000);
 
-  it('records each folded event, and a new game starts the record afresh', () => {
+  it('shows a past point, and no further than the present', () => {
     expect.hasAssertions();
     const stream = createTableStream();
-    const roundEnd = {
-      eventType: 'gameEffect',
-      effectType: 'roundEnd',
-    } as const;
-    stream.folded(roundEnd);
-    stream.folded(roundEnd);
-    const before = stream.events().length;
-    stream.connecting();
-    stream.folded(roundEnd);
+    const opened = createEmptyGameState('mini');
+    const later = { ...opened, currentInitiative: 'black' as const };
+    stream.snapshotted(opened);
+    stream.folded(roundEnd, later);
+    stream.view(0);
+    const past = stream.shownPast();
+    stream.view(5);
 
-    expect([before, stream.events().length, stream.log().length]).toStrictEqual(
-      [2, 1, 1],
-    );
+    expect([past, stream.viewing(), stream.shownPast()]).toStrictEqual([
+      opened,
+      undefined,
+      undefined,
+    ]);
+  }, 1000);
+
+  it('counts folded events, not whole states, and a new game starts afresh', () => {
+    expect.hasAssertions();
+    const stream = createTableStream();
+    const state = createEmptyGameState('mini');
+    stream.snapshotted(state);
+    stream.folded(roundEnd, state);
+    stream.folded(roundEnd, state);
+    const before = [stream.folds(), stream.log().length];
+    stream.view(0);
+    stream.connecting();
+
+    expect([before, stream.points().length, stream.viewing()]).toStrictEqual([
+      [2, 3],
+      0,
+      undefined,
+    ]);
+  }, 1000);
+
+  it('takes a second whole state with no event between as the first', () => {
+    expect.hasAssertions();
+    const stream = createTableStream();
+    const state = createEmptyGameState('mini');
+    stream.snapshotted(state);
+    stream.snapshotted(state);
+    stream.folded(roundEnd, state);
+    stream.snapshotted(state);
+
+    expect(stream.points().map((point) => point.event)).toStrictEqual([
+      undefined,
+      roundEnd,
+      undefined,
+    ]);
   }, 1000);
 });

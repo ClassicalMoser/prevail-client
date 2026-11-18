@@ -84,6 +84,7 @@ function watchSeatStream(args: {
       // board.
       onSnapshot: (gameState) => {
         ingestSeatSnapshot(args.ingestPorts, id, routeGameMode, gameState);
+        args.stream.snapshotted(gameState);
         // A refusal shown before the snapshot is out of date.
         args.submission.clearRejection();
         // A readable snapshot means the stream is healthy again.
@@ -92,7 +93,7 @@ function watchSeatStream(args: {
       // Each event the server applied moves the board forward.
       onFoldedState: (change, event) => {
         ingestFoldedGameState(args.ingestPorts, change);
-        args.stream.folded(event);
+        args.stream.folded(event, change.gameState);
       },
       // Motion, refusal and fault go to the signals that own them.
       onCardFlights: args.stream.fly,

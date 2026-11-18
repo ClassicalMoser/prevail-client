@@ -1,10 +1,13 @@
-import type { ProjectedEvent } from '@classicalmoser/prevail-rules/domain';
+import type {
+  GameState,
+  ProjectedEvent,
+} from '@classicalmoser/prevail-rules/domain';
 import type { TableConnectionStatus } from '@ports';
 import { createMemo, createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { CardFlight, MovePlayback } from '@board';
-import { gameLogFromEvents } from '@stateViews';
-import type { GameLogEntry } from '@stateViews';
+import { gameLogFromTimeline } from '@stateViews';
+import type { GameLogEntry, TablePoint } from '@stateViews';
 
 /**
  * What a table shows about its socket, apart from the game itself: whether it
@@ -24,13 +27,22 @@ interface TableStream {
   /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
   cardFlights: Accessor<CardFlight[]>;
   /**
-   * The events this table has folded since its game opened, as it received
-   * them. A snapshot carries none, so events missed while the socket was down
-   * are not here. Its length tells one ask of a choice from the next.
+   * Every point the table has passed through since its game opened: each
+   * state the server sent whole, and each event folded with the state it led
+   * to. Events missed while the socket was down are not here.
    */
-  events: Accessor<readonly ProjectedEvent[]>;
-  /** The game log: those events in words, oldest first. */
+  points: Accessor<readonly TablePoint[]>;
+  /** How many events have been folded: tells one ask of a choice from the next. */
+  folds: Accessor<number>;
+  /** The game log: the points in words, oldest first, each naming its point. */
   log: Accessor<GameLogEntry[]>;
+  /** The point the player is looking at, or none for the present. */
+  viewing: Accessor<number | undefined>;
+  /**
+   * The state to show when the player looks back, or none for the present,
+   * which the table's owner holds.
+   */
+  shownPast: Accessor<GameState | undefined>;
   /** A new game: the old connection, fault and replay belong to the last one. */
   connecting: () => void;
   /** The socket's own status changed. */
@@ -45,13 +57,33 @@ interface TableStream {
   fly: (flights: CardFlight[]) => void;
   /** The board finished, or gave up, the replay. */
   playbackDone: () => void;
-  /** One more event was folded onto the table's state. */
-  folded: (event: ProjectedEvent) => void;
+  /** The server sent the state whole: the table opened, or was reloaded. */
+  snapshotted: (state: GameState) => void;
+  /** One more event was folded onto the table's state; this is where it led. */
+  folded: (event: ProjectedEvent, state: GameState) => void;
+  /**
+   * Show the table at a point, or at the present for none. The present is as
+   * far as it goes: a point at or past the last is the present.
+   */
+  view: (at: number | undefined) => void;
+}
+
+/**
+ * What a page needs to move a table through its past: the log, the point
+ * shown, and the way to show another. The same at a seat and a watch.
+ */
+interface TableTimeline {
+  /** The game log, each entry naming its point. */
+  log: Accessor<GameLogEntry[]>;
+  /** The point shown, or none for the present. */
+  viewing: Accessor<number | undefined>;
+  /** Show the table at a point, or at the present for none. */
+  view: (at: number | undefined) => void;
 }
 
 /** Build a table's stream view, connecting, with nothing to show yet. */
 function createTableStream(): TableStream {
-  // Five signals for what the table shows about its socket and its stream. They are created
+  // Six signals for what the table shows about its socket and its timeline. They are created
   // once per table and live as long as its page; only the named transitions
   // below write them, and the socket session is their sole caller.
   const [status, setStatus] = createSignal<TableConnectionStatus>('connecting');
@@ -60,22 +92,38 @@ function createTableStream(): TableStream {
     MovePlayback | undefined
   >();
   const [cardFlights, setCardFlights] = createSignal<CardFlight[]>([]);
-  const [events, setEvents] = createSignal<readonly ProjectedEvent[]>([]);
-  // The log is the events in words, so it changes only when an event lands.
-  const log = createMemo(() => gameLogFromEvents(events()));
+  const [points, setPoints] = createSignal<readonly TablePoint[]>([]);
+  const [viewing, setViewing] = createSignal<number | undefined>();
+  // The log is the points in words, so it changes only when a point lands.
+  const log = createMemo(() => gameLogFromTimeline(points()));
+  const folds = createMemo(
+    () => points().filter((point) => point.event !== undefined).length,
+  );
+  const shownPast = createMemo((): GameState | undefined => {
+    const at = viewing();
+    // Looking at the present: the owner's state is shown.
+    if (at === undefined) {
+      return;
+    }
+    return points()[at]?.state;
+  });
 
   const stream: TableStream = {
     status,
     fault,
     movePlayback,
     cardFlights,
-    events,
+    points,
+    folds,
     log,
+    viewing,
+    shownPast,
     connecting: () => {
       // A new game: the old game's fault, replay and events must not show on
       // the new board.
       setStatus('connecting');
-      setEvents([]);
+      setPoints([]);
+      setViewing(undefined);
       setFault(undefined);
       setMovePlayback(undefined);
     },
@@ -106,13 +154,31 @@ function createTableStream(): TableStream {
       // The board finished the replay, so the unit's resting cell shows again.
       setMovePlayback(undefined);
     },
-    folded: (event) => {
-      // The record only grows while the game is open.
-      setEvents((before) => [...before, event]);
+    snapshotted: (state) => {
+      // A whole state is a point of its own: where the table opened, or a
+      // reload after a gap. One that follows another with no event between
+      // them stands in its place, since nothing could be missing.
+      setPoints((before) => {
+        const last = before.at(-1);
+        const kept =
+          last !== undefined && last.event === undefined
+            ? before.slice(0, -1)
+            : before;
+        return [...kept, { state, event: undefined }];
+      });
+    },
+    folded: (event, state) => {
+      // The timeline only grows while the game is open.
+      setPoints((before) => [...before, { state, event }]);
+    },
+    view: (at) => {
+      // Never past the present: the last point is the present itself.
+      const last = points().length - 1;
+      setViewing(at === undefined || at >= last ? undefined : Math.max(0, at));
     },
   };
   // The socket session reports through these; the page reads the accessors.
   return stream;
 }
 
-export { createTableStream, type TableStream };
+export { createTableStream, type TableStream, type TableTimeline };

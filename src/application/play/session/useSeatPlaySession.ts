@@ -21,7 +21,6 @@ import type { Accessor } from 'solid-js';
 import type {
   CardEconomyView,
   CombatContextView,
-  GameLogEntry,
   PlayCardSlotsView,
   SetupUnitTypeGroup,
 } from '@stateViews';
@@ -36,6 +35,9 @@ import { createSeatDraft } from './createSeatDraft';
 import { createSeatSend } from './createSeatSend';
 import { createSeatSubmission } from './createSeatSubmission';
 import { createTableStream } from './createTableStream';
+import type { TableTimeline } from './createTableStream';
+import { createGameStateProjections } from '@application/gameState';
+import type { GameStateProjections } from '@application/gameState';
 import { createSeatPlayViewMemos } from '../viewMemos/createSeatPlayViewMemos';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { seatTurnLine } from '@hints';
@@ -97,8 +99,13 @@ type UseSeatPlaySessionResult = {
   selection: Accessor<SeatSelection>;
   /** Cards about to fly between hand, in-play, and discard. Each event sets a fresh list. */
   cardFlights: Accessor<CardFlight[]>;
-  /** The game log: the events this seat has received, in words. */
-  log: Accessor<GameLogEntry[]>;
+  /** The log and the point shown: the seat can be looked back through. */
+  timeline: TableTimeline;
+  /**
+   * The game as the table shows it: the present, or the point the player
+   * looked back to. Live choices still come from the present.
+   */
+  table: GameStateProjections;
   /** A move to replay on the board: the token slides and turns, then clears. */
   movePlayback: Accessor<MovePlayback | undefined>;
   /** The board finished (or gave up) the replay. */
@@ -160,7 +167,7 @@ function useSeatPlaySession(
   bindSeatSelection({
     legalOptions,
     gameState: core.game.state,
-    folds: () => stream.events().length,
+    folds: stream.folds,
     draft,
     submission,
   });
@@ -198,20 +205,29 @@ function useSeatPlaySession(
     submit,
   });
 
-  // Derived views. The board, hand, and rail read these. They do not rebuild them.
+  // The state on the table: the present, or the point the player looked back
+  // to in the log. The choice owed and the staged draft stay with the present,
+  // so looking back loses nothing; the table only shows the past.
+  const shown = createMemo(() => stream.shownPast() ?? core.game.state());
+  const live = (): boolean => stream.viewing() === undefined;
+  const table = createGameStateProjections(shown);
+
+  // Derived views. The board, hand, and rail read these. They do not rebuild
+  // them. A past point owes no choice and shows no motion, so nothing on it
+  // can be clicked or slides.
   const view = createSeatPlayViewMemos({
-    legalOptions,
+    legalOptions: () => (live() ? legalOptions() : undefined),
     selection: draft.selection,
     choicePending: submission.pending,
     choiceRejected: submission.rejection,
     lastAttempt: submission.lastAttempt,
     side,
-    movePlayback: stream.movePlayback,
-    gameState: core.game.state,
-    board: core.game.board,
-    outcome: core.game.outcome,
-    routedCount: () => core.game.routedUnits()?.length ?? 0,
-    lostCommanders: () => core.game.lostCommanders() ?? [],
+    movePlayback: () => (live() ? stream.movePlayback() : undefined),
+    gameState: shown,
+    board: table.board,
+    outcome: table.outcome,
+    routedCount: () => table.routedUnits()?.length ?? 0,
+    lostCommanders: () => table.lostCommanders() ?? [],
     movePreviewCoordinate,
   });
 
@@ -307,9 +323,11 @@ function useSeatPlaySession(
     cardEconomy: core.game.cardEconomy,
     combatContext: view.combatContext,
     selection: draft.selection,
-    movePlayback: stream.movePlayback,
-    cardFlights: stream.cardFlights,
-    log: stream.log,
+    // Motion belongs to the present: a past point shows still.
+    movePlayback: () => (live() ? stream.movePlayback() : undefined),
+    cardFlights: () => (live() ? stream.cardFlights() : []),
+    timeline: { log: stream.log, viewing: stream.viewing, view: stream.view },
+    table,
     onMovePlaybackDone: stream.playbackDone,
     onCellClick: actions.onCellClick,
     onMovePreview: setMovePreviewCoordinate,

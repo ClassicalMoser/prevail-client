@@ -72,6 +72,7 @@ import type {
   SetupUnitTypeGroup,
   SideCardEconomy,
 } from '@stateViews';
+import type { TableTimeline } from './session/createTableStream';
 import {
   ingestFoldedGameState,
   ingestSeatSnapshot,
@@ -171,6 +172,7 @@ export {
   setupUnitsByType,
   type SetupUnitTypeGroup,
   type GameLogEntry,
+  type TableTimeline,
   ingestFoldedGameState,
   ingestSeatSnapshot,
   subscribeRouteGame,

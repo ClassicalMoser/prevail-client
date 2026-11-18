@@ -168,6 +168,7 @@ import type {
   ChoiceListItem,
   SetupUnitTypeGroup,
   GameLogEntry,
+  TableTimeline,
 } from './play';
 import { createRouteResponseError, isRouteResponseError } from '@ports';
 import type { RouteResponseError } from '@ports';
@@ -311,6 +312,7 @@ export {
   type ChoiceListItem,
   type SetupUnitTypeGroup,
   type GameLogEntry,
+  type TableTimeline,
   type UseSeatPlaySessionResult,
   type RouteResponseError,
   createRouteResponseError,

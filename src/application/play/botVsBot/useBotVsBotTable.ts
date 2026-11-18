@@ -13,13 +13,13 @@ import { paintBoardCells } from '@board';
 import { handCardsFromState } from '@selection';
 import type { BoardCellView, CardFlight, MovePlayback } from '@board';
 import { createTableStream } from '../session/createTableStream';
+import type { TableTimeline } from '../session/createTableStream';
 import { handCardViews } from '../stateViews/handCardViews';
 import { tablePlaceholder } from '../stateViews/tablePlaceholder';
 import { createTableAnnouncementMemo } from '../viewMemos/tableAnnouncementMemo';
 import { createBotVsBotSession } from './botVsBotSession';
 import { botVsBotStepLabel, canStepBotVsBot } from '@botVsBot';
 import type { BotVsBotStepStatus } from '@botVsBot';
-import type { GameLogEntry } from '@stateViews';
 
 /**
  * A bot-vs-bot table.
@@ -71,8 +71,8 @@ interface UseBotVsBotTableResult {
   step: () => void;
   /** Cards about to fly between hand, in-play, and discard. */
   cardFlights: Accessor<CardFlight[]>;
-  /** The game log: the events this watch has received, in words. */
-  log: Accessor<GameLogEntry[]>;
+  /** The log and the point shown: the watch can be looked back through. */
+  timeline: TableTimeline;
   /** A move to replay on the board. */
   movePlayback: Accessor<MovePlayback | undefined>;
   /** The board finished (or gave up) the replay. */
@@ -134,13 +134,14 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
       // The authoritative state replaces the board.
       onSnapshot: (snapshot) => {
         setState(snapshot);
+        stream.snapshotted(snapshot);
         stream.recovered();
       },
       // An event moved the game on: the board shows it, the button says a step
       // was played, and an old refusal no longer applies.
       onFolded: (next, event) => {
         setState(next);
-        stream.folded(event);
+        stream.folded(event, next);
         setStepStatus('played');
         setRefusal(undefined);
       },
@@ -173,9 +174,14 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     });
   });
 
-  // The watched game's views, built over this watch's state as a seat's are
-  // over the core store's.
-  const game = createGameStateProjections(state);
+  // The state on the table: the present, or the point the watcher looked back
+  // to in the log.
+  const shown = createMemo(() => stream.shownPast() ?? state());
+  // Motion belongs to the present: a past point shows still.
+  const live = (): boolean => stream.viewing() === undefined;
+
+  // The watched game's views, built over the state shown, as a seat's are.
+  const game = createGameStateProjections(shown);
 
   // What the player reads in place of the board until a game is on the table,
   // as a seat does.
@@ -191,16 +197,19 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
   // ordered this round are stroked, and a move being replayed travels as a
   // token while its resting cell waits.
   const boardCells = createMemo(() =>
-    paintBoardCells({ state: state(), movePlayback: stream.movePlayback() }),
+    paintBoardCells({
+      state: shown(),
+      movePlayback: live() ? stream.movePlayback() : undefined,
+    }),
   );
 
   // A watcher sees both hands (§10.1); a seat sees only its own.
   const whiteHand = createMemo((): PlayHandCardView[] =>
-    handCardViews(handCardsFromState(state(), 'white')),
+    handCardViews(handCardsFromState(shown(), 'white')),
   );
 
   const blackHand = createMemo((): PlayHandCardView[] =>
-    handCardViews(handCardsFromState(state(), 'black')),
+    handCardViews(handCardsFromState(shown(), 'black')),
   );
 
   // The button's words follow what the last step did.
@@ -279,9 +288,11 @@ function useBotVsBotTable(gameId: Accessor<string>): UseBotVsBotTableResult {
     announcement,
     stepError,
     step,
-    movePlayback: stream.movePlayback,
-    cardFlights: stream.cardFlights,
-    log: stream.log,
+    // A move replays only at the present.
+    movePlayback: () => (live() ? stream.movePlayback() : undefined),
+    // Cards fly only at the present.
+    cardFlights: () => (live() ? stream.cardFlights() : []),
+    timeline: { log: stream.log, viewing: stream.viewing, view: stream.view },
     onMovePlaybackDone: stream.playbackDone,
   };
   return table;
