@@ -2,8 +2,17 @@
 // preview placement, and the marks the inspect layer finds a card by. No game,
 // no state, no application.
 import { cva, cx } from './cva';
-import { dockLayout } from './dockLayout';
-import type { DockCard, DockSpace } from './dockLayout';
+import { dockLayout, restingCentres } from './dockLayout';
+import type { DockCard, DockRow, DockSpace } from './dockLayout';
+import {
+  cardTransform,
+  farHandCut,
+  handOverlap,
+  handReach,
+  handSizes,
+  nearestCard,
+} from './handFan';
+import type { HandReach, HandRoom, HandSizes } from './handFan';
 import {
   inspectAttributes,
   inspectGroup,
@@ -23,9 +32,20 @@ export {
   cva,
   cx,
   cardSvgUrl,
+  cardTransform,
   dockLayout,
   type DockCard,
+  type DockRow,
   type DockSpace,
+  farHandCut,
+  handOverlap,
+  handReach,
+  type HandReach,
+  type HandRoom,
+  handSizes,
+  type HandSizes,
+  nearestCard,
+  restingCentres,
   inspectAttributes,
   inspectGroup,
   inspectTargetAt,
