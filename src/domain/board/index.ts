@@ -4,6 +4,8 @@ export {
   initiativeScreenEdge,
 } from './boardOrientation';
 export type { BoardOrientation, InitiativeEdge } from './boardOrientation';
+export { boardGridLayout } from './boardGridLayout';
+export type { BoardGridLayout } from './boardGridLayout';
 export { boardKeyMove } from './boardKeyMove';
 export type { GridPosition } from './boardKeyMove';
 export { cardFlightsFromEvent } from './cardFlight';

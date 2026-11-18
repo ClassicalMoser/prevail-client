@@ -1,4 +1,5 @@
 import type {
+  Coordinate,
   GameModeName,
   PlayerChoiceEvent,
   PlayerSide,
@@ -70,7 +71,7 @@ type UseSeatPlaySessionResult = {
   /** The rail for the choice owed; `undefined` when none is. */
   choicePresentation: Accessor<PlayChoicePresentation | undefined>;
   /** Every board cell as drawn, with this seat's highlights. */
-  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /** The setup strip's unit-type groups. */
   setupUnitGroups: Accessor<SetupUnitTypeGroup[]>;
   /** Whether deployment is on, so the strip is shown. */
@@ -103,7 +104,7 @@ type UseSeatPlaySessionResult = {
   /** The board finished (or gave up) the replay. */
   onMovePlaybackDone: () => void;
   /** Inspect a unit's move range without selecting it. */
-  onMovePreview: (coordinate: string) => void;
+  onMovePreview: (coordinate: Coordinate) => void;
   /** The pointer left the unit; its range is no longer shown. */
   onMovePreviewEnd: () => void;
 } & PlayViewIntents;
@@ -143,7 +144,7 @@ function useSeatPlaySession(
   // preview cell is written by the page's hover.
   // Nothing else may write them. The game state is the core store's, not ours.
   const [movePreviewCoordinate, setMovePreviewCoordinate] = createSignal<
-    string | undefined
+    Coordinate | undefined
   >();
   // A seat snapshot carries no mode; 'mini' stands until the route supplies one.
   // TODO(misleading): the mode is only half of the key GameStateStore files the seat's state under, and nothing reads it back, so 'mini' is wrong for a standard game without anyone noticing. Settle whether a server seat belongs in the store built for the local engine at all, or the route supplies the mode.

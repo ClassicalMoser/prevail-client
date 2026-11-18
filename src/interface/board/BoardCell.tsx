@@ -1,4 +1,7 @@
-import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Coordinate,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createMemo, on, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { BoardCellBody } from './BoardCellBody';
@@ -21,19 +24,19 @@ import type { BoardCellView, BoardUnitView } from '@application';
 // reads its own cell from `cells()` so a change repaints one cell.
 function BoardCell(props: {
   /** The cell's address as the board keys it, such as `C-4`. */
-  coordinate: string;
+  coordinate: Coordinate;
   /** All painted cells; this one reads its own entry. */
-  cells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  cells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /** The one cell that is in the Tab order; the rest are reached by arrow keys. */
   tabStop: Accessor<string | undefined>;
   /** Whether focus was last in this cell, so it can be given back to it. */
-  hadFocus: (coordinate: string) => boolean;
+  hadFocus: (coordinate: Coordinate) => boolean;
   /** The player chose this cell; absent where the board is only watched. */
-  onCellClick?: (coordinate: string) => void;
+  onCellClick?: (coordinate: Coordinate) => void;
   /** The player chose a facing in this cell's picker. */
-  onFacingClick?: (coordinate: string, facing: UnitFacing) => void;
+  onFacingClick?: (coordinate: Coordinate, facing: UnitFacing) => void;
   /** The pointer or focus is on this cell, so a move may be previewed. */
-  onMovePreview?: (coordinate: string) => void;
+  onMovePreview?: (coordinate: Coordinate) => void;
   /** The pointer or focus left, so the preview ends. */
   onMovePreviewEnd?: () => void;
   /** Open the unit's card after the hover delay. */

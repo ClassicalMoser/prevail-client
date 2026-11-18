@@ -1,3 +1,4 @@
+import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import type { PlayHighlights } from '@selection';
 import { handCardViews } from './handCardViews';
@@ -6,7 +7,7 @@ import { handCardViews } from './handCardViews';
 function cardMarks(cardIds: PlayHighlights['cardIds']): PlayHighlights {
   const highlights: PlayHighlights = {
     cells: {},
-    facingPickerCells: new Set<string>(),
+    facingPickerCells: new Set<Coordinate>(),
     facingPickerFacings: {},
     cardIds,
   };

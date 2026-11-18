@@ -1,5 +1,6 @@
 import type {
   Board,
+  Coordinate,
   FailValidationResult,
   GameState,
   LegalPlayerChoiceOptions,
@@ -54,7 +55,7 @@ interface SeatPlayViewMemoArgs {
   /** Sides whose commander is defeated (§4.2.8), for the pressure chip. */
   lostCommanders: Accessor<readonly PlayerSide[]>;
   /** Unit under the pointer during a move choice. Empty when the pointer has left. */
-  movePreviewCoordinate: Accessor<string | undefined>;
+  movePreviewCoordinate: Accessor<Coordinate | undefined>;
 }
 
 /**
@@ -66,7 +67,7 @@ interface SeatPlayViewMemos {
   /**
    * Every board cell as drawn: marks, preview, commanded units, replayed move.
    */
-  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /** The rail for the choice owed. */
   choicePresentation: Accessor<PlayChoicePresentation | undefined>;
   /** Internal list items with domain events for intent lookup. */

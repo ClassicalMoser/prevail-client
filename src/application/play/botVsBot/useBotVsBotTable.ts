@@ -1,5 +1,8 @@
 import type { PlayHandCardView, TableConnectionStatus } from '@ports';
-import type { GameState } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Coordinate,
+  GameState,
+} from '@classicalmoser/prevail-rules/domain';
 import { createGameStateProjections } from '@application/gameState';
 import type { GameStateProjections } from '@application/gameState';
 import { useAuth } from '@application/authContext';
@@ -42,7 +45,7 @@ interface UseBotVsBotTableResult {
    */
   streamFault: Accessor<string | undefined>;
   /** Every cell as drawn, with commanded units marked. */
-  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /** White's hand, shown with no marks. */
   whiteHand: Accessor<PlayHandCardView[]>;
   /** Black's hand, shown with no marks. */

@@ -1,5 +1,6 @@
 import type { Accessor } from 'solid-js';
 import type {
+  Coordinate,
   GameState,
   LegalPlayerChoiceOptions,
   PlayerChoiceEvent,
@@ -45,9 +46,9 @@ interface SeatPlayActionsDeps {
  */
 interface SeatPlayActions {
   /** A board cell was clicked; the text is read as a coordinate. */
-  onCellClick: (coordinate: string) => void;
+  onCellClick: (coordinate: Coordinate) => void;
   /** A facing arrow on a cell was clicked. */
-  onFacingClick: (coordinate: string, facing: UnitFacing) => void;
+  onFacingClick: (coordinate: Coordinate, facing: UnitFacing) => void;
   /** A list button was picked; its event is sent as it is. */
   onChoiceItem: (item: ChoiceListItem) => void;
   /** A unit in the setup strip was picked to place next. */

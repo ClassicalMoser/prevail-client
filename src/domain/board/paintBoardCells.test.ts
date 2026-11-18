@@ -82,8 +82,8 @@ function place(
 // picker. The facing list stays empty and no card is lit, since the projection
 // reads them only when a picker is open on that cell.
 function highlightsFor(args: {
-  legal?: string;
-  facingPicker?: string;
+  legal?: Coordinate;
+  facingPicker?: Coordinate;
 }): PlayHighlights {
   const cells: Partial<Record<string, CellHighlight>> = {};
   if (args.legal !== undefined) {
@@ -91,7 +91,9 @@ function highlightsFor(args: {
   }
   const facing = args.facingPicker;
   const facingPickerCells =
-    facing === undefined ? new Set<string>() : new Set<string>([facing]);
+    facing === undefined
+      ? new Set<Coordinate>()
+      : new Set<Coordinate>([facing]);
   const highlights: PlayHighlights = {
     cells,
     facingPickerCells,
@@ -118,7 +120,7 @@ describe('paintBoardCells function', () => {
       marks: {
         highlights: highlightsFor({ legal: coordinate }),
         selection: emptySelection(),
-        previewCoordinates: new Set<string>(),
+        previewCoordinates: new Set<Coordinate>(),
       },
     });
     const view = cells[coordinate];
@@ -162,7 +164,7 @@ describe('paintBoardCells function', () => {
       marks: {
         highlights: highlightsFor({ facingPicker: coordinate }),
         selection,
-        previewCoordinates: new Set<string>(),
+        previewCoordinates: new Set<Coordinate>(),
       },
     });
     const view = cells[coordinate];
@@ -184,7 +186,7 @@ describe('paintBoardCells function', () => {
     expect.hasAssertions();
     const empty = createEmptyGameState('mini');
     const coordinate = nthCoordinate(empty.boardState, 0);
-    const preview = new Set<string>([coordinate]);
+    const preview = new Set<Coordinate>([coordinate]);
     const cells = paintBoardCells({
       state: empty,
       marks: {

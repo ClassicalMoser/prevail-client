@@ -10,6 +10,7 @@ import {
   getBoardSpace,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
+  Coordinate,
   GameState,
   UnitFacing,
   UnitWithPlacement,
@@ -32,7 +33,7 @@ interface SeatBoardMarks {
   /** The seat's draft, for its staged setup placements. */
   selection: SeatSelection;
   /** Destination cells of a unit being inspected, not the unit being moved. */
-  previewCoordinates: ReadonlySet<string>;
+  previewCoordinates: ReadonlySet<Coordinate>;
 }
 
 /**
@@ -41,7 +42,7 @@ interface SeatBoardMarks {
  */
 function markedHighlight(
   highlights: PlayHighlights,
-  coordinate: string,
+  coordinate: Coordinate,
 ): CellHighlight | 'none' {
   const marked = highlights.cells[coordinate];
 
@@ -60,7 +61,7 @@ function markedHighlight(
  */
 function facingsFor(
   highlights: PlayHighlights,
-  coordinate: string,
+  coordinate: Coordinate,
 ): readonly UnitFacing[] {
   const facings = highlights.facingPickerFacings[coordinate];
 
@@ -79,7 +80,7 @@ function facingsFor(
  */
 function pendingOn(
   selection: SeatSelection,
-  coordinate: string,
+  coordinate: Coordinate,
 ): readonly UnitWithPlacement[] {
   // Outside setup, no unit stands on a cell without being on the board.
   if (selection.kind !== 'setup') {
@@ -145,12 +146,12 @@ function paintBoardCells(args: {
   state: GameState | undefined;
   marks?: SeatBoardMarks;
   movePlayback?: MovePlayback;
-}): Readonly<Partial<Record<string, BoardCellView>>> {
+}): Readonly<Partial<Record<Coordinate, BoardCellView>>> {
   const { state, marks } = args;
 
   // No game has arrived, so there is nothing to paint.
   if (state === undefined) {
-    const empty: Readonly<Partial<Record<string, BoardCellView>>> = {};
+    const empty: Readonly<Partial<Record<Coordinate, BoardCellView>>> = {};
     return empty;
   }
 
@@ -159,7 +160,7 @@ function paintBoardCells(args: {
   const commands = commandedUnitsFromState(state);
   const fight = fightCoordinate(state);
 
-  const cells: Partial<Record<string, BoardCellView>> = {};
+  const cells: Partial<Record<Coordinate, BoardCellView>> = {};
   // The player gets one cell per space, so the grid is always complete.
   // The rules list the board's spaces, so every one is present.
   for (const coordinate of getBoardCoordinates(state.boardState)) {

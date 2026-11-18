@@ -1,3 +1,4 @@
+import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
 import type { MovePlayback } from '@application';
 import { createSignal, onCleanup, onMount, Show, untrack } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
@@ -16,7 +17,7 @@ const LEAD_MS = 40;
 // translation that puts the token over that cell.
 function cellPosition(
   rows: readonly (readonly string[])[],
-  coordinate: string,
+  coordinate: Coordinate,
 ): { col: number; row: number } {
   // A coordinate not in the grid is placed at the corner rather than thrown
   // on: the token is only a replay and the board underneath is already right.

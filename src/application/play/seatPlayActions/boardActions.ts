@@ -1,5 +1,8 @@
 import { coordinateSchema } from '@classicalmoser/prevail-rules/domain';
-import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Coordinate,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 import { handleCellClick, handleFacingClick } from '@selection';
 import type { SeatPlayActionsDeps } from './types';
 
@@ -9,8 +12,8 @@ import type { SeatPlayActionsDeps } from './types';
  * sends the choice if the click completed it. Owns no state.
  */
 export function createBoardActions(deps: SeatPlayActionsDeps): {
-  onCellClick: (coordinate: string) => void;
-  onFacingClick: (coordinate: string, facing: UnitFacing) => void;
+  onCellClick: (coordinate: Coordinate) => void;
+  onFacingClick: (coordinate: Coordinate, facing: UnitFacing) => void;
 } {
   return {
     onCellClick: (coordinate) => {

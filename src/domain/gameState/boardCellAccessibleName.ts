@@ -3,6 +3,7 @@
 // the `@board` README claims the second. What would settle it: decide whether
 // `@labels` or `@board` owns cell naming and move it, with `boardCellView`.
 import type {
+  Coordinate,
   PlayerSide,
   UnitFacing,
 } from '@classicalmoser/prevail-rules/domain';
@@ -32,7 +33,7 @@ interface BoardCellNameUnit {
  */
 interface BoardCellAccessibleNameArgs {
   /** The cell's address as the board keys it, with its hyphen. */
-  coordinate: string;
+  coordinate: Coordinate;
   /** Who stands in the cell: none, one, or an engaged pair (§2.2.1). */
   units: readonly BoardCellNameUnit[];
   /** Sides whose commander shares the cell; commanders take no space (§2.2.2). */
@@ -44,7 +45,7 @@ interface BoardCellAccessibleNameArgs {
 }
 
 /** Player-facing board coordinate: letter and number, no hyphen. */
-function boardCoordinateLabel(coordinate: string): string {
+function boardCoordinateLabel(coordinate: Coordinate): string {
   // The listener hears "C4", not "C hyphen 4".
   const label = coordinate.replaceAll('-', '');
 

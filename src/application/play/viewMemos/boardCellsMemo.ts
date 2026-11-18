@@ -1,3 +1,4 @@
+import type { Coordinate } from '@classicalmoser/prevail-rules/domain';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import { movePreviewCoordinates, paintBoardCells } from '@board';
@@ -12,12 +13,12 @@ interface BoardCellsMemo {
   /**
    * Every cell as drawn: marks, hover range, commanded units, replayed move.
    */
-  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
 }
 
 /** A hover range with no cells, for when there is nothing to preview. */
-function emptyPreview(): ReadonlySet<string> {
-  const none = new Set<string>();
+function emptyPreview(): ReadonlySet<Coordinate> {
+  const none = new Set<Coordinate>();
   return none;
 }
 
@@ -34,7 +35,7 @@ function createBoardCellsMemo(args: SeatPlayViewMemoArgs): BoardCellsMemo {
   );
 
   // Hover range. Idle, and any choice that is not move-unit, paints nothing.
-  const movePreview = createMemo((): ReadonlySet<string> => {
+  const movePreview = createMemo((): ReadonlySet<Coordinate> => {
     const options = args.legalOptions();
     const hovered = args.movePreviewCoordinate();
 

@@ -53,6 +53,6 @@ Contexts are defined (with their consumer hooks) in `src/application`; `AppShell
 - A seat's server state lives in the store built for the local engine, filed under a stand-in game mode (`useSeatPlaySession`), and nothing clears it when the player leaves the table.
 - A bot-vs-bot watch keeps its own game-state signal and derives its own board cells, phase and outcome, beside the store.
 
-**Still evolving:** `BoardComponent` draws the chips it is given. Coordinate order lives in `boardGridLayout`; the component still turns that into grid CSS variables. Further features should extend the `Core` API or dedicated application modules rather than re-calling engine services from the UI.
+**Still evolving:** `BoardComponent` draws the chips it is given. Coordinate order lives in `@board`'s `boardGridLayout`, from the rules' coordinate layout; the component still turns that into grid CSS variables. Further features should extend the `Core` API or dedicated application modules rather than re-calling engine services from the UI.
 
 When touching features, prefer nudging code toward the target boundaries rather than widening new exceptions.

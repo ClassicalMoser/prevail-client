@@ -1,4 +1,7 @@
-import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Coordinate,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { FacingArrowPad } from '@interface/facing-arrow-pad';
@@ -22,11 +25,11 @@ import type { BoardCellView } from '@application';
 // returns focus to the cell.
 function BoardCellBody(props: {
   /** The cell's address, handed back with a chosen facing. */
-  cell: string;
+  cell: Coordinate;
   /** This cell's painted view; undefined before the first projection. */
   view: Accessor<BoardCellView | undefined>;
   /** The player chose a facing for the unit in this cell. */
-  onFacingClick?: (coordinate: string, facing: UnitFacing) => void;
+  onFacingClick?: (coordinate: Coordinate, facing: UnitFacing) => void;
 }): JSX.Element {
   return (
     <>

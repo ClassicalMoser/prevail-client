@@ -1,4 +1,5 @@
 import type {
+  Coordinate,
   UnitFacing,
   UnitSupport,
 } from '@classicalmoser/prevail-rules/domain';
@@ -9,9 +10,9 @@ import type {
  */
 interface PlayViewIntents {
   /** A click on a board cell; the coordinate is the cell's name as text. */
-  onCellClick: (coordinate: string) => void;
+  onCellClick: (coordinate: Coordinate) => void;
   /** A click on a facing arrow on a cell that offers them. */
-  onFacingClick: (coordinate: string, facing: UnitFacing) => void;
+  onFacingClick: (coordinate: Coordinate, facing: UnitFacing) => void;
   /** Submit a rail list item by presentation id. */
   onChoiceItem: (id: string) => void;
   /** Select the next placeable unit of this published type. */

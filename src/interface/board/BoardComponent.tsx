@@ -1,10 +1,14 @@
-import { boardKeyMove } from '@application';
+import { boardGridLayout, boardKeyMove } from '@application';
 import type {
   BoardCellView,
   BoardOrientation,
   MovePlayback,
 } from '@application';
-import type { Board, UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Board,
+  Coordinate,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { AnchoredPublishedCardPreview } from '@interface/components';
@@ -12,7 +16,6 @@ import singleTile from '../../assets/singleTile.png';
 import { BoardCell } from './BoardCell';
 import { BoardMoveToken } from './BoardMoveToken';
 import { boardGridClass } from './boardCellClass';
-import { boardGridLayout } from './boardGridLayout';
 import { useUnitHover } from './useUnitHover';
 
 /**
@@ -36,7 +39,7 @@ function BoardComponent(props: {
    * Painted cells, the same `BoardCellView` at every table: chips, a name, and
    * a highlight. This component does not read a space.
    */
-  cells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  cells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /**
    * Seat frame. Omitted views stay on the canonical board (row A at the top).
    * Facing art stays in domain orientation; the frame turns the whole grid.
@@ -47,11 +50,11 @@ function BoardComponent(props: {
   /** The replay ran its course. */
   onMovePlaybackDone?: () => void;
   /** The player chose a cell; omitted on a board that is only watched. */
-  onCellClick?: (coordinate: string) => void;
+  onCellClick?: (coordinate: Coordinate) => void;
   /** The player chose a facing in a cell's picker. */
-  onFacingClick?: (coordinate: string, facing: UnitFacing) => void;
+  onFacingClick?: (coordinate: Coordinate, facing: UnitFacing) => void;
   /** A cell is hovered or focused, so a move may be previewed. */
-  onMovePreview?: (coordinate: string) => void;
+  onMovePreview?: (coordinate: Coordinate) => void;
   /** The hover or focus left, so the preview ends. */
   onMovePreviewEnd?: () => void;
 }): JSX.Element {
@@ -71,7 +74,7 @@ function BoardComponent(props: {
   // The cell that was last focused is the grid's one tab stop; before any
   // focus it is the first cell on screen, which a turned seat finds at the
   // canonical end.
-  const [focused, setFocused] = createSignal<string | undefined>();
+  const [focused, setFocused] = createSignal<Coordinate | undefined>();
   const orientation = (): BoardOrientation => {
     const frame = props.orientation?.() ?? 'canonical';
 
@@ -84,7 +87,7 @@ function BoardComponent(props: {
     // How many cells each canonical row holds.
     return lengths;
   });
-  const tabStop = createMemo((): string | undefined => {
+  const tabStop = createMemo((): Coordinate | undefined => {
     const current = focused();
     if (current !== undefined && rows().some((row) => row.includes(current))) {
       // The player's last cell is still on the board.
@@ -107,21 +110,28 @@ function BoardComponent(props: {
   // handed out of the grid; an element removed under focus (the picker
   // closing) hands it to nothing, so the cell is remembered and `BoardCell`
   // takes focus back.
-  let focusedCell: string | undefined;
-  const hadFocus = (coordinate: string): boolean => {
+  let focusedCell: Coordinate | undefined;
+  const hadFocus = (coordinate: Coordinate): boolean => {
     const had = focusedCell === coordinate;
 
     // True when focus was last in this cell and has not gone elsewhere.
     return had;
   };
   let gridElement: HTMLDivElement | undefined;
+  // A cell's element names its coordinate as text; the grid's own coordinate
+  // of that name is the typed one, and a name not on the board is none.
+  const cellNamed = (name: string | undefined): Coordinate | undefined =>
+    rows()
+      .flat()
+      .find((coordinate) => coordinate === name);
   // An arrow key, Home or End on a cell moves focus to the neighbour the player
   // sees. A key pressed in a facing picker's arrows is not the grid's.
   const moveFocus = (event: KeyboardEvent): void => {
-    const cell =
+    const cell = cellNamed(
       event.target instanceof HTMLElement
         ? event.target.dataset.cell
-        : undefined;
+        : undefined,
+    );
     if (cell === undefined || event.altKey || event.metaKey || event.shiftKey) {
       return;
     }
@@ -188,9 +198,10 @@ function BoardComponent(props: {
               // Focus anywhere in a cell, its picker arrows included, makes
               // that cell the tab stop.
               onFocusIn={(event) => {
-                const cell =
+                const cell = cellNamed(
                   event.target.closest<HTMLElement>('[data-cell]')?.dataset
-                    .cell;
+                    .cell,
+                );
                 if (cell !== undefined) {
                   focusedCell = cell;
                   setFocused(cell);

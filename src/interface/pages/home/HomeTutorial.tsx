@@ -1,5 +1,5 @@
 import type { BoardCellView } from '@application';
-import type { Board } from '@classicalmoser/prevail-rules/domain';
+import type { Board, Coordinate } from '@classicalmoser/prevail-rules/domain';
 import { BoardComponent } from '@interface/board';
 import { Button } from '@interface/components';
 import { Show } from 'solid-js';
@@ -15,7 +15,7 @@ export function HomeTutorial(props: {
   /** The tutorial game's board. */
   board: Accessor<Board | undefined>;
   /** Every cell as drawn. */
-  cells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  cells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /** Starts the tutorial game. */
   onStartTutorial: () => void;
   /** The game is starting, so the button is off. */

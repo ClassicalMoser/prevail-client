@@ -1,4 +1,7 @@
-import type { UnitFacing } from '@classicalmoser/prevail-rules/domain';
+import type {
+  Coordinate,
+  UnitFacing,
+} from '@classicalmoser/prevail-rules/domain';
 import type {
   CardHighlight,
   CellHighlight,
@@ -16,18 +19,18 @@ interface HighlightDraft {
    * Board cells to light, by coordinate: a legal pick, one already staged, or
    * an exposed unit.
    */
-  cells: Partial<Record<string, CellHighlight>>;
+  cells: Partial<Record<Coordinate, CellHighlight>>;
   /** Command cards to light, by card id. */
   cardIds: Partial<Record<string, CardHighlight>>;
   /**
    * Cells that show the facing arrows, so the player chooses a facing there.
    */
-  facingPickerCells: Set<string>;
+  facingPickerCells: Set<Coordinate>;
   /**
    * The arrows each picker cell offers; a cell with none listed offers all
    * eight.
    */
-  facingPickerFacings: Partial<Record<string, readonly UnitFacing[]>>;
+  facingPickerFacings: Partial<Record<Coordinate, readonly UnitFacing[]>>;
 }
 
 /**

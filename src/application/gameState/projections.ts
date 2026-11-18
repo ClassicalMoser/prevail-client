@@ -1,5 +1,6 @@
 import type {
   Board,
+  Coordinate,
   GameState,
   PlayerSide,
   UnitInstance,
@@ -25,7 +26,7 @@ interface GameStateProjections {
   /** The board, for the rules readers that take one. */
   board: Accessor<Board | undefined>;
   /** Each cell as the board draws it, by coordinate. */
-  boardCells: Accessor<Readonly<Partial<Record<string, BoardCellView>>>>;
+  boardCells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
   /** The round in play (§4). */
   roundNumber: Accessor<number | undefined>;
   /** The side with initiative this round (§4.1.5). */

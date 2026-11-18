@@ -35,6 +35,7 @@ import type {
 import {
   boardOrientationForSeat,
   initiativeScreenEdge,
+  boardGridLayout,
   boardKeyMove,
 } from '@board';
 import type {
@@ -210,6 +211,7 @@ export {
   type UseBotVsBotTableResult,
   boardOrientationForSeat,
   initiativeScreenEdge,
+  boardGridLayout,
   boardKeyMove,
   type BoardOrientation,
   type InitiativeEdge,
