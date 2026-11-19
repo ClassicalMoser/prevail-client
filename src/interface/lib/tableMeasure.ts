@@ -3,7 +3,8 @@
  * seat at 1920 × 1080, where a square is 62 px: the rail of piles and cards in
  * play is 7.75 squares wide, the initiative coin's gutter 1.5, the far hand's
  * band 2.6 squares tall and the near hand's 1.4. The cloth spread under the
- * board and the coin shows 0.15 of a square beyond them all round; above the
+ * board and the coin, across the table, shows 0.15 of a square beyond them
+ * all round; above the
  * board it is taken from the far hand's band, which drops to 2.3, so the
  * square at that seat is the same. Every part keeps these
  * shares at any size, so the table shrinks as a whole and not the board

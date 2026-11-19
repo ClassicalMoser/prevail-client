@@ -111,20 +111,20 @@ export function PlayTableFrame(props: {
     return style;
   };
 
-  // The board's cloth: the board and the coin's gutter, with the cloth's
-  // spread beyond them on every side, in squares.
+  // The board's cloth: the board's height and the cloth's spread above and
+  // below it, in squares, across the whole column from the rail to the
+  // gauge; the spread is kept on every side, so the board and the coin are
+  // never at its edge.
   const boardRowStyle = (): JSX.CSSProperties => {
     const u = square();
     const shape = props.boardShape();
     const rows = shape?.rowCount ?? 0;
-    const columns = shape?.colCount ?? 0;
     const spread = u === undefined ? 0 : u * tableShares.spread;
     const style: JSX.CSSProperties =
       u === undefined
         ? { flex: '1 1 0%' }
         : {
             height: `${u * rows + 2 * spread}px`,
-            width: `${u * (columns + tableShares.gutter) + 2 * spread}px`,
             padding: `${spread}px`,
           };
 
@@ -165,11 +165,11 @@ export function PlayTableFrame(props: {
             {props.farHand}
           </div>
         </Show>
-        {/* The board lies on a purple cloth, and the initiative coin with */}
-        {/* it; the cards stay on the wood (MATERIALS.md: cloth may lie on */}
-        {/* anything). */}
+        {/* The board lies on a purple cloth spread across the table, and */}
+        {/* the initiative coin with it; the cards stay on the wood */}
+        {/* (MATERIALS.md: cloth may lie on anything). */}
         <div
-          class="raised ground-dark texture-fabric-30 flex min-h-0 min-w-0 shrink-0 flex-row items-stretch self-center overflow-visible bg-purple"
+          class="raised ground-dark texture-fabric-30 flex min-h-0 min-w-0 shrink-0 flex-row items-stretch overflow-visible bg-purple"
           style={boardRowStyle()}
         >
           <div class="@container-size flex min-h-0 min-w-0 flex-1 items-center justify-center">
