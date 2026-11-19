@@ -184,14 +184,12 @@ export function PlayPage(): JSX.Element {
                             <PlaySeatPiles
                               economy={() => session.cardEconomy()[farSide()]}
                               side={farSide()}
-                              align="start"
                             />
                           }
                           nearPiles={
                             <PlaySeatPiles
                               economy={() => session.cardEconomy()[humanSide()]}
                               side={humanSide()}
-                              align="start"
                             />
                           }
                           inPlay={

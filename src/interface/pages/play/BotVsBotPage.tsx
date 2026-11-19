@@ -125,14 +125,12 @@ export function BotVsBotPage(): JSX.Element {
                     <PlaySeatPiles
                       economy={() => table.game.cardEconomy().white}
                       side="white"
-                      align="start"
                     />
                   }
                   nearPiles={
                     <PlaySeatPiles
                       economy={() => table.game.cardEconomy().black}
                       side="black"
-                      align="start"
                     />
                   }
                   inPlay={

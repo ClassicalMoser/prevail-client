@@ -156,7 +156,8 @@ export function PlayTableFrame(props: {
         {/* so the mats never move. */}
         <div class="flex min-h-0 flex-1 flex-row">
           {props.inPlay}
-          <div class="flex w-[calc(var(--u,3.875rem)*1.5)] shrink-0">
+          {/* As wide as a pile, so the coin is centred under the last. */}
+          <div class="flex w-[calc(var(--u,3.875rem)*1.55)] shrink-0">
             {props.initiative}
           </div>
         </div>

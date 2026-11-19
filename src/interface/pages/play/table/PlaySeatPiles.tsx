@@ -12,14 +12,12 @@ export function PlaySeatPiles(props: {
   economy: Accessor<SideCardEconomy>;
   /** The seat these piles belong to. */
   side: PlayerSide;
-  /** Visually flip layout for the far seat. */
-  align?: 'start' | 'end';
 }): JSX.Element {
   return (
     <section
-      class="flex w-full min-w-0 flex-nowrap items-end justify-center gap-1"
-      // The far seat's piles can be pushed to the other end of the rail.
-      classList={{ 'justify-end': props.align === 'end' }}
+      // The piles go to the rail's two edges and its middle, so the first
+      // lines up with the mats below it and the last with the coin.
+      class="flex w-full min-w-0 flex-nowrap items-end justify-between gap-1"
       // A named section, so its name is read; the side is in the name because
       // both seats show a discard, a burnt and a played pile.
       aria-label={seatPilesLabel(props.side)}

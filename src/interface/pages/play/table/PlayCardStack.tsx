@@ -26,14 +26,14 @@ export function PlayCardStack(props: {
 }): JSX.Element {
   return (
     <section
-      class="flex min-w-0 flex-1 flex-col items-center gap-1"
+      class="flex shrink-0 flex-col items-center gap-1"
       // Flights find a pile by this data attribute, as no other hook names it.
       data-pile={props.pile}
       aria-label={
         props.name?.() ?? cardStackAriaLabel(props.label(), props.count())
       }
     >
-      <div class="w-2/3 max-w-[calc(var(--u,3.875rem)*1.55)]">
+      <div class="w-[calc(var(--u,3.875rem)*1.55)]">
         <CardBackPile count={props.count()} />
       </div>
       {/* The name is on a hide tag, since bare wood takes no lettering. */}

@@ -59,7 +59,8 @@ function SlotView(props: {
   describe: (card: CommandCard) => string;
 }): JSX.Element {
   return (
-    <div class="@container-size flex min-h-0 flex-1 items-center justify-center">
+    // The mat keeps to the rail's outer edge, under the first pile.
+    <div class="@container-size flex min-h-0 flex-1 items-center justify-start">
       {/* A figure, captioned by its state, so focus on it reads the seat and */}
       {/* the card. */}
       <figure

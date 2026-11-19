@@ -25,7 +25,7 @@ export function PlayInitiativeMark(props: {
       {(edge) => (
         // The coin is a fitting, not a control, so it takes no pointer events
         // and does not answer a hover (MATERIALS.md Controls).
-        <div class="pointer-events-none relative w-[calc(var(--u,3.875rem)*1.5)] shrink-0 self-stretch">
+        <div class="pointer-events-none relative w-full shrink-0 self-stretch">
           <p
             class="metal-round heading absolute left-1/2 grid size-[calc(var(--u,3.875rem)*1.4)] -translate-x-1/2 place-items-center rounded-full px-[calc(var(--u,3.875rem)*0.19)] text-center text-[calc(var(--u,3.875rem)*0.16)] font-semibold tracking-wide transition-[top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             // The coin slides to the other mat when initiative changes hands,
