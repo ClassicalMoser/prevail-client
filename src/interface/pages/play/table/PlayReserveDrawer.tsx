@@ -29,11 +29,14 @@ interface ReserveSide {
   pick?: ReservePick;
 }
 
-// One unit type in the reserve: its card, with a count for more than one.
-// Picked from while the seat sets up, as a hand card is; read otherwise.
+// One unit type in an army: its card, with a count for more than one. While
+// the side sets up, the count is what is left in reserve and a type with none
+// left is dimmed; once it is set up, the count is the army's. Picked from
+// while the seat sets up, as a hand card is; read otherwise.
 function ReserveCard(props: {
   group: SetupUnitTypeGroup;
   pick: ReservePick | undefined;
+  placing: boolean;
 }): JSX.Element {
   const descriptionId = createUniqueId();
   // The seat's pick, while it is setting up.
@@ -41,6 +44,12 @@ function ReserveCard(props: {
     props.pick?.active() === true ? props.pick : undefined;
   const pickable = (): boolean =>
     pick() !== undefined && props.group.remaining > 0;
+  const spent = (): boolean => props.placing && props.group.remaining === 0;
+  // Read, not picked: while setting up, what is left; after, the army's count.
+  const readLabel = (): string =>
+    props.placing || props.group.total === 1
+      ? props.group.selectLabel
+      : `${props.group.unitType.name}, ${String(props.group.total)} in the army`;
 
   return (
     <li
@@ -53,7 +62,7 @@ function ReserveCard(props: {
       data-chosen={props.group.selected ? '' : undefined}
       // A type with none left is dimmed but kept, so the roster stays whole;
       // this is an opacity, not a material tier (UI.md).
-      class={`relative aspect-5/7 ${cardGlow} ${props.group.remaining === 0 ? 'opacity-[0.42]' : ''}`}
+      class={`relative aspect-5/7 ${cardGlow} ${spent() ? 'opacity-[0.42]' : ''}`}
     >
       <div aria-hidden="true" class="h-full w-full">
         <PublishedCardThumb
@@ -67,16 +76,15 @@ function ReserveCard(props: {
         />
         {/* A count only for more than one copy (§3.1.4). */}
         <Show when={props.group.total > 1}>
-          <span class={handCount}>{props.group.remaining}</span>
+          <span class={handCount}>
+            {props.placing ? props.group.remaining : props.group.total}
+          </span>
         </Show>
       </div>
       <span id={descriptionId} class="sr-only">
         {unitCardDescription(props.group.unitType)}
       </span>
-      <Show
-        when={pick()}
-        fallback={<span class="sr-only">{props.group.selectLabel}</span>}
-      >
+      <Show when={pick()} fallback={<span class="sr-only">{readLabel()}</span>}>
         {(seat) => (
           <button
             type="button"
@@ -96,9 +104,12 @@ function ReserveCard(props: {
   );
 }
 
-// One side's reserve under its side's name; nothing for a side with none.
+// One side's army under its side's name; nothing for a side with none.
 function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
   const headingId = createUniqueId();
+  // The side still has units to set down.
+  const placing = (): boolean =>
+    props.reserve.groups().some((group) => group.remaining > 0);
 
   return (
     <Show when={props.reserve.groups().length > 0}>
@@ -108,7 +119,13 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
         </h3>
         <ul class="grid grid-cols-3 gap-2">
           <For each={props.reserve.groups()}>
-            {(group) => <ReserveCard group={group} pick={props.reserve.pick} />}
+            {(group) => (
+              <ReserveCard
+                group={group}
+                pick={props.reserve.pick}
+                placing={placing()}
+              />
+            )}
           </For>
         </ul>
       </section>
@@ -117,14 +134,16 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
 }
 
 /**
- * The reserve: the units not yet on the board, both sides', pulled out from
- * the table's left edge over the piles and the cards in play, which have
- * nothing to show while armies are set down. The far side's reserve is above
- * and the near side's below, as their piles are. A seat picks from its own
- * while it sets up, a card at a time, then places the unit on the board. A
- * small silver plate on the drawer's edge pulls it out and pushes it back
- * (`R` does too); it opens by itself while the seat has units to place. It is
- * read, so it is pale hide, as the log is. Gone when both reserves are empty.
+ * The reserve: both sides' armies by unit type, pulled out from the table's
+ * left edge over the piles and the cards in play, which have nothing to show
+ * while armies are set down. While a side sets up, its counts are the units
+ * not yet on the board; once it is set up, the roster stays as a reference to
+ * its army. The far side's army is above and the near side's below, as their
+ * piles are. A seat picks from its own while it sets up, a card at a time,
+ * then places the unit on the board. A small silver plate on the drawer's
+ * edge pulls it out and pushes it back (`R` does too); it opens by itself
+ * while the seat has units to place. It is read, so it is pale hide, as the
+ * log is.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` through `PlayTableFrame`'s
 // `reserve`, which lays it over the rail.
@@ -137,6 +156,7 @@ function PlayReserveDrawer(props: {
   near: ReserveSide;
 }): JSX.Element {
   const headingId = createUniqueId();
+  // Nothing to show before the game arrives.
   const any = (): boolean =>
     props.far.groups().length > 0 || props.near.groups().length > 0;
 

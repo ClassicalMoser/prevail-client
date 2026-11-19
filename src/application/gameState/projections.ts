@@ -53,7 +53,7 @@ interface GameStateProjections {
    * units in this game; what a face says to a reader who cannot see it.
    */
   describeCommandCard: Accessor<(card: CommandCard) => string>;
-  /** Each side's units not yet on the board, by type (§3.5). */
+  /** Each side's army by type, with how many are still in reserve (§3.5). */
   reserve: Accessor<ReserveView>;
   /** Units removed from the battle for good (§9.3.1). */
   routedUnits: Accessor<UnitInstance[] | undefined>;
@@ -106,7 +106,7 @@ const createGameStateProjections = (
     return (card: CommandCard): string => commandCardDescription(card, names);
   });
 
-  const reserve = createMemo(() => reserveBySide(state()?.reservedUnits));
+  const reserve = createMemo(() => reserveBySide(state()));
 
   const routedUnits = createMemo(() => state()?.routedUnits);
 

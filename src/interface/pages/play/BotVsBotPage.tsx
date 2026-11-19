@@ -71,8 +71,8 @@ export function BotVsBotPage(): JSX.Element {
   // The reserve over the rail, opened from its edge or with `R`; it opens by
   // itself while either side has units to place.
   const reserve = useTableDrawer('r', () => {
-    const { white: whiteReserve, black: blackReserve } = table.game.reserve();
-    return whiteReserve.length > 0 || blackReserve.length > 0;
+    const { white: whiteArmy, black: blackArmy } = table.game.reserve();
+    return [...whiteArmy, ...blackArmy].some((group) => group.remaining > 0);
   });
 
   return (
