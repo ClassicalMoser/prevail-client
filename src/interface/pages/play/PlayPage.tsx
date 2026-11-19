@@ -231,10 +231,10 @@ export function PlayPage(): JSX.Element {
                               onRefuseCommit={session.onRefuseCommit}
                             />
                           }
-                          // While the seat sets up, its own reserve is the
+                          // While the seat sets up, its own army is the
                           // setup roster, which it picks from and whose
-                          // counts fall as it stages units; otherwise both
-                          // reserves are read from the table shown.
+                          // counts fall as it stages units (the session's
+                          // `ownArmy`); otherwise both are the table shown's.
                           reserve={
                             <PlayReserveDrawer
                               drawer={reserve}
@@ -245,10 +245,7 @@ export function PlayPage(): JSX.Element {
                               }}
                               near={{
                                 side: humanSide,
-                                groups: () =>
-                                  session.showSetupStrip()
-                                    ? session.setupUnitGroups()
-                                    : session.table.reserve()[humanSide()],
+                                groups: session.ownArmy,
                                 pick: {
                                   active: session.showSetupStrip,
                                   choicePending: session.choicePending,

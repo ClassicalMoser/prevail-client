@@ -63,8 +63,11 @@ import {
   unitsAtCoordinate,
   setupUnitsByType,
   logSliderMarks,
+  armyGroupSpoken,
+  armyGroupTally,
 } from '@stateViews';
 import type {
+  ArmyUnitTypeGroup,
   CardEconomyView,
   CombatContextView,
   CommitmentStatusView,
@@ -173,6 +176,9 @@ export {
   type CommitmentStatusView,
   setupUnitsByType,
   type SetupUnitTypeGroup,
+  type ArmyUnitTypeGroup,
+  armyGroupTally,
+  armyGroupSpoken,
   type GameLogEntry,
   type LogSliderMarks,
   logSliderMarks,

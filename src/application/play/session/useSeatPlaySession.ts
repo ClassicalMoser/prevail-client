@@ -18,11 +18,12 @@ import type {
 import type { BoardCellView, CardFlight, MovePlayback } from '@board';
 import { createMemo, createSignal } from 'solid-js';
 import type { Accessor } from 'solid-js';
+import { armyGroupOfSetup } from '@stateViews';
 import type {
+  ArmyUnitTypeGroup,
   CardEconomyView,
   CombatContextView,
   PlayCardSlotsView,
-  SetupUnitTypeGroup,
 } from '@stateViews';
 import { createSeatPlayActions } from '../seatPlayActions';
 import { bindSeatSelection } from './seatSelectionSync';
@@ -74,8 +75,11 @@ type UseSeatPlaySessionResult = {
   choicePresentation: Accessor<PlayChoicePresentation | undefined>;
   /** Every board cell as drawn, with this seat's highlights. */
   boardCells: Accessor<Readonly<Partial<Record<Coordinate, BoardCellView>>>>;
-  /** The setup strip's unit-type groups. */
-  setupUnitGroups: Accessor<SetupUnitTypeGroup[]>;
+  /**
+   * This seat's army for the armies drawer: while it sets up, the setup
+   * roster, whose counts fall as it stages units; otherwise the point shown's.
+   */
+  ownArmy: Accessor<ArmyUnitTypeGroup[]>;
   /** Whether deployment is on, so the strip is shown. */
   showSetupStrip: Accessor<boolean>;
   /** This seat's hand, lit for what the choice owed may pick. */
@@ -231,6 +235,14 @@ function useSeatPlaySession(
     movePreviewCoordinate,
   });
 
+  // The seat's own army: the staged roster while it sets up, so a pick
+  // shows at once, and the table's otherwise.
+  const ownArmy = createMemo((): ArmyUnitTypeGroup[] =>
+    view.showSetupStrip()
+      ? view.setupUnitGroups().map((group) => armyGroupOfSetup(group))
+      : table.reserve()[side()],
+  );
+
   // What a screen reader hears when the table changes. The turn sentence
   // carries the open choice's title so a new choice in the same phase is heard.
   const announcement = createTableAnnouncementMemo({
@@ -313,7 +325,7 @@ function useSeatPlaySession(
     canUndo: view.canUndo,
     choicePresentation: view.choicePresentation,
     boardCells: view.boardCells,
-    setupUnitGroups: view.setupUnitGroups,
+    ownArmy,
     showSetupStrip: view.showSetupStrip,
     handCards: view.handCards,
     remainingCommandsView: view.remainingCommandsView,

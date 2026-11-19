@@ -5,7 +5,11 @@ import {
   createUnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 
-import { reserveBySide } from './reserveBySide';
+import {
+  armyGroupSpoken,
+  armyGroupTally,
+  reserveBySide,
+} from './reserveBySide';
 
 describe('reserveBySide function', () => {
   it('splits the reserve by side, one group per type', () => {
@@ -42,13 +46,72 @@ describe('reserveBySide function', () => {
     });
 
     expect(
-      reserve.white.map(({ remaining, total }) => [remaining, total]),
-    ).toStrictEqual([[1, 3]]);
+      reserve.white.map(({ remaining, routed, total }) => [
+        remaining,
+        routed,
+        total,
+      ]),
+    ).toStrictEqual([[1, 1, 3]]);
   }, 1000);
 
   it('gives two empty rosters before a state arrives', () => {
     expect.hasAssertions();
 
     expect(reserveBySide(undefined)).toStrictEqual({ white: [], black: [] });
+  }, 1000);
+});
+
+describe('armyGroupTally function', () => {
+  it('counts the army, the reserve and the routed, each only when there are some', () => {
+    expect.hasAssertions();
+    const [unitType] = tempUnits;
+    const empty = createEmptyGameState('mini');
+    const groups = reserveBySide({
+      ...empty,
+      boardState: addUnitToBoard(empty.boardState, {
+        unit: createUnitInstance('white', unitType, 1),
+        placement: { coordinate: 'A-1', facing: 'south' },
+      }),
+      routedUnits: [createUnitInstance('white', unitType, 2)],
+    }).white;
+
+    expect(groups.map((group) => armyGroupTally(group))).toStrictEqual([
+      '×2 · 1 routed',
+    ]);
+  }, 1000);
+
+  it('says nothing of a lone unit on the board', () => {
+    expect.hasAssertions();
+    const [unitType] = tempUnits;
+    const empty = createEmptyGameState('mini');
+    const groups = reserveBySide({
+      ...empty,
+      boardState: addUnitToBoard(empty.boardState, {
+        unit: createUnitInstance('white', unitType, 1),
+        placement: { coordinate: 'A-1', facing: 'south' },
+      }),
+    }).white;
+
+    expect(groups.map((group) => armyGroupTally(group))).toStrictEqual([
+      undefined,
+    ]);
+  }, 1000);
+});
+
+describe('armyGroupSpoken function', () => {
+  it('names the type and says its counts in words', () => {
+    expect.hasAssertions();
+    const [unitType] = tempUnits;
+    const groups = reserveBySide({
+      ...createEmptyGameState('mini'),
+      reservedUnits: [
+        createUnitInstance('white', unitType, 1),
+        createUnitInstance('white', unitType, 2),
+      ],
+    }).white;
+
+    expect(groups.map((group) => armyGroupSpoken(group))).toStrictEqual([
+      `${unitType.name}, 2 in the army, 2 in reserve`,
+    ]);
   }, 1000);
 });

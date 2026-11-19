@@ -149,6 +149,8 @@ import {
   useSeatPlaySession,
   waitHint,
   logSliderMarks,
+  armyGroupTally,
+  armyGroupSpoken,
 } from './play';
 import type {
   ArmyRowActionNames,
@@ -168,6 +170,7 @@ import type {
   UseSeatPlaySessionResult,
   ChoiceListItem,
   SetupUnitTypeGroup,
+  ArmyUnitTypeGroup,
   GameLogEntry,
   LogSliderMarks,
   TableTimeline,
@@ -313,6 +316,9 @@ export {
   type SideCardEconomy,
   type ChoiceListItem,
   type SetupUnitTypeGroup,
+  type ArmyUnitTypeGroup,
+  armyGroupTally,
+  armyGroupSpoken,
   type GameLogEntry,
   type LogSliderMarks,
   logSliderMarks,

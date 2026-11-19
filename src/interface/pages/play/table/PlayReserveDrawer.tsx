@@ -1,6 +1,11 @@
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
-import { playerSideLabel, unitCardDescription } from '@application';
-import type { SetupUnitTypeGroup } from '@application';
+import {
+  armyGroupSpoken,
+  armyGroupTally,
+  playerSideLabel,
+  unitCardDescription,
+} from '@application';
+import type { ArmyUnitTypeGroup } from '@application';
 import { PublishedCardThumb } from '@interface/components';
 import { inspectGroup } from '@interface/lib';
 import { ChevronLeft, ChevronRight } from 'lucide-solid';
@@ -24,17 +29,17 @@ interface ReserveSide {
   /** Whose reserve it is. */
   side: Accessor<PlayerSide>;
   /** Its unit types, each with how many are left. */
-  groups: Accessor<SetupUnitTypeGroup[]>;
+  groups: Accessor<ArmyUnitTypeGroup[]>;
   /** How the seat picks from it, only for its own reserve while it sets up. */
   pick?: ReservePick;
 }
 
-// One unit type in an army: its card, with a count under it for more than
-// one. While the side sets up, the count is what is left in reserve and a type with none
-// left is dimmed; once it is set up, the count is the army's. Picked from
-// while the seat sets up, as a hand card is; read otherwise.
+// One unit type in an army: its card, with its tally under it: how many the
+// army holds, how many are in reserve, how many routed. While the side sets
+// up, a type with none left in reserve is dimmed. Picked from while the seat
+// sets up, as a hand card is; read otherwise.
 function ReserveCard(props: {
-  group: SetupUnitTypeGroup;
+  group: ArmyUnitTypeGroup;
   pick: ReservePick | undefined;
   placing: boolean;
 }): JSX.Element {
@@ -45,11 +50,8 @@ function ReserveCard(props: {
   const pickable = (): boolean =>
     pick() !== undefined && props.group.remaining > 0;
   const spent = (): boolean => props.placing && props.group.remaining === 0;
-  // Read, not picked: while setting up, what is left; after, the army's count.
-  const readLabel = (): string =>
-    props.placing || props.group.total === 1
-      ? props.group.selectLabel
-      : `${props.group.unitType.name}, ${String(props.group.total)} in the army`;
+  // What the card says under it, if anything.
+  const tally = (): string | undefined => armyGroupTally(props.group);
 
   return (
     // A type with none left is dimmed but kept, so the roster stays whole;
@@ -81,7 +83,7 @@ function ReserveCard(props: {
         </div>
         <Show
           when={pick()}
-          fallback={<span class="sr-only">{readLabel()}</span>}
+          fallback={<span class="sr-only">{armyGroupSpoken(props.group)}</span>}
         >
           {(seat) => (
             <button
@@ -102,18 +104,17 @@ function ReserveCard(props: {
       <span id={descriptionId} class="sr-only">
         {unitCardDescription(props.group.unitType)}
       </span>
-      {/* The count is written on the hide under the card, never over its */}
-      {/* face, and only for more than one copy (§3.1.4). A figure, so */}
-      {/* Ysabeau at medium (MATERIALS.md Lettering). */}
-      <Show when={props.group.total > 1}>
-        <p
-          aria-hidden="true"
-          class="text-center font-body text-xs leading-none font-medium tabular-nums"
-        >
-          {props.placing
-            ? `${String(props.group.remaining)} left`
-            : `×${String(props.group.total)}`}
-        </p>
+      {/* The tally is written on the hide under the card, never over its */}
+      {/* face. Figures, so Ysabeau at medium (MATERIALS.md Lettering). */}
+      <Show when={tally()}>
+        {(words) => (
+          <p
+            aria-hidden="true"
+            class="text-center font-body text-xs leading-tight font-medium tabular-nums"
+          >
+            {words()}
+          </p>
+        )}
       </Show>
     </li>
   );
