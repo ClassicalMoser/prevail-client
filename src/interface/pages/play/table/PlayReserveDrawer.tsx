@@ -142,8 +142,9 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
  * piles are. A seat picks from its own while it sets up, a card at a time,
  * then places the unit on the board. A small silver plate on the drawer's
  * edge pulls it out and pushes it back (`R` does too); it opens by itself
- * while the seat has units to place. It is read, so it is pale hide, as the
- * log is.
+ * while the seat has units to place. It slides, as it is pulled, and slides
+ * out when it first appears open. It is read, so it is pale hide, as the log
+ * is.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` through `PlayTableFrame`'s
 // `reserve`, which lays it over the rail.
@@ -162,11 +163,10 @@ function PlayReserveDrawer(props: {
 
   return (
     <Show when={any()}>
+      {/* Classes, not an inline transform, so the starting style can slide
+          it out from the edge when it first appears open. */}
       <div
-        class="pointer-events-auto absolute inset-y-0 left-0 w-full transition-transform duration-260 ease-out motion-reduce:transition-none"
-        style={{
-          transform: props.drawer.open() ? 'none' : 'translateX(-100%)',
-        }}
+        class={`pointer-events-auto absolute inset-y-0 left-0 w-full transition-transform duration-260 ease-out starting:-translate-x-full motion-reduce:transition-none ${props.drawer.open() ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <aside
           id={props.drawer.id}
