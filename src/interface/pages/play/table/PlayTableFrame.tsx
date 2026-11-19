@@ -36,7 +36,7 @@ export function PlayTableFrame(props: {
   nearHand: JSX.Element;
   /** The board, in the middle of the play column. */
   board: JSX.Element;
-  /** The initiative coin, on the board's side rail. */
+  /** The initiative coin, in the rail beside the cards in play. */
   initiative: JSX.Element;
   /** The board's rows and columns, which the table is sized around. */
   boardShape: Accessor<BoardGridLayout | undefined>;
@@ -151,7 +151,15 @@ export function PlayTableFrame(props: {
       {/* The rail is a landmark beside the board: piles and cards in play. */}
       <aside class="col-start-2 flex min-h-0 min-w-0 flex-col gap-2 px-2 py-2">
         <div class="shrink-0">{props.farPiles}</div>
-        {props.inPlay}
+        {/* The cards in play, and beside them, toward the board, the */}
+        {/* initiative coin's own column, kept when no round has a side, */}
+        {/* so the mats never move. */}
+        <div class="flex min-h-0 flex-1 flex-row">
+          {props.inPlay}
+          <div class="flex w-[calc(var(--u,3.875rem)*1.5)] shrink-0">
+            {props.initiative}
+          </div>
+        </div>
         <div class="shrink-0">{props.nearPiles}</div>
       </aside>
       {/* The reserve is pulled out over the rail from its edge, above the */}
@@ -173,18 +181,14 @@ export function PlayTableFrame(props: {
             {props.farHand}
           </div>
         </Show>
-        {/* Wood on either side of the board is shared alike, so the */}
-        {/* board sits mid-table; the right side is never narrower than the */}
-        {/* coin's gutter, and the coin is centred in it, between the board */}
-        {/* and the gauge. */}
+        {/* The board sits mid-table on its cloth. */}
         <div
-          class="flex min-h-0 min-w-0 shrink-0 flex-row items-stretch overflow-visible"
+          class="flex min-h-0 min-w-0 shrink-0 flex-row items-stretch justify-center overflow-visible"
           style={boardRowStyle()}
         >
-          <div class="flex-1" />
           {/* The board lies on a purple cloth spread just beyond it; the */}
-          {/* coin and the cards stay on the wood (MATERIALS.md: cloth may */}
-          {/* lie on anything). */}
+          {/* cards stay on the wood (MATERIALS.md: cloth may lie on */}
+          {/* anything). */}
           <div
             class="raised ground-dark texture-fabric-30 flex min-h-0 min-w-0 shrink-0 bg-purple"
             style={clothStyle()}
@@ -192,9 +196,6 @@ export function PlayTableFrame(props: {
             <div class="@container-size flex min-h-0 min-w-0 flex-1 items-center justify-center">
               {props.board}
             </div>
-          </div>
-          <div class="flex min-w-[calc(var(--u,3.875rem)*1.5)] flex-1 justify-center">
-            {props.initiative}
           </div>
         </div>
         {/* The near hand stacks highest, so its lifted card clears. */}

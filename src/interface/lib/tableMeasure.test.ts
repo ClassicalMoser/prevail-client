@@ -16,8 +16,8 @@ describe('tableMeasure function', () => {
     expect.hasAssertions();
     const square = tableMeasure({ width: 768, height: 936, ...standard });
 
-    // 768 across 7.75 + 18 + 1.5 squares, and the cloth either side.
-    expect(square).toBeCloseTo(768 / 27.55, 5);
+    // 768 across 7.75 + 18 squares, and the cloth either side.
+    expect(square).toBeCloseTo(768 / 26.05, 5);
   }, 1000);
 
   it('is held by the height when the table is wide and short', () => {

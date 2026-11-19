@@ -1,7 +1,7 @@
 /**
  * How much of the table each part takes, in board squares. Measured from the
  * seat at 1920 × 1080, where a square is 62 px: the rail of piles and cards in
- * play is 7.75 squares wide, the initiative coin's gutter 1.5, the far hand's
+ * play, with the initiative coin beside them, is 7.75 squares wide, the far hand's
  * band 2.6 squares tall and the near hand's 1.4. The cloth spread under the
  * board shows 0.15 of a square beyond it all round; above the
  * board it is taken from the far hand's band, which drops to 2.3, so the
@@ -10,10 +10,8 @@
  * alone.
  */
 const tableShares = {
-  /** The rail on the left: piles and cards in play. */
+  /** The rail on the left: piles, cards in play, and the initiative coin. */
   rail: 7.75,
-  /** The gutter on the right that holds the initiative coin. */
-  gutter: 1.5,
   /** The band above the board: the far seat's hand. */
   farBand: 2.3,
   /** The band below the board: the near seat's hand. */
@@ -42,11 +40,7 @@ interface TableSpace {
  */
 function tableMeasure(space: TableSpace): number {
   const across =
-    space.width /
-    (tableShares.rail +
-      space.columns +
-      tableShares.gutter +
-      2 * tableShares.spread);
+    space.width / (tableShares.rail + space.columns + 2 * tableShares.spread);
   const down =
     space.height /
     (tableShares.farBand +
