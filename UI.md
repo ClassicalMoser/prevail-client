@@ -53,7 +53,7 @@ A player reads names. A screen reader reads names. Both get the same meaning.
 - Shortcuts are single keys, only while focus is in the game, and never override a browser shortcut
 - Hold Alt (Option) over a card, or on one in focus, and it grows where it lies until Alt is let go; a long press does the same on touch. A space shows every unit's card side by side. Alt pressed over no card is left to the browser
 - In a facing picker, Q and E turn to the next legal facing anticlockwise and clockwise
-- At a table, L opens and closes the log and R the reserve
+- At a table, L opens and closes the log and A the armies
 - Pointer targets are at least 24×24 CSS px. Prefer 44 for primary actions
 
 ## Tokens

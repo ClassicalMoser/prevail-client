@@ -68,9 +68,9 @@ export function BotVsBotPage(): JSX.Element {
   useCardFlights(table.cardFlights);
   // The log beside the table, opened from the gauge or with `L`.
   const log = useTableLog();
-  // The reserve over the rail, opened from its edge or with `R`; it opens by
+  // The armies over the rail, opened from its edge or with `A`; it opens by
   // itself while either side has units to place.
-  const reserve = useTableDrawer('r', () => {
+  const reserve = useTableDrawer('a', () => {
     const { white: whiteArmy, black: blackArmy } = table.game.reserve();
     return [...whiteArmy, ...blackArmy].some((group) => group.remaining > 0);
   });

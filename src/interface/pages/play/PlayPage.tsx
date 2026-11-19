@@ -80,9 +80,9 @@ export function PlayPage(): JSX.Element {
           const session = useSeatPlaySession(gameId, humanSide);
           // The log beside the table, opened from the gauge or with `L`.
           const log = useTableLog();
-          // The reserve over the rail, opened from its edge or with `R`; it
+          // The armies over the rail, opened from its edge or with `A`; it
           // opens by itself while the seat has units to place.
-          const reserve = useTableDrawer('r', session.showSetupStrip);
+          const reserve = useTableDrawer('a', session.showSetupStrip);
 
           // Cards fly between piles, hands and slots as events land, so the
           // player sees where a played card went. It is a side effect on the

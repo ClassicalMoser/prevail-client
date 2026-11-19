@@ -134,7 +134,7 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
 }
 
 /**
- * The reserve: both sides' armies by unit type, pulled out from the table's
+ * The armies: both sides' units by type, pulled out from the table's
  * left edge over the piles and the cards in play, which have nothing to show
  * while armies are set down. While a side sets up, its counts are the units
  * not yet on the board; once it is set up, the roster stays as a reference to
@@ -144,7 +144,7 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
  *
  * Its outer edge is a slim bronze strip the table's full height, as the
  * gauge is on the right, with less on it: only the pull at its head, a silver
- * plate whose chevron points the way the drawer will move (`R` does too).
+ * plate whose chevron points the way the drawer will move (`A` does too).
  * The edge travels with the drawer: shut, it is all that shows, at the
  * table's left; pulled out, it stands at the rail's right. The drawer slides
  * as it is pulled, and slides out when it first appears open; it opens by
@@ -177,7 +177,7 @@ function PlayReserveDrawer(props: {
         class="raised ground-light texture-leather-30 flex h-full min-w-0 flex-1 flex-col gap-3 overflow-y-auto bg-leather p-3"
       >
         <h2 id={headingId} class="heading text-sm">
-          Reserve
+          Armies
         </h2>
         <ReserveRoster reserve={props.far} />
         <div class="flex-1" />
@@ -188,10 +188,10 @@ function PlayReserveDrawer(props: {
         <button
           type="button"
           class="metal-plate metal-silver grid size-7 shrink-0 place-items-center rounded-sm"
-          aria-label="Reserve"
+          aria-label="Armies"
           aria-expanded={props.drawer.open()}
           aria-controls={props.drawer.id}
-          aria-keyshortcuts="R"
+          aria-keyshortcuts="A"
           onClick={() => {
             props.drawer.toggle();
           }}
