@@ -210,13 +210,17 @@ function TableGauge(props: {
   );
 }
 
+// The log's width, narrow beside the table at any window.
+const logWidth = 'w-[clamp(14rem,18vw,22rem)]';
+
 /**
  * The game log, a narrow panel opening right of the table's gauge: what has
  * happened, oldest first, each line led by the side whose choice it was.
  * Choosing a line shows the table as it stood then, as the gauge does. It is
  * read, so it is pale hide (MATERIALS.md); opening it narrows the table rather
- * than covering it. The newest line stays in view as lines arrive, unless
- * the reader has scrolled back.
+ * than covering it, and it slides, widening from the gauge as the table gives
+ * way. The newest line stays in view as lines arrive, unless the reader has
+ * scrolled back.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` right of the gauge.
 function TableLogDrawer(props: {
@@ -261,11 +265,17 @@ function TableLogDrawer(props: {
   );
 
   return (
-    <Show when={props.log.open()}>
+    // Always mounted, so it can slide: the opening widens from nothing and
+    // the panel inside keeps its width, cut by the opening until it is out.
+    // Closed, it is inert, so nothing in it takes focus or is read.
+    <div
+      class={`flex min-h-0 shrink-0 justify-end overflow-hidden transition-[width] duration-260 ease-out motion-reduce:transition-none ${props.log.open() ? logWidth : 'w-0'}`}
+      inert={!props.log.open()}
+    >
       <aside
         id={props.log.id}
         aria-labelledby={headingId}
-        class="raised ground-light texture-leather-30 flex min-h-0 w-[clamp(14rem,18vw,22rem)] shrink-0 flex-col bg-leather"
+        class={`raised ground-light texture-leather-30 flex min-h-0 shrink-0 flex-col bg-leather ${logWidth}`}
       >
         {/* The heading says where the table stands, so the panel never */}
         {/* changes shape as the gauge moves. */}
@@ -335,7 +345,7 @@ function TableLogDrawer(props: {
           </ol>
         </Show>
       </aside>
-    </Show>
+    </div>
   );
 }
 
