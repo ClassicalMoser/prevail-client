@@ -50,6 +50,9 @@ function ReserveCard(props: {
   const pickable = (): boolean =>
     pick() !== undefined && props.group.remaining > 0;
   const spent = (): boolean => props.placing && props.group.remaining === 0;
+  // Every unit of the type routed: its card is dulled, its colour drained a
+  // little, never faded, so it stays as readable as the rest.
+  const gone = (): boolean => props.group.routed === props.group.total;
   // What the card says under it, if anything.
   const tally = (): string | undefined => armyGroupTally(props.group);
 
@@ -68,7 +71,7 @@ function ReserveCard(props: {
             : undefined
         }
         data-chosen={props.group.selected ? '' : undefined}
-        class={`relative aspect-5/7 ${cardGlow}`}
+        class={`relative aspect-5/7 ${cardGlow} ${gone() ? 'saturate-[0.45]' : ''}`}
       >
         <div aria-hidden="true" class="h-full w-full">
           <PublishedCardThumb
