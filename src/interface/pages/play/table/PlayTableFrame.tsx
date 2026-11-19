@@ -111,6 +111,18 @@ export function PlayTableFrame(props: {
     return style;
   };
 
+  // The board's own width, its columns of squares; before the board is
+  // known it takes the row.
+  const boardStyle = (): JSX.CSSProperties => {
+    const u = square();
+    const columns = props.boardShape()?.colCount ?? 0;
+    const style: JSX.CSSProperties =
+      u === undefined ? { flex: '1 1 0%' } : { width: `${u * columns}px` };
+
+    // The board's width, or the row's before the board is known.
+    return style;
+  };
+
   // The board's cloth: the board's height and the cloth's spread above and
   // below it, in squares, across the whole column from the rail to the
   // gauge; the spread is kept on every side, so the board and the coin are
@@ -172,10 +184,20 @@ export function PlayTableFrame(props: {
           class="raised ground-dark texture-fabric-30 flex min-h-0 min-w-0 shrink-0 flex-row items-stretch overflow-visible bg-purple"
           style={boardRowStyle()}
         >
-          <div class="@container-size flex min-h-0 min-w-0 flex-1 items-center justify-center">
+          {/* Wood on either side of the board is shared alike, so the */}
+          {/* board sits mid-table; the right side never narrower than the */}
+          {/* coin's gutter, and the coin centred in it, between the board */}
+          {/* and the gauge. */}
+          <div class="flex-1" />
+          <div
+            class="@container-size flex min-h-0 min-w-0 items-center justify-center"
+            style={boardStyle()}
+          >
             {props.board}
           </div>
-          {props.initiative}
+          <div class="flex min-w-[calc(var(--u,3.875rem)*1.5)] flex-1 justify-center">
+            {props.initiative}
+          </div>
         </div>
         {/* The near hand stacks highest, so its lifted card clears. */}
         <Show when={props.hands()}>
