@@ -29,7 +29,7 @@ import { PlayOpponentHand } from './table/PlayOpponentHand';
 import { parseSide } from './playPageHelpers';
 import { PlaySeatPiles } from './table/PlaySeatPiles';
 import { useCardFlights } from './table/useCardFlights';
-import { PlayReserveDrawer, ReserveEdge } from './table/PlayReserveDrawer';
+import { PlayReserveDrawer } from './table/PlayReserveDrawer';
 import { PlayTableFrame } from './table/PlayTableFrame';
 import { TablePlaceholder } from './table/TablePlaceholder';
 
@@ -169,8 +169,6 @@ export function PlayPage(): JSX.Element {
                   <>
                     {/* The table is oak (MATERIALS.md: wood is the play table). */}
                     <div class="flex min-h-0 min-w-0 flex-1 flex-row">
-                      {/* The reserve's edge, on the left as the gauge is on the right. */}
-                      <ReserveEdge drawer={reserve} />
                       {/* The table's own edges cut the hands sideways, so a spread hand */}
                       {/* stops at the table, which narrows when the log opens; upward and */}
                       {/* down it stays open, for a card rising over the board or tucked */}

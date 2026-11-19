@@ -3,8 +3,12 @@ import { tableMeasure, tableShares } from '@interface/lib';
 import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
+// The reserve's edge, in pixels: a column of its own at the table's left,
+// where the shut drawer's edge stands.
+const reserveEdge = 32;
+
 /**
- * Two columns under the play header.
+ * Two columns under the play header, after the reserve's edge.
  * The rail holds the piles and both in-play slabs, always.
  * The play column is the rest: a hand band, the board, a hand band.
  * Hands drop when the game is over. The rail does not.
@@ -36,8 +40,8 @@ export function PlayTableFrame(props: {
   initiative: JSX.Element;
   /** The board's rows and columns, which the table is sized around. */
   boardShape: Accessor<BoardGridLayout | undefined>;
-  /** The reserve drawer, laid over the rail when it is pulled out. */
-  reserve?: JSX.Element;
+  /** The reserve drawer, its edge in the edge column, laid over the rail when pulled out. */
+  reserve: JSX.Element;
 }): JSX.Element {
   // The frame's own size, kept as the window or the page around it changes.
   const [space, setSpace] = createSignal({ width: 0, height: 0 });
@@ -69,8 +73,10 @@ export function PlayTableFrame(props: {
       // No board yet, so the shares are left at their defaults.
       return;
     }
+    // The reserve's edge is not the table's to lay out.
     const size = tableMeasure({
-      ...space(),
+      width: Math.max(0, space().width - reserveEdge),
+      height: space().height,
       columns: shape.colCount,
       rows: shape.rowCount,
     });
@@ -79,25 +85,27 @@ export function PlayTableFrame(props: {
   // The square and the rail's width, for the parts inside to size from.
   const frameStyle = (): JSX.CSSProperties => {
     const u = square();
+    const edge = { '--reserve-edge': `${reserveEdge}px` };
     const style: JSX.CSSProperties =
       u === undefined
-        ? {}
+        ? edge
         : {
+            ...edge,
             '--u': `${u}px`,
-            'grid-template-columns': `${u * tableShares.rail}px minmax(0,1fr)`,
+            'grid-template-columns': `${reserveEdge}px ${u * tableShares.rail}px minmax(0,1fr)`,
           };
 
     // The frame's style: empty before the board is known.
     return style;
   };
 
-  // The rail's width, which the reserve drawer covers.
+  // The edge and the rail's width, which the reserve drawer covers.
   const railStyle = (): JSX.CSSProperties => {
     const u = square();
     const style: JSX.CSSProperties =
       u === undefined
-        ? { width: '25%' }
-        : { width: `${u * tableShares.rail}px` };
+        ? { width: `calc(${reserveEdge}px + 25%)` }
+        : { width: `${reserveEdge + u * tableShares.rail}px` };
 
     // The rail's share of the frame before the board is known.
     return style;
@@ -119,16 +127,17 @@ export function PlayTableFrame(props: {
       ref={(element) => {
         frameElement = element;
       }}
-      class="@container-size relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,3fr)] overflow-visible"
+      class="@container-size relative grid min-h-0 min-w-0 flex-1 grid-cols-[32px_minmax(0,1fr)_minmax(0,3fr)] overflow-visible"
       style={frameStyle()}
     >
       {/* The rail is a landmark beside the board: piles and cards in play. */}
-      <aside class="flex min-h-0 min-w-0 flex-col gap-2 px-2 py-2">
+      <aside class="col-start-2 flex min-h-0 min-w-0 flex-col gap-2 px-2 py-2">
         <div class="shrink-0">{props.farPiles}</div>
         {props.inPlay}
         <div class="shrink-0">{props.nearPiles}</div>
       </aside>
-      {/* The reserve is pulled out over the rail, above the hands. */}
+      {/* The reserve is pulled out over the rail from its edge, above the */}
+      {/* hands. */}
       <div
         class="pointer-events-none absolute inset-y-0 left-0 z-7"
         style={railStyle()}
@@ -138,7 +147,7 @@ export function PlayTableFrame(props: {
       {/* The board's row is exactly the board's height, and the two hand */}
       {/* bands share what is left, so each band's inner edge is the board's */}
       {/* edge: a hand sized and cut by its band follows the board. */}
-      <div class="@container-size flex min-h-0 min-w-0 flex-col justify-center overflow-visible">
+      <div class="@container-size col-start-3 flex min-h-0 min-w-0 flex-col justify-center overflow-visible">
         {/* The far hand sits above the board and under the near hand's z. */}
         <Show when={props.hands()}>
           <div class="z-2 flex min-h-9 flex-1 items-end justify-center overflow-visible">

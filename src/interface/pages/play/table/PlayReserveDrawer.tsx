@@ -140,14 +140,19 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
  * not yet on the board; once it is set up, the roster stays as a reference to
  * its army. The far side's army is above and the near side's below, as their
  * piles are. A seat picks from its own while it sets up, a card at a time,
- * then places the unit on the board. It slides out from behind the reserve's
- * edge (`ReserveEdge`), whose pull opens and shuts it (`R` does too); it
- * opens by itself while the seat has units to place. It slides, as it is pulled, and slides
- * out when it first appears open. It is read, so it is pale hide, as the log
- * is.
+ * then places the unit on the board.
+ *
+ * Its outer edge is a slim bronze strip the table's full height, as the
+ * gauge is on the right, with less on it: only the pull at its head, a silver
+ * plate whose chevron points the way the drawer will move (`R` does too).
+ * The edge travels with the drawer: shut, it is all that shows, at the
+ * table's left; pulled out, it stands at the rail's right. The drawer slides
+ * as it is pulled, and slides out when it first appears open; it opens by
+ * itself while the seat has units to place. It is read, so it is pale hide,
+ * as the log is.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` through `PlayTableFrame`'s
-// `reserve`, which lays it over the rail.
+// `reserve`, which lays it over its edge column and the rail.
 function PlayReserveDrawer(props: {
   /** The drawer's open state and id, from `useTableDrawer`. */
   drawer: TableDrawer;
@@ -157,68 +162,50 @@ function PlayReserveDrawer(props: {
   near: ReserveSide;
 }): JSX.Element {
   const headingId = createUniqueId();
-  // Nothing to show before the game arrives.
-  const any = (): boolean =>
-    props.far.groups().length > 0 || props.near.groups().length > 0;
 
   return (
-    <Show when={any()}>
-      {/* Classes, not an inline transform, so the starting style can slide
-          it out from the edge when it first appears open. */}
-      <div
-        class={`pointer-events-auto absolute inset-y-0 left-0 w-full transition-transform duration-260 ease-out starting:-translate-x-full motion-reduce:transition-none ${props.drawer.open() ? 'translate-x-0' : '-translate-x-full'}`}
+    // Classes, not an inline transform, so the starting style can slide it
+    // out when it first appears open. Shut, it is moved left by all but its
+    // edge.
+    <div
+      class={`pointer-events-auto absolute inset-y-0 left-0 flex w-full transition-transform duration-260 ease-out starting:translate-x-[calc(-100%+var(--reserve-edge))] motion-reduce:transition-none ${props.drawer.open() ? 'translate-x-0' : 'translate-x-[calc(-100%+var(--reserve-edge))]'}`}
+    >
+      <aside
+        id={props.drawer.id}
+        aria-labelledby={headingId}
+        inert={!props.drawer.open()}
+        class="raised ground-light texture-leather-30 flex h-full min-w-0 flex-1 flex-col gap-3 overflow-y-auto bg-leather p-3"
       >
-        <aside
-          id={props.drawer.id}
-          aria-labelledby={headingId}
-          inert={!props.drawer.open()}
-          class="raised ground-light texture-leather-30 flex h-full flex-col gap-3 overflow-y-auto bg-leather p-3"
+        <h2 id={headingId} class="heading text-sm">
+          Reserve
+        </h2>
+        <ReserveRoster reserve={props.far} />
+        <div class="flex-1" />
+        <ReserveRoster reserve={props.near} />
+      </aside>
+      {/* The drawer's edge, which it is pulled by. */}
+      <div class="metal-plate metal-bronze-face flex h-full w-(--reserve-edge) shrink-0 flex-col items-center px-0.5 py-2">
+        <button
+          type="button"
+          class="metal-plate metal-silver grid size-7 shrink-0 place-items-center rounded-sm"
+          aria-label="Reserve"
+          aria-expanded={props.drawer.open()}
+          aria-controls={props.drawer.id}
+          aria-keyshortcuts="R"
+          onClick={() => {
+            props.drawer.toggle();
+          }}
         >
-          <h2 id={headingId} class="heading text-sm">
-            Reserve
-          </h2>
-          <ReserveRoster reserve={props.far} />
-          <div class="flex-1" />
-          <ReserveRoster reserve={props.near} />
-        </aside>
+          <Show
+            when={props.drawer.open()}
+            fallback={<ChevronRight aria-hidden="true" class="size-4" />}
+          >
+            <ChevronLeft aria-hidden="true" class="size-4" />
+          </Show>
+        </button>
       </div>
-    </Show>
-  );
-}
-
-/**
- * The reserve's edge: a slim bronze strip the full height of the table's left
- * edge, always there, as the gauge is on the right, and with less on it: only
- * the reserve's pull at its head, a silver plate whose chevron points the way
- * the drawer will move (`R` does too). The drawer slides out from behind it.
- */
-// Mounted by `PlayPage` and `BotVsBotPage` left of the table.
-function ReserveEdge(props: {
-  /** The reserve's open state and id, from `useTableDrawer`. */
-  drawer: TableDrawer;
-}): JSX.Element {
-  return (
-    <div class="metal-plate metal-bronze-face flex h-full w-8 shrink-0 flex-col items-center px-0.5 py-2">
-      <button
-        type="button"
-        class="metal-plate metal-silver grid size-7 shrink-0 place-items-center rounded-sm"
-        aria-label="Reserve"
-        aria-expanded={props.drawer.open()}
-        aria-controls={props.drawer.id}
-        aria-keyshortcuts="R"
-        onClick={() => {
-          props.drawer.toggle();
-        }}
-      >
-        <Show
-          when={props.drawer.open()}
-          fallback={<ChevronRight aria-hidden="true" class="size-4" />}
-        >
-          <ChevronLeft aria-hidden="true" class="size-4" />
-        </Show>
-      </button>
     </div>
   );
 }
 
-export { PlayReserveDrawer, ReserveEdge, type ReservePick, type ReserveSide };
+export { PlayReserveDrawer, type ReservePick, type ReserveSide };
