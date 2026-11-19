@@ -19,7 +19,7 @@ import {
   useTableLog,
 } from './chrome/TableLogDrawer';
 import { useTableDrawer } from './chrome/useTableDrawer';
-import { PlayReserveDrawer } from './table/PlayReserveDrawer';
+import { PlayReserveDrawer, ReserveEdge } from './table/PlayReserveDrawer';
 import { useCardFlights } from './table/useCardFlights';
 import { PlayHandStrip } from './table/PlayHandStrip';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
@@ -112,6 +112,8 @@ export function BotVsBotPage(): JSX.Element {
           fallback={
             // The log opens on the right and narrows the table beside it.
             <div class="flex min-h-0 min-w-0 flex-1 flex-row">
+              {/* The reserve's edge, on the left as the gauge is on the right. */}
+              <ReserveEdge drawer={reserve} />
               {/* The table's own edges cut the hands sideways, so a spread hand */}
               {/* stops at the table, which narrows when the log opens; upward and */}
               {/* down it stays open, for a card rising over the board or tucked */}

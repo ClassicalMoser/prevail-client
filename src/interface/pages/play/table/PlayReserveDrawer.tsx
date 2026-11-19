@@ -140,9 +140,9 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
  * not yet on the board; once it is set up, the roster stays as a reference to
  * its army. The far side's army is above and the near side's below, as their
  * piles are. A seat picks from its own while it sets up, a card at a time,
- * then places the unit on the board. A small silver plate on the drawer's
- * edge pulls it out and pushes it back (`R` does too); it opens by itself
- * while the seat has units to place. It slides, as it is pulled, and slides
+ * then places the unit on the board. It slides out from behind the reserve's
+ * edge (`ReserveEdge`), whose pull opens and shuts it (`R` does too); it
+ * opens by itself while the seat has units to place. It slides, as it is pulled, and slides
  * out when it first appears open. It is read, so it is pale hide, as the log
  * is.
  */
@@ -181,28 +181,44 @@ function PlayReserveDrawer(props: {
           <div class="flex-1" />
           <ReserveRoster reserve={props.near} />
         </aside>
-        {/* The drawer's pull: its chevron points the way it will move. */}
-        <button
-          type="button"
-          class="metal-plate metal-silver absolute top-1/2 left-full ml-1.5 grid size-7 -translate-y-1/2 place-items-center rounded-sm"
-          aria-label="Reserve"
-          aria-expanded={props.drawer.open()}
-          aria-controls={props.drawer.id}
-          aria-keyshortcuts="R"
-          onClick={() => {
-            props.drawer.toggle();
-          }}
-        >
-          <Show
-            when={props.drawer.open()}
-            fallback={<ChevronRight aria-hidden="true" class="size-4" />}
-          >
-            <ChevronLeft aria-hidden="true" class="size-4" />
-          </Show>
-        </button>
       </div>
     </Show>
   );
 }
 
-export { PlayReserveDrawer, type ReservePick, type ReserveSide };
+/**
+ * The reserve's edge: a slim bronze strip the full height of the table's left
+ * edge, always there, as the gauge is on the right, and with less on it: only
+ * the reserve's pull at its head, a silver plate whose chevron points the way
+ * the drawer will move (`R` does too). The drawer slides out from behind it.
+ */
+// Mounted by `PlayPage` and `BotVsBotPage` left of the table.
+function ReserveEdge(props: {
+  /** The reserve's open state and id, from `useTableDrawer`. */
+  drawer: TableDrawer;
+}): JSX.Element {
+  return (
+    <div class="metal-plate metal-bronze-face flex h-full w-8 shrink-0 flex-col items-center px-0.5 py-2">
+      <button
+        type="button"
+        class="metal-plate metal-silver grid size-7 shrink-0 place-items-center rounded-sm"
+        aria-label="Reserve"
+        aria-expanded={props.drawer.open()}
+        aria-controls={props.drawer.id}
+        aria-keyshortcuts="R"
+        onClick={() => {
+          props.drawer.toggle();
+        }}
+      >
+        <Show
+          when={props.drawer.open()}
+          fallback={<ChevronRight aria-hidden="true" class="size-4" />}
+        >
+          <ChevronLeft aria-hidden="true" class="size-4" />
+        </Show>
+      </button>
+    </div>
+  );
+}
+
+export { PlayReserveDrawer, ReserveEdge, type ReservePick, type ReserveSide };
