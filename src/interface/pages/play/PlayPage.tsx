@@ -179,7 +179,11 @@ export function PlayPage(): JSX.Element {
                           boardShape={() =>
                             boardGridLayout(session.table.board())
                           }
-                          hands={() => !gameFinished()}
+                          // The hands drop at the end, but a point looked
+                          // back to before it still has them.
+                          hands={() =>
+                            session.table.outcome().status === 'ongoing'
+                          }
                           farPiles={
                             <PlaySeatPiles
                               economy={() => session.cardEconomy()[farSide()]}

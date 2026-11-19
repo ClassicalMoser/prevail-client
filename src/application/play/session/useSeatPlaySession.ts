@@ -319,8 +319,9 @@ function useSeatPlaySession(
     remainingCommandsView: view.remainingCommandsView,
     waitHint: view.waitHint,
     pressure: view.pressure,
-    playCardSlots: core.game.playCardSlots,
-    cardEconomy: core.game.cardEconomy,
+    // The cards on the table are the point shown's, as the board is.
+    playCardSlots: table.playCardSlots,
+    cardEconomy: table.cardEconomy,
     combatContext: view.combatContext,
     selection: draft.selection,
     // Motion belongs to the present: a past point shows still.
