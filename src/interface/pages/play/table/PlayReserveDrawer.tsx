@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-solid';
 import { createUniqueId, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import type { TableDrawer } from '../chrome/useTableDrawer';
-import { cardGlow, handCount, handHit } from './handDock';
+import { cardGlow, handHit } from './handDock';
 
 /** A seat's own pick of a unit type to place, while it sets up (§3.5). */
 interface ReservePick {
@@ -29,8 +29,8 @@ interface ReserveSide {
   pick?: ReservePick;
 }
 
-// One unit type in an army: its card, with a count for more than one. While
-// the side sets up, the count is what is left in reserve and a type with none
+// One unit type in an army: its card, with a count under it for more than
+// one. While the side sets up, the count is what is left in reserve and a type with none
 // left is dimmed; once it is set up, the count is the army's. Picked from
 // while the seat sets up, as a hand card is; read otherwise.
 function ReserveCard(props: {
@@ -52,53 +52,68 @@ function ReserveCard(props: {
       : `${props.group.unitType.name}, ${String(props.group.total)} in the army`;
 
   return (
+    // A type with none left is dimmed but kept, so the roster stays whole;
+    // this is an opacity, not a material tier (UI.md).
     <li
       {...inspectGroup}
-      data-lit={
-        props.group.selected || (pickable() && pick()?.choicePending() !== true)
-          ? ''
-          : undefined
-      }
-      data-chosen={props.group.selected ? '' : undefined}
-      // A type with none left is dimmed but kept, so the roster stays whole;
-      // this is an opacity, not a material tier (UI.md).
-      class={`relative aspect-5/7 ${cardGlow} ${spent() ? 'opacity-[0.42]' : ''}`}
+      class={`flex flex-col gap-0.5 ${spent() ? 'opacity-[0.42]' : ''}`}
     >
-      <div aria-hidden="true" class="h-full w-full">
-        <PublishedCardThumb
-          kind="unit"
-          id={props.group.unitType.id}
-          version={props.group.unitType.version}
-          name={props.group.unitType.name}
-          size="inPlay"
-          hideCaption
-          frame="bare"
-        />
-        {/* A count only for more than one copy (§3.1.4). */}
-        <Show when={props.group.total > 1}>
-          <span class={handCount}>
-            {props.placing ? props.group.remaining : props.group.total}
-          </span>
+      <div
+        data-lit={
+          props.group.selected ||
+          (pickable() && pick()?.choicePending() !== true)
+            ? ''
+            : undefined
+        }
+        data-chosen={props.group.selected ? '' : undefined}
+        class={`relative aspect-5/7 ${cardGlow}`}
+      >
+        <div aria-hidden="true" class="h-full w-full">
+          <PublishedCardThumb
+            kind="unit"
+            id={props.group.unitType.id}
+            version={props.group.unitType.version}
+            name={props.group.unitType.name}
+            size="inPlay"
+            hideCaption
+            frame="bare"
+          />
+        </div>
+        <Show
+          when={pick()}
+          fallback={<span class="sr-only">{readLabel()}</span>}
+        >
+          {(seat) => (
+            <button
+              type="button"
+              class={handHit}
+              aria-label={props.group.selectLabel}
+              aria-describedby={descriptionId}
+              // `aria-pressed` is right here: picking a type is on or off.
+              aria-pressed={props.group.selected}
+              disabled={seat().choicePending() || props.group.remaining === 0}
+              onClick={() => {
+                seat().onSelect(props.group.unitType.id);
+              }}
+            />
+          )}
         </Show>
       </div>
       <span id={descriptionId} class="sr-only">
         {unitCardDescription(props.group.unitType)}
       </span>
-      <Show when={pick()} fallback={<span class="sr-only">{readLabel()}</span>}>
-        {(seat) => (
-          <button
-            type="button"
-            class={handHit}
-            aria-label={props.group.selectLabel}
-            aria-describedby={descriptionId}
-            // `aria-pressed` is right here: picking a type is on or off.
-            aria-pressed={props.group.selected}
-            disabled={seat().choicePending() || props.group.remaining === 0}
-            onClick={() => {
-              seat().onSelect(props.group.unitType.id);
-            }}
-          />
-        )}
+      {/* The count is written on the hide under the card, never over its */}
+      {/* face, and only for more than one copy (§3.1.4). A figure, so */}
+      {/* Ysabeau at medium (MATERIALS.md Lettering). */}
+      <Show when={props.group.total > 1}>
+        <p
+          aria-hidden="true"
+          class="text-center font-body text-xs leading-none font-medium tabular-nums"
+        >
+          {props.placing
+            ? `${String(props.group.remaining)} left`
+            : `×${String(props.group.total)}`}
+        </p>
       </Show>
     </li>
   );
