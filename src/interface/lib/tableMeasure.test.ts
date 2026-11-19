@@ -16,15 +16,15 @@ describe('tableMeasure function', () => {
     expect.hasAssertions();
     const square = tableMeasure({ width: 768, height: 936, ...standard });
 
-    // 768 across 7.75 + 18 + 1.5 squares.
-    expect(square).toBeCloseTo(768 / 27.25, 5);
+    // 768 across 7.75 + 18 + 1.5 squares, and the cloth either side.
+    expect(square).toBeCloseTo(768 / 27.55, 5);
   }, 1000);
 
   it('is held by the height when the table is wide and short', () => {
     expect.hasAssertions();
     const square = tableMeasure({ width: 1280, height: 632, ...standard });
 
-    // 632 down 2.6 + 12 + 1.4 squares.
+    // 632 down 2.3 + 12 + 1.4 squares, and the cloth above and below.
     expect(square).toBeCloseTo(632 / 16, 5);
   }, 1000);
 
