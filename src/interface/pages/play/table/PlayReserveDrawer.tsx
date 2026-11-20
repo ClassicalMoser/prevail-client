@@ -71,7 +71,7 @@ function ReserveCard(props: {
             : undefined
         }
         data-chosen={props.group.selected ? '' : undefined}
-        class={`relative aspect-5/7 ${cardGlow} ${gone() ? 'saturate-[0.45]' : ''}`}
+        class={`relative aspect-5/7 ${cardGlow} ${gone() ? 'saturate-[0.2]' : ''}`}
       >
         <div aria-hidden="true" class="h-full w-full">
           <PublishedCardThumb
