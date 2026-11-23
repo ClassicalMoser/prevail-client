@@ -32,6 +32,18 @@ In an editor that type-checks as you type and applies fixes on save, a lot of th
 
 - `VITE_QUERY_DEVTOOLS=true` in `.env` shows TanStack Query's devtools in development. Without it they are left out.
 
+## Commits
+
+One kind of change per commit. Subjects follow [Conventional Commits](https://www.conventionalcommits.org): a type, an optional scope in parentheses, an optional `!` for a breaking change, then a colon, a space and a description. The types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, and `merge` for a merge commit named by hand. A subject has at most one scope.
+
+The subject says what changed, in about 72 characters and never more than 100. Why, and anything else worth keeping, goes in the body after a blank line. Neither says what was or was not checked; that belongs in the conversation, not the history.
+
+[`.githooks/commit-msg`](./.githooks/commit-msg) checks the subject, and [`.githooks/pre-commit`](./.githooks/pre-commit) runs `pnpm validate`. Both are inert until git is pointed at them, which is a local choice and not done for you:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Standards
 
 - [`STYLE.md`](./STYLE.md) — functions, files, commentary, Solid

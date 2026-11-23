@@ -51,6 +51,8 @@ Commentary is the point of the pass.
 
 **Never overwrite.** Existing commentary is authored. Do not remove, shorten, or rewrite it; where it looks wrong, leave it and mark it.
 
+**A change keeps its own comments true.** The never-overwrite rule protects meaning someone wrote; it does not keep a description of code that has since changed. A commit that changes what code does rewrites the comments describing that behaviour, in the same commit. Do not leave the old comment standing with a `TODO(wrong)` beside it. That mark is for when the right behaviour is in question, not for a comment the change itself made stale.
+
 Where a comment is missing, write one, following [`STYLE.md`](./STYLE.md). It will be clarified later; absent is worse than approximate. Every function, component, hook and struct gets a header. What is thinnest is in-body commentary: add the line that says why the check is there.
 
 A comment traces the code to what it serves and makes that link obvious. Code that only reaches through state still serves something. `reads the phase, then its resolution, then the engagement` is accurate, but a reader needs to know which engagement this finds and what the rail does with it.

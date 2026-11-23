@@ -85,6 +85,8 @@ Existing commentary is authored. Do not shorten, rewrite or delete it. Where it 
 
 This is a rule for what you add, not a licence to audit what is there. The remedy for a weak comment is a better comment, never a deleted one. A comment is never written to move a number.
 
+A change keeps its own comments true. A commit that changes what code does rewrites the comments describing that behaviour, in the same commit, rather than leaving the old one with a mark beside it. `TODO(wrong)` is for when the right behaviour is in question, not for a comment the change itself made stale.
+
 ### Two practices
 
 Both apply to every change, not only to a pass of cleanup.
