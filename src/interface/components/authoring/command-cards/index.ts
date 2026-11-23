@@ -1,1 +1,1 @@
-export { CommandCardForm } from './command-card-form';
+export { CommandCardForm } from './CommandCardForm';

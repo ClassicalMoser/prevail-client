@@ -1,8 +1,8 @@
 import type { PublishedCardKind } from '@interface/lib';
 import { Show } from 'solid-js';
 import type { JSX } from 'solid-js';
-import { PublishedCardFace } from './published-card-face';
-import type { PublishedCardFaceSize } from './published-card-face';
+import { PublishedCardFace } from './PublishedCardFace';
+import type { PublishedCardFaceSize } from './PublishedCardFace';
 
 /**
  * Compact card tile: a face with an optional caption. It opens nothing by

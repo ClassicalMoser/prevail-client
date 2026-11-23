@@ -11,7 +11,7 @@ import type { CommandCardBrowseQuery } from '@application';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Select } from '../select';
-import { BrowseFilterMenu } from './browse-filter-menu';
+import { BrowseFilterMenu } from './BrowseFilterMenu';
 
 /** Sort and filter controls for command cards: the sort on the bar, the filters in its panel. The army builder passes its own traits and units. */
 // Mounted by `CardBrowserPage` and the army card browser. It draws the query

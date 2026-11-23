@@ -3,7 +3,7 @@ import type { Trait, UnitType } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { Checkbox } from '@interface/checkbox';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { FormSection } from '@interface/fieldset';
 
 /** The unit's traits, one checkbox to a line, so the column reads as a list. */

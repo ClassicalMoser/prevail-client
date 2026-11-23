@@ -11,7 +11,7 @@ import {
 } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { Portal } from 'solid-js/web';
-import { PublishedCardFace } from './authoring/published-card-face';
+import { PublishedCardFace } from './authoring/PublishedCardFace';
 
 /** How long a finger rests on a card before it is held up. */
 const longPressMs = 500;

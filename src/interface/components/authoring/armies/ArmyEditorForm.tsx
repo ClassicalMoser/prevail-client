@@ -7,12 +7,12 @@ import type {
 import type { PublishedCardKind } from '@interface/lib';
 import { createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { ArmyCardBrowser } from './army-card-browser';
-import { ArmyCardActionButtons } from './army-card-actions';
-import type { ArmyRowActions } from './army-card-actions';
-import { ArmyCardFace } from './army-card-face';
-import type { ArmyPinnedCard } from './army-card-face';
-import { ArmyCompositionPanel } from './army-composition-panel';
+import { ArmyCardBrowser } from './ArmyCardBrowser';
+import { ArmyCardActionButtons } from './ArmyCardActions';
+import type { ArmyRowActions } from './ArmyCardActions';
+import { ArmyCardFace } from './ArmyCardFace';
+import type { ArmyPinnedCard } from './ArmyCardFace';
+import { ArmyCompositionPanel } from './ArmyCompositionPanel';
 
 /**
  * Composition beside the browser, both filling the page.

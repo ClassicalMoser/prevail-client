@@ -1,8 +1,8 @@
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
 import { FormSection } from '@interface/fieldset';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
-import { NumberField } from '@interface/number-field';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
+import { NumberField } from '@interface/numberField';
 
 /** What the unit costs an army and how it routs, as a stat sheet like the stats. */
 // Each field hands back the whole unit: that one field changed, the rest

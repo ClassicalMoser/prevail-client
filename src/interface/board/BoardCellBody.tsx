@@ -4,7 +4,7 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { FacingArrowPad } from '@interface/facing-arrow-pad';
+import { FacingArrowPad } from '@interface/FacingArrowPad';
 import { inspectAttributes } from '@interface/lib';
 import { UnitComponent } from '@interface/unit';
 import { cellWashClass } from './boardCellClass';

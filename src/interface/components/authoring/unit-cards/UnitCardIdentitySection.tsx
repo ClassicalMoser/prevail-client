@@ -1,9 +1,9 @@
 import { unitArtworkUrlFromInput } from '@application';
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { FormSection } from '@interface/fieldset';
-import { FormField, fieldDescriptionId } from '@interface/form-field';
+import { FormField, fieldDescriptionId } from '@interface/formField';
 import { Input } from '@interface/input';
 
 /** Name and version on one line, the version narrow; the artwork URL under them. */

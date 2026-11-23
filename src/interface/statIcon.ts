@@ -26,7 +26,7 @@ const statIconSrc: Record<Exclude<CardListIcon, 'none'>, string> = {
 
 /**
  * The image for a mark's icon. A text mark has none and answers undefined, so
- * the row draws its words alone. Used by `card-list-marks`.
+ * the row draws its words alone. Used by `CardListMarks`.
  */
 const markIconSrc = (icon: CardListIcon): string | undefined => {
   // A mark with no icon is lettered text, so there is no image to show.

@@ -22,4 +22,4 @@ Hooks read here: `useAuth`, `useCore`, the card and army queries, the three edit
 
 - `HomePage` and `PlayLobbyPage` handle a failed start with `console.error`; the lobby also shows the mutation's error, the home page shows nothing.
 - `ArmiesPage` archives with a mutation and does not show its error.
-- `ArmyEditorPage` imports a type by a deep path (`@interface/components/authoring/armies/army-card-actions`).
+- `ArmyEditorPage` imports a type by a deep path (`@interface/components/authoring/armies/ArmyCardActions`).

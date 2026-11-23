@@ -5,12 +5,12 @@ import type {
   UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { CardListRow, CardRows } from '../../card-browser/card-list-row';
+import { CardListRow, CardRows } from '../../card-browser/CardListRow';
 import type { PublishedCardKind } from '@interface/lib';
 import { createMemo, For, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { ARMY_PINNED_CARD_ID, rowElementId } from './army-card-face';
-import type { ArmyPinnedCard } from './army-card-face';
+import { ARMY_PINNED_CARD_ID, rowElementId } from './ArmyCardFace';
+import type { ArmyPinnedCard } from './ArmyCardFace';
 
 /**
  * One card as a list row shows it: built from a unit or command card by

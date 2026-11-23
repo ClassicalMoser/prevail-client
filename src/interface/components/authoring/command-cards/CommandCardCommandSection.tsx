@@ -4,11 +4,11 @@ import type {
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { Fieldset, FormSection } from '@interface/fieldset';
-import { ModifierListEditor } from '../modifier-list-editor';
-import { RestrictionsEditor } from '../restrictions-editor';
-import { CommandCardCommandFields } from './command-card-command-fields';
+import { ModifierListEditor } from '../ModifierListEditor';
+import { RestrictionsEditor } from '../RestrictionsEditor';
+import { CommandCardCommandFields } from './CommandCardCommandFields';
 
 /** The command across the top, then its restrictions and its modifiers side by side. */
 export const CommandCardCommandSection = (props: {

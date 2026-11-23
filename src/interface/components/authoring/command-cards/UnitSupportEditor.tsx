@@ -4,10 +4,10 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { supportTypeChoices } from '@application';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
-import { NumberField } from '@interface/number-field';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
+import { NumberField } from '@interface/numberField';
 import { Select } from '@interface/select';
-import { UnitSupportVariantFields } from './unit-support-variant-fields';
+import { UnitSupportVariantFields } from './UnitSupportVariantFields';
 
 /** What the support counts and how many, on one line; then which trait or unit card. */
 export const UnitSupportEditor = (props: {

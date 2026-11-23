@@ -1,10 +1,10 @@
 import type { CommandCard } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { FormSection } from '@interface/fieldset';
-import { FormField } from '@interface/form-field';
+import { FormField } from '@interface/formField';
 import { Input } from '@interface/input';
-import { NumberField } from '@interface/number-field';
+import { NumberField } from '@interface/numberField';
 
 /** Name, version, initiative, and cost on one line where there is room. */
 // Each field hands back the whole card: that one field changed, the rest

@@ -2,9 +2,9 @@ import { unitStatChoices } from '@application';
 import type { UnitStats, UnitType } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { FormSection } from '@interface/fieldset';
-import { NumberField } from '@interface/number-field';
+import { NumberField } from '@interface/numberField';
 
 /** The unit's stats as a stat sheet: one line each, the name left, the number right. */
 export const UnitCardStatsSection = (props: {

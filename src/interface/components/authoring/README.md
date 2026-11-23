@@ -20,8 +20,8 @@ Shared field editors
 An army editor
 
 - `ArmyEditorForm`, `ArmyNameControl` — the builder
-- `army-card-browser`, `army-unit-browse-bar`, `army-card-list`, `army-card-actions` — the catalog and its row controls
-- `army-composition-panel` — the budget and the notes
+- `ArmyCardBrowser`, `ArmyUnitBrowseBar`, `ArmyCardList`, `ArmyCardActions` — the catalog and its row controls
+- `ArmyCompositionPanel` — the budget and the notes
 
 Card faces
 

@@ -26,20 +26,20 @@ import type {
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { CommandCardBrowseBar } from '../../card-browser';
-import { CARD_KIND_DYES, FolioTabs } from '../../folio-tabs';
-import type { FolioTab } from '../../folio-tabs';
+import { CARD_KIND_DYES, FolioTabs } from '../../FolioTabs';
+import type { FolioTab } from '../../FolioTabs';
 import type { PublishedCardKind } from '@interface/lib';
-import { ArmyCardActionButtons } from './army-card-actions';
-import type { ArmyRowActions } from './army-card-actions';
-import type { ArmyPinnedCard } from './army-card-face';
+import { ArmyCardActionButtons } from './ArmyCardActions';
+import type { ArmyRowActions } from './ArmyCardActions';
+import type { ArmyPinnedCard } from './ArmyCardFace';
 import {
   ArmyCardList,
   commandListCard,
   unitListCard,
   unitNamesById,
-} from './army-card-list';
-import type { ArmyListCard } from './army-card-list';
-import { ArmyUnitBrowseBar } from './army-unit-browse-bar';
+} from './ArmyCardList';
+import type { ArmyListCard } from './ArmyCardList';
+import { ArmyUnitBrowseBar } from './ArmyUnitBrowseBar';
 
 /** Units first here: an army is built from its units. Dyes match the card browser. */
 const browserTabs: readonly FolioTab<PublishedCardKind>[] = [
@@ -154,7 +154,7 @@ export const ArmyCardBrowser = (props: {
     return effective;
   });
 
-  // TODO(composition): the pin-closing effects here and in army-composition-panel repeat what browserPin and rosterPin already decide. One visible pin derived in army-editor-form would remove both, but the browser's filters are its own state, so the form cannot see which rows are listed without the browser reporting them.
+  // TODO(composition): the pin-closing effects here and in ArmyCompositionPanel repeat what browserPin and rosterPin already decide. One visible pin derived in ArmyEditorForm would remove both, but the browser's filters are its own state, so the form cannot see which rows are listed without the browser reporting them.
   const browsedCommands = createMemo(() => {
     const catalog = props.commandCatalog();
 

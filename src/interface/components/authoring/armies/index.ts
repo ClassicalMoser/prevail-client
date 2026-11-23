@@ -1,7 +1,7 @@
-import { ArmyEditorForm } from './army-editor-form';
-import { ArmyNameControl } from './army-name-control';
-import { PublishedCardFace } from '../published-card-face';
-import { PublishedCardThumb } from '../published-card-thumb';
+import { ArmyEditorForm } from './ArmyEditorForm';
+import { ArmyNameControl } from './ArmyNameControl';
+import { PublishedCardFace } from '../PublishedCardFace';
+import { PublishedCardThumb } from '../PublishedCardThumb';
 
 export {
   ArmyEditorForm,

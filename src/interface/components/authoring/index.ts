@@ -1,11 +1,11 @@
-import { AppNav } from './app-nav';
+import { AppNav } from './AppNav';
 import { ArmyEditorForm, ArmyNameControl } from './armies';
-import { CardEditorPage } from './card-editor-page';
+import { CardEditorPage } from './CardEditorPage';
 import { CommandCardForm } from './command-cards';
-import { FaceDownCardThumb } from './face-down-card-thumb';
-import { PublishedCardFace } from './published-card-face';
-import type { PublishedCardFaceSize } from './published-card-face';
-import { PublishedCardThumb } from './published-card-thumb';
+import { FaceDownCardThumb } from './FaceDownCardThumb';
+import { PublishedCardFace } from './PublishedCardFace';
+import type { PublishedCardFaceSize } from './PublishedCardFace';
+import { PublishedCardThumb } from './PublishedCardThumb';
 import { UnitCardForm } from './unit-cards';
 
 export {

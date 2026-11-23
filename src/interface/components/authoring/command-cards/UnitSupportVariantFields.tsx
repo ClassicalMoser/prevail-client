@@ -7,10 +7,10 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { Combobox } from '@interface/combobox';
 import { Select } from '@interface/select';
-import { PublishedCardFace } from '../published-card-face';
+import { PublishedCardFace } from '../PublishedCardFace';
 
 /**
  * The trait, or the unit card, that a support counts. Unit cards are found by

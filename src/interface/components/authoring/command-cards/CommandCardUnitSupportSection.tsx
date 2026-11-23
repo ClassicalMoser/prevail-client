@@ -3,9 +3,9 @@ import type {
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { FormSection } from '@interface/fieldset';
-import { UnitSupportEditor } from './unit-support-editor';
+import { UnitSupportEditor } from './UnitSupportEditor';
 
 /**
  * Which units the card can steady at the support check (§10.4.2), and how many.

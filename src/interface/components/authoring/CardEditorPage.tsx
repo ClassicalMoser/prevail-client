@@ -5,10 +5,10 @@ import type { Accessor, JSX } from 'solid-js';
 import { Card, CardContent, CardHeader, CardTitle } from '../card';
 import { Notice, NoticeList } from '../notice';
 import { BackLink, Page, TableTop, TitlePlate } from '../page';
-import { CardPreviewPanel } from './card-preview-panel';
-import { DraftErrorSummary, withDraftErrorFocus } from './draft-error-summary';
-import { EditorActions } from './editor-toolbar';
-import { PublishedCardFace } from './published-card-face';
+import { CardPreviewPanel } from './CardPreviewPanel';
+import { DraftErrorSummary, withDraftErrorFocus } from './DraftErrorSummary';
+import { EditorActions } from './EditorToolbar';
+import { PublishedCardFace } from './PublishedCardFace';
 
 /** The words a card editor page uses, by kind. */
 const EDITOR_WORDS = {

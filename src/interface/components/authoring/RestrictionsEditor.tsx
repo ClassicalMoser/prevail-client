@@ -19,7 +19,7 @@ import {
 import { Checkbox } from '../checkbox';
 import { MultiCombobox } from '../combobox';
 import { Fieldset } from '../fieldset';
-import { NumberField } from '../number-field';
+import { NumberField } from '../NumberField';
 import { Select } from '../select';
 
 /**

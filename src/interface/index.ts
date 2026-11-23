@@ -3,8 +3,8 @@
 // (`select.ts`, `input.ts` and the others) are separate paths into
 // `components/`, imported by name.
 import { BoardComponent } from './board';
-import { FacingArrowPad } from './facing-arrow-pad';
-import type { FacingArrowPadProps } from './facing-arrow-pad';
+import { FacingArrowPad } from './FacingArrowPad';
+import type { FacingArrowPadProps } from './FacingArrowPad';
 import { Button } from './components';
 import { router } from './routes';
 

@@ -3,11 +3,11 @@ import type {
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-import { CommandCardCommandSection } from './command-card-command-section';
-import { CommandCardDiscardModifiersSection } from './command-card-discard-modifiers-section';
-import { CommandCardIdentitySection } from './command-card-identity-section';
-import { CommandCardRoundEffectSection } from './command-card-round-effect-section';
-import { CommandCardUnitSupportSection } from './command-card-unit-support-section';
+import { CommandCardCommandSection } from './CommandCardCommandSection';
+import { CommandCardDiscardModifiersSection } from './CommandCardDiscardModifiersSection';
+import { CommandCardIdentitySection } from './CommandCardIdentitySection';
+import { CommandCardRoundEffectSection } from './CommandCardRoundEffectSection';
+import { CommandCardUnitSupportSection } from './CommandCardUnitSupportSection';
 
 /**
  * Identity across the top; the commit modifiers, a short column, beside unit

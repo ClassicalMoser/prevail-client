@@ -73,8 +73,24 @@ const specOverrides = (layer: string, patterns: object[]) =>
     rules: restrict(patterns),
   }));
 
+/**
+ * A file is named in camelCase, or PascalCase where it holds a component. The
+ * shared config takes one case only, so the rule is set here. A `.d.ts` keeps
+ * the name its tool gives it (`vite-env.d.ts`).
+ */
+const filenameCase: OxlintConfig['rules'] = {
+  'unicorn/filename-case': [
+    'error',
+    {
+      cases: { camelCase: true, pascalCase: true },
+      ignore: [String.raw`\.d\.ts$`],
+    },
+  ],
+};
+
 const config: OxlintConfig = {
   ...base,
+  rules: { ...base.rules, ...filenameCase },
   overrides: [
     ...(base.overrides ?? []),
     { files: ['src/**'], rules: restrict([testDoubles]) },

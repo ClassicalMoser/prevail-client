@@ -68,7 +68,7 @@ Dependency order: a module is read after what it imports.
 
 ## Interface
 
-- [ ] Root primitives (`unit.tsx`, `statIcon.ts`, `facing-arrow-pad.tsx`, the re-export shims) — scouted [x] 2026-11-14 read [ ]
+- [ ] Root primitives (`unit.tsx`, `statIcon.ts`, `FacingArrowPad.tsx`, the re-export shims) — scouted [x] 2026-11-14 read [ ]
 - [ ] `lib/` — scouted [x] 2026-11-14 read [ ]
 - [ ] `components/` — scouted [x] 2026-11-14 read [ ]
 - [ ] `board/` — scouted [x] 2026-11-14 read [ ]

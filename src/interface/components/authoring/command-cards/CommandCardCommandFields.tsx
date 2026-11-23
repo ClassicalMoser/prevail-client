@@ -1,8 +1,8 @@
 import { commandSizeChoices, commandTypeChoices } from '@application';
 import type { Command } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
-import { NumberField } from '@interface/number-field';
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
+import { NumberField } from '@interface/numberField';
 import { Select } from '@interface/select';
 
 /** Size, type, and number on one line: the command as the card states it. */

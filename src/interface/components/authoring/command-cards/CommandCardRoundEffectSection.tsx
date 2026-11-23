@@ -4,14 +4,14 @@ import type {
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { Fieldset, FormSection } from '@interface/fieldset';
-import { ModifierListEditor } from '../modifier-list-editor';
-import { RestrictionsEditor } from '../restrictions-editor';
+import { ModifierListEditor } from '../ModifierListEditor';
+import { RestrictionsEditor } from '../RestrictionsEditor';
 import {
   emptyRoundEffect,
   emptyRoundEffectRestrictions,
-} from './round-effect-defaults';
+} from './roundEffectDefaults';
 
 /** The round's passive effect: its restrictions and its modifiers side by side. */
 export const CommandCardRoundEffectSection = (props: {

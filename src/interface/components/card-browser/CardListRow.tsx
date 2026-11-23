@@ -9,7 +9,7 @@ import {
   PhraseCell,
   StatCells,
   TraitsLine,
-} from './card-list-marks';
+} from './CardListMarks';
 
 /*
  * A card list: each row is the card's facts, then its action, alone at the

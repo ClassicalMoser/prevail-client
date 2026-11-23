@@ -11,16 +11,16 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createMemo, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { ArmyCardActionButtons } from './army-card-actions';
-import type { ArmyRowActions } from './army-card-actions';
-import type { ArmyPinnedCard } from './army-card-face';
+import { ArmyCardActionButtons } from './ArmyCardActions';
+import type { ArmyRowActions } from './ArmyCardActions';
+import type { ArmyPinnedCard } from './ArmyCardFace';
 import {
   ArmyCardList,
   commandListCard,
   unitListCard,
   unitNamesById,
-} from './army-card-list';
-import type { ArmyListCard } from './army-card-list';
+} from './ArmyCardList';
+import type { ArmyListCard } from './ArmyCardList';
 
 /*
  * A met rule is quiet and carries a check; an unmet one is in full ink with
@@ -133,7 +133,7 @@ export const ArmyCompositionPanel = (props: {
 
   // Removing the last copy drops the row, so the stored pin goes with it.
   // An effect, not a memo: it writes the page's pin, which a memo may not.
-  // TODO(composition): the twin of the pin-closing effect in `army-card-browser`, which carries the full note; one visible pin derived in `army-editor-form` would remove both.
+  // TODO(composition): the twin of the pin-closing effect in `ArmyCardBrowser`, which carries the full note; one visible pin derived in `ArmyEditorForm` would remove both.
   createEffect(() => {
     const pin = props.pinned();
     if (pin === undefined || pin.pane !== 'roster') {

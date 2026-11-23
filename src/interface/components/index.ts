@@ -13,19 +13,19 @@ import {
   CardTitle,
 } from './card';
 import { CardList, CommandCardBrowseBar } from './card-browser';
-import { CardInspectLayer } from './card-inspect-layer';
+import { CardInspectLayer } from './CardInspectLayer';
 import type { CardListItem } from './card-browser';
 import { Checkbox } from './checkbox';
 import type { CheckboxProps } from './checkbox';
-import { CARD_KIND_DYES, FolioTabs } from './folio-tabs';
-import type { FolioDye, FolioTab } from './folio-tabs';
-import { FormField } from './form-field';
+import { CARD_KIND_DYES, FolioTabs } from './FolioTabs';
+import type { FolioDye, FolioTab } from './FolioTabs';
+import { FormField } from './FormField';
 import { Input } from './input';
 import { Notice, NoticeList } from './notice';
 import { BackLink, Page, PageHeader, TableTop, TitlePlate } from './page';
 import type { InputProps } from './input';
 import { Select } from './select';
-import { VerticalSlider } from './vertical-slider';
+import { VerticalSlider } from './VerticalSlider';
 import type { SelectChoice, SelectProps } from './select';
 import {
   AppNav,

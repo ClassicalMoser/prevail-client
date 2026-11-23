@@ -5,7 +5,7 @@ import type {
 } from '@classicalmoser/prevail-rules/domain';
 import { For } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-// TODO(composition): imported by path, not through `components/index.ts`; see the note in `restrictions-editor`.
+// TODO(composition): imported by path, not through `components/index.ts`; see the note in `RestrictionsEditor`.
 import { Checkbox } from '@interface/checkbox';
 import { FormSection } from '@interface/fieldset';
 

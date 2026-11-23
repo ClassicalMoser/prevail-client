@@ -1,9 +1,9 @@
 import type { UnitType } from '@classicalmoser/prevail-rules/domain';
 import type { Accessor, JSX } from 'solid-js';
-import { UnitCardArmySection } from './unit-card-army-section';
-import { UnitCardIdentitySection } from './unit-card-identity-section';
-import { UnitCardStatsSection } from './unit-card-stats-section';
-import { UnitCardTraitsSection } from './unit-card-traits-section';
+import { UnitCardArmySection } from './UnitCardArmySection';
+import { UnitCardIdentitySection } from './UnitCardIdentitySection';
+import { UnitCardStatsSection } from './UnitCardStatsSection';
+import { UnitCardTraitsSection } from './UnitCardTraitsSection';
 
 /**
  * Identity across the top, then two columns: the traits, and the numbers

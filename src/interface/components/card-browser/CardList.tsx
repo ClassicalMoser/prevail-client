@@ -2,9 +2,9 @@ import type { CardListMark } from '@application';
 import type { PublishedCardKind } from '@interface/lib';
 import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { PublishedCardFace } from '../authoring/published-card-face';
+import { PublishedCardFace } from '../authoring/PublishedCardFace';
 import { Button } from '../button';
-import { CardListRow, CardRows } from './card-list-row';
+import { CardListRow, CardRows } from './CardListRow';
 
 /** The pinned card's panel, which a row's name button opens and closes. */
 const PINNED_CARD_ID = 'card-browser-pinned-card';
