@@ -86,7 +86,7 @@ describe('applyChooseMovingUnitHighlights and handleChooseMovingUnitCellClick fu
     expect(result.submit).toMatchObject({
       choiceType: 'chooseMovingUnit',
       player: 'black',
-      unit: { placement: { coordinate: origin } },
+      unit: unit.unit,
     });
   }, 1000);
 

@@ -1,6 +1,5 @@
 import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import type { ChoiceListItem } from '@selection';
-import type { PlayCommandOption } from './commands';
 import type { PlaySupportCategory } from './supportCategory';
 
 /**
@@ -29,8 +28,8 @@ interface PlayChoicePresentation {
   canRefuseCommit: boolean;
   /** The staged draft is ready to send, so Confirm is enabled. */
   canConfirm: boolean;
-  /** The seat may stop issuing commands (§4.3.3). */
-  canDoneIssuing: boolean;
+  /** The seat may issue no orders (§4.3.2, §4.3.3). */
+  canIssueNoOrders: boolean;
   /**
    * Set when the mover's commander stands in its space and may ride along
    * (§4.3.10); `bringing` is the current choice. Absent when there is none.
@@ -40,10 +39,6 @@ interface PlayChoicePresentation {
   awaitingCommander: boolean;
   /** False when the seat has an empty setup roster. */
   hasSetupUnits: boolean;
-  /**
-   * The offered commands, when the choice is issue-command. Empty otherwise.
-   */
-  commands: PlayCommandOption[];
   /** The buttons of a list-style choice. Empty otherwise. */
   items: ChoiceListItem[];
   /**

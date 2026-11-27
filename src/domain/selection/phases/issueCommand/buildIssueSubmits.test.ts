@@ -1,5 +1,6 @@
 import {
-  getLegalUnitsForIssueCommand,
+  getLegalUnitsToOrder,
+  getPositionOfUnit,
   validatePlayerChoice,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
@@ -13,14 +14,14 @@ import { handleCellClick } from '../../dispatch/handleCellClick';
 import { selectionForOptions } from '../../dispatch/selectionForOptions';
 import { issueCommandScenario } from '../../testing/seatScenarios';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { buildDoneIssuingSubmit } from './buildDoneIssuingSubmit';
 import { ensureIssueSelection } from './ensureIssueSelection';
 import { buildIssueCommandSubmit } from './buildIssueCommandSubmit';
+import { buildNoOrdersSubmit } from './buildNoOrdersSubmit';
 
 /**
  * Each case builds the event the seat would send from a real choice, and asks
- * the rules package whether it would accept it. The client's shape of an order
- * is the rules' shape, or the server refuses it.
+ * the rules package whether it would accept it. The client's shape of the
+ * orders is the rules' shape, or the server refuses it.
  */
 /** What the rules say of a built event; building none is the spec's fault. */
 function rulesVerdict(
@@ -34,7 +35,7 @@ function rulesVerdict(
 }
 
 describe('buildIssueCommandSubmit function', () => {
-  it('builds an order for the staged unit that the rules accept', () => {
+  it('builds orders for the staged unit that the rules accept', () => {
     expect.hasAssertions();
     const { state, options } = issueCommandScenario();
 
@@ -61,8 +62,8 @@ describe('buildIssueCommandSubmit function', () => {
 });
 
 /**
- * Clicks every unit the scenario's first command may reach, up to its number,
- * and returns each click's result in turn.
+ * Clicks each unit the rules still offer to the scenario's command, one at a
+ * time, until they offer none, and returns each click's result in turn.
  */
 function clickUntilFull(): {
   state: GameState;
@@ -73,19 +74,21 @@ function clickUntilFull(): {
     options,
     selectionForOptions(options),
   );
-  if (selection.kind !== 'issueCommand' || selection.command === undefined) {
-    throw new Error('The scenario offers no command');
-  }
-  const { command } = selection;
-  const eligible = getLegalUnitsForIssueCommand(
-    command,
-    options.issueCommands.player,
-    state,
-  ).slice(0, command.number);
+  const { command, player } = options.issueCommands;
   const results: CellClickResult[] = [];
-  for (const unit of eligible) {
+  // The rules offer a unit at a time, given those picked so far (§4.3.2); the
+  // loop stops once they offer none, or once the orders are sent.
+  for (let pick = 0; pick <= command.number; pick += 1) {
+    if (selection.kind !== 'issueCommands') {
+      throw new Error('The draft left the issue kind');
+    }
+    const chosen = selection.units.map((entry) => entry.unit);
+    const next = getLegalUnitsToOrder(command, player, state, chosen).next[0];
+    if (next === undefined || results.at(-1)?.submit !== undefined) {
+      break;
+    }
     const result = handleCellClick({
-      coordinate: unit.placement.coordinate,
+      coordinate: getPositionOfUnit(state, next).coordinate,
       options,
       selection,
       state,
@@ -96,8 +99,8 @@ function clickUntilFull(): {
   return { state, results };
 }
 
-describe('handleCellClick on an issue order', () => {
-  it('sends the order on the click that fills it, and not before', () => {
+describe('handleCellClick on issue orders', () => {
+  it('sends the orders on the click that fills them, and not before', () => {
     expect.hasAssertions();
     const { state, results } = clickUntilFull();
     const last = results.at(-1);
@@ -109,14 +112,14 @@ describe('handleCellClick on an issue order', () => {
   }, 1000);
 });
 
-describe('buildDoneIssuingSubmit function', () => {
-  it('builds a stop, an issueCommand with no order, that the rules accept', () => {
+describe('buildNoOrdersSubmit function', () => {
+  it('builds orders naming nobody, which the rules accept', () => {
     expect.hasAssertions();
     const { state, options } = issueCommandScenario();
-    const event = buildDoneIssuingSubmit(options);
+    const event = buildNoOrdersSubmit(options);
 
-    expect([event?.order, rulesVerdict(event, state)]).toStrictEqual([
-      null,
+    expect([event?.allocation, rulesVerdict(event, state)]).toStrictEqual([
+      { allocationType: 'units', units: [] },
       { result: true },
     ]);
   }, 1000);
@@ -124,6 +127,6 @@ describe('buildDoneIssuingSubmit function', () => {
   it('builds nothing when no choice is owed', () => {
     expect.hasAssertions();
 
-    expect(buildDoneIssuingSubmit(undefined)).toBeUndefined();
+    expect(buildNoOrdersSubmit(undefined)).toBeUndefined();
   }, 1000);
 });

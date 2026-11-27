@@ -1,13 +1,19 @@
 import {
+  addCommanderToBoard,
   createEmptyGameState,
   findPlacementAfterPath,
 } from '@classicalmoser/prevail-rules/domain';
+import { createGameStateWithBoard } from '@classicalmoser/prevail-rules/testing';
 import type { UnitPlacement } from '@classicalmoser/prevail-rules/domain';
 
 import { commanderPlaybackFromEvent, framesForPath } from './movePlayback';
 
 // An empty mini board is enough: path geometry never reads what stands on it.
 const board = createEmptyGameState('mini').boardState;
+// White's commander stands on E-5 before the move.
+const commanderOnE5 = createGameStateWithBoard(
+  addCommanderToBoard(board, 'white', 'E-5'),
+);
 const start: UnitPlacement = { coordinate: 'E-5', facing: 'south' };
 
 describe('framesForPath and commanderPlaybackFromEvent functions', () => {
@@ -56,11 +62,10 @@ describe('framesForPath and commanderPlaybackFromEvent functions', () => {
   it('slides a commander straight from one space to the next', () => {
     expect.hasAssertions();
 
-    const playback = commanderPlaybackFromEvent({
+    const playback = commanderPlaybackFromEvent(commanderOnE5, {
       eventType: 'playerChoice',
       choiceType: 'moveCommander',
       player: 'white',
-      from: 'E-5',
       to: 'E-6',
     });
 
@@ -75,11 +80,10 @@ describe('framesForPath and commanderPlaybackFromEvent functions', () => {
     expect.hasAssertions();
 
     expect(
-      commanderPlaybackFromEvent({
+      commanderPlaybackFromEvent(commanderOnE5, {
         eventType: 'playerChoice',
         choiceType: 'moveCommander',
         player: 'white',
-        from: 'E-5',
         to: 'E-5',
       }),
     ).toBeUndefined();

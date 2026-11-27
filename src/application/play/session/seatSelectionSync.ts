@@ -1,7 +1,4 @@
-import type {
-  GameState,
-  LegalPlayerChoiceOptions,
-} from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import { createEffect, createMemo, untrack } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { SeatDraft } from './createSeatDraft';
@@ -10,7 +7,6 @@ import type { SeatSubmission } from './createSeatSubmission';
 /** Keep local seat draft in sync when legal options identity / kind drifts. */
 export function bindSeatSelection(args: {
   legalOptions: Accessor<LegalPlayerChoiceOptions | undefined>;
-  gameState: Accessor<GameState | undefined>;
   /** How many events the table has folded; see `TableStream.folds`. */
   folds: Accessor<number>;
   draft: Pick<SeatDraft, 'selection' | 'restart' | 'realign'>;
@@ -42,7 +38,7 @@ export function bindSeatSelection(args: {
     // Read here so the effect runs again whenever the draft changes.
     args.draft.selection();
 
-    // `untrack`: the options and state are read to build the draft, but must
+    // `untrack`: the options are read to build the draft, but must
     // not re-run this effect, or every edit to the draft would wipe it.
     untrack(() => {
       // The player is asked something new: the choice the last attempt was for
@@ -50,14 +46,14 @@ export function bindSeatSelection(args: {
       // are dropped.
       if (prevIdentity !== identity) {
         args.submission.reset();
-        args.draft.restart(args.legalOptions(), args.gameState());
+        args.draft.restart(args.legalOptions());
         return;
       }
 
       // The same choice is still owed: the player's picks stand unless the
       // draft is of the wrong kind for it (the first render after options
       // arrive).
-      args.draft.realign(args.legalOptions(), args.gameState());
+      args.draft.realign(args.legalOptions());
     });
 
     // Remember which choice this draft was built for.

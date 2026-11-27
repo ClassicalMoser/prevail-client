@@ -3,11 +3,13 @@ import {
   applyEvent,
   getLegalPlayerChoiceOptions,
   getSingleUnitWithPlacementAtCoordinate,
-  updateBoardState,
   updatePhaseState,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   AuthoritativeGameState,
+  CommandCard,
+  CommandSize,
+  Coordinate,
   GameState,
   LegalPlayerChoiceOptions,
   LegalPlayerChoiceOptionsFor,
@@ -25,6 +27,7 @@ import {
   createTestUnit,
   readyToAimShot,
   readyToWriteMove,
+  replaceBoard,
   resolvingMoveOrder,
   resolvingShootOrder,
 } from '@classicalmoser/prevail-rules/testing';
@@ -91,42 +94,54 @@ function setupScenario(): Scenario<'setupUnits'> {
   return { state: owed.state, options: owed.options };
 }
 
-// Black holds a units Move order and initiative; its units stand on E-5 and
-// E-7 and its commander on E-5. White's unit and commander are far off on A-1.
-function blackIssuingGame(): AuthoritativeGameState {
-  // A units order with no restriction, found by what it does, is black's card.
-  const unitsOrder = tempCommandCards.find(
+// The cards sharing a card's initiative, so a tie leaves the initiative with
+// black, who holds it, and black issues first.
+function peersOf(card: CommandCard): CommandCard[] {
+  return tempCommandCards.filter(
+    (other) => other.initiative === card.initiative && other.id !== card.id,
+  );
+}
+
+// Black holds an unrestricted Move order of the given size and initiative;
+// its units stand on the given spaces and its commander on E-5. White's unit
+// and commander are far off on A-1.
+function blackIssuingGame(
+  size: CommandSize,
+  blackUnits: readonly Coordinate[],
+): AuthoritativeGameState {
+  // An order of that size with no restriction, found by what it does, is
+  // black's card. Each hand holds extra cards of its initiative so playing
+  // one does not empty it (§11.1), so the order needs five such peers.
+  const order = tempCommandCards.find(
     (card) =>
-      card.command.size === 'units' &&
+      card.command.size === size &&
       card.command.type === 'movement' &&
-      card.command.restrictions.restrictionType === 'none',
+      card.command.restrictions.restrictionType === 'none' &&
+      peersOf(card).length >= 5,
   );
-  if (unitsOrder === undefined) {
-    throw new Error('The catalog has no unrestricted units order');
+  if (order === undefined) {
+    throw new Error(`The catalog has no unrestricted ${size} order`);
   }
-  // Each hand holds extra cards so playing one does not empty it (§11.1). The
-  // other cards share the order's initiative, so a tie leaves it with black,
-  // who holds it, and black issues first.
-  const sameInitiative = tempCommandCards.filter(
-    (card) =>
-      card.initiative === unitsOrder.initiative && card.id !== unitsOrder.id,
-  );
+  const sameInitiative = peersOf(order);
   const game = createPlayableGame(
     [
-      { coord: 'E-5', facing: 'north', player: 'black' },
-      { coord: 'E-7', facing: 'north', player: 'black' },
+      ...blackUnits.map((coord) => ({
+        coord,
+        facing: 'north' as const,
+        player: 'black' as const,
+      })),
       { coord: 'A-1', facing: 'south', player: 'white' },
     ],
     {
       initiative: 'black',
       hands: {
-        black: [unitsOrder, ...sameInitiative.slice(0, 2)],
+        black: [order, ...sameInitiative.slice(0, 2)],
         white: sameInitiative.slice(2, 5),
       },
     },
   );
   // Each side's commander stands on the board, or the rules owe it no move.
-  return updateBoardState(
+  return replaceBoard(
     game,
     addCommanderToBoard(
       addCommanderToBoard(game.boardState, 'black', 'E-5'),
@@ -162,7 +177,6 @@ function playUntilOwed(
           eventType: 'playerChoice',
           choiceType: 'moveCommander',
           player: options.playerSource,
-          from: options.startingCoordinate,
           to: options.startingCoordinate,
         },
         state,
@@ -176,7 +190,10 @@ function playUntilOwed(
 
 /** Both players owe the card they play this round (§4.1). */
 function chooseCardScenario(): Scenario<'chooseCard'> {
-  const owed = playUntilOwed(blackIssuingGame(), 'chooseCard');
+  const owed = playUntilOwed(
+    blackIssuingGame('units', ['E-5', 'E-7']),
+    'chooseCard',
+  );
   if (owed.options.choiceType !== 'chooseCard') {
     throw new Error('Expected chooseCard');
   }
@@ -185,7 +202,10 @@ function chooseCardScenario(): Scenario<'chooseCard'> {
 
 /** Black, with its commander on E-5, owes the commander's move (§4.2). */
 function moveCommanderScenario(): Scenario<'moveCommander'> {
-  const owed = playUntilOwed(blackIssuingGame(), 'moveCommander');
+  const owed = playUntilOwed(
+    blackIssuingGame('units', ['E-5', 'E-7']),
+    'moveCommander',
+  );
   if (owed.options.choiceType !== 'moveCommander') {
     throw new Error('Expected moveCommander');
   }
@@ -193,10 +213,28 @@ function moveCommanderScenario(): Scenario<'moveCommander'> {
 }
 
 /** Black has played a units Move order and moved its commander; it owes the order's units (§4.3.2). */
-function issueCommandScenario(): Scenario<'issueCommand'> {
-  const owed = playUntilOwed(blackIssuingGame(), 'issueCommand');
-  if (owed.options.choiceType !== 'issueCommand') {
-    throw new Error('Expected issueCommand');
+function issueCommandScenario(): Scenario<'issueCommands'> {
+  const owed = playUntilOwed(
+    blackIssuingGame('units', ['E-5', 'E-7']),
+    'issueCommands',
+  );
+  if (owed.options.choiceType !== 'issueCommands') {
+    throw new Error('Expected issueCommands');
+  }
+  return { state: owed.state, options: owed.options };
+}
+
+/**
+ * Black has played a lines Move order and moved its commander; its units
+ * stand side by side on E-5 and E-6, and it owes the order's lines (§4.3.3).
+ */
+function issueLinesScenario(): Scenario<'issueCommands'> {
+  const owed = playUntilOwed(
+    blackIssuingGame('lines', ['E-5', 'E-6']),
+    'issueCommands',
+  );
+  if (owed.options.choiceType !== 'issueCommands') {
+    throw new Error('Expected issueCommands');
   }
   return { state: owed.state, options: owed.options };
 }
@@ -246,7 +284,7 @@ function commitToMovementScenario(): Scenario<'commitToMovement'> {
       eventType: 'playerChoice',
       choiceType: 'chooseMovingUnit',
       player: 'black',
-      unit: unitAt(order, 'E-5'),
+      unit: unitAt(order, 'E-5').unit,
     },
     order,
   );
@@ -276,7 +314,7 @@ function routDiscardScenario(): Scenario<'chooseRoutDiscard'> {
   const ready = readyToWriteMove(
     resolvingMoveOrder(game, [attacker.unit]),
     attacker,
-    null,
+    'none',
   );
   // One step north lands on the back of white's unit (§6.3.3).
   const moved = applyEvent(
@@ -331,7 +369,7 @@ function whiteFacingFrontEngagement(
   const ready = readyToWriteMove(
     resolvingMoveOrder(game, [attacker.unit]),
     attacker,
-    null,
+    'none',
   );
   const moved = applyEvent(
     {
@@ -349,7 +387,7 @@ function whiteFacingFrontEngagement(
       eventType: 'playerChoice',
       choiceType: 'commitToMovement',
       player: 'white',
-      committedCard: null,
+      committedCard: 'none',
     },
     engaging,
   );
@@ -491,7 +529,7 @@ function routDiscardCardIds(
 /** Black's unit on E-5 named for the move, no card committed; the path is owed. */
 function moveUnitScenario(): Scenario<'moveUnit'> {
   const order = blackMoveOrderGame();
-  const ready = readyToWriteMove(order, unitAt(order, 'E-5'), null);
+  const ready = readyToWriteMove(order, unitAt(order, 'E-5'), 'none');
   const owed = owedOptions(ready);
   if (owed.options.choiceType !== 'moveUnit') {
     throw new Error('Expected moveUnit');
@@ -527,7 +565,7 @@ function chooseShooterScenario(): Scenario<'chooseShooter'> {
 /** Black's unit on E-5 named as shooter, no card committed; the target is owed. */
 function performRangedAttackScenario(): Scenario<'performRangedAttack'> {
   const order = blackShootOrderGame();
-  const ready = readyToAimShot(order, unitAt(order, 'E-5'), null);
+  const ready = readyToAimShot(order, unitAt(order, 'E-5'), 'none');
   const owed = owedOptions(ready);
   if (owed.options.choiceType !== 'performRangedAttack') {
     throw new Error('Expected performRangedAttack');
@@ -544,6 +582,7 @@ export {
   chooseWhetherToRetreatScenario,
   commitToMovementScenario,
   issueCommandScenario,
+  issueLinesScenario,
   meleeResolutionScenario,
   moveCommanderScenario,
   moveUnitScenario,

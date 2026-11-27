@@ -13,7 +13,7 @@ describe('commitRefuseEvent function', () => {
       eventType: 'playerChoice',
       choiceType: 'commitToMovement',
       player: 'black',
-      committedCard: null,
+      committedCard: 'none',
     });
   }, 1000);
 

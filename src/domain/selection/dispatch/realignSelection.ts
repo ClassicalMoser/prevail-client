@@ -1,7 +1,4 @@
-import type {
-  GameState,
-  LegalPlayerChoiceOptions,
-} from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../core/types/seatSelection';
 import { resetStagedSelection } from './resetStagedSelection';
 import { selectionForOptions } from './selectionForOptions';
@@ -15,7 +12,6 @@ import { selectionForOptions } from './selectionForOptions';
 function realignSelection(
   options: LegalPlayerChoiceOptions | undefined,
   selection: SeatSelection,
-  state: GameState | undefined,
 ): SeatSelection | 'keep' {
   // No choice is owed, so there is nothing to realign to; the draft is left for
   // the transition that clears it when the choice passes.
@@ -37,7 +33,7 @@ function realignSelection(
 
   // A draft of another kind belongs to a choice that has passed; the choice
   // owed starts from its own default draft.
-  return resetStagedSelection(options, state);
+  return resetStagedSelection(options);
 }
 
 export { realignSelection };

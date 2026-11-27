@@ -78,7 +78,7 @@ export function PlayActionBar(props: {
           onConfirmPerformRangedAttack={
             props.session.onConfirmPerformRangedAttack
           }
-          onDoneIssuingCommands={props.session.onDoneIssuingCommands}
+          onIssueNoOrders={props.session.onIssueNoOrders}
           onRefuseCommit={props.session.onRefuseCommit}
           onSelectSupportCategory={props.session.onSelectSupportCategory}
           onToggleBringCommander={props.session.onToggleBringCommander}

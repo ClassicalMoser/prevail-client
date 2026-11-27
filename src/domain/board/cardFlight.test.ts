@@ -19,7 +19,7 @@ describe('cardFlightsFromEvent function', () => {
 
     const retire = cardFlightsFromEvent({
       eventType: 'gameEffect',
-      effectType: 'discardPlayedCards',
+      effectType: 'cardsLeavePlay',
     });
 
     expect(retire).toStrictEqual([
@@ -34,9 +34,9 @@ describe('cardFlightsFromEvent function', () => {
     expect(
       cardFlightsFromEvent({
         eventType: 'playerChoice',
-        choiceType: 'issueCommand',
+        choiceType: 'issueCommands',
         player: 'white',
-        order: null,
+        allocation: { allocationType: 'units', units: [] },
       }),
     ).toStrictEqual([]);
   }, 1000);

@@ -23,19 +23,15 @@ function atPhase(phaseState: PhaseState): GameState {
   };
 }
 
-// White's unit on E-5 starting a move, nothing of it decided yet.
+// White's unit starting a move, nothing of it decided yet.
 const moving: MovementResolutionState = {
   substepType: 'commandResolution',
   commandResolutionType: 'movement',
-  movingUnit: {
-    unit: createUnitInstance('white', tempUnits[0], 1),
-    placement: { coordinate: 'E-5', facing: 'north' },
-  },
+  movingUnit: createUnitInstance('white', tempUnits[0], 1),
   targetPlacement: 'pending',
   moveCommander: 'pending',
   commitment: { commitmentType: 'pending' },
   engagementState: 'pending',
-  completed: false,
 };
 
 describe('phaseLabel function', () => {
@@ -63,9 +59,7 @@ describe('phaseLabel function', () => {
     const state = atPhase({
       phase: 'issueCommands',
       step: 'firstPlayerResolveCommands',
-      remainingCommandsFirstPlayer: [],
       remainingUnitsFirstPlayer: [],
-      remainingCommandsSecondPlayer: [],
       remainingUnitsSecondPlayer: [],
       currentCommandResolutionState: moving,
     });

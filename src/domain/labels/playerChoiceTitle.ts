@@ -19,7 +19,7 @@ const CHOICE_TITLES: Record<PlayerChoiceType, string> = {
   chooseShooter: 'Choose unit to fire',
   chooseRoutDiscard: 'Rout discard',
   assignUnitSupport: 'Assign support',
-  issueCommand: 'Issue command',
+  issueCommands: 'Issue commands',
   moveUnit: 'Move unit',
   moveCommander: 'Move commander',
   performRangedAttack: 'Ranged attack',

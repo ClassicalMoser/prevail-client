@@ -18,7 +18,7 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
 
       // One staged step is taken back; the rail offers Undo only when
       // `hasStagedUndo` holds.
-      deps.draft.undo(deps.legalOptions(), deps.gameState());
+      deps.draft.undo(deps.legalOptions());
     },
     onResetSelection: () => {
       // Starting over also drops the rejection, since it was about the draft
@@ -26,7 +26,7 @@ export function createDraftActions(deps: SeatPlayActionsDeps): {
       deps.submission.dismiss();
 
       // The choice begins again from an empty draft.
-      deps.draft.restart(deps.legalOptions(), deps.gameState());
+      deps.draft.restart(deps.legalOptions());
     },
     onRetryLastChoice: () => {
       // The last choice sent or refused is read before the rejection is

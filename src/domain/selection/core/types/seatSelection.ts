@@ -45,15 +45,14 @@ export type SeatSelection =
       moveCommander: boolean;
     }
   | {
-      kind: 'issueCommand';
-      /**
-       * The command being issued, taken from the offered ones; `undefined`
-       * until one is chosen.
-       */
-      command: Command | undefined;
-      /** Units size: toggled picks. Lines size: start–end segment once end is chosen. */
+      kind: 'issueCommands';
+      /** The command on the card in play, which the whole draft spends (§4.3.1). */
+      command: Command;
+      /** A units command: the units picked so far, in the order picked. */
       units: UnitWithPlacement[];
-      /** Lines size: chosen line start before end. */
+      /** A lines command: each line picked so far, every unit of it in rank order. */
+      lines: UnitWithPlacement[][];
+      /** A lines command: the first end of the line being picked, before its other end. */
       lineStart: UnitWithPlacement | undefined;
     }
   | {

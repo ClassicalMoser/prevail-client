@@ -6,8 +6,8 @@ import {
   addUnitToBoard,
   createEmptyGameState,
   createUnitInstance,
-  updateBoardState,
 } from '@classicalmoser/prevail-rules/domain';
+import { replaceBoard } from '@classicalmoser/prevail-rules/testing';
 import type {
   Coordinate,
   LegalPlayerChoiceOptionsFor,
@@ -111,7 +111,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       { eligibleUnits: [skirmisher], unitSupport: genericSupport(1) },
     ]);
     let state = createEmptyGameState('mini');
-    state = updateBoardState(
+    state = replaceBoard(
       state,
       addUnitToBoard(state.boardState, {
         placement: { coordinate: 'E-5', facing: 'south' },
@@ -150,7 +150,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       { unitSupport: genericSupport(1), unit: skirmisher },
     ]);
     let state = createEmptyGameState('mini');
-    state = updateBoardState(
+    state = replaceBoard(
       state,
       addUnitToBoard(state.boardState, {
         placement: { coordinate: 'E-6', facing: 'south' },
@@ -179,7 +179,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       { unitSupport: genericSupport(2), unit: heavy },
     ]);
     let state = createEmptyGameState('mini');
-    state = updateBoardState(
+    state = replaceBoard(
       state,
       addUnitToBoard(state.boardState, {
         placement: { coordinate: 'E-5', facing: 'south' },
@@ -242,7 +242,7 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
     };
     let state = createEmptyGameState('mini');
     state.cardState.white.inHand = [genericCard, velitesCard];
-    state = updateBoardState(
+    state = replaceBoard(
       state,
       addUnitToBoard(state.boardState, {
         placement: { coordinate: 'E-5', facing: 'south' },
@@ -273,12 +273,11 @@ describe('initialSupportSelection, selectAssignUnitSupportCard, handleSupportCel
       {
         awaitingCommander: false,
         canConfirm: false,
-        canDoneIssuing: false,
+        canIssueNoOrders: false,
         canRefuseCommit: false,
         canUndo: false,
         choicePending: false,
         commanderRide: undefined,
-        commands: [],
         detail: '',
         hasSetupUnits: false,
         instruction: '',

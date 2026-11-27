@@ -18,7 +18,7 @@ describe('choiceInstruction function', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
     const options = {
-      choiceType: 'issueCommand',
+      choiceType: 'issueCommands',
     } as LegalPlayerChoiceOptions;
     const instruction = choiceInstruction(options);
 

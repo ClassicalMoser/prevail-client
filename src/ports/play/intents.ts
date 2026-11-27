@@ -17,12 +17,10 @@ interface PlayViewIntents {
   onChoiceItem: (id: string) => void;
   /** Select the next placeable unit of this published type. */
   onSelectSetupUnitType: (typeId: string) => void;
-  /** Pick which offered command is being filled in, by its index. */
-  onSelectIssueCommand: (index: number) => void;
-  /** Send the staged command order. */
+  /** Send the staged orders. */
   onConfirmIssueCommand: () => void;
-  /** Stop issuing; remaining orders are forfeited (§4.3.3). */
-  onDoneIssuingCommands: () => void;
+  /** Issue no orders; the card's command is declined or forfeited (§4.3.2, §4.3.3). */
+  onIssueNoOrders: () => void;
   /** Decline the commitment offered (§8.3). */
   onRefuseCommit: () => void;
   /** Send the staged shot. */

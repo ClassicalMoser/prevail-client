@@ -1,56 +1,66 @@
 import { PLAYER_CHOICE_EVENT_TYPE } from '@classicalmoser/prevail-rules/domain';
 import type {
-  IssueCommandEvent,
+  CommandAllocation,
+  IssueCommandsEvent,
   LegalPlayerChoiceOptions,
-  OrderSelection,
   PlayerChoiceEvent,
 } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
 
 /**
- * The issue-command event for the draft: the command and the units (or the
- * whole line) it is given to. `undefined` while the draft names no command,
- * no unit, or only one end of a line. Whether the order is legal is the
- * rules' to say (`rulesAccept`). Called by
- * `issueCommandActions.onConfirmIssueCommand` and `choiceGatesMemo`.
+ * The issue-commands event for the draft: the card's command spent on the
+ * units, or the lines, picked. `undefined` while nothing is picked, or a line
+ * has only one end; ordering nobody is the player's other button
+ * (`buildNoOrdersSubmit`). Whether the orders are legal is the rules' to say
+ * (`rulesAccept`). Called by `issueCommandActions.onConfirmIssueCommand`,
+ * `handleIssueCommandCellClick` and `choiceGatesMemo`.
  */
 export function buildIssueCommandSubmit(
   options: LegalPlayerChoiceOptions,
   selection: SeatSelection,
 ): PlayerChoiceEvent | undefined {
-  // Nothing is built for a draft that names no command or no unit yet.
+  // Nothing is built for another choice, or a draft of another kind.
   if (
-    options.choiceType !== 'issueCommand' ||
-    selection.kind !== 'issueCommand' ||
-    selection.command === undefined ||
-    selection.units.length === 0
+    options.choiceType !== 'issueCommands' ||
+    selection.kind !== 'issueCommands'
   ) {
     return undefined;
   }
 
-  // A line is named by both its ends (§4.3.5), so it waits for the second.
-  if (selection.command.size === 'lines' && selection.lineStart === undefined) {
+  // A line is named by both its ends (§4.3.5), so the orders wait for the
+  // second.
+  if (selection.lineStart !== undefined) {
     return undefined;
   }
 
-  // Which units the order reaches, in the order the player staged them. For a
-  // line that is every unit of it in rank order, as `pickLineEnd` took it from
-  // the rules' legal line.
-  const units = selection.units.map((entry) => entry.unit);
-  // A lines order lists its whole line (§4.3.5); a units order names its units
-  // (§4.3.2). The rules check that a listed line is all of a legal one.
-  const named: OrderSelection =
+  // A units command names its units (§4.3.2); a lines command lists each line
+  // whole, in rank order (§4.3.3, §4.3.5). Each unit is named by who it is.
+  const allocation: CommandAllocation =
     selection.command.size === 'lines'
-      ? { selectionType: 'line', units }
-      : { selectionType: 'units', units };
+      ? {
+          allocationType: 'lines',
+          lines: selection.lines.map((line) => line.map((entry) => entry.unit)),
+        }
+      : {
+          allocationType: 'units',
+          units: selection.units.map((entry) => entry.unit),
+        };
 
-  // The order, as the rules will check it: this player, this command, these
-  // units.
-  const event: IssueCommandEvent = {
+  // Nothing picked is not a draft to confirm.
+  const picked =
+    allocation.allocationType === 'lines'
+      ? allocation.lines.length
+      : allocation.units.length;
+  if (picked === 0) {
+    return undefined;
+  }
+
+  // The orders, as the rules will check them: this player, this allocation.
+  const event: IssueCommandsEvent = {
     eventType: PLAYER_CHOICE_EVENT_TYPE,
-    choiceType: 'issueCommand',
+    choiceType: 'issueCommands',
     player: options.issueCommands.player,
-    order: { command: selection.command, selection: named },
+    allocation,
   };
   return event;
 }

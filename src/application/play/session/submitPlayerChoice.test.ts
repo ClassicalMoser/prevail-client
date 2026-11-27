@@ -6,12 +6,12 @@ import type {
 import { createSeatSubmission } from './createSeatSubmission';
 import { submitPlayerChoice } from './submitPlayerChoice';
 
-/** An order to stop issuing: not a choice the rules ask for before setup. */
+/** Orders naming nobody: not a choice the rules ask for before setup. */
 const choice: PlayerChoiceEvent = {
   eventType: 'playerChoice',
-  choiceType: 'issueCommand',
+  choiceType: 'issueCommands',
   player: 'white',
-  order: null,
+  allocation: { allocationType: 'units', units: [] },
 };
 
 /** A socket send that records each choice it is handed. */

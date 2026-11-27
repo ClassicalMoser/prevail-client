@@ -1,7 +1,7 @@
 // TODO(composition): this index re-exports pure functions from `@selection`, `@board`, `@stateViews`, `@hints` and `@labels` as if they were application's own (the README's "As it is now"), so a page can import them from one place but the layers are hidden. Settle by letting the interface import the domain packages it uses, and keeping here only what application builds (the session, the actions, the presenters, the bot-vs-bot table).
 import {
   buildAssignUnitSupportSubmit,
-  buildDoneIssuingSubmit,
+  buildNoOrdersSubmit,
   buildIssueCommandSubmit,
   buildPerformRangedAttackSubmit,
   choiceListItems,
@@ -14,11 +14,9 @@ import {
   handCardsFromState,
   hasStagedUndo,
   isListChoiceType,
-  issueCommandLabels,
   legalOptionsForSeat,
   resetStagedSelection,
   selectAssignUnitSupportCard,
-  selectIssueCommand,
   selectSetupUnit,
   selectionForOptions,
   toggleRoutDiscardCard,
@@ -131,7 +129,7 @@ import type { UseBotVsBotTableResult } from './botVsBot/useBotVsBotTable';
 
 export {
   buildAssignUnitSupportSubmit,
-  buildDoneIssuingSubmit,
+  buildNoOrdersSubmit,
   buildIssueCommandSubmit,
   buildPerformRangedAttackSubmit,
   choiceListItems,
@@ -145,11 +143,9 @@ export {
   hasStagedUndo,
   isCommitmentChoiceType,
   isListChoiceType,
-  issueCommandLabels,
   legalOptionsForSeat,
   resetStagedSelection,
   selectAssignUnitSupportCard,
-  selectIssueCommand,
   selectSetupUnit,
   selectionForOptions,
   toggleRoutDiscardCard,

@@ -3,7 +3,7 @@ import type { SeatSelection } from '../../core/types/seatSelection';
 import type { HighlightDraft } from '../../core/highlightDraft';
 
 /**
- * Lights the board for the command being issued: the units (or line ends) the
+ * Lights the board for the orders being issued: the units (or line ends) the
  * next click may pick are legal, and the picks so far are selected. Called by
  * `computeHighlights`, from the draft alone: the legal cells were worked out
  * when the draft was built or last advanced.
@@ -15,7 +15,7 @@ export function applyIssueCommandHighlights(
 ): void {
   // For the render before `seatSelectionSync` swaps in this choice's draft, the
   // old draft lights nothing here.
-  if (selection.kind !== 'issueCommand') {
+  if (selection.kind !== 'issueCommands') {
     return;
   }
   const { cells } = draft;
@@ -26,9 +26,9 @@ export function applyIssueCommandHighlights(
     cells[coordinate] = 'legal';
   }
 
-  // Units already picked show as chosen; they override legal, so a picked unit
-  // does not look pickable again.
-  for (const picked of selection.units) {
+  // Units already picked, alone or in a line, show as chosen; they override
+  // legal, so a picked unit does not look pickable again.
+  for (const picked of [...selection.units, ...selection.lines.flat()]) {
     cells[picked.placement.coordinate] = 'selected';
   }
 

@@ -1,6 +1,7 @@
 import {
   findPlacementAfterPath,
   findRetreatState,
+  getPositionOfUnit,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   ChooseRetreatOptionEvent,
@@ -20,10 +21,11 @@ export function retreatDestination(
 ): Coordinate | undefined {
   // The path is walked from where the retreating unit stands; with no retreat
   // in progress there is no start and no ending.
-  const start = findRetreatState(state, event.player)?.retreatingUnit.placement;
-  if (start === undefined) {
+  const retreat = findRetreatState(state, event.player);
+  if (retreat === undefined) {
     return undefined;
   }
+  const start = getPositionOfUnit(state, retreat.retreatingUnit);
 
   // A retreat steps backward along the unit's facing (§9.1.4).
   const ending = findPlacementAfterPath(

@@ -25,11 +25,10 @@ const fightingOnE5 = atPhase({
   currentMeleeResolutionState: {
     substepType: 'meleeResolution',
     location: 'E-5',
-    firstPlayerAttackApplyState: 'pending',
-    secondPlayerAttackApplyState: 'pending',
+    attackOnFirstPlayerApplyState: 'pending',
+    attackOnSecondPlayerApplyState: 'pending',
     firstPlayerCommitment: { commitmentType: 'pending' },
     secondPlayerCommitment: { commitmentType: 'pending' },
-    completed: false,
   },
 });
 

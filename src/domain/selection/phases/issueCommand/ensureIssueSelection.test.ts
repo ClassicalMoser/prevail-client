@@ -1,55 +1,42 @@
 import { tempCommandCards } from '@classicalmoser/prevail-rules/sampleValues';
 import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
+import { createUnitWithPlacement } from '@classicalmoser/prevail-rules/testing';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { initialIssueCommandSelection } from './initialSelection';
 import { ensureIssueSelection } from './ensureIssueSelection';
 
-type IssueOptions = LegalPlayerChoiceOptionsFor<'issueCommand'>;
+type IssueOptions = LegalPlayerChoiceOptionsFor<'issueCommands'>;
+
+// White owes the orders of its card's command.
+const command = tempCommandCards[0].command;
+const options = {
+  choiceType: 'issueCommands',
+  issueCommands: { player: 'white', command },
+} as unknown as IssueOptions; // Only issueCommands is read.
 
 describe('ensureIssueSelection function', () => {
-  it('takes the first remaining command when several slots are the same offer', () => {
+  it("puts the card's command, with nothing picked, in place of another kind of draft", () => {
     expect.hasAssertions();
-    const command = tempCommandCards[0].command;
-    // The second slot is a copy of the first: the remaining slots are one offer
-    // (§4.3.3), so the first is the one taken. Identity is compared, so the
-    // copy cannot be mistaken for it.
-    const options = {
-      choiceType: 'issueCommand',
-      issueCommands: {
-        player: 'white',
-        commands: [command, { ...command }],
-      },
-    } as unknown as IssueOptions; // Only issueCommands is read.
-    const selection = ensureIssueSelection(
-      options,
-      initialIssueCommandSelection(),
-    );
 
-    expect(selection.command).toBe(command);
-  }, 1000);
-
-  it('keeps a command that is already staged', () => {
-    expect.hasAssertions();
-    const command = tempCommandCards[0].command;
-    // A second command that differs from the staged one, so a swap would show.
-    const other = tempCommandCards[1].command;
-    const options = {
-      choiceType: 'issueCommand',
-      issueCommands: {
-        player: 'white',
-        commands: [other],
-      },
-    } as unknown as IssueOptions; // Only issueCommands is read.
-    const staged: SeatSelection = {
-      kind: 'issueCommand',
+    expect(ensureIssueSelection(options, { kind: 'idle' })).toStrictEqual({
+      kind: 'issueCommands',
       command,
       units: [],
+      lines: [],
+      lineStart: undefined,
+    });
+  }, 1000);
+
+  it('keeps the picks of an issue draft', () => {
+    expect.hasAssertions();
+    // One unit already picked, so a fresh draft would show.
+    const staged: SeatSelection = {
+      kind: 'issueCommands',
+      command,
+      units: [createUnitWithPlacement()],
+      lines: [],
       lineStart: undefined,
     };
-    // The player's chosen command is kept even though the offer lists another
-    // first.
-    const selection = ensureIssueSelection(options, staged);
 
-    expect(selection.command).toBe(command);
+    expect(ensureIssueSelection(options, staged)).toBe(staged);
   }, 1000);
 });

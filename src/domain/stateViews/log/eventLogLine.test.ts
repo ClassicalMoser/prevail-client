@@ -1,13 +1,9 @@
-import {
-  tempCommandCards,
-  tempUnits,
-} from '@classicalmoser/prevail-rules/sampleValues';
+import { tempUnits } from '@classicalmoser/prevail-rules/sampleValues';
 import { createUnitInstance } from '@classicalmoser/prevail-rules/domain';
 import type { ProjectedEvent } from '@classicalmoser/prevail-rules/domain';
 import { eventLogLine } from './eventLogLine';
 
 const [unitType] = tempUnits;
-const [card] = tempCommandCards;
 
 // The text of an event's line, or nothing.
 function lineText(event: ProjectedEvent): string | undefined {
@@ -21,13 +17,12 @@ describe('eventLogLine function', () => {
       eventType: 'playerChoice',
       choiceType: 'moveCommander',
       player: 'white',
-      from: 'A-1',
       to: 'B-2',
     });
 
     expect(line).toStrictEqual({
       side: 'white',
-      text: 'moved the commander from A-1 to B-2',
+      text: 'moved the commander to B-2',
     });
   }, 1000);
 
@@ -53,14 +48,11 @@ describe('eventLogLine function', () => {
     expect(
       lineText({
         eventType: 'playerChoice',
-        choiceType: 'issueCommand',
+        choiceType: 'issueCommands',
         player: 'white',
-        order: {
-          command: card.command,
-          selection: { selectionType: 'line', units },
-        },
+        allocation: { allocationType: 'lines', lines: [units] },
       }),
-    ).toMatch(new RegExp(`: a line of ${unitType.name} ×3$`, 'u'));
+    ).toBe(`ordered a line of ${unitType.name} ×3`);
   }, 1000);
 
   it('names an enemy unit with its side', () => {
@@ -72,13 +64,10 @@ describe('eventLogLine function', () => {
         eventType: 'playerChoice',
         choiceType: 'performRangedAttack',
         player: 'white',
-        targetUnit: {
-          unit: target,
-          placement: { coordinate: 'A-1', facing: 'north' },
-        },
+        targetUnit: target,
         supportingUnits: [],
       }),
-    ).toBe(`shot at Black ${unitType.name} at A-1`);
+    ).toBe(`shot at Black ${unitType.name}`);
   }, 1000);
 
   it('says what each side’s melee did to it', () => {
@@ -93,8 +82,8 @@ describe('eventLogLine function', () => {
       lineText({
         eventType: 'gameEffect',
         effectType: 'resolveMelee',
-        whiteAttackResult: { ...holds, unitRetreated: true },
-        blackAttackResult: holds,
+        attackResultOnWhiteUnit: { ...holds, unitRetreated: true },
+        attackResultOnBlackUnit: holds,
       }),
     ).toBe('Melee: White retreats, Black holds');
   }, 1000);

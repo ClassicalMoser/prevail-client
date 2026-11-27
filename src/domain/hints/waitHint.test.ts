@@ -35,9 +35,7 @@ function issuePhase(step: IssueCommandsPhaseStep): IssueCommandsPhaseState {
   const phase: IssueCommandsPhaseState = {
     phase: 'issueCommands',
     step,
-    remainingCommandsFirstPlayer: [],
     remainingUnitsFirstPlayer: [],
-    remainingCommandsSecondPlayer: [],
     remainingUnitsSecondPlayer: [],
     currentCommandResolutionState: 'pending',
   };
@@ -87,7 +85,7 @@ describe('waitHint function', () => {
       expected: {
         actionType: 'playerChoice',
         playerSource: 'black',
-        choiceType: 'issueCommand',
+        choiceType: 'issueCommands',
       },
       remaining: undefined,
     });

@@ -14,7 +14,6 @@ describe('gameLogFromTimeline function', () => {
           eventType: 'playerChoice',
           choiceType: 'moveCommander',
           player: 'white',
-          from: 'A-1',
           to: 'A-2',
         },
       },
@@ -22,7 +21,8 @@ describe('gameLogFromTimeline function', () => {
         state,
         event: {
           eventType: 'gameEffect',
-          effectType: 'completeIssuingCommands',
+          effectType: 'completeIssueCommandsPhase',
+          remainingEngagements: [],
         },
       },
       { state, event: undefined },
@@ -30,7 +30,7 @@ describe('gameLogFromTimeline function', () => {
 
     expect(log.map((entry) => [entry.at, entry.text])).toStrictEqual([
       [0, 'The game opens'],
-      [1, 'moved the commander from A-1 to A-2'],
+      [1, 'moved the commander to A-2'],
       [3, 'Reloaded from the server; some events before this may be missing'],
     ]);
   }, 1000);

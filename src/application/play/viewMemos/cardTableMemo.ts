@@ -1,12 +1,7 @@
 import type { Command, PlayerSide } from '@classicalmoser/prevail-rules/domain';
-import type { PlayRemainingCommandsView } from '@ports';
 import { createMemo } from 'solid-js';
 import type { Accessor } from 'solid-js';
-import {
-  combatContextFromState,
-  formatCommandLabel,
-  remainingCommandsBySide,
-} from '@stateViews';
+import { combatContextFromState, remainingCommandsBySide } from '@stateViews';
 import type { CombatContextView } from '@stateViews';
 import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 
@@ -14,19 +9,17 @@ import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
  * Table readouts that do not depend on the staged selection.
  * Combat is a projection of the game; the card counts and
  * the cards in play are `core.game`'s, which every table shares.
- * Remaining commands stay keyed by side.
- * `remainingBySide` stays internal so the wait hint can name whose commands are left.
+ * `remainingBySide` is kept so the wait hint can name the command a seat has
+ * left to issue.
  */
 interface CardTableMemo {
   /** The melee in resolution; `undefined` outside melee. */
   combatContext: Accessor<CombatContextView | undefined>;
   /**
-   * The commands each side may still issue, as the rules hold them (§4.3.3);
-   * `undefined` outside Phase 3.
+   * The command each side has yet to issue (§4.3); `undefined` outside
+   * Phase 3.
    */
   remainingBySide: Accessor<Partial<Record<PlayerSide, Command[]>> | undefined>;
-  /** The same commands, worded for the page. */
-  remainingCommandsView: Accessor<PlayRemainingCommandsView>;
 }
 
 function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
@@ -50,31 +43,10 @@ function createCardTableMemo(args: SeatPlayViewMemoArgs): CardTableMemo {
       : undefined;
   });
 
-  // Both sides' remaining commands are worded here, so the page shows what an
-  // opponent may still do and the seat knows what it may.
-  const remainingCommandsView = createMemo((): PlayRemainingCommandsView => {
-    const remaining = remainingBySide();
-    const whiteCommands = remaining?.white ?? [];
-    const blackCommands = remaining?.black ?? [];
-    const white = whiteCommands.map((command) => {
-      const entry = { command, label: formatCommandLabel(command) };
-      return entry;
-    });
-    const black = blackCommands.map((command) => {
-      const entry = { command, label: formatCommandLabel(command) };
-      return entry;
-    });
-    const view: PlayRemainingCommandsView = { white, black };
-
-    // Each side's remaining commands, as labels.
-    return view;
-  });
-
   // The wait hint takes `remainingBySide` from here.
   const memo: CardTableMemo = {
     combatContext,
     remainingBySide,
-    remainingCommandsView,
   };
   return memo;
 }

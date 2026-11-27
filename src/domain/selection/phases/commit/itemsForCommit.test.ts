@@ -29,7 +29,7 @@ describe('itemsForCommit function', () => {
     expect(decline?.event).toMatchObject({
       choiceType: 'commitToMovement',
       player: 'black',
-      committedCard: null,
+      committedCard: 'none',
     });
   }, 1000);
 });

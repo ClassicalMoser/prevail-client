@@ -27,12 +27,13 @@ export function buildPerformRangedAttackSubmit(
   }
 
   // The shot as the rules will check it: the shooter's side, the target, and
-  // the supporters whose shots are spent with it (§7.3.4).
+  // the supporters whose shots are spent with it (§7.3.4), each named by who
+  // it is.
   return {
     eventType: PLAYER_CHOICE_EVENT_TYPE,
     choiceType: 'performRangedAttack',
     player: selection.shooter.unit.playerSide,
-    targetUnit: selection.targetUnit,
-    supportingUnits: selection.supportingUnits,
+    targetUnit: selection.targetUnit.unit,
+    supportingUnits: selection.supportingUnits.map((entry) => entry.unit),
   };
 }

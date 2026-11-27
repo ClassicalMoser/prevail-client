@@ -16,7 +16,7 @@ export function applyCommitCardHighlights(
   // Every offered event names a card or declines; only a named card is on the
   // hand to light.
   for (const event of options.events) {
-    if (typeof event.committedCard === 'object' && event.committedCard) {
+    if (event.committedCard !== 'none') {
       draft.cardIds[event.committedCard.id] = 'legal';
     }
   }

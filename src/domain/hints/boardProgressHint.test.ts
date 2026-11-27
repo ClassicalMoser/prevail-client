@@ -20,9 +20,10 @@ function command(restrictions: Restrictions): Command {
 // nothing is selected and no cell may be clicked.
 function blockedIssue(restrictions: Restrictions): SeatSelection {
   const selection: SeatSelection = {
-    kind: 'issueCommand',
+    kind: 'issueCommands',
     command: command(restrictions),
     units: [],
+    lines: [],
     lineStart: undefined,
   };
   return selection;
@@ -73,7 +74,7 @@ describe('boardProgressHint function', () => {
   it('says there are no restrictions for an open line command', () => {
     expect.hasAssertions();
     const selection: SeatSelection = {
-      kind: 'issueCommand',
+      kind: 'issueCommands',
       command: {
         type: 'movement',
         size: 'lines',
@@ -85,6 +86,7 @@ describe('boardProgressHint function', () => {
         modifiers: [],
       },
       units: [],
+      lines: [],
       lineStart: undefined,
     };
     const hint = boardProgressHint(selection, []);

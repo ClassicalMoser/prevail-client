@@ -1,51 +1,23 @@
 import type { LegalPlayerChoiceOptionsFor } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../../core/types/seatSelection';
-import { selectIssueCommand } from './selectIssueCommand';
-
-type IssueSelection = Extract<SeatSelection, { kind: 'issueCommand' }>;
+import { initialIssueCommandSelection } from './initialSelection';
+import type { IssueSelection } from './issueSelection';
 
 /**
- * Recover a drifted draft.
- * Remaining issue slots are the same offer, so an empty draft takes the first.
+ * The issue draft a click is read against: the seat's own, or a fresh one in
+ * place of a draft of another kind.
  */
 export function ensureIssueSelection(
-  options: LegalPlayerChoiceOptionsFor<'issueCommand'>,
+  options: LegalPlayerChoiceOptionsFor<'issueCommands'>,
   selection: SeatSelection,
 ): IssueSelection {
-  // TODO(composition): this recovers a draft of the wrong kind or with no command at click time, which `seatSelectionSync` and `resetStagedSelection` already settle whenever the options change. The "first offered command" step is also in `resetStagedSelection` and `undoIssueCommand`. Settle by one shared function, or by trusting the sync and throwing here on a draft of another kind (DESIGN, "Faults and absence").
+  // TODO(composition): this recovers a draft of the wrong kind at click time, which `seatSelectionSync` and `resetStagedSelection` already settle whenever the options change. Settle by trusting the sync and throwing here on a draft of another kind (DESIGN, "Faults and absence").
   // A draft of another kind is replaced by an empty issue draft, so the click
-  // is read against this order.
-  const issueSelection: IssueSelection =
-    selection.kind === 'issueCommand'
-      ? selection
-      : {
-          kind: 'issueCommand',
-          command: undefined,
-          units: [],
-          lineStart: undefined,
-        };
-
-  // A command already chosen is kept, so a click never swaps the order the
-  // player picked.
-  if (issueSelection.command !== undefined) {
-    return issueSelection;
+  // is read against these orders.
+  if (selection.kind !== 'issueCommands') {
+    return initialIssueCommandSelection(options);
   }
 
-  // The remaining slots are one offer (§4.3.3), so the first one is the order
-  // to fill.
-  const offered = options.issueCommands.commands[0];
-
-  // No command is offered, so the draft stays empty and the click does nothing.
-  if (offered === undefined) {
-    return issueSelection;
-  }
-  const selected = selectIssueCommand(options, offered);
-
-  // TODO(composition): `selectIssueCommand` takes the wide options type and answers any `SeatSelection`, so this check only narrows; it cannot fail here. Settle by narrowing its parameter and return type.
-  if (selected.kind !== 'issueCommand') {
-    return issueSelection;
-  }
-
-  // The draft with the offered command chosen and its eligible units lit.
-  return selected;
+  // The player's picks so far are kept.
+  return selection;
 }

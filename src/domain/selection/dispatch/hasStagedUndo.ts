@@ -3,16 +3,20 @@ import type { SeatSelection } from '../core/types/seatSelection';
 /** Whether the staged seat selection has something to undo. */
 export function hasStagedUndo(selection: SeatSelection): boolean {
   // Called by `choiceGatesMemo`, so the Undo control is offered only when a
-  // pick is staged. A command offered but not yet picked from does not count,
-  // nor does a default support category.
+  // pick is staged. A command not yet picked for does not count, nor does a
+  // default support category.
   switch (selection.kind) {
     case 'setup': {
       // A unit has been set down.
       return selection.unitPlacements.length > 0;
     }
-    case 'issueCommand': {
-      // A unit, or the start of a line, has been picked.
-      return selection.units.length > 0 || selection.lineStart !== undefined;
+    case 'issueCommands': {
+      // A unit, a line, or the start of a line, has been picked.
+      return (
+        selection.units.length > 0 ||
+        selection.lines.length > 0 ||
+        selection.lineStart !== undefined
+      );
     }
     case 'performRangedAttack': {
       // The shot has a target or a supporter. The shooter was named by an

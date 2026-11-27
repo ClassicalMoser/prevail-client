@@ -326,11 +326,10 @@ describe('paintBoardCells function', () => {
           currentMeleeResolutionState: {
             substepType: 'meleeResolution',
             location: fought,
-            firstPlayerAttackApplyState: 'pending',
-            secondPlayerAttackApplyState: 'pending',
+            attackOnFirstPlayerApplyState: 'pending',
+            attackOnSecondPlayerApplyState: 'pending',
             firstPlayerCommitment: { commitmentType: 'pending' },
             secondPlayerCommitment: { commitmentType: 'pending' },
-            completed: false,
           },
         },
       },

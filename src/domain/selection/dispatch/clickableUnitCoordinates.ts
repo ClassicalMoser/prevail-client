@@ -28,8 +28,8 @@ function clickableUnitCoordinates(
     return [];
   }
   if (
-    options.choiceType === 'issueCommand' &&
-    selection.kind === 'issueCommand'
+    options.choiceType === 'issueCommands' &&
+    selection.kind === 'issueCommands'
   ) {
     return issueClickableCoordinates(options, selection, state);
   }

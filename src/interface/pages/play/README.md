@@ -37,4 +37,3 @@ Around the board
 ## As it is now
 
 - `PlayPage` opens the session with `side() ?? 'white'`. An invalid side shows a dead end, but the session behind it still runs as White.
-- `PlayTableStrip` is not mounted by any page; nothing else shows the commands remaining and issued (see `table/README.md`).

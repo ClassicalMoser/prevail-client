@@ -12,9 +12,9 @@ export function itemsForCommit(
   options: LegalPlayerChoiceOptionsFor<CommitmentChoiceType>,
 ): ChoiceListItem[] {
   return options.events.map((event) => {
-    // The decline event has no card; its button says so, and its key names the
-    // moment so it differs between commitments.
-    if (event.committedCard === null) {
+    // The decline event commits no card; its button says so, and its key
+    // names the moment so it differs between commitments.
+    if (event.committedCard === 'none') {
       return {
         id: `commit-refuse-${options.choiceType}`,
         label: "Don't commit",

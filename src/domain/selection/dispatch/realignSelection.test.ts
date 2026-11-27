@@ -7,28 +7,28 @@ import { selectionForOptions } from './selectionForOptions';
 describe('realignSelection function', () => {
   it('keeps the picks when the draft is of the kind the choice stages', () => {
     expect.hasAssertions();
-    const { state, options } = setupScenario();
+    const { options } = setupScenario();
 
-    expect(realignSelection(options, selectionForOptions(options), state)).toBe(
+    expect(realignSelection(options, selectionForOptions(options))).toBe(
       'keep',
     );
   }, 1000);
 
   it('gives a choice that stages picks its own empty draft when the seat holds none', () => {
     expect.hasAssertions();
-    const { state, options } = setupScenario();
+    const { options } = setupScenario();
 
-    expect(realignSelection(options, emptySelection(), state)).toStrictEqual(
+    expect(realignSelection(options, emptySelection())).toStrictEqual(
       selectionForOptions(options),
     );
   }, 1000);
 
   it('keeps the draft when no choice is owed', () => {
     expect.hasAssertions();
-    const { state, options } = setupScenario();
+    const { options } = setupScenario();
 
-    expect(
-      realignSelection(undefined, selectionForOptions(options), state),
-    ).toBe('keep');
+    expect(realignSelection(undefined, selectionForOptions(options))).toBe(
+      'keep',
+    );
   }, 1000);
 });

@@ -1,4 +1,4 @@
-import { getCoordinateLayout } from '@classicalmoser/prevail-rules/domain';
+import { coordinateLayoutMap } from '@classicalmoser/prevail-rules/domain';
 import type { Board, Coordinate } from '@classicalmoser/prevail-rules/domain';
 
 /** Rows of coordinates, plus the counts the grid CSS variables use. */
@@ -27,16 +27,16 @@ function boardGridLayout(board: Board | undefined): BoardGridLayout {
     return empty;
   }
 
-  // The rules know the board's rows and columns, so the grid reads like the
-  // board: letters down, numbers across.
-  const layout = getCoordinateLayout(board);
-  const rows = layout.rowLetters.map((row) =>
-    layout.columnNumbers.map((column) => layout.createCoordinate(row, column)),
+  // The rules list the board's spaces row by row, each row column by column,
+  // so the grid reads like the board: letters down, numbers across.
+  const { coordinates, depth, frontage } = coordinateLayoutMap[board.boardType];
+  const rows = Array.from({ length: depth }, (_, row) =>
+    coordinates.slice(row * frontage, (row + 1) * frontage),
   );
   const grid: BoardGridLayout = {
     rows,
-    rowCount: layout.rowLetters.length,
-    colCount: layout.columnNumbers.length,
+    rowCount: depth,
+    colCount: frontage,
   };
 
   // The caller gets the rows and the size the grid's CSS variables need.

@@ -97,9 +97,9 @@ function opened(seat: FakeGameSeat): FakeSeatConnection {
 /** A choice the seat could send. Its contents do not matter to the session. */
 const choice: PlayerChoiceEvent = {
   eventType: 'playerChoice',
-  choiceType: 'issueCommand',
+  choiceType: 'issueCommands',
   player: 'white',
-  order: null,
+  allocation: { allocationType: 'units', units: [] },
 };
 
 // A game that opened empty, with these events since.
@@ -122,7 +122,6 @@ const strayMove: PlayerChoiceEvent = {
   eventType: 'playerChoice',
   choiceType: 'moveCommander',
   player: 'white',
-  from: 'A-1',
   to: 'A-2',
 };
 

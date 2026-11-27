@@ -1,5 +1,6 @@
 import type {
   AttackResult,
+  CommandAllocation,
   CommandCard,
   GameEffectEvent,
   MoveDelta,
@@ -13,7 +14,6 @@ import {
   unitFacingLabel,
   unitInstanceLabel,
 } from '@gameState';
-import { formatCommandLabel } from '../playVisibility/formatCommandLabel';
 
 /** One line of the game log: what happened, and whose doing it was. */
 interface EventLogLine {
@@ -39,6 +39,14 @@ function unitName(unit: UnitInstance, actor: PlayerSide | undefined): string {
     : unitInstanceLabel(unit);
 }
 
+// Phrases as a sentence lists them: "A", "A and B", "A, B and C".
+function listLabel(phrases: readonly string[]): string {
+  if (phrases.length <= 1) {
+    return phrases.join('');
+  }
+  return `${phrases.slice(0, -1).join(', ')} and ${phrases.at(-1) ?? ''}`;
+}
+
 // Several units as a sentence lists them, a name given once with its count:
 // "Manipular Legion ×6 and Velites".
 function unitsLabel(
@@ -54,11 +62,31 @@ function unitsLabel(
     count === 1 ? name : `${name} ×${count}`,
   );
 
-  // "A", "A and B", "A, B and C".
-  if (names.length <= 1) {
-    return names.join('');
+  // The names, as a sentence lists them.
+  return listLabel(names);
+}
+
+// The orders a player gave, as the allocation names them: the units of a
+// units order, or each line of a lines order (§4.3.2, §4.3.3).
+function allocationLabel(
+  allocation: CommandAllocation,
+  actor: PlayerSide,
+): string {
+  if (allocation.allocationType === 'units') {
+    // Ordering no unit declines the order (§4.3.2).
+    return allocation.units.length === 0
+      ? 'issued no orders'
+      : `ordered ${unitsLabel(allocation.units, actor)}`;
   }
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}`;
+
+  // Ordering no line forfeits the whole command (§4.3.3).
+  if (allocation.lines.length === 0) {
+    return 'issued no orders';
+  }
+  const lines = allocation.lines.map(
+    (line) => `a line of ${unitsLabel(line, actor)}`,
+  );
+  return `ordered ${listLabel(lines)}`;
 }
 
 // What an attack did to the unit it struck.
@@ -78,8 +106,8 @@ function attackResultLabel(result: AttackResult): string {
 }
 
 // A committed card, or none.
-function committedLabel(card: CommandCard | null): string {
-  return card === null ? 'no card' : card.name;
+function committedLabel(card: CommandCard | 'none'): string {
+  return card === 'none' ? 'no card' : card.name;
 }
 
 // The line for a choice a player made.
@@ -94,39 +122,29 @@ function choiceLine(event: ProjectedPlayerChoiceEvent): string {
         : `chose ${event.card.name}`;
     }
     case 'moveCommander': {
-      return event.from === event.to
-        ? `kept the commander at ${event.from}`
-        : `moved the commander from ${event.from} to ${event.to}`;
+      // The event names only where the commander ends; a commander kept in
+      // place is told by the same line.
+      return `moved the commander to ${event.to}`;
     }
-    case 'issueCommand': {
-      if (event.order === null) {
-        return 'issued no more commands';
-      }
-      const { command, selection } = event.order;
-      const units = unitsLabel(selection.units, event.player);
-      const whom =
-        selection.selectionType === 'line' ? `a line of ${units}` : units;
-      return `ordered ${formatCommandLabel(command)}: ${whom}`;
+    case 'issueCommands': {
+      return allocationLabel(event.allocation, event.player);
     }
     case 'chooseMovingUnit': {
-      return `moves ${unitName(event.unit.unit, event.player)} from ${event.unit.placement.coordinate}`;
+      return `moves ${unitName(event.unit, event.player)}`;
     }
     case 'moveUnit': {
       const commander = event.moveCommander ? ', with the commander' : '';
       return `moved ${stepsLabel(event.path)}${commander}`;
     }
     case 'chooseShooter': {
-      return `shoots with ${unitName(event.unit.unit, event.player)} at ${event.unit.placement.coordinate}`;
+      return `shoots with ${unitName(event.unit, event.player)}`;
     }
     case 'performRangedAttack': {
       const support =
         event.supportingUnits.length === 0
           ? ''
-          : `, supported by ${unitsLabel(
-              event.supportingUnits.map((entry) => entry.unit),
-              event.player,
-            )}`;
-      return `shot at ${unitName(event.targetUnit.unit, event.player)} at ${event.targetUnit.placement.coordinate}${support}`;
+          : `, supported by ${unitsLabel(event.supportingUnits, event.player)}`;
+      return `shot at ${unitName(event.targetUnit, event.player)}${support}`;
     }
     case 'commitToMovement': {
       return `committed ${committedLabel(event.committedCard)} to the move`;
@@ -200,15 +218,14 @@ function effectLine(event: GameEffectEvent): string | undefined {
       return `${unitInstanceLabel(event.unit)} turns to face ${unitFacingLabel(event.facing)}`;
     }
     case 'startEngagement': {
-      const { unit, placement } = event.defenderWithPlacement;
-      return `Engagement on the ${event.engagementType}: ${unitInstanceLabel(unit)} at ${placement.coordinate}`;
+      return `Engagement on the ${event.engagementType}: ${unitInstanceLabel(event.defendingUnit)}`;
     }
     case 'resolveFlankEngagement': {
       // The event carries nothing: the flanked unit turns to face its attacker.
       return 'The flanked unit turns to face its attacker';
     }
     case 'resolveMelee': {
-      return `Melee: White ${attackResultLabel(event.whiteAttackResult)}, Black ${attackResultLabel(event.blackAttackResult)}`;
+      return `Melee: White ${attackResultLabel(event.attackResultOnWhiteUnit)}, Black ${attackResultLabel(event.attackResultOnBlackUnit)}`;
     }
     case 'resolveRangedAttack': {
       return `Ranged attack: the target ${attackResultLabel(event.attackResult)}`;

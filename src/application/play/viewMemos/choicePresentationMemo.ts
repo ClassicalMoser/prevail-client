@@ -7,7 +7,6 @@ import { presentPlayChoice } from '../presentChoice';
 import {
   clickableUnitCoordinates,
   commanderWithMovingUnit,
-  issueCommandLabels,
   unsupportedUnitCount,
 } from '@selection';
 import type { ChoiceListItem } from '@selection';
@@ -27,11 +26,6 @@ function createChoicePresentationMemo(args: {
   choiceItems: Accessor<ChoiceListItem[]>;
   combatContext: Accessor<CombatContextView | undefined>;
 }): Accessor<PlayChoicePresentation | undefined> {
-  // The offered commands, worded; empty unless the choice is issue-command.
-  const issueCommands = createMemo(() => {
-    const commands = issueCommandLabels(args.seat.legalOptions());
-    return commands;
-  });
   // The rail is rebuilt from the choice, the draft and the gates, so a change
   // to any of them shows at once.
   const choicePresentation = createMemo(() => {
@@ -47,7 +41,7 @@ function createChoicePresentationMemo(args: {
       canUndo: args.gates.canUndo(),
       canRefuseCommit: args.gates.canRefuseCommit(),
       canConfirmIssue: args.gates.canConfirmIssue(),
-      canDoneIssuing: args.gates.canDoneIssuing(),
+      canIssueNoOrders: args.gates.canIssueNoOrders(),
       canConfirmPerformRanged: args.gates.canConfirmPerformRanged(),
       canConfirmAssignUnitSupport: args.gates.canConfirmAssignUnitSupport(),
       unsupportedUnits: unsupportedUnitCount(
@@ -56,7 +50,6 @@ function createChoicePresentationMemo(args: {
         args.seat.gameState(),
       ),
       choiceItems: args.choiceItems(),
-      issueCommands: issueCommands(),
       combatContext: args.combatContext(),
       commitSubject: commitSubjectFromState(
         args.seat.gameState(),

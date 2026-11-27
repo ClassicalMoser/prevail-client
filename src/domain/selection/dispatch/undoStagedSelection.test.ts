@@ -15,19 +15,17 @@ import { allUnitsPlacedScenario } from '../testing/setupDrafts';
 describe('undoStagedSelection function', () => {
   it('leaves the draft as it was when no choice is owed to the seat', () => {
     expect.hasAssertions();
-    const { state } = setupScenario();
-
-    const result = undoStagedSelection({ kind: 'idle' }, undefined, state);
+    const result = undoStagedSelection({ kind: 'idle' }, undefined);
 
     expect(result).toStrictEqual({ kind: 'idle' });
   }, 1000);
 
   it('takes back the last unit placed in deployment and selects it again', () => {
     expect.hasAssertions();
-    const { state, options, selection } = allUnitsPlacedScenario();
+    const { options, selection } = allUnitsPlacedScenario();
     const second = options.setupUnits.units[1];
 
-    const result = undoStagedSelection(selection, options, state);
+    const result = undoStagedSelection(selection, options);
 
     // The second unit leaves A-4 and waits to be placed; the first stays on A-3.
     expect(result).toMatchObject({
@@ -40,15 +38,13 @@ describe('undoStagedSelection function', () => {
 
   it('leaves a deployment with nothing placed as it was', () => {
     expect.hasAssertions();
-    const { state, options } = setupScenario();
+    const { options } = setupScenario();
     const selection = selectionForOptions(options);
 
-    expect(undoStagedSelection(selection, options, state)).toStrictEqual(
-      selection,
-    );
+    expect(undoStagedSelection(selection, options)).toStrictEqual(selection);
   }, 1000);
 
-  it('clears every unit picked for an order and keeps the command', () => {
+  it('takes back the unit picked for an order and keeps the command', () => {
     expect.hasAssertions();
     const { state, options } = issueCommandScenario();
     // The player picks the unit on E-5 for the order.
@@ -59,10 +55,10 @@ describe('undoStagedSelection function', () => {
       state,
     });
 
-    const result = undoStagedSelection(picked.selection, options, state);
+    const result = undoStagedSelection(picked.selection, options);
 
     expect(result).toMatchObject({
-      kind: 'issueCommand',
+      kind: 'issueCommands',
       command: { size: 'units', type: 'movement' },
       units: [],
     });
@@ -79,7 +75,7 @@ describe('undoStagedSelection function', () => {
       state,
     });
 
-    const result = undoStagedSelection(aimed.selection, options, state);
+    const result = undoStagedSelection(aimed.selection, options);
 
     expect(result).toMatchObject({
       kind: 'performRangedAttack',
@@ -91,12 +87,11 @@ describe('undoStagedSelection function', () => {
 
   it('drops only the ride of a move, never the unit or the path', () => {
     expect.hasAssertions();
-    const { state, options } = moveUnitScenario();
+    const { options } = moveUnitScenario();
 
     const result = undoStagedSelection(
       { kind: 'moveUnit', moveCommander: true },
       options,
-      state,
     );
 
     expect(result).toStrictEqual({ kind: 'moveUnit', moveCommander: false });
@@ -104,9 +99,9 @@ describe('undoStagedSelection function', () => {
 
   it('takes back the unit most recently given a place of support', () => {
     expect.hasAssertions();
-    const { state, options, selection } = supportFilledScenario();
+    const { options, selection } = supportFilledScenario();
 
-    const result = undoStagedSelection(selection, options, state);
+    const result = undoStagedSelection(selection, options);
 
     // The unit on E-6 was given its place last, so it loses it; E-5 keeps its.
     expect(result).toMatchObject({
@@ -122,7 +117,7 @@ describe('undoStagedSelection function', () => {
 
   it('takes back every card picked for a rout at once', () => {
     expect.hasAssertions();
-    const { state, options } = routDiscardScenario();
+    const { options } = routDiscardScenario();
 
     const result = undoStagedSelection(
       {
@@ -130,7 +125,6 @@ describe('undoStagedSelection function', () => {
         selectedCardIds: [routDiscardCardIds(options).first],
       },
       options,
-      state,
     );
 
     expect(result).toStrictEqual({ kind: 'routDiscard', selectedCardIds: [] });

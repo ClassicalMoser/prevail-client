@@ -31,10 +31,9 @@ export function selectionForOptions(
       // The commander stays behind unless the player brings it (§4.3.10).
       return initialMoveUnitSelection();
     }
-    case 'issueCommand': {
-      // No command is chosen yet; `resetStagedSelection` takes the first
-      // offered.
-      return initialIssueCommandSelection();
+    case 'issueCommands': {
+      // The card's command, with nothing picked for it yet (§4.3.1).
+      return initialIssueCommandSelection(options);
     }
     case 'performRangedAttack': {
       // The named shooter is ready to aim, with its legal targets lit

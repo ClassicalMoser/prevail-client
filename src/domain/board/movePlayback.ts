@@ -1,6 +1,8 @@
 import {
   findMovementResolutionState,
   findPlacementAfterPath,
+  getCommanderSpace,
+  getPositionOfUnit,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Board,
@@ -158,7 +160,9 @@ function movePlaybackFromEvent(
   if (movement === undefined) {
     return undefined;
   }
-  const { placement, unit } = movement.movingUnit;
+  // The resolution names the unit; where it stands is read from the board.
+  const unit = movement.movingUnit;
+  const placement = getPositionOfUnit(before, unit);
   const frames = framesForPath(before.boardState, placement, event.path);
 
   // No frames: the replay is skipped and the board jumps to the end state.
@@ -181,14 +185,20 @@ function movePlaybackFromEvent(
  * The playback for a commander's move: one straight slide from one space to
  * the next. A commander has no facing, so the angle stays still.
  *
+ * @param before - The state before the event, which holds where it starts
  * @param event - The commander move event
  * @returns The playback, or undefined when the commander does not change space
  */
 function commanderPlaybackFromEvent(
+  before: GameState,
   event: MoveCommanderEvent,
 ): MovePlayback | undefined {
+  // The event names only where the commander ends, so where it starts is
+  // read from the board before the move.
+  const from = getCommanderSpace(event.player, before);
+
   // A commander may stay where it is (§4.2.6), so there is no slide to show.
-  if (event.from === event.to) {
+  if (from === event.to) {
     return undefined;
   }
 
@@ -197,7 +207,7 @@ function commanderPlaybackFromEvent(
   const playback: MovePlayback = {
     token: { kind: 'commander', side: event.player },
     frames: [
-      { coordinate: event.from, facing: 'north', angle: 0, motion: 'start' },
+      { coordinate: from, facing: 'north', angle: 0, motion: 'start' },
       { coordinate: event.to, facing: 'north', angle: 0, motion: 'step' },
     ],
   };
@@ -226,7 +236,7 @@ function movePlaybackFromChoice(
 
   // The commander's move in Phase 2 (§4.2.1) is a slide.
   if (event.choiceType === 'moveCommander') {
-    return commanderPlaybackFromEvent(event);
+    return commanderPlaybackFromEvent(before, event);
   }
 
   // Every other choice moves nothing on the board, so there is nothing to replay.

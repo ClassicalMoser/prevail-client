@@ -11,10 +11,7 @@ export type {
 } from './engine';
 export type {
   PlayChoicePresentation,
-  PlayCommandOption,
   PlayHandCardView,
-  PlayLabeledCommand,
-  PlayRemainingCommandsView,
   PlaySessionChrome,
   PlaySupportCategory,
   PlayViewIntents,

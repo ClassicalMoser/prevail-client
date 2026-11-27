@@ -27,11 +27,10 @@ function idleChoice(args: {
     canUndo: false,
     canRefuseCommit: false,
     canConfirm: false,
-    canDoneIssuing: false,
+    canIssueNoOrders: false,
     commanderRide: undefined,
     awaitingCommander: false,
     hasSetupUnits: false,
-    commands: [],
     items: [],
     supportCategories: [],
   };

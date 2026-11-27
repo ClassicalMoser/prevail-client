@@ -117,7 +117,7 @@ function commitSubjectText(subject: CommitSubject, seat: PlayerSide): string {
 /** A unit and where it stands, or no space if it has left the board. */
 function commitUnit(state: GameState, unit: UnitInstance): CommitUnit {
   // The unit is off the board; the line then names it without a space.
-  const placement = findPositionOfUnit(state.boardState, unit);
+  const placement = findPositionOfUnit(state, unit);
   const view: CommitUnit = {
     unit,
     coordinate: placement?.coordinate,
@@ -172,7 +172,7 @@ function commitSubjectFromState(
     if (movement !== undefined) {
       subject = {
         kind: 'movement',
-        mover: commitUnit(state, movement.movingUnit.unit),
+        mover: commitUnit(state, movement.movingUnit),
       };
     }
   } else if (choiceType === 'commitToRangedAttack') {

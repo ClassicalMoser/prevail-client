@@ -88,8 +88,8 @@ export function handleCellClick(args: {
       // A click on a retreat's ending cell chooses that retreat (§9.1.3).
       return chooseRetreatCellClick({ coordinate, options, selection, state });
     }
-    case 'issueCommand': {
-      // A click picks a unit, or an end of a line, to receive the command
+    case 'issueCommands': {
+      // A click picks a unit, or an end of a line, to receive an order
       // (§4.3.2, §4.3.3).
       return handleIssueCommandCellClick({
         coordinate,

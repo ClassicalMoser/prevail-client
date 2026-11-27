@@ -57,7 +57,7 @@ export function applySupportHighlights(
   // Units given a place show as picked, wherever they stand.
   for (const { unit } of selection.assignments) {
     // Unit already off the board: there is no space to mark.
-    const placement = findPositionOfUnit(state.boardState, unit);
+    const placement = findPositionOfUnit(state, unit);
     if (placement !== undefined) {
       cells[placement.coordinate] = 'selected';
     }
@@ -96,7 +96,7 @@ export function applySupportHighlights(
   for (const unit of activeCategory.eligibleUnits) {
     if (!covered.has(unitKey(unit))) {
       // Unit already off the board: there is no space to mark.
-      const placement = findPositionOfUnit(state.boardState, unit);
+      const placement = findPositionOfUnit(state, unit);
       if (placement !== undefined) {
         cells[placement.coordinate] = 'legal';
       }

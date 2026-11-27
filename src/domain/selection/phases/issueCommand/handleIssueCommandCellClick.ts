@@ -1,4 +1,3 @@
-import { getLegalUnitsForIssueCommand } from '@classicalmoser/prevail-rules/domain';
 import type {
   Coordinate,
   GameState,
@@ -8,100 +7,82 @@ import { rulesAccept } from '../../core/rulesAccept';
 import type { CellClickResult } from '../../core/types/cellClickResult';
 import type { SeatSelection } from '../../core/types/seatSelection';
 import { buildIssueCommandSubmit } from './buildIssueCommandSubmit';
-import { clickIssueLines } from './clickIssueLines';
 import { clickIssueUnits } from './clickIssueUnits';
 import { ensureIssueSelection } from './ensureIssueSelection';
+import type { IssueSelection } from './issueSelection';
+import { openLines, openUnits } from './openOrders';
+import { pickLineEnd } from './pickLineEnd';
+import { pickLineStart } from './pickLineStart';
 
 /**
- * Whether the staged order can take nothing more: a line named by both ends
- * (§4.3.5), or as many units as the command allows, or every unit it could
- * reach when fewer stand eligible (§4.3.2).
+ * Whether the staged orders can take nothing more: no line half picked, and
+ * the rules offer no further unit or line, as the card's number is reached or
+ * nobody else is eligible (§4.3.2, §4.3.3).
  */
 function isFull(
-  options: LegalPlayerChoiceOptionsFor<'issueCommand'>,
-  selection: SeatSelection,
+  options: LegalPlayerChoiceOptionsFor<'issueCommands'>,
+  selection: IssueSelection,
   state: GameState,
 ): boolean {
-  if (selection.kind !== 'issueCommand' || selection.command === undefined) {
+  if (selection.lineStart !== undefined) {
     return false;
   }
-  const { command } = selection;
-  if (command.size === 'lines') {
-    return selection.lineStart !== undefined && selection.units.length > 0;
-  }
-  const eligible = getLegalUnitsForIssueCommand(
-    command,
-    options.issueCommands.player,
-    state,
-  ).length;
-  return selection.units.length >= Math.min(command.number, eligible);
+  const player = options.issueCommands.player;
+  const open =
+    selection.command.size === 'lines'
+      ? openLines(selection, player, state)
+      : openUnits(selection, player, state);
+  return open.next.length === 0;
 }
 
 /**
- * The click's result, sent at once when it fills the order: a full order has
- * nothing left to choose, so it needs no Confirm. It is sent only if the
- * rules accept it; otherwise the draft stays for the player to change.
+ * The click's result, sent at once when it fills the orders: full orders
+ * have nothing left to choose, so they need no Confirm. They are sent only if
+ * the rules accept them; otherwise the draft stays for the player to change.
  */
 function sendWhenFull(
-  result: CellClickResult,
-  options: LegalPlayerChoiceOptionsFor<'issueCommand'>,
+  selection: IssueSelection,
+  options: LegalPlayerChoiceOptionsFor<'issueCommands'>,
   state: GameState,
 ): CellClickResult {
-  if (
-    result.submit !== undefined ||
-    !isFull(options, result.selection, state)
-  ) {
-    return result;
+  if (!isFull(options, selection, state)) {
+    return { selection };
   }
-  const event = buildIssueCommandSubmit(options, result.selection);
+  const event = buildIssueCommandSubmit(options, selection);
   if (event === undefined || !rulesAccept(event, state)) {
-    return result;
+    return { selection };
   }
-  return { selection: result.selection, submit: event };
+  return { selection, submit: event };
 }
 
 /**
- * A click on a board cell while a command is being issued. The click is read
- * against the command now chosen: a units order (§4.3.2) or a lines order
- * (§4.3.3). The click that fills the order sends it. Called by
+ * A click on a board cell while orders are being issued. The click is read
+ * against the card's command: a units command (§4.3.2) or a lines command
+ * (§4.3.3). The click that fills the orders sends them. Called by
  * `handleCellClick`.
  */
 export function handleIssueCommandCellClick(args: {
   coordinate: Coordinate;
-  options: LegalPlayerChoiceOptionsFor<'issueCommand'>;
+  options: LegalPlayerChoiceOptionsFor<'issueCommands'>;
   selection: SeatSelection;
   state: GameState;
 }): CellClickResult {
   const { coordinate, options, selection, state } = args;
-  // The click is read against a draft that names the command being issued.
+  // The click is read against the seat's issue draft.
   const issueSelection = ensureIssueSelection(options, selection);
-  const command = issueSelection.command;
-
-  // No command to order with, so the click has no meaning and the draft stays.
-  if (command === undefined) {
-    return { selection: issueSelection };
-  }
   const player = options.issueCommands.player;
+  const pick = { coordinate, player, issueSelection, state };
 
-  // A lines order is aimed at one line, by its two ends (§4.3.3).
-  if (command.size === 'lines') {
-    const lines = clickIssueLines({
-      coordinate,
-      command,
-      player,
-      issueSelection,
-      state,
-    });
-    return sendWhenFull(lines, options, state);
+  // A units command takes individual units up to the printed number (§4.3.2).
+  if (issueSelection.command.size === 'units') {
+    return sendWhenFull(clickIssueUnits(pick), options, state);
   }
 
-  // A units order takes individual units up to the printed number (§4.3.2).
-  const units = clickIssueUnits({
-    coordinate,
-    command,
-    player,
-    issueSelection,
-    state,
-  });
-  return sendWhenFull(units, options, state);
+  // A lines command takes whole lines, each named by its two ends (§4.3.5):
+  // the first click picks an end, the next the other end.
+  const next =
+    issueSelection.lineStart === undefined
+      ? pickLineStart(pick)
+      : pickLineEnd(pick);
+  return sendWhenFull(next, options, state);
 }

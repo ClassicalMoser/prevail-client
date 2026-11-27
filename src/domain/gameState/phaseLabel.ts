@@ -45,7 +45,7 @@ const STEP_LABELS: PhaseStepRecord<string> = {
     complete: 'Complete',
   },
   cleanup: {
-    discardPlayedCards: 'Discard played cards',
+    cardsLeavePlay: 'Discard played cards',
     firstPlayerChooseRally: 'First player rallies',
     firstPlayerResolveRally: 'First player rallies',
     secondPlayerChooseRally: 'Second player rallies',

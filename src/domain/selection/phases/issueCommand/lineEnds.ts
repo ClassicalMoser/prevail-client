@@ -38,7 +38,7 @@ function otherEnd(line: LegalLine, unit: UnitWithPlacement): UnitWithPlacement {
 }
 
 /** Where every line starts or ends, each space once: the places to click first. */
-// Called by `selectIssueCommand` to light the first-click cells.
+// Called by `issueClickableCoordinates` to light the first-click cells.
 function lineEndCoordinates(lines: readonly LegalLine[]): Coordinate[] {
   // Any end of any legal line may start one.
   const coordinates = lines.flatMap((line) =>

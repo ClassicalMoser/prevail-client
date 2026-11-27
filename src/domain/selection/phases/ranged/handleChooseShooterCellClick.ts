@@ -35,7 +35,7 @@ export function handleChooseShooterCellClick(args: {
       eventType: PLAYER_CHOICE_EVENT_TYPE,
       choiceType: 'chooseShooter',
       player: options.rangedAttackers.player,
-      unit: cloneDraft(unit),
+      unit: cloneDraft(unit.unit),
     },
   };
 }

@@ -103,14 +103,13 @@ const meleeState = (): GameState => {
       currentMeleeResolutionState: {
         substepType: 'meleeResolution',
         location,
-        firstPlayerAttackApplyState: 'pending',
-        secondPlayerAttackApplyState: 'pending',
+        attackOnFirstPlayerApplyState: 'pending',
+        attackOnSecondPlayerApplyState: 'pending',
         firstPlayerCommitment: { commitmentType: 'pending' },
         secondPlayerCommitment: {
           commitmentType: 'completed',
           card: tempCommandCards[1],
         },
-        completed: false,
       },
     },
   );

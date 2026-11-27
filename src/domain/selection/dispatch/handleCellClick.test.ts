@@ -85,7 +85,6 @@ describe('handleCellClick function', () => {
       eventType: 'playerChoice',
       choiceType: 'moveCommander',
       player: 'black',
-      from: 'E-5',
       to: 'D-6',
     });
   }, 1000);
@@ -119,7 +118,8 @@ describe('handleCellClick function', () => {
     expect(result.submit).toMatchObject({
       choiceType: 'chooseMovingUnit',
       player: 'black',
-      unit: { placement: { coordinate: 'E-7', facing: 'north' } },
+      // The unit standing on E-7 is black's second.
+      unit: { playerSide: 'black', instanceNumber: 2 },
     });
   }, 1000);
 
@@ -137,7 +137,8 @@ describe('handleCellClick function', () => {
     expect(result.submit).toMatchObject({
       choiceType: 'chooseShooter',
       player: 'black',
-      unit: { placement: { coordinate: 'E-5', facing: 'north' } },
+      // The unit standing on E-5 is black's first.
+      unit: { playerSide: 'black', instanceNumber: 1 },
     });
   }, 1000);
 
@@ -172,7 +173,7 @@ describe('handleCellClick function', () => {
     });
 
     expect(result.selection).toMatchObject({
-      kind: 'issueCommand',
+      kind: 'issueCommands',
       units: [{ placement: { coordinate: 'E-5', facing: 'north' } }],
     });
   }, 1000);
@@ -191,7 +192,7 @@ describe('handleCellClick function', () => {
     });
 
     expect(result.selection).toMatchObject({
-      kind: 'issueCommand',
+      kind: 'issueCommands',
       units: [],
     });
   }, 1000);

@@ -21,15 +21,14 @@ export function handleMoveCommanderCellClick(args: {
     return { selection };
   }
 
-  // Choosing the destination is the whole choice, so the click sends the move
-  // from where the commander stands, as the side the rules asked.
+  // Choosing the destination is the whole choice, so the click sends it, as
+  // the side the rules asked.
   return {
     selection,
     submit: {
       eventType: PLAYER_CHOICE_EVENT_TYPE,
       choiceType: 'moveCommander',
       player: options.playerSource,
-      from: options.startingCoordinate,
       to: coordinate,
     },
   };

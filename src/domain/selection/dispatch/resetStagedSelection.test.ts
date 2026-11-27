@@ -19,18 +19,18 @@ describe('resetStagedSelection function', () => {
 
   it('rests at idle for a choice made from a list of cards', () => {
     expect.hasAssertions();
-    const { state, options } = chooseCardScenario();
+    const { options } = chooseCardScenario();
 
-    expect(resetStagedSelection(options, state)).toStrictEqual({
+    expect(resetStagedSelection(options)).toStrictEqual({
       kind: 'idle',
     });
   }, 1000);
 
   it('starts deployment with nothing placed and the first reserve unit selected', () => {
     expect.hasAssertions();
-    const { state, options } = setupScenario();
+    const { options } = setupScenario();
 
-    expect(resetStagedSelection(options, state)).toMatchObject({
+    expect(resetStagedSelection(options)).toMatchObject({
       kind: 'setup',
       selectedUnit: options.setupUnits.units[0],
       unitPlacements: [],
@@ -40,9 +40,9 @@ describe('resetStagedSelection function', () => {
 
   it('starts a move with the commander left behind', () => {
     expect.hasAssertions();
-    const { state, options } = moveUnitScenario();
+    const { options } = moveUnitScenario();
 
-    expect(resetStagedSelection(options, state)).toStrictEqual({
+    expect(resetStagedSelection(options)).toStrictEqual({
       kind: 'moveUnit',
       moveCommander: false,
     });
@@ -52,7 +52,7 @@ describe('resetStagedSelection function', () => {
     expect.hasAssertions();
     const { state, options } = performRangedAttackScenario();
 
-    const selection = resetStagedSelection(options, state);
+    const selection = resetStagedSelection(options);
 
     expect([
       selection,
@@ -68,18 +68,18 @@ describe('resetStagedSelection function', () => {
     ]);
   }, 1000);
 
-  it('stages the first command offered when an order is owed, with nothing picked', () => {
+  it('stages the command of the card in play when an order is owed, with nothing picked', () => {
     expect.hasAssertions();
     const { state, options } = issueCommandScenario();
 
-    const selection = resetStagedSelection(options, state);
+    const selection = resetStagedSelection(options);
 
     expect([
       selection,
       clickableUnitCoordinates(options, selection, state),
     ]).toMatchObject([
       {
-        kind: 'issueCommand',
+        kind: 'issueCommands',
         command: { size: 'units', type: 'movement' },
         units: [],
       },
@@ -99,8 +99,8 @@ describe('resetStagedSelection function', () => {
     });
 
     expect(picked.selection).toMatchObject({ units: [expect.anything()] });
-    expect(resetStagedSelection(options, state)).toMatchObject({
-      kind: 'issueCommand',
+    expect(resetStagedSelection(options)).toMatchObject({
+      kind: 'issueCommands',
       units: [],
     });
   }, 1000);

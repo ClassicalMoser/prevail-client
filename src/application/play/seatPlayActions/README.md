@@ -18,7 +18,7 @@ Choices that submit at once
 Choices staged, then confirmed
 
 - `createSetupActions` — `onSelectSetupUnit`
-- `createIssueCommandActions` — `onSelectIssueCommand`, `onConfirmIssueCommand`, `onDoneIssuingCommands`
+- `createIssueCommandActions` — `onConfirmIssueCommand`, `onIssueNoOrders`
 - `createMoveActions` — `onToggleBringCommander`
 - `createRangedActions` — `onConfirmPerformRangedAttack`
 - `createSupportActions` — `onSelectAssignUnitSupportCard`, `onConfirmAssignUnitSupport`
@@ -31,7 +31,7 @@ The draft and the rejection
 ## What stays out
 
 - Solid. These are plain functions over accessors; `types.ts` imports only the `Accessor` type.
-- Deciding what a click means. `@selection` does that (`handleCellClick`, `selectIssueCommand`, `buildIssueCommandSubmit`). Each handler reads the deps, calls it, and writes the result.
+- Deciding what a click means. `@selection` does that (`handleCellClick`, `buildIssueCommandSubmit`). Each handler reads the deps, calls it, and writes the result.
 - Sending. `submit` is `submitPlayerChoice` in `../session`.
 
 ## As it is now

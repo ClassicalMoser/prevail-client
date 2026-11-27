@@ -41,12 +41,11 @@ function baseArgs(
     canUndo: false,
     canRefuseCommit: false,
     canConfirmIssue: false,
-    canDoneIssuing: false,
+    canIssueNoOrders: false,
     canConfirmPerformRanged: false,
     canConfirmAssignUnitSupport: false,
     unsupportedUnits: 0,
     choiceItems: [],
-    issueCommands: [],
     combatContext: undefined,
     commitSubject: undefined,
     hasSetupUnits: false,
@@ -74,7 +73,7 @@ const knownChoiceTypes = {
   commitToMovement: true,
   commitToRangedAttack: true,
   commitToRangedDefense: true,
-  issueCommand: true,
+  issueCommands: true,
   moveCommander: true,
   moveUnit: true,
   performRangedAttack: true,
@@ -112,7 +111,7 @@ describe('presentPlayChoice function', () => {
     expect.hasAssertions();
     // Spec only needs choiceType; full LegalPlayerChoiceOptions is overkill here.
     const options = {
-      choiceType: 'issueCommand',
+      choiceType: 'issueCommands',
     } as LegalPlayerChoiceOptions;
     const presentation = presentPlayChoice(
       baseArgs({
@@ -122,7 +121,7 @@ describe('presentPlayChoice function', () => {
       }),
     );
 
-    expect(presentation?.options.choiceType).toBe('issueCommand');
+    expect(presentation?.options.choiceType).toBe('issueCommands');
     expect(presentation).toMatchObject({
       choicePending: true,
       canUndo: true,

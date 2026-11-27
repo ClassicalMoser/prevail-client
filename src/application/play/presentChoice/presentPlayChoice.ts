@@ -70,9 +70,9 @@ function presentPlayChoice(
       const support = presentSupportChoice(base, args);
       return support;
     }
-    case 'issueCommand': {
-      // Issuing the card's command (§4.3.1): the offered orders and their
-      // Confirm.
+    case 'issueCommands': {
+      // Issuing the card's command (§4.3.1): the staged orders, their
+      // Confirm, and issuing none.
       const issueCommand = presentIssueCommandChoice(base, args);
       return issueCommand;
     }

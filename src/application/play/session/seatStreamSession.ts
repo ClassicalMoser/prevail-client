@@ -158,9 +158,16 @@ function createSeatStreamSession(
         return connection.sendChoice(choice);
       });
     },
-    // The server refused the player's choice: the seat stops waiting and the
-    // player is told why.
+    // A frame for this seat alone.
     onOwnFrame: (message) => {
+      // The other player's presence is sent only in a live game between two
+      // players, which this client does not seat yet; a bot never drops.
+      if (message.type === 'opponentConnection') {
+        return;
+      }
+
+      // The server refused the player's choice: the seat stops waiting and
+      // the player is told why.
       deps.onUnlockPending();
       deps.onRejected(message.payload);
     },

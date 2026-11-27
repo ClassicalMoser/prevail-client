@@ -1,7 +1,4 @@
-import type {
-  GameState,
-  LegalPlayerChoiceOptions,
-} from '@classicalmoser/prevail-rules/domain';
+import type { LegalPlayerChoiceOptions } from '@classicalmoser/prevail-rules/domain';
 import type { SeatSelection } from '../core/types/seatSelection';
 import { undoIssueCommand } from '../phases/issueCommand/undoIssueCommand';
 import { undoMoveUnit } from '../phases/move/undoMoveUnit';
@@ -17,7 +14,6 @@ import { undoSupport } from '../phases/support/undoSupport';
 export function undoStagedSelection(
   selection: SeatSelection,
   options: LegalPlayerChoiceOptions | undefined,
-  state: GameState | undefined,
 ): SeatSelection {
   // Called by `draftActions.onUndo`, which the rail offers only when
   // `hasStagedUndo` says there is something to take back. "One step" differs by
@@ -33,9 +29,9 @@ export function undoStagedSelection(
       // The last unit set down is lifted off the board.
       return undoSetup(selection, options);
     }
-    case 'issueCommand': {
-      // The picks are cleared; the command stays chosen.
-      return undoIssueCommand(selection, options, state);
+    case 'issueCommands': {
+      // The last unit, line or line end picked is taken back.
+      return undoIssueCommand(selection);
     }
     case 'performRangedAttack': {
       // The target and supporters are cleared; the shooter stays.

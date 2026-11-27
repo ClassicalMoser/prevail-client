@@ -1,36 +1,23 @@
-import type {
-  GameState,
-  LegalPlayerChoiceOptions,
-} from '@classicalmoser/prevail-rules/domain';
-import type { SeatSelection } from '../../core/types/seatSelection';
-import { selectionForOptions } from '../../dispatch/selectionForOptions';
-import { initialIssueCommandSelection } from './initialSelection';
-import { selectIssueCommand } from './selectIssueCommand';
+import type { IssueSelection } from './issueSelection';
 
 /**
- * The draft after Undo: every pick cleared (units and a chosen line start), on
- * the same command. This is a full reset of the order, not one pick back.
- * Called by `undoStagedSelection`.
+ * The draft after Undo: the last pick taken back. A line's first end goes
+ * first; otherwise the last line, or the last unit, picked. Called by
+ * `undoStagedSelection`, which offers Undo only while something is picked
+ * (`hasStagedUndo`).
  */
-export function undoIssueCommand(
-  selection: Extract<SeatSelection, { kind: 'issueCommand' }>,
-  options: LegalPlayerChoiceOptions,
-  state: GameState | undefined,
-): SeatSelection {
-  // TODO(wrong): a soft fallback behind gates other layers own. Undo is offered only when `hasStagedUndo` holds, `seatSelectionSync` keeps an issue draft only under issue-command options, and options come from a snapshot, so neither branch can be reached. A fallback to `selectionForOptions` hands back a draft with no lit cells (or of another kind). A question that should not be asked throws (DESIGN, "Faults and absence"); settle by throwing, naming the missing options or snapshot.
-  if (options.choiceType !== 'issueCommand' || state === undefined) {
-    return selectionForOptions(options);
+export function undoIssueCommand(selection: IssueSelection): IssueSelection {
+  // A line half picked loses its first end, and the lines before it stay.
+  if (selection.lineStart !== undefined) {
+    return { ...selection, lineStart: undefined };
   }
 
-  // Undo clears the picks but keeps the order the player chose; if none was
-  // chosen, the first offered stands in (§4.3.3).
-  const command = selection.command ?? options.issueCommands.commands[0];
-
-  // TODO(wrong): see above; a choice with no offered command is not owed to a player.
-  if (command === undefined) {
-    return initialIssueCommandSelection();
-  }
-
-  // The same command with no picks, and its first-click cells lit again.
-  return selectIssueCommand(options, command);
+  // Otherwise the last whole line, or the last unit, comes back out; only one
+  // of the two lists is ever filled, as the card's command size says.
+  const undone: IssueSelection = {
+    ...selection,
+    lines: selection.lines.slice(0, -1),
+    units: selection.units.slice(0, -1),
+  };
+  return undone;
 }

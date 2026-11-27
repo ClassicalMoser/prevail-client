@@ -20,10 +20,8 @@ import { realignSelection } from './dispatch/realignSelection';
 import { clickableUnitCoordinates } from './dispatch/clickableUnitCoordinates';
 import { undoStagedSelection } from './dispatch/undoStagedSelection';
 import { handCardsFromState } from './handCardsFromState';
-import { buildDoneIssuingSubmit } from './phases/issueCommand/buildDoneIssuingSubmit';
+import { buildNoOrdersSubmit } from './phases/issueCommand/buildNoOrdersSubmit';
 import { buildIssueCommandSubmit } from './phases/issueCommand/buildIssueCommandSubmit';
-import { issueCommandLabels } from './phases/issueCommand/issueCommandLabels';
-import { selectIssueCommand } from './phases/issueCommand/selectIssueCommand';
 import { buildPerformRangedAttackSubmit } from './phases/ranged/buildPerformRangedAttackSubmit';
 import { commanderWithMovingUnit } from './phases/move/commanderWithMovingUnit';
 import { toggleBringCommander } from './phases/move/toggleBringCommander';
@@ -54,10 +52,8 @@ export {
   selectionForOptions,
   undoStagedSelection,
   handCardsFromState,
-  buildDoneIssuingSubmit,
+  buildNoOrdersSubmit,
   buildIssueCommandSubmit,
-  issueCommandLabels,
-  selectIssueCommand,
   buildPerformRangedAttackSubmit,
   commanderWithMovingUnit,
   toggleBringCommander,

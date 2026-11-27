@@ -8,9 +8,10 @@ describe('hasStagedUndo function', () => {
     // The first sample command stands in for any offered order: only that a
     // command is chosen, with no unit picked, matters here.
     const selection: SeatSelection = {
-      kind: 'issueCommand',
+      kind: 'issueCommands',
       command: tempCommandCards[0].command,
       units: [],
+      lines: [],
       lineStart: undefined,
     };
 

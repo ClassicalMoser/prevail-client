@@ -53,12 +53,10 @@ interface SeatPlayActions {
   onChoiceItem: (item: ChoiceListItem) => void;
   /** A unit in the setup strip was picked to place next. */
   onSelectSetupUnit: (unit: UnitInstance) => void;
-  /** An offered command was picked, by its place in the offer. */
-  onSelectIssueCommand: (index: number) => void;
-  /** Confirm: send the staged command order. */
+  /** Confirm: send the staged orders. */
   onConfirmIssueCommand: () => void;
-  /** Stop issuing; the rest of the orders are forfeited (§4.3.3). */
-  onDoneIssuingCommands: () => void;
+  /** Issue no orders; the card's command is declined or forfeited (§4.3.2, §4.3.3). */
+  onIssueNoOrders: () => void;
   /** Decline the commitment offered (§8.3). */
   onRefuseCommit: () => void;
   /** Confirm: send the staged shot. */

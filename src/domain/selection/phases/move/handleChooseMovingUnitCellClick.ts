@@ -35,7 +35,7 @@ export function handleChooseMovingUnitCellClick(args: {
       eventType: PLAYER_CHOICE_EVENT_TYPE,
       choiceType: 'chooseMovingUnit',
       player: options.moveUnits.player,
-      unit: cloneDraft(unit),
+      unit: cloneDraft(unit.unit),
     },
   };
 }

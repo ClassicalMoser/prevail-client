@@ -1,5 +1,4 @@
 import type {
-  Command,
   Coordinate,
   LegalPlayerChoiceOptions,
 } from '@classicalmoser/prevail-rules/domain';
@@ -26,10 +25,10 @@ interface PresentPlayChoiceArgs {
   canUndo: boolean;
   /** The rules offered a decline for this commitment (§8.3). */
   canRefuseCommit: boolean;
-  /** The staged issue-command order may be sent. */
+  /** The staged orders may be sent. */
   canConfirmIssue: boolean;
-  /** The seat may stop issuing (§4.3.3). */
-  canDoneIssuing: boolean;
+  /** The seat may issue no orders (§4.3.2, §4.3.3). */
+  canIssueNoOrders: boolean;
   /** The staged shot may be sent. */
   canConfirmPerformRanged: boolean;
   /** The staged unit support assignment may be sent (§10.4.5). */
@@ -38,12 +37,6 @@ interface PresentPlayChoiceArgs {
   unsupportedUnits: number;
   /** The buttons of a list-style choice, from `choiceListItems`. */
   choiceItems: readonly ChoiceListItem[];
-  /** The offered commands, worded, from `issueCommandLabels`. */
-  issueCommands: readonly {
-    index: number;
-    label: string;
-    command: Command;
-  }[];
   /** The melee the choice is about, for its rail heading. */
   // TODO(misleading): no presenter in `kinds/` reads `combatContext`; it is passed to `presentPlayChoice` and dropped. Settle by finding where the melee rail wants it, or by removing the argument.
   combatContext: CombatContextView | undefined;

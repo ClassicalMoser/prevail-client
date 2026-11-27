@@ -43,7 +43,7 @@ describe('createSeatDraft function', () => {
         state,
       }).selection,
     );
-    draft.undo(options, state);
+    draft.undo(options);
 
     expect(draft.selection()).toStrictEqual(selectionForOptions(options));
   }, 1000);
@@ -60,7 +60,7 @@ describe('createSeatDraft function', () => {
         state,
       }).selection,
     );
-    draft.restart(options, state);
+    draft.restart(options);
 
     expect(draft.selection()).toStrictEqual(selectionForOptions(options));
   }, 1000);
@@ -76,16 +76,16 @@ describe('createSeatDraft function', () => {
       state,
     }).selection;
     draft.stage(clicked);
-    draft.realign(options, state);
+    draft.realign(options);
 
     expect(draft.selection()).toStrictEqual(clicked);
   }, 1000);
 
   it('gives the choice its own draft on realign when the seat holds none', () => {
     expect.hasAssertions();
-    const { state, options } = setupScenario();
+    const { options } = setupScenario();
     const draft = createRoot(() => createSeatDraft());
-    draft.realign(options, state);
+    draft.realign(options);
 
     expect(draft.selection()).toStrictEqual(selectionForOptions(options));
   }, 1000);

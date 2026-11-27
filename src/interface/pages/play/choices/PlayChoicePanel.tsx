@@ -20,7 +20,7 @@ type PlayChoiceBarIntents = Pick<
   | 'onConfirmAssignUnitSupport'
   | 'onConfirmIssueCommand'
   | 'onConfirmPerformRangedAttack'
-  | 'onDoneIssuingCommands'
+  | 'onIssueNoOrders'
   | 'onRefuseCommit'
   | 'onSelectSupportCategory'
   | 'onToggleBringCommander'
@@ -109,13 +109,13 @@ function PlayChoicePanel(
               />
             </Show>
 
-            <Show when={choiceType() === 'issueCommand'}>
+            <Show when={choiceType() === 'issueCommands'}>
               <IssueCommandChoice
                 progress={() => view().detail}
                 canConfirm={() => view().canConfirm}
-                canDoneIssuing={() => view().canDoneIssuing}
+                canIssueNoOrders={() => view().canIssueNoOrders}
                 onConfirm={props.onConfirmIssueCommand}
-                onDoneIssuing={props.onDoneIssuingCommands}
+                onDoneIssuing={props.onIssueNoOrders}
               />
             </Show>
 

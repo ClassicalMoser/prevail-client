@@ -20,7 +20,14 @@ function fightCoordinate(state: GameState | undefined): Coordinate | undefined {
     if (substep.substepType === 'meleeResolution') {
       return substep.location;
     }
-    if (substep.substepType === 'engagementResolution') {
+    // An engagement sits inside the move that started it, and the space it
+    // is fought over is the one that move ends in.
+    if (
+      substep.substepType === 'commandResolution' &&
+      substep.commandResolutionType === 'movement' &&
+      substep.engagementState !== 'pending' &&
+      substep.targetPlacement !== 'pending'
+    ) {
       return substep.targetPlacement.coordinate;
     }
   }

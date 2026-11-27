@@ -9,7 +9,7 @@ import type {
  * A card travelling between places on the table.
  * `play`: from a hand into the in-play slot. `reveal`: the slot's card turns
  * over. `retire`: from the in-play slot onto the played pile, when the
- * rules clear the played cards (`discardPlayedCards`).
+ * rules clear the played cards (`cardsLeavePlay`).
  * `cardId` names the hand card to fly from; it is absent when the card is
  * hidden from this viewer, and the flight starts from the hand as a whole.
  */
@@ -55,7 +55,7 @@ function cardFlightsFromEvent(
   }
 
   // At cleanup each in-play card goes to its owner's played pile (§4.5.1).
-  if (event.effectType === 'discardPlayedCards') {
+  if (event.effectType === 'cardsLeavePlay') {
     return bothSides.map((side): CardFlight => ({ kind: 'retire', side }));
   }
 

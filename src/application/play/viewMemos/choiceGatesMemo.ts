@@ -23,8 +23,8 @@ import type { SeatPlayViewMemoArgs } from './seatPlayViewMemoTypes';
 interface ChoiceGatesMemo {
   /** The rules still offer a decline for this commitment (§8.3). */
   canRefuseCommit: Accessor<boolean>;
-  /** The seat may stop issuing (§4.3.3). */
-  canDoneIssuing: Accessor<boolean>;
+  /** The seat may issue no orders (§4.3.2, §4.3.3). */
+  canIssueNoOrders: Accessor<boolean>;
   /** The staged command order may be sent. */
   canConfirmIssue: Accessor<boolean>;
   /** The staged shot may be sent. */
@@ -67,11 +67,11 @@ function createChoiceGatesMemo(args: SeatPlayViewMemoArgs): ChoiceGatesMemo {
       !args.choicePending(),
   );
 
-  // Stopping is always open while orders are left (§4.3.3): the rules ask for
-  // an issueCommand only then, and a stop is that choice with no order.
-  const canDoneIssuing = createMemo(
+  // Issuing no orders is always open while orders are asked for: an
+  // allocation that orders nobody declines (§4.3.2) or forfeits (§4.3.3).
+  const canIssueNoOrders = createMemo(
     () =>
-      args.legalOptions()?.choiceType === 'issueCommand' &&
+      args.legalOptions()?.choiceType === 'issueCommands' &&
       !args.choicePending(),
   );
 
@@ -95,7 +95,7 @@ function createChoiceGatesMemo(args: SeatPlayViewMemoArgs): ChoiceGatesMemo {
   // The rail copies these; the action handlers' guards stand behind them.
   const gates: ChoiceGatesMemo = {
     canRefuseCommit,
-    canDoneIssuing,
+    canIssueNoOrders,
     canConfirmIssue,
     canConfirmPerformRanged,
     canConfirmAssignUnitSupport: confirmAssignSupport,

@@ -96,7 +96,7 @@ export function computeHighlights(
       applySupportHighlights(draft, { options, selection, state });
       break;
     }
-    case 'issueCommand': {
+    case 'issueCommands': {
       applyIssueCommandHighlights(
         draft,
         selection,

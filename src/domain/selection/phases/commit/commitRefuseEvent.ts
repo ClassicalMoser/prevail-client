@@ -16,7 +16,7 @@ function isCommitmentOptions(
   return isCommitmentChoiceType(options.choiceType);
 }
 
-/** Refuse commit event (`committedCard: null`), if offered. */
+/** Refuse commit event (`committedCard: 'none'`), if offered. */
 export function commitRefuseEvent(
   options: LegalPlayerChoiceOptions | undefined,
 ): CommitmentEvent | undefined {
@@ -31,5 +31,5 @@ export function commitRefuseEvent(
   // Commitment is always optional (§8.3), so the rules list a decline beside
   // the cards; that event is what the decline control sends. `undefined` if
   // none is listed.
-  return options.events.find((event) => event.committedCard === null);
+  return options.events.find((event) => event.committedCard === 'none');
 }

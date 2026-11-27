@@ -35,8 +35,9 @@ function gameOutcomeFromState(state?: GameState): GameOutcome {
     return { status: 'ongoing' };
   }
 
-  // A recorded winner means the engine has applied the game's end.
-  if (state.winner !== undefined) {
+  // A recorded winner means the engine has applied the game's end; until
+  // then the rules hold it as 'pending'.
+  if (state.winner !== 'pending') {
     return { status: 'finished', winner: state.winner };
   }
 

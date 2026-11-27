@@ -9,11 +9,7 @@ import type {
   UnitInstance,
 } from '@classicalmoser/prevail-rules/domain';
 import type { GameOutcome } from '@application/gameState';
-import type {
-  PlayChoicePresentation,
-  PlayHandCardView,
-  PlayRemainingCommandsView,
-} from '@ports';
+import type { PlayChoicePresentation, PlayHandCardView } from '@ports';
 import type { Accessor } from 'solid-js';
 import type { CombatContextView, SetupUnitTypeGroup } from '@stateViews';
 import type { MovePlayback, BoardCellView } from '@board';
@@ -76,16 +72,14 @@ interface SeatPlayViewMemos {
   handCards: Accessor<PlayHandCardView[]>;
   /** Whether deployment is on, so the strip shows. */
   showSetupStrip: Accessor<boolean>;
-  /** The commands each side may still issue (§4.3.3). */
-  remainingCommandsView: Accessor<PlayRemainingCommandsView>;
   /** What the seat is waiting for; `undefined` when it is not waiting. */
   waitHint: Accessor<string | undefined>;
   /** Units routed and commanders lost, as one chip. */
   pressure: Accessor<string | undefined>;
   /** The decline for a commitment is allowed (§8.3). */
   canRefuseCommit: Accessor<boolean>;
-  /** The seat may stop issuing (§4.3.3). */
-  canDoneIssuing: Accessor<boolean>;
+  /** The seat may issue no orders (§4.3.2, §4.3.3). */
+  canIssueNoOrders: Accessor<boolean>;
   /** The staged command order may be sent. */
   canConfirmIssue: Accessor<boolean>;
   /** The staged shot may be sent. */

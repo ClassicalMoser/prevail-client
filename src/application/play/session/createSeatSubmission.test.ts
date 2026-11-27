@@ -4,9 +4,9 @@ import { createSeatSubmission } from './createSeatSubmission';
 /** A choice the seat could send. Its contents do not matter to the submission. */
 const choice: PlayerChoiceEvent = {
   eventType: 'playerChoice',
-  choiceType: 'issueCommand',
+  choiceType: 'issueCommands',
   player: 'white',
-  order: null,
+  allocation: { allocationType: 'units', units: [] },
 };
 
 /** Which parts of the choice in flight each transition changes, and which it keeps. */

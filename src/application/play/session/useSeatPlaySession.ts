@@ -12,7 +12,6 @@ import type {
   TableConnectionStatus,
   PlayChoicePresentation,
   PlayHandCardView,
-  PlayRemainingCommandsView,
   PlayViewIntents,
 } from '@ports';
 import type { BoardCellView, CardFlight, MovePlayback } from '@board';
@@ -84,8 +83,6 @@ type UseSeatPlaySessionResult = {
   showSetupStrip: Accessor<boolean>;
   /** This seat's hand, lit for what the choice owed may pick. */
   handCards: Accessor<PlayHandCardView[]>;
-  /** The commands each side may still issue (§4.3.3). */
-  remainingCommandsView: Accessor<PlayRemainingCommandsView>;
   /** What the seat is waiting for; `undefined` when it is not waiting. */
   waitHint: Accessor<string | undefined>;
   /**
@@ -170,7 +167,6 @@ function useSeatPlaySession(
   // Drop a staged draft when the options it belonged to are gone.
   bindSeatSelection({
     legalOptions,
-    gameState: core.game.state,
     folds: stream.folds,
     draft,
     submission,
@@ -328,7 +324,6 @@ function useSeatPlaySession(
     ownArmy,
     showSetupStrip: view.showSetupStrip,
     handCards: view.handCards,
-    remainingCommandsView: view.remainingCommandsView,
     waitHint: view.waitHint,
     pressure: view.pressure,
     // The cards on the table are the point shown's, as the board is.
@@ -350,9 +345,8 @@ function useSeatPlaySession(
     onFacingClick: actions.onFacingClick,
     onChoiceItem,
     onSelectSetupUnitType,
-    onSelectIssueCommand: actions.onSelectIssueCommand,
     onConfirmIssueCommand: actions.onConfirmIssueCommand,
-    onDoneIssuingCommands: actions.onDoneIssuingCommands,
+    onIssueNoOrders: actions.onIssueNoOrders,
     onRefuseCommit: actions.onRefuseCommit,
     onConfirmPerformRangedAttack: actions.onConfirmPerformRangedAttack,
     onToggleBringCommander: actions.onToggleBringCommander,

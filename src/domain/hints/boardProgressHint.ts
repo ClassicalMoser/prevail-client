@@ -54,34 +54,39 @@ function boardProgressHint(
   selection: SeatSelection,
   clickable: readonly Coordinate[],
 ): string | undefined {
-  // Issuing a command (§4.3.2, §4.3.3): the hint follows the draft step by step.
-  if (selection.kind === 'issueCommand' && selection.command !== undefined) {
+  // Issuing orders (§4.3.2, §4.3.3): the hint follows the draft step by step.
+  if (selection.kind === 'issueCommands') {
+    const { command, units, lines, lineStart } = selection;
+    const picked = command.size === 'units' ? units.length : lines.length;
+
     // No unit may take this command (§4.3.4), so the player is told why
     // rather than left to click at nothing.
-    if (clickable.length === 0) {
-      const restrictions = restrictionHint(selection.command);
+    if (clickable.length === 0 && picked === 0) {
+      const restrictions = restrictionHint(command);
       const hint = `No eligible units (${restrictions})`;
       return hint;
     }
 
-    // A units order selects between one and the printed number (§4.3.2).
-    if (selection.command.size === 'units') {
-      const hint = `${selection.units.length} / up to ${selection.command.number} units`;
+    // A units order selects up to the printed number (§4.3.2).
+    if (command.size === 'units') {
+      const hint = `${units.length} / up to ${command.number} units`;
       return hint;
     }
 
+    // The second click names the other end; the same unit twice is a line of
+    // one (§4.3.5).
+    if (lineStart !== undefined) {
+      return 'Click the other end (same unit = single)';
+    }
+
     // A line is named by its two ends (§4.3.5); the first click starts it.
-    if (selection.lineStart === undefined) {
-      return 'Click a unit to start the line';
+    if (lines.length === 0) {
+      return 'Click a unit to start a line';
     }
 
-    // The second click names the other end; the same unit twice is a line of one (§4.3.5).
-    if (selection.units.length === 0) {
-      return 'Click an end (same unit = single)';
-    }
-
-    // The line is chosen; the player sees how many units it commands.
-    const hint = `Line: ${selection.units.length} unit(s)`;
+    // Lines are chosen; the player sees how many of the card's lines are
+    // given (§4.3.3).
+    const hint = `${lines.length} / up to ${command.number} lines`;
     return hint;
   }
 
