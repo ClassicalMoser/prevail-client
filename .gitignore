@@ -33,3 +33,5 @@ src-tauri/gen/schemas
 
 # Temporary files
 svglab/
+# Wrangler's local state from a Pages deploy
+.wrangler
