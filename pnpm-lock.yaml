@@ -12,11 +12,11 @@ importers:
         specifier: ^2.21.2
         version: 2.21.2
       '@classicalmoser/prevail-contracts':
-        specifier: link:../prevail-contracts
-        version: link:../prevail-contracts
+        specifier: 0.0.1
+        version: 0.0.1(@classicalmoser/prevail-rules@0.0.1)
       '@classicalmoser/prevail-rules':
-        specifier: link:../prevail-rules
-        version: link:../prevail-rules
+        specifier: 0.0.1
+        version: 0.0.1
       '@kobalte/core':
         specifier: ^0.13.14
         version: 0.13.14(solid-js@1.9.15)
@@ -194,6 +194,14 @@ packages:
   '@babel/types@7.29.8':
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
+
+  '@classicalmoser/prevail-contracts@0.0.1':
+    resolution: {integrity: sha512-Dmwd2lkd5of0hPhMZH9MB2W2goJPbbqeiTgBOTInr1Dknu7FztSo67c0ftSPHWyIoWbY/L/Sp5bPSPV3evIjQw==}
+    peerDependencies:
+      '@classicalmoser/prevail-rules': 0.0.1
+
+  '@classicalmoser/prevail-rules@0.0.1':
+    resolution: {integrity: sha512-uMNfeQzuaCKu/4IjqRvSYMtRBePepFVtnrmxolzkmcOVGcxHQZUVuewv626dPxvdFxw0Ny/ragvZAm1y72/zhg==}
 
   '@corvu/utils@0.4.2':
     resolution: {integrity: sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA==}
@@ -2530,6 +2538,9 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
+  zod@4.6.5:
+    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
+
 snapshots:
 
   '@auth0/auth0-auth-js@1.9.1':
@@ -2654,6 +2665,15 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
+
+  '@classicalmoser/prevail-contracts@0.0.1(@classicalmoser/prevail-rules@0.0.1)':
+    dependencies:
+      '@classicalmoser/prevail-rules': 0.0.1
+      zod: 4.6.5
+
+  '@classicalmoser/prevail-rules@0.0.1':
+    dependencies:
+      zod: 4.6.5
 
   '@corvu/utils@0.4.2(solid-js@1.9.15)':
     dependencies:
@@ -4567,3 +4587,5 @@ snapshots:
     optional: true
 
   yocto-queue@0.1.0: {}
+
+  zod@4.6.5: {}

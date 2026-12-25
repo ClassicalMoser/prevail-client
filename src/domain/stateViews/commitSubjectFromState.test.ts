@@ -8,11 +8,11 @@ import type { CommitUnit } from './commitSubjectFromState';
 
 // The sentence reads a unit's type name, its side and its space.
 const mine: CommitUnit = {
-  unit: createUnitInstance('white', tempUnits[1], 1),
+  unit: createUnitInstance('white', tempUnits[0], 1),
   coordinate: 'B-3',
 };
 const theirs: CommitUnit = {
-  unit: createUnitInstance('black', tempUnits[0], 1),
+  unit: createUnitInstance('black', tempUnits[1], 1),
   coordinate: 'C-2',
 };
 

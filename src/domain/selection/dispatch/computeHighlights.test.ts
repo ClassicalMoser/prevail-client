@@ -142,7 +142,7 @@ describe('computeHighlights function', () => {
 
     const highlights = computeHighlights(options, selection, state);
 
-    // E-7 is two spaces from the commander on E-5; the order reaches one.
+    // E-9 is four spaces from the commander on E-5; the order reaches three.
     expect(highlights.cells).toStrictEqual({ 'E-5': 'legal' });
   }, 1000);
 

@@ -38,7 +38,19 @@ describe('commandCardDescription and unitCardDescription functions', () => {
 
   it('names the unit types a command reaches from the names it is given', () => {
     expect.hasAssertions();
-    const card = tempCommandCards[1];
+    // No sample card names unit types yet, so the second one has its round
+    // effect given to the first sample unit type.
+    const card: CommandCard = {
+      ...tempCommandCards[1],
+      roundEffect: {
+        ...tempCommandCards[1].roundEffect,
+        restrictions: {
+          inspirationRangeRestriction: 1,
+          restrictionType: 'unitType',
+          unitRestrictions: [tempUnits[0].id],
+        },
+      },
+    };
     const names = roundEffectUnitNames(card, 'Hastati');
 
     expect(commandCardDescription(card, names)).toContain('Hastati');
@@ -49,7 +61,7 @@ describe('commandCardDescription and unitCardDescription functions', () => {
     const unit = tempUnits[0];
 
     expect(unitCardDescription(unit)).toBe(
-      `Traits: Javelin. Attack ${unit.stats.attack}, Range ${unit.stats.range}, Speed ${unit.stats.speed}, Flexibility ${unit.stats.flexibility}, Reverse ${unit.stats.reverse}, Retreat ${unit.stats.retreat}, Rout ${unit.stats.rout}, Morale ${unit.morale}. Limit ${unit.limit} per army. ${unit.cost} cost`,
+      `Traits: Formation, Melee, Javelin. Attack ${unit.stats.attack}, Range ${unit.stats.range}, Speed ${unit.stats.speed}, Flexibility ${unit.stats.flexibility}, Reverse ${unit.stats.reverse}, Retreat ${unit.stats.retreat}, Rout ${unit.stats.rout}, Morale ${unit.morale}. Limit ${unit.limit} per army. ${unit.cost} cost`,
     );
   }, 1000);
 });

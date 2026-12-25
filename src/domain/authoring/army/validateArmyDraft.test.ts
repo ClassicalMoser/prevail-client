@@ -10,20 +10,20 @@ import {
   validateArmyShape,
 } from './validateArmyDraft';
 
-/** African Elephants may be fielded at most twice in any army. */
+/** North African Elephants may be fielded at most four times in any army. */
 const elephants = tempUnits.find(
-  (unitType) => unitType.name === 'African Elephants',
+  (unitType) => unitType.name === 'North African Elephants',
 );
 
 describe('validateArmyShape function', () => {
   it('rejects a loaded army over a unit limit before any mode is chosen', () => {
     expect.hasAssertions();
-    // A third elephant is one past the limit, whatever mode is played later.
+    // A fifth elephant is one past the limit, whatever mode is played later.
     const army: Army = {
       commandCards: [],
       id: '33333333-3333-4333-8333-333333333333',
       name: 'Test Army',
-      units: elephants ? [{ count: 3, unitType: elephants }] : [],
+      units: elephants ? [{ count: 5, unitType: elephants }] : [],
     };
 
     const result = validateArmyShape(army);

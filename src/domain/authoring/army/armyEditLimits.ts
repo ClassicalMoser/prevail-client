@@ -1,7 +1,7 @@
 import {
   armyCompositionByMode,
-  armyCompositionInitiatives,
   isWithinMaxUnitTypeCount,
+  LEGAL_INITIATIVES,
 } from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
@@ -31,7 +31,7 @@ const maxCommandCardsForMode = (mode: GameModeName): number | undefined => {
   }
 
   // Equal cards at each initiative value (§3.1.7) make the total.
-  return cardsPerInitiative * armyCompositionInitiatives.length;
+  return cardsPerInitiative * LEGAL_INITIATIVES.length;
 };
 
 // How many copies of a unit type one army may field: its printed limit (§3.1.4).

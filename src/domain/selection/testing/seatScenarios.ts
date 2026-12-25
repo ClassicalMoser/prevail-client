@@ -111,12 +111,16 @@ function blackIssuingGame(
 ): AuthoritativeGameState {
   // An order of that size with no restriction, found by what it does, is
   // black's card. Each hand holds extra cards of its initiative so playing
-  // one does not empty it (§11.1), so the order needs five such peers.
+  // one does not empty it (§11.1), so the order needs five such peers. A
+  // units order is one with a printed range, so that a unit can stand
+  // outside it (§4.3.4); a lines order need not be.
   const order = tempCommandCards.find(
     (card) =>
       card.command.size === size &&
       card.command.type === 'movement' &&
       card.command.restrictions.restrictionType === 'none' &&
+      (size === 'lines' ||
+        card.command.restrictions.inspirationRangeRestriction > 0) &&
       peersOf(card).length >= 5,
   );
   if (order === undefined) {
@@ -212,10 +216,14 @@ function moveCommanderScenario(): Scenario<'moveCommander'> {
   return { state: owed.state, options: owed.options };
 }
 
-/** Black has played a units Move order and moved its commander; it owes the order's units (§4.3.2). */
+/**
+ * Black has played a units Move order and moved its commander; it owes the
+ * order's units (§4.3.2). The order reaches three spaces from the commander
+ * on E-5, so the unit on E-9, four spaces off, is outside it.
+ */
 function issueCommandScenario(): Scenario<'issueCommands'> {
   const owed = playUntilOwed(
-    blackIssuingGame('units', ['E-5', 'E-7']),
+    blackIssuingGame('units', ['E-5', 'E-9']),
     'issueCommands',
   );
   if (owed.options.choiceType !== 'issueCommands') {

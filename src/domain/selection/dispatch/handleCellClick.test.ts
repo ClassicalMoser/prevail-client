@@ -183,9 +183,9 @@ describe('handleCellClick function', () => {
     const { state, options } = issueCommandScenario();
     const selection = selectionForOptions(options);
 
-    // E-7 is two spaces from the commander on E-5; the order reaches one.
+    // E-9 is four spaces from the commander on E-5; the order reaches three.
     const result = handleCellClick({
-      coordinate: 'E-7',
+      coordinate: 'E-9',
       options,
       selection,
       state,
