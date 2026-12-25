@@ -1,3 +1,4 @@
+import { mathRandom } from '@classicalmoser/prevail-rules/application';
 import { getArmyCompositionStatus } from '@classicalmoser/prevail-rules/domain';
 import type {
   Army,
@@ -25,6 +26,7 @@ import {
   unitTypeForCard,
   armyBudgetIsMet,
   armyDraftLoadStep,
+  generatedArmy,
   validateArmyShape,
 } from '@authoring';
 import type {
@@ -80,6 +82,13 @@ interface UseArmyEditorResult {
     id: string,
     catalogs: ArmyCardCatalogs,
   ) => ArmyCardAction | undefined;
+  /**
+   * Replace the draft's units and cards with a new legal list for the lens
+   * mode, built from the catalogs. Nothing is saved until `save`.
+   */
+  generate: (catalogs: ArmyCardCatalogs) => void;
+  /** Why the last generate made no army, in the player's words. */
+  generateErrorMessage: Accessor<string | undefined>;
   /** Rename the army. */
   setName: (name: string) => void;
   /** Set how many of a unit type the army fields. */
@@ -134,6 +143,9 @@ function useArmyEditor(
   >();
   const [shapeErrors, setShapeErrors] = createSignal<readonly string[]>([]);
   const [hydratedId, setHydratedId] = createSignal<string | undefined>();
+  const [generateErrorMessage, setGenerateErrorMessage] = createSignal<
+    string | undefined
+  >();
 
   // The only writer of the lens, so the page can offer a mode picker without
   // being able to change the army.
@@ -322,6 +334,42 @@ function useArmyEditor(
     setUnitCount(unitType, count);
   };
 
+  // A new list for the lens mode from the rules' list builder, to a taste
+  // drawn at random, so each press gives a different kind of army. The draws
+  // are real chance: a generated army is not replayed, so it needs no seed.
+  const generate = (catalogs: ArmyCardCatalogs): void => {
+    const current = draft();
+    if (current === undefined) {
+      return;
+    }
+
+    // The builder chooses from the published cards, so it waits on both.
+    if (catalogs.units === undefined || catalogs.commands === undefined) {
+      setGenerateErrorMessage(
+        'The cards are still loading. Try Generate again in a moment.',
+      );
+      return;
+    }
+    const next = generatedArmy({
+      army: current,
+      cards: catalogs.commands,
+      mode: gameMode(),
+      random: mathRandom,
+      unitTypes: catalogs.units,
+    });
+
+    // The published cards cannot make a legal army of this type; the draft
+    // stands.
+    if (next === undefined) {
+      setGenerateErrorMessage(
+        'No legal army of this type could be built from the published cards.',
+      );
+      return;
+    }
+    setGenerateErrorMessage(undefined);
+    applyLocalDraft(next);
+  };
+
   const removeUnit = (unitTypeId: string): void => {
     const current = draft();
     if (current === undefined) {
@@ -452,6 +500,8 @@ function useArmyEditor(
     save,
     update,
     cardAction,
+    generate,
+    generateErrorMessage,
     setName,
     setUnitCount,
     setUnitCountById,

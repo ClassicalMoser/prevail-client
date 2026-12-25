@@ -26,6 +26,8 @@ export {
   maxCommandCardsForMode,
   maxCopiesForUnit,
 } from './army/armyEditLimits';
+export { generatedArmy } from './army/generateArmy';
+export type { GenerateArmyQuery } from './army/generateArmy';
 export { armyLensModes, isArmyLensMode } from './army/armyLensModes';
 export type { ArmyLensMode } from './army/armyLensModes';
 export {

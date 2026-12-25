@@ -81,10 +81,21 @@ export function ArmyEditorPage(): JSX.Element {
     removeCommandCard,
   };
 
-  // What the page's live region says: a load or save failure. The notices
+  // Generate builds from the same catalogs the browser shows.
+  const generate = (): void => {
+    editor.generate({
+      units: unitCatalog.data,
+      commands: commandCatalog.data,
+    });
+  };
+
+  // What the page's live region says: a load, save or generate failure. The notices
   // below show the same words; only this region announces them.
   const announcement = (): string =>
-    editor.loadErrorMessage() ?? editor.saveErrorMessage() ?? '';
+    editor.loadErrorMessage() ??
+    editor.saveErrorMessage() ??
+    editor.generateErrorMessage() ??
+    '';
 
   return (
     // TODO(wrong): the page has no `h1` until the draft loads, and then only the name field stands for it, so a loading or failed page has no heading. Settle by an `h1` for the page that does not wait on the draft.
@@ -129,6 +140,19 @@ export function ArmyEditorPage(): JSX.Element {
                 }
               }}
             />
+            {/* Generate replaces the draft's units and cards with a new */}
+            {/* legal army of the chosen type. Bronze: it changes only the */}
+            {/* draft, and Save is still what keeps it. */}
+            <Show when={editor.draft() !== undefined}>
+              <Button
+                type="button"
+                variant="bronze"
+                size="sm"
+                onClick={generate}
+              >
+                Generate
+              </Button>
+            </Show>
             {/* Save appears with the draft. `aria-disabled` rather than */}
             {/* `disabled` while saving: the button keeps focus, so pressing */}
             {/* it does not drop the author to the page body, and the guard */}
@@ -176,6 +200,14 @@ export function ArmyEditorPage(): JSX.Element {
 
                 {/* TODO(wrong): the save error is plain text with no `role="alert"`; the `<output>` region announces it, but a sighted author who has scrolled sees no change in focus. Settle with the live region decision. */}
                 <Show when={editor.saveErrorMessage()}>
+                  {(message) => (
+                    <Notice tone="destructive" class="shrink-0">
+                      {message()}
+                    </Notice>
+                  )}
+                </Show>
+
+                <Show when={editor.generateErrorMessage()}>
                   {(message) => (
                     <Notice tone="destructive" class="shrink-0">
                       {message()}
