@@ -9,11 +9,12 @@ import type {
   CommandCard,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { createEffect, createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
+import { cardSurfaceClass } from '../../card';
+import type { CardPin } from '../../drawer/useCardPin';
 import { ArmyCardActionButtons } from './ArmyCardActions';
 import type { ArmyRowActions } from './ArmyCardActions';
-import type { ArmyPinnedCard } from './ArmyCardFace';
 import {
   ArmyCardList,
   commandListCard,
@@ -63,11 +64,10 @@ const CompositionNotes = (props: {
 );
 
 /**
- * The army as it stands, on a sable-dyed hide folio. The name and army type live in the page bar.
+ * The army as it stands, on a madder-dyed cloth folio. The name and army type live in the page bar.
  * Legality stays put. Units and command cards share one scroll.
  * Counts match the browser. The magnified card lives in the page drawer.
  */
-// TODO(misleading): the header above says a "sable-dyed hide folio", but the panel below is `bg-madder`, the house red; sable is black. Settle by naming the dye the code uses.
 export const ArmyCompositionPanel = (props: {
   /** The army being built. */
   army: Accessor<Army>;
@@ -82,12 +82,8 @@ export const ArmyCompositionPanel = (props: {
   unitCatalog: Accessor<UnitType[] | undefined>;
   /** The command catalog; `undefined` while loading. */
   commandCatalog: Accessor<CommandCard[] | undefined>;
-  /** The card open large, from either list. */
-  pinned: Accessor<ArmyPinnedCard | undefined>;
-  /** The author asked to open a row's card large. */
-  onPin: (card: ArmyPinnedCard) => void;
-  /** Closes the large card. */
-  onClosePin: () => void;
+  /** The builder's pinned card and its drawer, shared by both lists. */
+  pin: CardPin;
   /** What the row buttons read and do. */
   actions: ArmyRowActions;
 }): JSX.Element => {
@@ -115,61 +111,15 @@ export const ArmyCompositionPanel = (props: {
     return rows;
   });
 
-  // The pin counts as this list's only while its card is still in the army.
-  const rosterPin = createMemo(() => {
-    const pin = props.pinned();
-    if (pin === undefined || pin.pane !== 'roster') {
-      return;
-    }
-    const listed =
-      pin.kind === 'unit'
-        ? unitRows().some((row) => row.id === pin.id)
-        : commandRows().some((row) => row.id === pin.id);
-    if (!listed) {
-      return;
-    }
-    return pin;
-  });
-
-  // Removing the last copy drops the row, so the stored pin goes with it.
-  // An effect, not a memo: it writes the page's pin, which a memo may not.
-  // TODO(composition): the twin of the pin-closing effect in `ArmyCardBrowser`, which carries the full note; one visible pin derived in `ArmyEditorForm` would remove both.
-  createEffect(() => {
-    const pin = props.pinned();
-    if (pin === undefined || pin.pane !== 'roster') {
-      return;
-    }
-    const present =
-      pin.kind === 'unit'
-        ? props.army().units.some((unit) => unit.unitType.id === pin.id)
-        : props.army().commandCards.some((card) => card.id === pin.id);
-    if (present) {
-      return;
-    }
-    props.onClosePin();
-  });
-
-  const pinRosterCard = (card: ArmyListCard): void => {
-    const pinned: ArmyPinnedCard = {
-      pane: 'roster',
-      kind: card.kind,
-      id: card.id,
-      version: card.version,
-      name: card.name,
-      marks: card.marks,
-    };
-    props.onPin(pinned);
-  };
-
   const rowControls = (card: Accessor<ArmyListCard>): JSX.Element => (
     <ArmyCardActionButtons card={card} actions={props.actions} />
   );
 
   return (
-    // Dyed hide: the army is a folio of its own, madder like the armies list,
-    // and a dark ground sets its letters light.
+    // The army is a folio of its own, madder cloth like the armies list
+    // (`Card` `folio`), and a dark ground sets its letters light.
     <section
-      class="ground-dark texture-leather-15 flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-xl bg-madder p-3 raised"
+      class={`raised flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-xl p-3 ${cardSurfaceClass('folio')}`}
       aria-labelledby="army-roster-heading"
     >
       {/* Names the region for a screen reader; the panel is evident to the */}
@@ -212,11 +162,8 @@ export const ArmyCompositionPanel = (props: {
               }
             >
               <ArmyCardList
-                pane="roster"
                 cards={unitRows}
-                pinnedId={() => rosterPin()?.id}
-                pinnedKind={() => rosterPin()?.kind}
-                onPin={pinRosterCard}
+                pin={props.pin}
                 action={rowControls}
               />
             </Show>
@@ -245,11 +192,8 @@ export const ArmyCompositionPanel = (props: {
               }
             >
               <ArmyCardList
-                pane="roster"
                 cards={commandRows}
-                pinnedId={() => rosterPin()?.id}
-                pinnedKind={() => rosterPin()?.kind}
-                onPin={pinRosterCard}
+                pin={props.pin}
                 action={rowControls}
               />
             </Show>

@@ -20,13 +20,16 @@ import {
 import type { CommandCardBrowseQuery } from '@application';
 import {
   CARD_KIND_DYES,
+  CardDrawer,
   CardList,
   CommandCardBrowseBar,
+  DrawerHost,
   FolioTabs,
   buttonVariants,
   Page,
   TableTop,
   TitlePlate,
+  useCardPin,
 } from '@interface/components';
 import type { CardListItem, FolioTab } from '@interface/components';
 import type { PublishedCardKind } from '@interface/lib';
@@ -50,11 +53,38 @@ const sortByName = <T extends { name: string }>(cards: readonly T[]): T[] =>
   [...cards].toSorted((left, right) => left.name.localeCompare(right.name));
 
 /**
+ * A signed-in author's link to a card's editor, on its row and under its
+ * pinned face alike. Bronze: an ordinary action beside the list.
+ */
+const editLink = (cardKind: PublishedCardKind, id: string): JSX.Element => (
+  <Show
+    when={cardKind === 'command'}
+    fallback={
+      <Link
+        to="/unit-cards/$cardId"
+        params={{ cardId: id }}
+        class={buttonVariants({ variant: 'bronze', size: 'sm' })}
+      >
+        Edit
+      </Link>
+    }
+  >
+    <Link
+      to="/command-cards/$cardId"
+      params={{ cardId: id }}
+      class={buttonVariants({ variant: 'bronze', size: 'sm' })}
+    >
+      Edit
+    </Link>
+  </Show>
+);
+
+/**
  * The card browser: anyone can look through the published command and unit
  * cards by kind, and filter and sort the command cards; a signed-in author also
  * gets edit links and the unpublished list. Mounted by `cards/route.tsx` at
  * `/cards`. It calls `useAuth` and both current-card queries, keeps the chosen
- * kind and the filter query, and hands rows to `CardList`.
+ * kind, the filter query and the pinned card, and hands rows to `CardList`.
  */
 export function CardBrowserPage(): JSX.Element {
   const auth = useAuth();
@@ -64,6 +94,9 @@ export function CardBrowserPage(): JSX.Element {
   );
   const commandCards = useCurrentCardsQuery(commandCardQueries);
   const unitCards = useCurrentCardsQuery(unitCardQueries);
+  // The card open large, owned here so its drawer can hang beside the folio
+  // rather than scroll away with the rows.
+  const pin = useCardPin();
 
   const sortedCommandCards = createMemo(() => {
     const cards = commandCards.data;
@@ -108,6 +141,7 @@ export function CardBrowserPage(): JSX.Element {
         version: card.version,
         detail: commandCardFaceDetail(card),
         marks: commandCardListMarks(card, names),
+        imageUrl: null,
       }));
     }
     return (sortedUnitCards() ?? []).map((card) => ({
@@ -116,6 +150,7 @@ export function CardBrowserPage(): JSX.Element {
       version: card.version,
       detail: unitCardFaceDetail(card),
       marks: unitCardListMarks(card),
+      imageUrl: card.imageUrl,
     }));
   });
 
@@ -205,85 +240,80 @@ export function CardBrowserPage(): JSX.Element {
         />
       </Show>
 
-      <Show
-        when={!isLoading()}
-        // TODO(wrong): the load wait and the error below are plain text with no live region or `role="alert"`. Settle with the live region decision in `RootLayout`.
-        fallback={<p class="text-muted-foreground">Loading cards…</p>}
-      >
+      {/* The cards scroll on their own, so the filters above them stay in */}
+      {/* view, as in the army builder. */}
+      <div class="scroll-pane flex flex-col gap-4">
         <Show
-          when={!isError()}
-          fallback={
-            <p class="record rounded-sm px-3 py-4 text-sm text-destructive">
-              {errorMessage() ?? 'Failed to load cards.'}
-            </p>
-          }
+          when={!isLoading()}
+          // TODO(wrong): the load wait and the error below are plain text with no live region or `role="alert"`. Settle with the live region decision in `RootLayout`.
+          fallback={<p class="text-muted-foreground">Loading cards…</p>}
         >
           <Show
-            when={galleryCards().length > 0}
+            when={!isError()}
             fallback={
-              <p class="record rounded-sm px-3 py-4 text-sm text-muted-foreground">
-                {filtersHideEveryCommandCard()
-                  ? 'No command cards match these filters.'
-                  : `No current ${kind()} cards published yet.`}
+              <p class="record rounded-sm px-3 py-4 text-sm text-destructive">
+                {errorMessage() ?? 'Failed to load cards.'}
               </p>
             }
           >
-            {/* TODO(wrong): every row's link is named "Edit"; see `CardBrowserAuthoring`. */}
-            <CardList
-              cards={galleryCards}
-              kind={kind()}
-              action={
-                auth.isAuthenticated()
-                  ? (card) => (
-                      <Show
-                        when={kind() === 'command'}
-                        fallback={
-                          <Link
-                            to="/unit-cards/$cardId"
-                            params={{ cardId: card.id }}
-                            class={buttonVariants({
-                              variant: 'bronze',
-                              size: 'sm',
-                            })}
-                          >
-                            Edit
-                          </Link>
-                        }
-                      >
-                        <Link
-                          to="/command-cards/$cardId"
-                          params={{ cardId: card.id }}
-                          class={buttonVariants({
-                            variant: 'bronze',
-                            size: 'sm',
-                          })}
-                        >
-                          Edit
-                        </Link>
-                      </Show>
-                    )
-                  : undefined
+            <Show
+              when={galleryCards().length > 0}
+              fallback={
+                <p class="record rounded-sm px-3 py-4 text-sm text-muted-foreground">
+                  {filtersHideEveryCommandCard()
+                    ? 'No command cards match these filters.'
+                    : `No current ${kind()} cards published yet.`}
+                </p>
               }
-            />
+            >
+              {/* TODO(wrong): every row's link is named "Edit"; see `CardBrowserAuthoring`. */}
+              <CardList
+                cards={galleryCards}
+                kind={kind()}
+                pin={pin}
+                action={
+                  auth.isAuthenticated()
+                    ? (card) => editLink(kind(), card.id)
+                    : undefined
+                }
+              />
+            </Show>
           </Show>
         </Show>
-      </Show>
-      <UnpublishedCardList kind={kind} currentIds={currentIds} />
+        <UnpublishedCardList kind={kind} currentIds={currentIds} />
+      </div>
     </>
   );
   return (
-    <Page class="min-h-full">
+    // The page takes the window's height and does not scroll; the folio's
+    // cards do, so the drawer beside them stays in view.
+    <Page class="h-full min-h-0">
       {/* The browser lies on a bounded oak table; the kind is a tab on the */}
-      {/* folio, since it changes the whole panel. */}
-      <TableTop head={<TitlePlate>Card Browser</TitlePlate>}>
-        <FolioTabs
-          label="Card kind"
-          tabs={cardKindTabs}
-          value={kind()}
-          onChange={setKind}
-        >
-          {folio()}
-        </FolioTabs>
+      {/* folio, since it changes the whole panel, and the pinned card */}
+      {/* hangs in a drawer at the folio's right. */}
+      <TableTop
+        class="min-h-0 flex-1"
+        head={<TitlePlate>Card Browser</TitlePlate>}
+      >
+        <DrawerHost place="rightFoot" furnished={pin.card() !== undefined}>
+          <FolioTabs
+            label="Card kind"
+            class="flex-1"
+            tabs={cardKindTabs}
+            value={kind()}
+            onChange={setKind}
+          >
+            {folio()}
+          </FolioTabs>
+          <CardDrawer
+            pin={pin}
+            controls={
+              auth.isAuthenticated()
+                ? (card) => editLink(card().kind, card().id)
+                : undefined
+            }
+          />
+        </DrawerHost>
       </TableTop>
     </Page>
   );

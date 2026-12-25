@@ -10,6 +10,7 @@ import {
 } from '@application';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { BoardComponent } from '@interface/board';
+import { useDrawer } from '@interface/components';
 import { useParams } from '@tanstack/solid-router';
 import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -22,7 +23,6 @@ import {
   TableLogDrawer,
   useTableLog,
 } from './chrome/TableLogDrawer';
-import { useTableDrawer } from './chrome/useTableDrawer';
 import { PlayHeader } from './PlayHeader';
 import { PlayInPlayRow } from './table/PlayInPlayRow';
 import { PlayOpponentHand } from './table/PlayOpponentHand';
@@ -82,7 +82,10 @@ export function PlayPage(): JSX.Element {
           const log = useTableLog();
           // The armies over the rail, opened from its edge or with `A`; it
           // opens by itself while the seat has units to place.
-          const reserve = useTableDrawer('a', session.showSetupStrip);
+          const reserve = useDrawer({
+            key: 'a',
+            opensItself: session.showSetupStrip,
+          });
 
           // Cards fly between piles, hands and slots as events land, so the
           // player sees where a played card went. It is a side effect on the

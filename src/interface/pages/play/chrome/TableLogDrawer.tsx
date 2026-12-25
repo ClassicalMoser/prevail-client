@@ -1,6 +1,7 @@
 import { logSliderMarks, playerSideLabel } from '@application';
 import type { GameLogEntry, TableTimeline } from '@application';
-import { VerticalSlider } from '@interface/components';
+import { useDrawer, VerticalSlider } from '@interface/components';
+import type { DrawerState } from '@interface/components';
 import {
   ChevronDown,
   ChevronLeft,
@@ -18,16 +19,15 @@ import {
   Show,
 } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { useTableDrawer } from './useTableDrawer';
-import type { TableDrawer } from './useTableDrawer';
 
 /**
  * The log's open state for one table: closed to begin with, and `L` opens
  * and closes it (UI.md Input).
  */
-function useTableLog(): TableDrawer {
+function useTableLog(): DrawerState {
   // The log's drawer, on its key.
-  return useTableDrawer('l');
+  const log = useDrawer({ key: 'l' });
+  return log;
 }
 
 // One line's words, led by the side whose choice it was.
@@ -105,7 +105,7 @@ const gaugeControl =
 // Mounted by `PlayPage` and `BotVsBotPage` between the table and its log.
 function TableGauge(props: {
   /** The log's open state and id, from `useTableLog`. */
-  log: TableDrawer;
+  log: DrawerState;
   /** The table's log and the point it shows. */
   timeline: TableTimeline;
 }): JSX.Element {
@@ -120,13 +120,15 @@ function TableGauge(props: {
     <div class="metal-plate metal-bronze-face flex h-full w-12 shrink-0 flex-col items-center gap-2 px-1.5 py-2">
       {/* The log's control: its chevron points the way the gauge moves, */}
       {/* left to open the log, right to close it. */}
+      {/* It is the log's pull, so Escape inside the log returns focus here. */}
       <button
+        ref={props.log.pullRef}
         type="button"
         class={`${gaugeControl} size-7`}
         aria-label="Log"
         aria-expanded={props.log.open()}
         aria-controls={props.log.id}
-        aria-keyshortcuts="L"
+        aria-keyshortcuts={props.log.key}
         onClick={() => {
           props.log.toggle();
         }}
@@ -217,15 +219,16 @@ const logWidth = 'w-[clamp(14rem,18vw,22rem)]';
  * The game log, a narrow panel opening right of the table's gauge: what has
  * happened, oldest first, each line led by the side whose choice it was.
  * Choosing a line shows the table as it stood then, as the gauge does. It is
- * read, so it is pale hide (MATERIALS.md); opening it narrows the table rather
- * than covering it, and it slides, widening from the gauge as the table gives
- * way. The newest line stays in view as lines arrive, unless the reader has
- * scrolled back.
+ * read, so it is pale hide (MATERIALS.md), as every drawer is, with the gauge
+ * for its front. Opening it narrows the table rather than covering it, and it
+ * slides, widening from the gauge as the table gives way. Escape inside it
+ * closes it, as it does any drawer (`useDrawer`). The newest line stays in
+ * view as lines arrive, unless the reader has scrolled back.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` right of the gauge.
 function TableLogDrawer(props: {
   /** The log's open state and id, from `useTableLog`. */
-  log: TableDrawer;
+  log: DrawerState;
   /** The table's log and the point it shows. */
   timeline: TableTimeline;
 }): JSX.Element {
@@ -273,6 +276,7 @@ function TableLogDrawer(props: {
       inert={!props.log.open()}
     >
       <aside
+        ref={props.log.panelRef}
         id={props.log.id}
         aria-labelledby={headingId}
         class={`raised ground-light texture-leather-30 flex min-h-0 shrink-0 flex-col bg-leather ${logWidth}`}

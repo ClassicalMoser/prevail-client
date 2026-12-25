@@ -7,6 +7,7 @@ import {
 } from '@application';
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { BoardComponent } from '@interface/board';
+import { useDrawer } from '@interface/components';
 import { useParams } from '@tanstack/solid-router';
 import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
@@ -18,7 +19,6 @@ import {
   TableLogDrawer,
   useTableLog,
 } from './chrome/TableLogDrawer';
-import { useTableDrawer } from './chrome/useTableDrawer';
 import { PlayReserveDrawer } from './table/PlayReserveDrawer';
 import { useCardFlights } from './table/useCardFlights';
 import { PlayHandStrip } from './table/PlayHandStrip';
@@ -70,9 +70,12 @@ export function BotVsBotPage(): JSX.Element {
   const log = useTableLog();
   // The armies over the rail, opened from its edge or with `A`; it opens by
   // itself while either side has units to place.
-  const reserve = useTableDrawer('a', () => {
-    const { white: whiteArmy, black: blackArmy } = table.game.reserve();
-    return [...whiteArmy, ...blackArmy].some((group) => group.remaining > 0);
+  const reserve = useDrawer({
+    key: 'a',
+    opensItself: () => {
+      const { white: whiteArmy, black: blackArmy } = table.game.reserve();
+      return [...whiteArmy, ...blackArmy].some((group) => group.remaining > 0);
+    },
   });
 
   return (

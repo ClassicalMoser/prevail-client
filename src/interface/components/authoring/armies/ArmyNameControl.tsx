@@ -58,12 +58,11 @@ const ArmyNameControl = (props: {
   };
 
   // The heading stays while the name is edited, hidden from the eye, so the
-  // page keeps its h1 and its outline.
+  // page keeps its h1 and its outline. Shown, it is the page's title plate,
+  // as every working page's title is, since bare wood takes no lettering.
   return (
     <div class="flex min-w-0 items-center gap-2">
-      <h1
-        class={editing() ? 'sr-only' : 'font-display min-w-0 truncate text-lg'}
-      >
+      <h1 class={editing() ? 'sr-only' : 'title-plate min-w-0 truncate'}>
         {armyDisplayName(props.army())}
       </h1>
       <Show
@@ -96,8 +95,8 @@ const ArmyNameControl = (props: {
             if (event.key === 'Enter') {
               commitName();
             }
-            // Escape is this editor's: kept from the card drawer, which
-            // would otherwise close on the same press.
+            // Escape is this editor's: it cancels the edit, and goes no
+            // further up the page.
             if (event.key === 'Escape') {
               event.stopPropagation();
               cancelEdit();

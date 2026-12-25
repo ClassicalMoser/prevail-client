@@ -14,6 +14,14 @@ import {
 } from './card';
 import { CardList, CommandCardBrowseBar } from './card-browser';
 import { CardInspectLayer } from './CardInspectLayer';
+import {
+  CardDrawer,
+  Drawer,
+  DrawerHost,
+  useCardPin,
+  useDrawer,
+} from './drawer';
+import type { CardPin, DrawerState, PinnedCard } from './drawer';
 import type { CardListItem } from './card-browser';
 import { Checkbox } from './checkbox';
 import type { CheckboxProps } from './checkbox';
@@ -44,6 +52,14 @@ export {
   VerticalSlider,
   Button,
   CardInspectLayer,
+  CardDrawer,
+  type CardPin,
+  Drawer,
+  DrawerHost,
+  type DrawerState,
+  type PinnedCard,
+  useCardPin,
+  useDrawer,
   buttonVariants,
   type ButtonProps,
   Card,

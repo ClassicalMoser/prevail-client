@@ -14,8 +14,11 @@ const sizeClass = {
   inPlay: 'h-full w-full min-h-0',
   /** Medium: the card editor's published face */
   md: 'w-40 sm:w-48',
-  /** Pinned face in the card browser and army lists */
-  full: 'w-72 max-w-full',
+  /**
+   * A pinned card in its drawer: as large as the drawer's figure allows, read
+   * from the size container around it (`CardDrawer`)
+   */
+  full: 'w-[min(18rem,100cqw,calc(100cqh*5/7))]',
   /** Held up by the inspect layer: as large as the window allows */
   inspect: 'w-[min(28rem,90vw,calc(85dvh*5/7))]',
   /** Two held up side by side, an engaged space's units */

@@ -4,7 +4,8 @@ import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 
 // The reserve's edge, in pixels: a column of its own at the table's left,
-// where the shut drawer's edge stands.
+// where the shut drawer's front stands. The table measures in pixels, so this
+// is the theme's `--spacing-drawer-edge` (2rem) at the browser's 16px rem.
 const reserveEdge = 32;
 
 /**
@@ -40,7 +41,7 @@ export function PlayTableFrame(props: {
   initiative: JSX.Element;
   /** The board's rows and columns, which the table is sized around. */
   boardShape: Accessor<BoardGridLayout | undefined>;
-  /** The reserve drawer, its edge in the edge column, laid over the rail when pulled out. */
+  /** The reserve drawer, its front in the edge column, laid over the rail when pulled out. */
   reserve: JSX.Element;
 }): JSX.Element {
   // The frame's own size, kept as the window or the page around it changes.
@@ -99,13 +100,13 @@ export function PlayTableFrame(props: {
     return style;
   };
 
-  // The edge and the rail's width, which the reserve drawer covers.
-  const railStyle = (): JSX.CSSProperties => {
+  // The reserve drawer's width: the edge and the rail, which it covers.
+  const drawerStyle = (): JSX.CSSProperties => {
     const u = square();
     const style: JSX.CSSProperties =
       u === undefined
-        ? { width: `calc(${reserveEdge}px + 25%)` }
-        : { width: `${reserveEdge + u * tableShares.rail}px` };
+        ? { '--drawer-width': `calc(${reserveEdge}px + 25%)` }
+        : { '--drawer-width': `${reserveEdge + u * tableShares.rail}px` };
 
     // The rail's share of the frame before the board is known.
     return style;
@@ -164,10 +165,11 @@ export function PlayTableFrame(props: {
         <div class="shrink-0">{props.nearPiles}</div>
       </aside>
       {/* The reserve is pulled out over the rail from its edge, above the */}
-      {/* hands. */}
+      {/* hands. The frame is the drawer's host; only the drawer itself */}
+      {/* takes the pointer. */}
       <div
-        class="pointer-events-none absolute inset-y-0 left-0 z-7"
-        style={railStyle()}
+        class="pointer-events-none absolute inset-0 z-7"
+        style={drawerStyle()}
       >
         {props.reserve}
       </div>

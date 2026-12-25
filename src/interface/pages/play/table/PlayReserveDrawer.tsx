@@ -6,12 +6,11 @@ import {
   unitCardDescription,
 } from '@application';
 import type { ArmyUnitTypeGroup } from '@application';
-import { PublishedCardThumb } from '@interface/components';
+import { Drawer, PublishedCardThumb } from '@interface/components';
+import type { DrawerState } from '@interface/components';
 import { inspectGroup } from '@interface/lib';
-import { ChevronLeft, ChevronRight } from 'lucide-solid';
 import { createUniqueId, For, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import type { TableDrawer } from '../chrome/useTableDrawer';
 import { cardGlow, handHit } from './handDock';
 
 /** A seat's own pick of a unit type to place, while it sets up (§3.5). */
@@ -153,77 +152,35 @@ function ReserveRoster(props: { reserve: ReserveSide }): JSX.Element {
 }
 
 /**
- * The armies: both sides' units by type, pulled out from the table's
- * left edge over the piles and the cards in play, which have nothing to show
- * while armies are set down. While a side sets up, its counts are the units
- * not yet on the board; once it is set up, the roster stays as a reference to
- * its army. The far side's army is above and the near side's below, as their
- * piles are. A seat picks from its own while it sets up, a card at a time,
- * then places the unit on the board.
- *
- * Its outer edge is a slim bronze strip the table's full height, as the
- * gauge is on the right, with less on it: only the pull at its head, a silver
- * plate whose chevron points the way the drawer will move (`A` does too).
- * The edge travels with the drawer: shut, it is all that shows, at the
- * table's left; pulled out, it stands at the rail's right. The drawer slides
- * as it is pulled, and slides out when it first appears open; it opens by
- * itself while the seat has units to place. It is read, so it is pale hide,
- * as the log is.
+ * The armies: both sides' units by type, in a drawer pulled out from the
+ * table's left edge over the piles and the cards in play, which have nothing
+ * to show while armies are set down. While a side sets up, its counts are the
+ * units not yet on the board; once it is set up, the roster stays as a
+ * reference to its army. The far side's army is above and the near side's
+ * below, as their piles are. A seat picks from its own while it sets up, a
+ * card at a time, then places the unit on the board. It is the same drawer a
+ * pinned card lies in (`Drawer`); it opens by itself while the seat has units
+ * to place, and `A` works it as its pull does.
  */
 // Mounted by `PlayPage` and `BotVsBotPage` through `PlayTableFrame`'s
-// `reserve`, which lays it over its edge column and the rail.
+// `reserve`, which hangs it over its edge column and the rail.
 function PlayReserveDrawer(props: {
-  /** The drawer's open state and id, from `useTableDrawer`. */
-  drawer: TableDrawer;
+  /** The drawer's state, from `useDrawer`. */
+  drawer: DrawerState;
   /** The far side's reserve, shown above. */
   far: ReserveSide;
   /** The near side's reserve, shown below, picked from while it sets up. */
   near: ReserveSide;
 }): JSX.Element {
-  const headingId = createUniqueId();
-
   return (
-    // Classes, not an inline transform, so the starting style can slide it
-    // out when it first appears open. Shut, it is moved left by all but its
-    // edge.
-    <div
-      class={`pointer-events-auto absolute inset-y-0 left-0 flex w-full transition-transform duration-260 ease-out starting:translate-x-[calc(-100%+var(--reserve-edge))] motion-reduce:transition-none ${props.drawer.open() ? 'translate-x-0' : 'translate-x-[calc(-100%+var(--reserve-edge))]'}`}
-    >
-      <aside
-        id={props.drawer.id}
-        aria-labelledby={headingId}
-        inert={!props.drawer.open()}
-        class="raised ground-light texture-leather-30 flex h-full min-w-0 flex-1 flex-col gap-3 overflow-y-auto bg-leather p-3"
-      >
-        <h2 id={headingId} class="heading text-sm">
-          Armies
-        </h2>
-        <ReserveRoster reserve={props.far} />
-        <div class="flex-1" />
-        <ReserveRoster reserve={props.near} />
-      </aside>
-      {/* The drawer's edge, which it is pulled by. */}
-      <div class="metal-plate metal-bronze-face flex h-full w-(--reserve-edge) shrink-0 flex-col items-center px-0.5 py-2">
-        <button
-          type="button"
-          class="metal-plate metal-silver grid size-7 shrink-0 place-items-center rounded-sm"
-          aria-label="Armies"
-          aria-expanded={props.drawer.open()}
-          aria-controls={props.drawer.id}
-          aria-keyshortcuts="A"
-          onClick={() => {
-            props.drawer.toggle();
-          }}
-        >
-          <Show
-            when={props.drawer.open()}
-            fallback={<ChevronRight aria-hidden="true" class="size-4" />}
-          >
-            <ChevronLeft aria-hidden="true" class="size-4" />
-          </Show>
-        </button>
-      </div>
-    </div>
+    // At the table the drawer hangs from the left edge at every width: the
+    // table is laid out for a wide window, and its edge column is its own.
+    <Drawer drawer={props.drawer} place="left" label="Armies" heading="Armies">
+      <ReserveRoster reserve={props.far} />
+      {/* The near side's army sits at the foot, by its own piles. */}
+      <div class="flex-1" />
+      <ReserveRoster reserve={props.near} />
+    </Drawer>
   );
 }
 

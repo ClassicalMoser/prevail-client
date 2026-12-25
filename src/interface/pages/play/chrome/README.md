@@ -10,6 +10,7 @@ Small status marks around the board.
 | `BotVsBotHeader`     | `TableHeader` with the step sentence, the Step button and a second row, for a bot-vs-bot watch                          |
 
 | `TableLogDrawer` | The gauge at the table's right edge, and the log that opens beside it |
-| `useTableDrawer` | A drawer's open state and its single key, shared by the log (`L`) and the reserve (`R`) |
+
+Both drawers at a table, the log (`L`) and the armies (`A`), keep their open state in `useDrawer` from `@interface/components`.
 
 The header draws the outcome and the engagement line itself.

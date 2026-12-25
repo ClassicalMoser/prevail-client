@@ -232,8 +232,8 @@
 }
 
 /*
- * A record lifted over the surface: a panel or drawer of pale hide opened
- * from a control, its text still read on a light ground.
+ * A record lifted over the surface: a panel of pale hide opened from a
+ * control, its text still read on a light ground.
  */
 @utility record-lifted {
   @apply lifted ground-light texture-leather-30;
@@ -809,6 +809,8 @@
   --color-weld: oklch(0.82 0.06 88);
   /* Woad, on hide or cloth. Light letters. */
   --color-woad: oklch(0.32 0.045 245);
+  /* The edge a shut drawer leaves showing: its front, which holds the pull. */
+  --spacing-drawer-edge: 2rem;
   /* Madder, from the cloth swatches. The peek is the same dye, a step darker. */
   --color-madder: oklch(0.36 0.09 30);
   --color-card-back: var(--color-madder);

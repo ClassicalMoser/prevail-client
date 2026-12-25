@@ -16,6 +16,7 @@ Controls
 Frames and feedback
 
 - `Page`, `TableTop`, `TitlePlate`, `BackLink` — the page frame; a working page is one table top with its title plate at the head
+- `drawer/` — `Drawer` and `useDrawer`, the one drawer for a table's armies and log and a list's pinned card; `useCardPin`, `CardDrawer` and `DrawerHost` for the pin
 - `PageHeader` — the inscribed title of a page with no work on it (sign-in, error)
 - `Card` and its parts — a surface
 - `Notice`, `NoticeList` — a message in a tone

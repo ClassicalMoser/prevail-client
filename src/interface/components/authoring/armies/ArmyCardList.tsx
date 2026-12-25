@@ -9,12 +9,12 @@ import { CardListRow, CardRows } from '../../card-browser/CardListRow';
 import type { PublishedCardKind } from '@interface/lib';
 import { createMemo, For, onCleanup } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
-import { ARMY_PINNED_CARD_ID, rowElementId } from './ArmyCardFace';
-import type { ArmyPinnedCard } from './ArmyCardFace';
+import type { CardPin } from '../../drawer/useCardPin';
 
 /**
  * One card as a list row shows it: built from a unit or command card by
- * `unitListCard` and `commandListCard`.
+ * `unitListCard` and `commandListCard`. It is also what the row pins, so it
+ * has every field a pinned card needs.
  */
 interface ArmyListCard {
   /** The card's id. */
@@ -27,6 +27,8 @@ interface ArmyListCard {
   kind: PublishedCardKind;
   /** The row's marks: the card's text, from application. */
   marks: readonly CardListMark[];
+  /** A unit card's artwork, which leads its row; null for none, or a command card. */
+  imageUrl: string | null;
 }
 
 /** A unit card as a list row. */
@@ -37,6 +39,7 @@ const unitListCard = (unit: UnitType): ArmyListCard => {
     version: unit.version,
     kind: 'unit',
     marks: unitCardListMarks(unit),
+    imageUrl: unit.imageUrl,
   };
   return row;
 };
@@ -55,6 +58,7 @@ const commandListCard = (
     version: card.version,
     kind: 'command',
     marks: commandCardListMarks(card, unitNames),
+    imageUrl: null,
   };
   return row;
 };
@@ -103,20 +107,10 @@ const focusRowAt = (
  * goes. Every card in one list is the same kind, so the id is enough.
  */
 const ArmyCardList = (props: {
-  /** Which list this is, so a pin remembers where it came from. */
-  pane: ArmyPinnedCard['pane'];
   /** The rows, all of one kind. */
   cards: Accessor<readonly ArmyListCard[]>;
-  /**
-   * The id of the card pinned in this list, if any, so its row shows as open.
-   */
-  pinnedId: Accessor<string | undefined>;
-  /**
-   * The kind of that card; an id alone could match a card of the other kind.
-   */
-  pinnedKind: Accessor<PublishedCardKind | undefined>;
-  /** The author asked to open a row's card large. */
-  onPin: (card: ArmyListCard) => void;
+  /** The builder's pinned card and its drawer, shared by both lists. */
+  pin: CardPin;
   /** The row's own buttons, such as count or add/remove. */
   action: (card: Accessor<ArmyListCard>) => JSX.Element;
 }): JSX.Element => {
@@ -150,10 +144,9 @@ const ArmyCardList = (props: {
             (last) => byId().get(id) ?? last,
             first,
           );
-          // The row is open only if both the id and the kind match.
-          const pinned = (): boolean =>
-            props.pinnedId() === card().id &&
-            props.pinnedKind() === card().kind;
+          // The row is marked while its card is out in the drawer, from
+          // whichever list it was pinned.
+          const pinned = (): boolean => props.pin.shows(card().kind, card().id);
           let row: HTMLLIElement | undefined;
           const rememberRow = (element: HTMLLIElement): void => {
             row = element;
@@ -178,17 +171,13 @@ const ArmyCardList = (props: {
               id={card().id}
               version={card().version}
               marks={card().marks}
+              imageUrl={card().imageUrl}
               kind={card().kind}
               pinned={pinned()}
-              controls={ARMY_PINNED_CARD_ID}
+              controls={props.pin.drawer.id}
               onPin={() => {
-                props.onPin(card());
+                props.pin.pin(card());
               }}
-              buttonId={rowElementId({
-                pane: props.pane,
-                kind: card().kind,
-                id: card().id,
-              })}
               rowRef={rememberRow}
               action={props.action(card)}
             />

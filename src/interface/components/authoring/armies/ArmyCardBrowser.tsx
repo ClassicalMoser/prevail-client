@@ -23,7 +23,7 @@ import type {
   UnitCount,
   UnitType,
 } from '@classicalmoser/prevail-rules/domain';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import type { Accessor, JSX } from 'solid-js';
 import { CommandCardBrowseBar } from '../../card-browser';
 import { CARD_KIND_DYES, FolioTabs } from '../../FolioTabs';
@@ -31,7 +31,7 @@ import type { FolioTab } from '../../FolioTabs';
 import type { PublishedCardKind } from '@interface/lib';
 import { ArmyCardActionButtons } from './ArmyCardActions';
 import type { ArmyRowActions } from './ArmyCardActions';
-import type { ArmyPinnedCard } from './ArmyCardFace';
+import type { CardPin } from '../../drawer/useCardPin';
 import {
   ArmyCardList,
   commandListCard,
@@ -48,7 +48,7 @@ const browserTabs: readonly FolioTab<PublishedCardKind>[] = [
 ];
 
 /**
- * Catalog beside the roster, on a dyed hide folio. Its tabs choose units or command cards.
+ * Catalog beside the roster, on a dyed cloth folio. Its tabs choose units or command cards.
  * Active filters stay put. The catalog scrolls on its own.
  * Counts and add/remove match the army. The magnified card lives in the page drawer.
  */
@@ -71,12 +71,8 @@ export const ArmyCardBrowser = (props: {
   kind: Accessor<PublishedCardKind>;
   /** The author chose the other tab. */
   onKind: (kind: PublishedCardKind) => void;
-  /** The card open large, from either list. */
-  pinned: Accessor<ArmyPinnedCard | undefined>;
-  /** The author asked to open a row's card large. */
-  onPin: (card: ArmyPinnedCard) => void;
-  /** Closes the large card. */
-  onClosePin: () => void;
+  /** The builder's pinned card and its drawer, shared by both lists. */
+  pin: CardPin;
   /** What the row buttons read and do. */
   actions: ArmyRowActions;
 }): JSX.Element => {
@@ -154,7 +150,6 @@ export const ArmyCardBrowser = (props: {
     return effective;
   });
 
-  // TODO(composition): the pin-closing effects here and in ArmyCompositionPanel repeat what browserPin and rosterPin already decide. One visible pin derived in ArmyEditorForm would remove both, but the browser's filters are its own state, so the form cannot see which rows are listed without the browser reporting them.
   const browsedCommands = createMemo(() => {
     const catalog = props.commandCatalog();
 
@@ -184,64 +179,6 @@ export const ArmyCardBrowser = (props: {
     });
     return rows;
   });
-
-  // The pin counts as this list's only while its card is still listed here; a
-  // card the filters have hidden must not show its row as open.
-  const browserPin = createMemo(() => {
-    const pin = props.pinned();
-    if (
-      pin === undefined ||
-      pin.pane !== 'browser' ||
-      pin.kind !== props.kind()
-    ) {
-      return;
-    }
-    const rows = pin.kind === 'unit' ? unitRows() : commandRows();
-    const listed = rows.some((row) => row.id === pin.id);
-    if (!listed) {
-      return;
-    }
-    return pin;
-  });
-
-  // A face for a card the filters just hid, or the other catalog, comes down.
-  // An effect, not a memo: it writes the page's pin, which a memo may not.
-  createEffect(() => {
-    const pin = props.pinned();
-    if (pin === undefined || pin.pane !== 'browser') {
-      return;
-    }
-    if (pin.kind !== props.kind()) {
-      props.onClosePin();
-      return;
-    }
-    if (pin.kind === 'unit' && props.unitCatalog() === undefined) {
-      return;
-    }
-    if (pin.kind === 'command' && props.commandCatalog() === undefined) {
-      return;
-    }
-    const listed =
-      pin.kind === 'unit'
-        ? browsedUnits()?.some((unit) => unit.id === pin.id)
-        : browsedCommands()?.some((card) => card.id === pin.id);
-    if (listed === true) {
-      return;
-    }
-    props.onClosePin();
-  });
-
-  const pinBrowserCard = (card: ArmyListCard): void => {
-    const pinned: ArmyPinnedCard = {
-      pane: 'browser',
-      kind: card.kind,
-      id: card.id,
-      version: card.version,
-      name: card.name,
-      marks: card.marks,
-    };
-    props.onPin(pinned);
-  };
 
   // Each row carries the same count or add/remove as the roster, so the author
   // can build from either list.
@@ -376,11 +313,8 @@ export const ArmyCardBrowser = (props: {
                 {/* stay in view. */}
                 <div class="scroll-pane">
                   <ArmyCardList
-                    pane="browser"
                     cards={commandRows}
-                    pinnedId={() => browserPin()?.id}
-                    pinnedKind={() => browserPin()?.kind}
-                    onPin={pinBrowserCard}
+                    pin={props.pin}
                     action={rowControls}
                   />
                 </div>
@@ -426,11 +360,8 @@ export const ArmyCardBrowser = (props: {
             >
               <div class="scroll-pane">
                 <ArmyCardList
-                  pane="browser"
                   cards={unitRows}
-                  pinnedId={() => browserPin()?.id}
-                  pinnedKind={() => browserPin()?.kind}
-                  onPin={pinBrowserCard}
+                  pin={props.pin}
                   action={rowControls}
                 />
               </div>
