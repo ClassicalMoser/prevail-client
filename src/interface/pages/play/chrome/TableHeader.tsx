@@ -15,7 +15,7 @@ import type { Accessor, JSX } from 'solid-js';
  * here and whether the socket is up, the outcome, and the way out. Each table
  * adds what only it has: a seat its losses, its wait and its hint; a watch its
  * last step, Step, and a second row.
- * A hide band between the stone app bar and the wood table. The arris is a
+ * A cloth band between the stone app bar and the wood table. The arris is a
  * short squared lip, inside the padding, so it does not sit under the glyphs.
  * Round, phase, and outcome are already phrases. This header does not read a game.
  * The line truncates. The actions and Leave stay on the trailing edge.

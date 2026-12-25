@@ -31,18 +31,20 @@ interface FolioTab<T extends string> {
 }
 
 /*
- * A fore-edge tab, in its folio's dye. The chosen tab joins the folio: no
- * lower edge, no shadow, full height. The other sits lower and in shade.
+ * A fore-edge tab, in its folio's dye: cloth, as the folio is. The chosen
+ * tab joins the folio: no lower edge, no shadow, full height. The other sits
+ * lower and in shade.
  */
 const tabClass =
-  'raised ground-dark texture-leather-15 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
+  'raised ground-dark texture-fabric-30 rounded-t-md px-4 pt-2 pb-1.5 font-display text-sm tracking-wide data-selected:pb-2.5 data-selected:shadow-none data-selected:[--edge-bottom:none] not-data-selected:brightness-75 not-data-selected:hover:brightness-90';
 
 /**
  * A folio with fore-edge tabs: for a switch that changes what a whole panel
- * shows. Kobalte tabs, so it is a tablist with a tab panel, not a row of
- * pressed buttons. The folio takes the chosen tab's dye, so the switch
- * visibly recolours what it changes. Anything scoped to the chosen tab
- * belongs inside, in `children`.
+ * shows. A folio is dyed cloth, so the dye names what it holds and the hide
+ * is kept for what is read on it. Kobalte tabs, so it is a tablist with a
+ * tab panel, not a row of pressed buttons. The folio takes the chosen tab's
+ * dye, so the switch visibly recolours what it changes. Anything scoped to
+ * the chosen tab belongs inside, in `children`.
  */
 const FolioTabs = <T extends string>(props: {
   /** Names the tablist for assistive technology. */
@@ -94,7 +96,7 @@ const FolioTabs = <T extends string>(props: {
         {(tab) => (
           <Tabs.Content
             value={tab.value}
-            class={`raised ground-dark texture-leather-15 flex min-h-0 flex-1 flex-col gap-4 overflow-hidden rounded-md rounded-tl-none p-4 ${dye()}`}
+            class={`raised ground-dark texture-fabric-30 flex min-h-0 flex-1 flex-col gap-4 overflow-hidden rounded-md rounded-tl-none p-4 ${dye()}`}
           >
             {props.children}
           </Tabs.Content>

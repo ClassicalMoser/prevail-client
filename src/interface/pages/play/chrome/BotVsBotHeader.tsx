@@ -8,7 +8,7 @@ import { TableHeader } from './TableHeader';
 
 /**
  * Status line for a bot-vs-bot watch.
- * A hide band between the stone app bar and the wood table. The arris is a
+ * A cloth band between the stone app bar and the wood table. The arris is a
  * short squared lip, inside the padding, so it does not sit under the glyphs.
  * There is no seat and no choice rail. Step plays one bot choice.
  * Round, phase, and outcome are already phrases. This header does not read a game.

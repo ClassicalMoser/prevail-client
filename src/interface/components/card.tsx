@@ -8,14 +8,14 @@ import { cx } from '@interface/lib';
  * - `notice` — an error, a list of issues, an empty state: lettered on plaster
  * - `leather` — a section of a card form: pale undyed hide, dark letters
  * - `table` — the play table: bare natural oak, so its lettering lies on a record set on it
- * - `folio` — a lettered panel that holds records, such as a shelf of armies: madder-dyed hide, the banner's house red, light letters
+ * - `folio` — a lettered panel that holds records, such as a shelf of armies: madder-dyed cloth, the banner's house red, light letters
  * Each sets its own inks, so a light card on a dark one reads, and back.
  */
 const CARD_SURFACES = {
   notice: 'ground-light texture-stone-60 bg-plaster',
   leather: 'record',
   table: 'texture-wood-15 bg-wood',
-  folio: 'ground-dark texture-leather-15 bg-madder',
+  folio: 'ground-dark texture-fabric-30 bg-madder',
 } as const;
 
 type CardSurface = keyof typeof CARD_SURFACES;

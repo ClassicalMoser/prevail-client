@@ -249,9 +249,9 @@
   @apply metal-plate metal-bronze grid shrink-0 place-items-center rounded-sm;
 }
 
-/* A bar: a band of woad-dyed hide across the play table, lettered light. */
+/* A bar: a band of woad-dyed cloth across the play table, lettered light. */
 @utility bar {
-  @apply ground-dark texture-leather-30 edge-square;
+  @apply ground-dark texture-fabric-30 edge-square;
   background-color: var(--color-woad);
 }
 

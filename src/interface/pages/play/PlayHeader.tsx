@@ -8,7 +8,7 @@ import { TableHeader } from './chrome/TableHeader';
 /**
  * Status line for this seat: round, phase, connection, and outcome.
  * The choice rail lives in `PlayActionBar`, under the table.
- * A hide band between the stone app bar and the wood table. The arris is a
+ * A cloth band between the stone app bar and the wood table. The arris is a
  * short squared lip, inside the padding, so it does not sit under the glyphs.
  * The page passes the session whole so this header can read the accessors it
  * needs without the page listing every one. Nothing here decides legality.
