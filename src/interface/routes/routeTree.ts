@@ -14,8 +14,10 @@ import {
 } from '@interface/pages';
 import { AdminLayout } from './AdminLayout';
 import { RootLayout } from './RootLayout';
+import { seatSearch } from './seatSearch';
 
 // Each route's document title is set by `RootLayout` from the address (`routeDocumentTitle`).
+
 const rootRoute = createRootRoute({
   component: RootLayout,
 });
@@ -105,6 +107,9 @@ const playSeatRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: 'play/$gameId/$side',
   component: PlayPage,
+  // A seat opened on a room carries `room=true`, so the page can say it waits
+  // for an opponent until the game arrives.
+  validateSearch: seatSearch,
 });
 
 export const routeTree = rootRoute.addChildren([

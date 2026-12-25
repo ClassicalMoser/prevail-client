@@ -25,6 +25,7 @@ import { useNavigate } from '@tanstack/solid-router';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { PlayLobbyArmyField } from './PlayLobbyArmyField';
+import { PlayLobbyRooms } from './PlayLobbyRooms';
 
 /** A failed request's own message, or the fallback when it threw something else. */
 // Shown in place of a failed request, so the player reads the server's words
@@ -32,7 +33,7 @@ import { PlayLobbyArmyField } from './PlayLobbyArmyField';
 const errorText = (error: unknown, fallback: string): string =>
   error instanceof Error ? error.message : fallback;
 
-/** The three kinds of game the lobby names; only the last two can start. */
+/** The three kinds of game the lobby names. */
 type LobbyTab = 'player-vs-player' | 'player-vs-bot' | 'bot-vs-bot';
 
 /** The kinds of game, as fore-edge tabs: each its own folio and form. */
@@ -44,7 +45,8 @@ const lobbyTabs: readonly FolioTab<LobbyTab>[] = [
 
 /**
  * Lobby for starting a server game, one tab per kind of game. Player vs
- * player is not yet implemented: the server hosts only games with a bot.
+ * player goes through a room, which has its own form (`PlayLobbyRooms`): one
+ * player opens it and waits, another joins it.
  * Standard is the opening mode. Mini is the smaller board, still offered.
  * Three gates, in order: the army query is loading, it failed, or the account
  * owns nothing yet. Past those, the army selects offer only the armies that
@@ -244,7 +246,12 @@ export function PlayLobbyPage(): JSX.Element {
         >
           <div class="record flex flex-col gap-4 rounded-sm p-4">
             <Show when={tab() === 'player-vs-player'}>
-              <p class="text-muted-foreground text-sm">Not yet implemented.</p>
+              {withArmies(() => (
+                <PlayLobbyRooms
+                  armies={armies}
+                  active={() => tab() === 'player-vs-player'}
+                />
+              ))}
             </Show>
             <Show when={tab() === 'player-vs-bot'}>
               {withArmies(() => (

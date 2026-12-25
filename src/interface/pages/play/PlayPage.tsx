@@ -11,7 +11,7 @@ import {
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import { BoardComponent } from '@interface/board';
 import { useDrawer } from '@interface/components';
-import { useParams } from '@tanstack/solid-router';
+import { useParams, useSearch } from '@tanstack/solid-router';
 import { createMemo, Show } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { PlayHandStrip } from './table/PlayHandStrip';
@@ -55,6 +55,10 @@ export function PlayPage(): JSX.Element {
   // The route says which table and which seat; both are read as accessors so a
   // route change reseats the page.
   const params = useParams({ from: '/admin/play/$gameId/$side' });
+  // A seat opened on a room says so in its address: until a second player
+  // joins there is no game, and the page says what it waits for.
+  const search = useSearch({ from: '/admin/play/$gameId/$side' });
+  const awaitingOpponent = (): boolean => search().room === true;
   const core = useCore();
 
   const side = createMemo(() => parseSide(params().side));
@@ -77,7 +81,11 @@ export function PlayPage(): JSX.Element {
           // The seat's session opens only once the route names a real side,
           // so an unreadable side connects no socket at all. It closes when
           // this branch does.
-          const session = useSeatPlaySession(gameId, humanSide);
+          const session = useSeatPlaySession(
+            gameId,
+            humanSide,
+            awaitingOpponent,
+          );
           // The log beside the table, opened from the gauge or with `L`.
           const log = useTableLog();
           // The armies over the rail, opened from its edge or with `A`; it

@@ -1,6 +1,6 @@
 # Queries
 
-What the pages ask the server for, as TanStack Solid Query hooks. Armies, command cards, unit cards, and the two ways to start a game.
+What the pages ask the server for, as TanStack Solid Query hooks. Armies, command cards, unit cards, the two ways to start a game with a bot, and the rooms that start one between two players.
 
 State owned: none of its own. The query client holds the cache; a mutation invalidates the keys it changed in `onSettled`. Ports reached: `Armies`, `CommandCards`, `UnitCards`, and `Games`, through `useArmies`, `useCommandCards`, `useUnitCards`, and `useGames` from `serverPortsContext`. A port call that fails throws, and the query or mutation carries the error for the page to render.
 
@@ -24,6 +24,8 @@ Cards (`cards/`: one set, each hook taking the kind, `unitCardQueries` or `comma
 Games
 
 - `useCreateVsBotGameMutation`, `useCreateBotVsBotGameMutation` — each answers the new game id
+- `useOpenRoomsQuery` — the rooms other players have open, asked again every five seconds while the lobby shows them; key `roomKeys.open`
+- `useCreateRoomMutation`, `useJoinRoomMutation` — each answers the game id (the room's id) and the side the server gave the player
 
 ## What stays out
 

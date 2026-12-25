@@ -116,7 +116,10 @@ import {
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
   useCreateBotVsBotGameMutation,
+  useCreateRoomMutation,
   useCreateVsBotGameMutation,
+  useJoinRoomMutation,
+  useOpenRoomsQuery,
   useOwnedArmiesQuery,
 } from './queries';
 import { ServerPortsContext } from './serverPortsContext';
@@ -268,7 +271,10 @@ export {
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
   useCreateBotVsBotGameMutation,
+  useCreateRoomMutation,
   useCreateVsBotGameMutation,
+  useJoinRoomMutation,
+  useOpenRoomsQuery,
   useOwnedArmiesQuery,
   ServerPortsContext,
   formatCombatEngagementLine,

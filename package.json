@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@auth0/auth0-spa-js": "^2.21.2",
-    "@classicalmoser/prevail-contracts": "0.0.1",
+    "@classicalmoser/prevail-contracts": "0.0.2",
     "@classicalmoser/prevail-rules": "0.0.1",
     "@kobalte/core": "^0.13.14",
     "@tailwindcss/vite": "^4.3.3",

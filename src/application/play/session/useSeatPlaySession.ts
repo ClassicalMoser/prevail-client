@@ -126,6 +126,7 @@ type UseSeatPlaySessionResult = {
 function useSeatPlaySession(
   gameId: Accessor<string>,
   side: Accessor<PlayerSide>,
+  awaitingOpponent?: Accessor<boolean>,
 ): UseSeatPlaySessionResult {
   // Ports come from context once, here, and are closed over below.
   const core = useCore();
@@ -264,6 +265,7 @@ function useSeatPlaySession(
       hasGame: core.game.hasGameState(),
       fault: stream.fault(),
       status: stream.status(),
+      awaitingOpponent: awaitingOpponent?.() ?? false,
     }),
   );
 

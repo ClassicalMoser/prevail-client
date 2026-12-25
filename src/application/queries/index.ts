@@ -1,4 +1,4 @@
-import { armyKeys, commandCardKeys, unitCardKeys } from './keys';
+import { armyKeys, commandCardKeys, roomKeys, unitCardKeys } from './keys';
 import {
   useArchiveOwnedArmyMutation,
   useCreateOwnedArmyMutation,
@@ -8,8 +8,12 @@ import {
 } from './armies';
 import {
   useCreateBotVsBotGameMutation,
+  useCreateRoomMutation,
   useCreateVsBotGameMutation,
+  useJoinRoomMutation,
+  useOpenRoomsQuery,
 } from './games';
+import type { JoinRoomArgs } from './games';
 import {
   commandCardQueries,
   unitCardQueries,
@@ -46,4 +50,9 @@ export {
   useUpdateOwnedArmyMutation,
   useCreateBotVsBotGameMutation,
   useCreateVsBotGameMutation,
+  type JoinRoomArgs,
+  roomKeys,
+  useCreateRoomMutation,
+  useJoinRoomMutation,
+  useOpenRoomsQuery,
 };

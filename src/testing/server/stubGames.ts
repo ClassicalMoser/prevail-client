@@ -7,6 +7,9 @@ function stubGames(methods: Partial<Games> = {}): Games {
   const games: Games = {
     createVsBot: unstubbed('games', 'createVsBot'),
     createBotVsBot: unstubbed('games', 'createBotVsBot'),
+    createRoom: unstubbed('games', 'createRoom'),
+    openRooms: unstubbed('games', 'openRooms'),
+    joinRoom: unstubbed('games', 'joinRoom'),
     // What the test passes in wins over the throwing default.
     ...methods,
   };
