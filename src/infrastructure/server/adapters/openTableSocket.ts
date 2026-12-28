@@ -47,6 +47,12 @@ async function openTableSocket<TOutbound>(args: {
   parse: (raw: string) => TOutbound;
   /** The table's name in a log line: "Seat", "Bot-vs-bot". */
   label: string;
+  /**
+   * The frame that carries the server's reason for refusing the table, so the
+   * player reads why ("Game not found", "Seat not assigned to this player")
+   * and not only that it was refused.
+   */
+  refusal: (reason: string) => TOutbound;
 }): Promise<TableSocket<TOutbound>> {
   // A socket cannot carry an Authorization header, so the token goes in the
   // URL; without one the table cannot be joined at all.
@@ -143,7 +149,14 @@ async function openTableSocket<TOutbound>(args: {
   // The server refuses a table after the socket opens, so a refusal arrives
   // as a close with its code.
   socket.addEventListener('close', (event) => {
-    setStatus(event.code === REFUSED_CLOSE_CODE ? 'refused' : 'closed');
+    const refused = event.code === REFUSED_CLOSE_CODE;
+    // The server says why it refused in the close reason. It goes to the
+    // table before the status does, while the table still listens: a refused
+    // table lets its socket go and would not hear it afterwards.
+    if (refused && event.reason !== '') {
+      dispatch(args.refusal(event.reason));
+    }
+    setStatus(refused ? 'refused' : 'closed');
   });
   socket.addEventListener('error', () => {
     if (status === 'open') {

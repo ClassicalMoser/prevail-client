@@ -1,6 +1,7 @@
 import type { PlayerSide } from '@classicalmoser/prevail-rules/domain';
 import type { GameSeat, GameSeatConnection, GameSeatOutbound } from '@ports';
 import { openTableSocket } from './openTableSocket';
+import { refusedTableFault } from './refusedTableFault';
 import {
   contractForSide,
   parseGameSeatOutbound,
@@ -34,6 +35,7 @@ export function createGameSeatAdapter(wsBaseUrl: string): GameSeat {
         getAccessToken,
         parse: (raw) => parseGameSeatOutbound(side, raw),
         label: 'Seat',
+        refusal: refusedTableFault,
       });
       // The player's choice goes out as the seat contract's `playerChoice`
       // message. The server answers with events or a `choiceRejected`.

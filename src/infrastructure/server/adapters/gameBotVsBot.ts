@@ -5,6 +5,7 @@ import type {
 } from '@ports';
 import { botVsBotInGameWsContract } from '@classicalmoser/prevail-contracts';
 import { openTableSocket } from './openTableSocket';
+import { refusedTableFault } from './refusedTableFault';
 import { parseGameBotVsBotOutbound } from './parseGameBotVsBotOutbound';
 
 /**
@@ -31,6 +32,7 @@ export function createGameBotVsBotAdapter(wsBaseUrl: string): GameBotVsBot {
         getAccessToken,
         parse: parseGameBotVsBotOutbound,
         label: 'Bot-vs-bot',
+        refusal: refusedTableFault,
       });
       // Step asks the server to play one bot choice; the server answers with
       // its events or a `stepRejected`.
