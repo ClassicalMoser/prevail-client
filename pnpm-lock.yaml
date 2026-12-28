@@ -57,6 +57,9 @@ importers:
         specifier: ^0.1.24
         version: 0.1.24(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.0.8(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(yaml@2.9.1)
     devDependencies:
+      '@classicalmoser/oxlint-config':
+        specifier: 0.0.1
+        version: 0.0.1(eslint-plugin-command@4.0.0(@typescript-eslint/typescript-estree@8.71.0(typescript@7.0.2))(@typescript-eslint/utils@8.71.0(eslint@10.2.1(jiti@2.7.0))(typescript@7.0.2))(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-import-boundaries@0.8.3(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-jsonc@3.4.2(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-regexp@3.3.1(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-solid@0.18.0(eslint@10.2.1(jiti@2.7.0))(typescript@7.0.2))(oxlint@1.86.0(oxlint-tsgolint@0.23.0)(vite-plus@0.1.24(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.0.8(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(yaml@2.9.1)))
       '@tanstack/solid-query-devtools':
         specifier: ^5.101.1
         version: 5.101.1(@tanstack/solid-query@5.101.0(solid-js@1.9.15))(solid-js@1.9.15)
@@ -66,9 +69,6 @@ importers:
       '@types/node':
         specifier: ^25.5.0
         version: 25.6.0
-      classicalmoser-oxlint-config:
-        specifier: link:../../classicalmoser-oxlint-config
-        version: link:../../classicalmoser-oxlint-config
       eslint:
         specifier: ^10.1.0
         version: 10.2.1(jiti@2.7.0)
@@ -194,6 +194,21 @@ packages:
   '@babel/types@7.29.8':
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
+
+  '@classicalmoser/oxlint-config@0.0.1':
+    resolution: {integrity: sha512-rk0oaxKkYsaYh2z6sfXlj6YuV9yRRmM1EuBGek7X+vGbqykkRfsmeBF6UwQegKsjDM78BgKybnnwqV5ZxK0Yfg==}
+    peerDependencies:
+      eslint-plugin-command: '>=4.0.0'
+      eslint-plugin-import-boundaries: '>=0.8.3'
+      eslint-plugin-jsonc: '>=3.4.2'
+      eslint-plugin-regexp: '>=3.3.1'
+      eslint-plugin-solid: '>=0.18.0'
+      oxlint: '>=1.86.0'
+    peerDependenciesMeta:
+      eslint-plugin-import-boundaries:
+        optional: true
+      eslint-plugin-solid:
+        optional: true
 
   '@classicalmoser/prevail-contracts@0.0.2':
     resolution: {integrity: sha512-O/7TSlMB/7AkDYFufoY6cCxuC4+yNTQGFJTITeLj66BlOimxcHppIe65qHZ+0fb8xC7sEI+t/w/ShcCTtnGG6w==}
@@ -2665,6 +2680,16 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
+
+  '@classicalmoser/oxlint-config@0.0.1(eslint-plugin-command@4.0.0(@typescript-eslint/typescript-estree@8.71.0(typescript@7.0.2))(@typescript-eslint/utils@8.71.0(eslint@10.2.1(jiti@2.7.0))(typescript@7.0.2))(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-import-boundaries@0.8.3(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-jsonc@3.4.2(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-regexp@3.3.1(eslint@10.2.1(jiti@2.7.0)))(eslint-plugin-solid@0.18.0(eslint@10.2.1(jiti@2.7.0))(typescript@7.0.2))(oxlint@1.86.0(oxlint-tsgolint@0.23.0)(vite-plus@0.1.24(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.0.8(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(yaml@2.9.1)))':
+    dependencies:
+      eslint-plugin-command: 4.0.0(@typescript-eslint/typescript-estree@8.71.0(typescript@7.0.2))(@typescript-eslint/utils@8.71.0(eslint@10.2.1(jiti@2.7.0))(typescript@7.0.2))(eslint@10.2.1(jiti@2.7.0))
+      eslint-plugin-jsonc: 3.4.2(eslint@10.2.1(jiti@2.7.0))
+      eslint-plugin-regexp: 3.3.1(eslint@10.2.1(jiti@2.7.0))
+      oxlint: 1.86.0(oxlint-tsgolint@0.23.0)(vite-plus@0.1.24(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(vite@8.0.8(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(yaml@2.9.1))
+    optionalDependencies:
+      eslint-plugin-import-boundaries: 0.8.3(eslint@10.2.1(jiti@2.7.0))
+      eslint-plugin-solid: 0.18.0(eslint@10.2.1(jiti@2.7.0))(typescript@7.0.2)
 
   '@classicalmoser/prevail-contracts@0.0.2(@classicalmoser/prevail-rules@0.0.1)':
     dependencies:
